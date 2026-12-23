@@ -1,6 +1,6 @@
 //! Todo ocurre en carpetas temporales: ningún test conoce la carpeta real.
 
-use super::{base::ClaseProblema::*, habitos::*, *};
+use super::{base::ClaseProblema::*, habitos::*, hoy::*, *};
 use std::{
     env, process,
     sync::{
@@ -61,6 +61,7 @@ fn nuevo(nombre: &str, tipo: &str) -> Nuevo {
             unidad: "".into(),
             paso: 50,
             en_rueda: true,
+            en_tarjeta: tipo == "contador" || tipo == "cantidad",
         },
         config: Config {
             desde: "2026-12-01".into(),
@@ -111,9 +112,54 @@ fn llenar(a: &mut Almacen) {
         )?;
         cambiar_pausas(tx, &pausa("2026-12-05", Some("2026-12-08")))?;
         no_hecho(tx, 1, "2026-12-22")?;
-        cambiar_pausas(tx, &pausa("2026-12-22", None))
+        cambiar_pausas(tx, &pausa("2026-12-22", None))?;
+        llenar_hoy(tx)
     })
     .unwrap();
+}
+
+/// Dos tarjetas sueltas, una archivada; ánimo entero y a medias; pendientes con fecha, sin ella y hechos.
+fn llenar_hoy(tx: &Transaction) -> Res<()> {
+    crear_tarjeta(tx, &tarjeta("Café", false))?;
+    crear_tarjeta(tx, &tarjeta("Peso", true))?;
+    apuntar(tx, 1, "2026-12-21", Some(200))?;
+    apuntar(tx, 1, "2026-12-22", Some(0))?;
+    guardar_animo(tx, &animo("2026-12-21", Some(4), Some(2), "Día «raro»"))?;
+    guardar_animo(tx, &animo("2026-12-22", None, Some(5), ""))?;
+    guardar_pendientes(
+        tx,
+        &[
+            pendiente("Dentista", Some("2026-12-30"), Some("16:30")),
+            pendiente("Ordenar el trastero", None, None),
+        ],
+    )?;
+    ajustar(tx, "bloque.rueda", Some("no"))
+}
+fn tarjeta(nombre: &str, archivada: bool) -> DatosTarjeta {
+    DatosTarjeta {
+        nombre: nombre.into(),
+        color: "arena".into(),
+        unidad: "".into(),
+        paso: 100,
+        archivada,
+    }
+}
+fn animo(fecha: &str, animo: Option<i64>, energia: Option<i64>, nota: &str) -> Animo {
+    Animo {
+        fecha: fecha.into(),
+        animo,
+        energia,
+        nota: nota.into(),
+    }
+}
+fn pendiente(texto: &str, fecha: Option<&str>, hora: Option<&str>) -> Pendiente {
+    Pendiente {
+        id: None,
+        texto: texto.into(),
+        fecha: fecha.map(Into::into),
+        hora: hora.map(Into::into),
+        hecho: None,
+    }
 }
 
 /// Todo el contenido, en texto: dos bases son iguales si esto es igual.
@@ -174,6 +220,18 @@ fn el_esquema_rechaza_lo_invalido() {
         "INSERT INTO pausa (desde, hasta, motivo) VALUES ('2026-12-09', '2026-12-08', 'viaje')"
             .into(),
         "INSERT INTO pausa (desde, motivo) VALUES ('2026-12-09', 'pereza')".into(),
+        // Un «sí o no» no puede ser tarjeta.
+        habito("tarjeta", "1"),
+        "INSERT INTO apunte VALUES (1, '2026-12-09', -1)".into(),
+        "INSERT INTO apunte VALUES (99, '2026-12-09', 1)".into(),
+        "INSERT INTO animo VALUES ('2026-12-09', 6, NULL, '')".into(),
+        "INSERT INTO animo VALUES ('2026-12-09', NULL, NULL, '')".into(),
+        "INSERT INTO animo VALUES ('2026-02-30', 3, 3, '')".into(),
+        "INSERT INTO pendiente (texto) VALUES ('  ')".into(),
+        "INSERT INTO pendiente (texto, hora) VALUES ('Sin día', '16:30')".into(),
+        "INSERT INTO pendiente (texto, fecha, hora) VALUES ('x', '2026-12-09', '25:00')".into(),
+        "INSERT INTO pendiente (texto, fecha, hora) VALUES ('x', '2026-12-09', '9:30')".into(),
+        "INSERT INTO pendiente (texto, fecha, hora) VALUES ('x', '2026-12-09', 'now')".into(),
     ];
     for fecha in [
         "2026-02-30",
@@ -203,7 +261,7 @@ fn borrar_un_habito_borra_lo_suyo_y_nada_mas() {
     let mut a = p.abrir();
     llenar(&mut a);
     a.escribir(|tx| borrar(tx, 1)).unwrap();
-    let (habitos, pausas) = leer(a.base().unwrap()).unwrap();
+    let (habitos, pausas) = habitos::leer(a.base().unwrap()).unwrap();
     assert_eq!((habitos.len(), pausas.len()), (3, 2));
     let contar = |tabla: &str| -> i64 {
         let orden = format!("SELECT count(*) FROM {tabla} WHERE habito_id = 1");
@@ -507,8 +565,9 @@ fn una_segunda_ventana_no_puede_escribir() {
 const CON_REHACER: &[&str] = &[
     MIGRACIONES[0],
     MIGRACIONES[1],
+    MIGRACIONES[2],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
-       unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL) STRICT;
+       unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
      DROP TABLE habito;
      ALTER TABLE habito_nuevo RENAME TO habito;
@@ -517,6 +576,7 @@ const CON_REHACER: &[&str] = &[
 const CON_FALLO: &[&str] = &[
     MIGRACIONES[0],
     MIGRACIONES[1],
+    MIGRACIONES[2],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -569,11 +629,14 @@ fn la_version_1_se_actualiza_sin_perder_nada() {
     let antes = todo(&a);
     drop(a);
     let mut a = p.abrir();
-    assert_eq!(version(&a), 2);
+    assert_eq!(version(&a), MIGRACIONES.len());
     let despues = todo(&a);
     for fila in antes.lines().filter(|l| l.starts_with('{') && l.len() > 1) {
+        // Sin la llave final: `habito` gana una columna, y las que había siguen igual.
+        let fila = fila.trim_end_matches([',', ']', '}']);
+        let (antes, resto) = fila.split_at(fila.find(",\"tipo\"").unwrap_or(fila.len()));
         assert!(
-            despues.contains(fila.trim_end_matches([',', ']'])),
+            despues.contains(antes) && despues.contains(resto),
             "falta {fila}"
         );
     }
@@ -594,11 +657,157 @@ fn el_no_lo_hice_se_recuerda_hasta_que_se_marca() {
     }
     drop(a);
     let mut a = p.abrir();
-    assert_eq!(leer(a.base().unwrap()).unwrap().0.len(), 1);
+    assert_eq!(habitos::leer(a.base().unwrap()).unwrap().0.len(), 1);
     assert_eq!(contar(&a), 1, "se conserva al cerrar, sin repetirse");
     a.escribir(|tx| marcar(tx, 1, "2026-12-22", 100)).unwrap();
     a.escribir(|tx| marcar(tx, 1, "2026-12-22", 0)).unwrap();
     assert_eq!(contar(&a), 0, "marcarlo lo olvida");
+}
+
+/// La fase 2 dejó bases de la versión 2: los contadores pasan a ser tarjetas y todo lo demás sigue igual.
+#[test]
+fn la_version_2_pasa_los_contadores_a_tarjetas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..2]);
+    a.escribir(|tx| {
+        Ok(tx.execute_batch(
+            "INSERT INTO habito VALUES (3, 'Agua', 'contador', 'cielo', 'vasos', 100, 1, 5), (4, 'Leer', 'si_no', 'coral', '', 100, 1, 2),
+               (9, 'Dormir', 'cantidad', 'azul', 'h', 50, 0, 1);
+             INSERT INTO habito_config SELECT id, '2026-12-01', 1, 127, 0, 800 FROM habito;
+             INSERT INTO registro VALUES (3, '2026-12-22', 700);
+             INSERT INTO no_hecho VALUES (4, '2026-12-22');",
+        )?)
+    })
+    .unwrap();
+    let vieja = todo(&a);
+    drop(a);
+    let mut a = p.abrir();
+    let ver = |a: &Almacen| {
+        let (habitos, _) = habitos::leer(a.base().unwrap()).unwrap();
+        serde_json::to_value(habitos).unwrap()
+    };
+    let h = ver(&a);
+    let sitios: Vec<_> = (0..3)
+        .map(|i| {
+            (
+                h[i]["id"].as_i64().unwrap(),
+                h[i]["sitio"].as_i64(),
+                h[i]["enTarjeta"] == true,
+            )
+        })
+        .collect();
+    assert_eq!(
+        sitios,
+        [(9, Some(1), true), (4, None, false), (3, Some(5), true)]
+    );
+    assert_eq!(h[2]["registros"][0][1], 700);
+    // El JSON que se exportó entonces entra y da lo mismo.
+    let despues = todo(&a);
+    a.importar(&vieja).unwrap();
+    assert_eq!(todo(&a), despues);
+}
+
+// --- Resto de Hoy
+
+#[test]
+fn las_tarjetas_se_ordenan_mezcladas_y_un_habito_nunca_esta_en_los_dos_sitios() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    // Los sitios de Agua (hábito 2), Sueño (hábito 3), Café (tarjeta 1) y Peso (tarjeta 2).
+    let sitios = |a: &Almacen| -> Vec<Option<i64>> {
+        a.base().unwrap()
+            .prepare("SELECT * FROM (SELECT tarjeta FROM habito WHERE id IN (2, 3) ORDER BY id) UNION ALL SELECT * FROM (SELECT orden FROM tarjeta ORDER BY id)")
+            .unwrap().query_map([], |f| f.get(0)).unwrap().map(Result::unwrap).collect()
+    };
+    assert_eq!(sitios(&a), [Some(1), Some(2), Some(3), Some(4)]);
+    use EnTarjetas::*;
+    a.escribir(|tx| ordenar_tarjetas(tx, &[Suelta(2), Habito(3), Suelta(1), Habito(2)]))
+        .unwrap();
+    assert_eq!(sitios(&a), [Some(4), Some(2), Some(3), Some(1)]);
+    // Gimnasio está en la lista: ordenarlo como tarjeta falla y no deja nada a medias.
+    assert!(a
+        .escribir(|tx| ordenar_tarjetas(tx, &[Suelta(1), Habito(1)]))
+        .is_err());
+    assert_eq!(sitios(&a), [Some(4), Some(2), Some(3), Some(1)]);
+
+    let mover = |a: &mut Almacen, en_tarjeta: bool| {
+        let mut datos = nuevo("Agua", "contador").datos;
+        datos.en_tarjeta = en_tarjeta;
+        let cambios = Cambios {
+            datos: Some(datos),
+            ..Default::default()
+        };
+        a.escribir(|tx| editar(tx, 2, &cambios)).unwrap();
+    };
+    mover(&mut a, true);
+    assert_eq!(sitios(&a)[0], Some(4), "editarla no la mueve");
+    mover(&mut a, false);
+    assert_eq!(sitios(&a)[0], None);
+    mover(&mut a, true);
+    assert_eq!(sitios(&a)[0], Some(4), "al volver, va detrás de las demás");
+}
+
+#[test]
+fn lo_vacio_no_deja_fila_pero_un_cero_apuntado_si() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let contar = |a: &Almacen, tabla: &str| -> i64 {
+        a.base()
+            .unwrap()
+            .query_row(&format!("SELECT count(*) FROM {tabla}"), [], |f| f.get(0))
+            .unwrap()
+    };
+    assert_eq!(
+        (
+            contar(&a, "animo"),
+            contar(&a, "apunte"),
+            contar(&a, "ajuste")
+        ),
+        (2, 2, 1)
+    );
+    a.escribir(|tx| {
+        guardar_animo(tx, &animo("2026-12-22", None, None, ""))?;
+        apuntar(tx, 1, "2026-12-21", None)?;
+        ajustar(tx, "bloque.rueda", None)
+    })
+    .unwrap();
+    assert_eq!(
+        (
+            contar(&a, "animo"),
+            contar(&a, "apunte"),
+            contar(&a, "ajuste")
+        ),
+        (1, 1, 0)
+    );
+    assert!(todo(&a).contains("\"valor\":0"), "el cero de Café sigue");
+    a.escribir(|tx| borrar_tarjeta(tx, 1)).unwrap();
+    assert_eq!(contar(&a, "apunte"), 0);
+}
+
+#[test]
+fn vaciar_la_cabeza_guarda_todo_o_nada() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    let antes = todo(&a);
+    let lista = [
+        pendiente("Una", None, None),
+        pendiente("Otra", Some("2026-02-30"), None),
+    ];
+    assert!(a.escribir(|tx| guardar_pendientes(tx, &lista)).is_err());
+    assert_eq!(todo(&a), antes);
+    a.escribir(|tx| guardar_pendientes(tx, &lista[..1]))
+        .unwrap();
+    let hecha = Pendiente {
+        id: Some(1),
+        hecho: Some("2026-12-23".into()),
+        ..pendiente("Una", None, None)
+    };
+    a.escribir(|tx| guardar_pendientes(tx, &[hecha])).unwrap();
+    assert!(todo(&a).contains("\"hecho\":\"2026-12-23\""));
+    a.escribir(|tx| borrar_pendiente(tx, 1)).unwrap();
+    assert_eq!(todo(&a), antes);
 }
 
 // --- JSON
@@ -610,7 +819,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 2"));
+    assert!(texto.contains("\"version\": 3"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -630,9 +839,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 2", "\"version\": 3", "versión 3"),
-        ("\"version\": 2", "\"version\": 0", "qué versión"),
-        ("\"version\": 2", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 3", "\"version\": 4", "versión 4"),
+        ("\"version\": 3", "\"version\": 0", "qué versión"),
+        ("\"version\": 3", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",
@@ -672,7 +881,7 @@ fn importar_mal_no_cambia_nada() {
         filas.retain(|f| f[id] != 4);
         raiz.to_string()
     };
-    assert!(error(a.importar(&sin_filas_de("habito", "id"))).contains("no son de ningún hábito"));
+    assert!(error(a.importar(&sin_filas_de("habito", "id"))).contains("no son de nadie"));
     assert!(
         error(a.importar(&sin_filas_de("habito_config", "habito_id"))).contains("fecha de inicio")
     );

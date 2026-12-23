@@ -5,6 +5,7 @@
 
 mod base;
 mod habitos;
+mod hoy;
 mod json;
 pub mod ordenes;
 #[cfg(test)]

@@ -14,6 +14,7 @@ use std::{
 pub const MIGRACIONES: &[&str] = &[
     include_str!("001_inicial.sql"),
     include_str!("002_no_hecho.sql"),
+    include_str!("003_hoy.sql"),
 ];
 /// «LUMB»: distingue nuestros archivos de cualquier otro SQLite.
 const ID_APP: u32 = 0x4C55_4D42;
@@ -136,7 +137,7 @@ fn revisar(base: &Connection) -> rusqlite::Result<Option<String>> {
         .query_map([], |f| f.get::<_, String>(0))?
         .next()
         .transpose()?;
-    Ok(suelta.map(|tabla| format!("Hay filas de «{tabla}» que no son de ningún hábito.")))
+    Ok(suelta.map(|tabla| format!("Hay filas de «{tabla}» sueltas, que no son de nadie.")))
 }
 
 pub fn comprobar(base: &Connection) -> Res<()> {

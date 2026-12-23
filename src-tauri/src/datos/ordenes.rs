@@ -3,6 +3,7 @@
 use super::{
     base::{fallo, Problema, Res},
     habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
+    hoy::{self, Animo, DatosTarjeta, EnTarjetas, Hoy, Pendiente},
     Almacen, Copia,
 };
 use serde::Serialize;
@@ -52,6 +53,8 @@ pub enum Apertura {
     Lista {
         habitos: Vec<Habito>,
         pausas: Vec<Pausa>,
+        #[serde(flatten)]
+        hoy: Hoy,
         aviso_copia: Option<String>,
     },
     Problema {
@@ -72,6 +75,7 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
             Apertura::Lista {
                 habitos,
                 pausas,
+                hoy: hoy::leer(base)?,
                 aviso_copia: almacen.aviso_copia.clone(),
             }
         }
@@ -110,6 +114,51 @@ pub fn no_hecho(almacen: Compartido, id: i64, fecha: String) -> Res<()> {
 #[tauri::command(async)]
 pub fn cambiar_pausas(almacen: Compartido, cambio: CambioPausas) -> Res<()> {
     tomar(&almacen)?.escribir(|tx| habitos::cambiar_pausas(tx, &cambio))
+}
+
+#[tauri::command(async)]
+pub fn crear_tarjeta(almacen: Compartido, datos: DatosTarjeta) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| hoy::crear_tarjeta(tx, &datos))
+}
+
+#[tauri::command(async)]
+pub fn editar_tarjeta(almacen: Compartido, id: i64, datos: DatosTarjeta) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::editar_tarjeta(tx, id, &datos))
+}
+
+#[tauri::command(async)]
+pub fn borrar_tarjeta(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::borrar_tarjeta(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn apuntar(almacen: Compartido, id: i64, fecha: String, valor: Option<i64>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::apuntar(tx, id, &fecha, valor))
+}
+
+#[tauri::command(async)]
+pub fn ordenar_tarjetas(almacen: Compartido, orden: Vec<EnTarjetas>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::ordenar_tarjetas(tx, &orden))
+}
+
+#[tauri::command(async)]
+pub fn guardar_animo(almacen: Compartido, animo: Animo) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::guardar_animo(tx, &animo))
+}
+
+#[tauri::command(async)]
+pub fn guardar_pendientes(almacen: Compartido, lista: Vec<Pendiente>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::guardar_pendientes(tx, &lista))
+}
+
+#[tauri::command(async)]
+pub fn borrar_pendiente(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::borrar_pendiente(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn ajustar(almacen: Compartido, clave: String, valor: Option<String>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| hoy::ajustar(tx, &clave, valor.as_deref()))
 }
 
 #[tauri::command(async)]

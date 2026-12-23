@@ -1,6 +1,9 @@
 //! Lectura y escritura de hábitos, registros y pausas. Aquí no hay reglas: están en `src/habitos`.
 
-use super::base::{fallo, Res};
+use super::{
+    base::{fallo, Res},
+    hoy::ultimo_sitio,
+};
 use rusqlite::{params, Connection, Transaction};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -13,6 +16,8 @@ pub struct Datos {
     pub unidad: String,
     pub paso: i64,
     pub en_rueda: bool,
+    /// Se ve como tarjeta y no en la lista. Solo contadores y cantidades.
+    pub en_tarjeta: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -33,6 +38,8 @@ pub struct Habito {
     id: i64,
     tipo: String,
     orden: i64,
+    /// Su sitio entre las tarjetas, si es una.
+    sitio: Option<i64>,
     #[serde(flatten)]
     datos: Datos,
     configs: Vec<Config>,
@@ -78,18 +85,20 @@ pub struct CambioPausas {
 
 pub fn leer(base: &Connection) -> Res<(Vec<Habito>, Vec<Pausa>)> {
     let mut habitos = base
-        .prepare("SELECT id, tipo, orden, nombre, color, unidad, paso, en_rueda FROM habito ORDER BY orden, id")?
+        .prepare("SELECT id, tipo, orden, nombre, color, unidad, paso, en_rueda, tarjeta FROM habito ORDER BY orden, id")?
         .query_map([], |f| {
             Ok(Habito {
                 id: f.get(0)?,
                 tipo: f.get(1)?,
                 orden: f.get(2)?,
+                sitio: f.get(8)?,
                 datos: Datos {
                     nombre: f.get(3)?,
                     color: f.get(4)?,
                     unidad: f.get(5)?,
                     paso: f.get(6)?,
                     en_rueda: f.get(7)?,
+                    en_tarjeta: f.get::<_, Option<i64>>(8)?.is_some(),
                 },
                 configs: vec![],
                 registros: vec![],
@@ -159,11 +168,25 @@ pub fn crear(tx: &Transaction, nuevo: &Nuevo) -> Res<i64> {
         params![d.nombre, nuevo.tipo, d.color, d.unidad, d.paso, d.en_rueda],
     )?;
     let id = tx.last_insert_rowid();
+    colocar(tx, id, d.en_tarjeta)?;
     poner_config(tx, id, &nuevo.config)?;
     for (fecha, valor) in &nuevo.registros {
         marcar(tx, id, fecha, *valor)?;
     }
     Ok(id)
+}
+
+/// Lo pone como tarjeta, detrás de las demás, o lo devuelve a la lista. Si ya estaba, no lo mueve.
+fn colocar(tx: &Transaction, id: i64, en_tarjeta: bool) -> Res<()> {
+    if en_tarjeta {
+        tx.execute(
+            "UPDATE habito SET tarjeta = ?2 WHERE id = ?1 AND tarjeta IS NULL",
+            [id, ultimo_sitio(tx)?],
+        )?;
+    } else {
+        tx.execute("UPDATE habito SET tarjeta = NULL WHERE id = ?1", [id])?;
+    }
+    Ok(())
 }
 
 pub fn editar(tx: &Transaction, id: i64, cambios: &Cambios) -> Res<()> {
@@ -175,6 +198,7 @@ pub fn editar(tx: &Transaction, id: i64, cambios: &Cambios) -> Res<()> {
         if filas != 1 {
             return fallo("Ese hábito ya no existe.");
         }
+        colocar(tx, id, d.en_tarjeta)?;
     }
     if let Some(inicio) = &cambios.inicio {
         // La primera configuración tiene que seguir siendo la primera.
