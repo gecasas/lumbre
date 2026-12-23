@@ -19,22 +19,27 @@ const DIAS = 14
 const pieDe = (dia: Fecha, hoy: Fecha) => (dia === hoy ? 'Últimos 14 días' : `14 días hasta ${relativo(dia, hoy).toLowerCase()}`)
 
 type Vista = { orden: number; habito: Habito } | { orden: number; suelta: Tarjeta }
+const seVe = (v: Vista, dia: Fecha): boolean => ('habito' in v ? v.habito.configs.at(-1)!.activo && v.habito.configs[0]!.desde <= dia : !v.suelta.archivada)
 
 export function BloqueTarjetas({ dia }: { dia: Fecha }) {
   const { tienda, habitos, pausas, tarjetas, hoy, abrir } = useApp()
   const [organizando, setOrganizando] = useState(false)
-  const vistas = useMemo(() => {
-    const todas: Vista[] = [
-      ...habitos.filter((h) => h.enTarjeta && h.configs.at(-1)!.activo && h.configs[0]!.desde <= dia).map((habito) => ({ orden: habito.sitio ?? 0, habito })),
-      ...tarjetas.filter((t) => !t.archivada).map((suelta) => ({ orden: suelta.orden, suelta })),
-    ]
-    return todas.sort((a, b) => a.orden - b.orden)
-  }, [habitos, tarjetas, dia])
+  const todas = useMemo(
+    () =>
+      [
+        ...habitos.filter((h) => h.enTarjeta).map((habito): Vista => ({ orden: habito.sitio ?? 0, habito })),
+        ...tarjetas.map((suelta): Vista => ({ orden: suelta.orden, suelta })),
+      ].sort((a, b) => a.orden - b.orden),
+    [habitos, tarjetas],
+  )
+  const vistas = useMemo(() => todas.filter((v) => seVe(v, dia)), [todas, dia])
   const archivadas = tarjetas.filter((t) => t.archivada)
   const mover = (i: number, salto: number) => {
-    const nuevo = [...vistas]
-    const [quien] = nuevo.splice(i, 1)
-    nuevo.splice(i + salto, 0, quien!)
+    // Se numeran todas, también las que hoy no se ven: así ninguna acaba en el sitio de otra.
+    const [quien, vecina] = [vistas[i]!, vistas[i + salto]!]
+    const destino = todas.indexOf(vecina)
+    const nuevo = todas.filter((v) => v !== quien)
+    nuevo.splice(destino, 0, quien)
     void tienda.hacer((d) => d.ordenarTarjetas(nuevo.map((v) => ('habito' in v ? { habito: v.habito.id } : { suelta: v.suelta.id })))).catch(() => undefined)
   }
   return (

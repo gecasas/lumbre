@@ -45,6 +45,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - Menú desplegable a la izquierda, cerrado por defecto. Se abre con un engranaje.
 - Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos y Ajustes.
+- El engranaje se aparta al bajar por la página y vuelve al subir.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
 ## 4. Hoy
@@ -71,7 +72,8 @@ Cada bloque se puede ocultar desde Ajustes. Los días pasados se editan enteros.
   - «No lo hice» se recuerda al cerrar la app.
   - Es solo presentación: el cálculo de la racha no cambia. No sale por días en pausa ni en «dejar algo».
   - Un valor por debajo de la meta también es una respuesta: ese día ya no se pregunta.
-- Hasta la fase 3, los contadores y cantidades salen en la lista de hábitos. Después pasan a sus tarjetas.
+- Un contador o una cantidad se ve en la lista de hábitos o como tarjeta con gráfica de 14 días, nunca en los dos sitios. Se elige en el hábito y, de entrada, es una tarjeta. Si se oculta el bloque de tarjetas, vuelven a la lista.
+- También hay tarjetas sueltas, sin meta ni racha. En ellas, apuntar un cero no es lo mismo que no apuntar nada.
 
 ## 5. Hábitos y rachas
 
@@ -140,7 +142,9 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 
 - **Objetivos:** divididos en pasos que se marcan. Vista de lista y de mapa mental.
 - **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
-- **Año:** al pulsar un día se abre ese día. Ampliable, con vista mensual.
+  - La nota de un hábito es lo cumplido entre los días que tocaban, sin pausas ni días anteriores a su inicio. Un contador a medias suma su parte.
+  - Sin una semana de datos no se da nota. Con menos de 3 ejes se ven barras.
+- **Año:** al pulsar un día se abre ese día. Ampliable, con vista mensual. El color dice qué parte se cumplió de lo que tocaba. «Dejar algo» no cuenta, salvo que ese día no hubiera otra cosa.
 
 ## 9. Paisaje
 

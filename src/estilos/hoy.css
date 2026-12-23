@@ -131,4 +131,10 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
   .animo { grid-template-columns: 1fr; }
   .animo-grafica { justify-self: start; }
   .rueda { grid-template-columns: 1fr; }
+  .ano { --lado: 12px; }
+}
+/* A 9 px el año entero cabe justo en la ventana más pequeña. */
+@media (max-width: 1000px) {
+  .ano { --lado: 9px; }
+  .ano-dias { font-size: 12px; }
 }

@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 3, resto de Hoy, en la rama `fase-3`.
+**Fase actual:** 3, resto de Hoy, terminada en la rama `fase-3` y a la espera del visto bueno de Germán.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -65,15 +65,34 @@ Con batería y ahorro de energía, el mismo trabajo ocupa más porcentaje de un 
 
 Comprobado en la app compilada: medianoche con reloj simulado, también con un formulario a medias; importar por la interfaz un JSON de la versión 1; exportar; un JSON roto no cambia nada; todo sigue tras matar el proceso.
 
-## Fase 3: plan
+## Hecho en la fase 3 (rama `fase-3`, sin fusionar)
 
-En la rama `fase-3`. Sin dependencias nuevas. Un paso, un commit.
+- Ánimo y energía: escalas de 5 con caras y pilas de píxel, gráfica de 14 días y nota.
+- Seguimiento: hábitos de contador o cantidad y tarjetas sueltas. Crear, editar, ordenar, archivar, recuperar y borrar.
+- Cuando pueda y «Vaciar cabeza», con fechas escritas a mano («jue 16:30», «15/1», «mañana», «5 de enero»).
+- Rueda en píxeles, con lista de mejor a peor. Dinero está preparado (`dinero` en `calcularRueda`) y no aparece.
+- Año, con vista mensual, años anteriores y teclado.
+- Ajustes: qué bloques se ven.
+- Migración 3. Los contadores que ya existían pasan a ser tarjetas. Los JSON de las versiones 1 y 2 se importan.
+- Ejemplos nuevos: `?ejemplo=ano` y `?ejemplo=pocos`.
 
-1. **Datos (migración 3).** `habito.tarjeta` (su sitio entre las tarjetas; vacío = en la lista), y las tablas `tarjeta`, `apunte`, `animo`, `pendiente` y `ajuste`. Exportar, importar y las copias las recogen solas, porque leen el esquema.
-2. **Reglas puras, con tests.** Últimos 14 días, ejes de la rueda, casillas del año y fechas escritas a mano («dentista jue 16:30»).
-3. **Bloques de Hoy**, en el orden de la especificación: hábitos, ánimo y energía, tarjetas, Cuando pueda, rueda y año. Por delante, Dinero y Objetivos no aparecen hasta la fase 4.
-4. **Ajustes:** qué bloques se ven.
-5. **Comprobar** en la app compilada con un año de datos: uso, persistencia, CPU, arranque, memoria y respuesta. Revisar capturas a 1280 y maximizada.
+Comprobado: tests de reglas y de datos; 59 interacciones en Chrome; en la app compilada, ánimo, nota, tarjeta nueva y Vaciar cabeza siguen tras matar el proceso. Capturas a 720, 1280 y maximizada, y también en WebKit.
+
+### Rendimiento de la fase 3
+
+App compilada, enchufado, 23 de diciembre de 2026, con un año de datos en SQLite (1.748 registros). **La sesión estaba bloqueada**, así que la CPU y el arranque se midieron en un escritorio virtual de KWin (`capturas/.herramientas/virtual.sh`), en Wayland y sin XWayland. Sin hábitos da 13,6 %, lo mismo que con pantalla en la fase 1. Conviene repetirlo con la pantalla encendida.
+
+| | Límite | Resultado |
+|---|---|---|
+| CPU, 1280, despejado | 20 % | 13,4 % |
+| CPU, 1280, lluvia | 20 % | 14,9 % |
+| CPU, maximizada, despejado | 20 % | 13,6 % |
+| CPU, maximizada, lluvia | 20 % | 18,8-19,1 % |
+| CPU al bajar hasta las tarjetas / hasta el año | 20 % | 7,1 % / 0,9 % |
+| Arranque hasta usar Hoy, con el procesador en reposo | 2 s | 1,46 s (1,41 s sin datos) |
+| Memoria | sin objetivo | 231-237 MB |
+| Marcar, mediana / peor (con pantalla) | 100 ms | 16 / 21 ms |
+| Ánimo, tarjeta, mes, cambiar de día, peor caso (con pantalla) | 100 ms | 33 ms |
 
 ## Decisiones para revisar
 
@@ -83,6 +102,17 @@ Tomadas sin Germán. Todas se pueden deshacer.
 |---|---|---|
 | 2 | Al maximizar, la sección Hábitos enseña esta semana y la anterior | Aprovecha el ancho con información útil, en vez de separar más las columnas |
 | 2 | En pausa, la racha también se escribe en gris | Que se lea como congelada y no como encendida |
+| 3 | Los contadores y cantidades que ya existían pasan a ser tarjetas | Es lo que decía la especificación; en cada hábito se puede volver a la lista |
+| 3 | Si se ocultan las tarjetas, sus hábitos vuelven a la lista | Una racha no debe perderse por haberla dejado de ver |
+| 3 | «Dejar algo» no cuenta en el color del año | Se cumple solo: un día sin apuntar nada parecería bueno |
+| 3 | En la rueda, un día libre en que se cumple compensa otro fallado, sin pasar del 100 % | Quien va al gimnasio el sábado en vez del viernes no va peor |
+| 3 | En la rueda, un 1 de ánimo vale 0 y un 5, 100 % | Un 20 % para lo peor posible engañaría |
+| 3 | Hacen falta 7 días válidos, y 3 de los que tocan, para dar nota | Con menos, un solo día la cambia demasiado |
+| 3 | Escribir «jueves» en jueves es el de la semana siguiente; «mar» solo es martes si detrás va una hora | Para hoy ya existe «hoy», y «mar» también es el mar |
+| 3 | «1/2» se entiende como 1 de febrero | Se ve la fecha antes de guardar y se puede corregir |
+| 3 | Lo hecho en Cuando pueda se queda tachado ese día; después está en «Ver hechas» (las 30 últimas) | No se borra nada solo |
+| 3 | El engranaje se aparta al bajar por la página | Tapaba títulos y casillas |
+| 3 | Ánimo y tarjetas sueltas se pueden apuntar en pausa | En pausa solo se congelan las rachas |
 | 2 | La barra de los formularios sigue siendo fija, de 9 px | Solo sale si el formulario no cabe, y ahí no quita ancho al paisaje |
 
 ## Mediciones de la fase 1
@@ -119,6 +149,7 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
+- CPU y arranque de la fase 3 con la pantalla encendida: la sesión estaba bloqueada y se midieron en un escritorio virtual.
 - El cuadro del sistema para elegir el archivo al importar: se ha probado todo lo que viene después, pero no abrirlo.
 - Exportar a `Documentos/Lumbre`: solo lo hace la app real, y las pruebas usan otra carpeta para no acercarse a los datos de Germán.
 - Arranque con la caché de disco vacía desde la fase 1: vaciarla necesita `sudo`.
@@ -141,6 +172,21 @@ Con la app normal: `npm run compilar` y `src-tauri/target/release/lumbre`.
 6. Pulsa «He caído» en algo que estés dejando y luego «Deshacer»: vuelve la racha de antes.
 7. Abre la app dos veces: la segunda avisa y no deja escribir.
 8. Acerca el ratón al borde derecho: sale la barra. Tira de ella.
+
+## Pruebas manuales de la fase 3
+
+Desde la rama `fase-3`: `git switch fase-3`, `npm run compilar` y `src-tauri/target/release/lumbre`. Guarda antes una copia con Ajustes → Exportar: esta versión actualiza la base de datos y la de `main` ya no podría abrirla.
+
+1. Al abrir, tus contadores y cantidades están en Seguimiento, con la misma racha, y ya no salen en la lista.
+2. Marca ánimo y energía, escribe una nota y cambia de día sin pulsar Intro. Al volver, todo sigue ahí.
+3. Seguimiento → Añadir → «Solo apuntar»: crea «Café». Pulsa − para apuntar un cero, luego +, y «Quitar» para dejarlo sin apuntar.
+4. Organizar: mueve una tarjeta con las flechas. Con el lápiz, archívala y recupérala.
+5. Edita «Beber agua» desde el lápiz y elige «Lista de hábitos»: pasa arriba, con su racha.
+6. Vaciar cabeza: pega tres líneas, una con «jue 16:30». Antes de guardar se ve la fecha entendida.
+7. Rueda: quita un eje con la × y vuelve a ponerlo. Si llevas menos de una semana, dice que hay pocos datos.
+8. Año: pulsa un día y se abre arriba. Pulsa el nombre de un mes para ampliarlo.
+9. Ajustes → Qué se ve en Hoy: oculta la rueda y comprueba que desaparece.
+10. Exporta, borra una tarjeta e importa el archivo: vuelve con sus apuntes.
 
 ## Decisiones
 

@@ -42,6 +42,13 @@ const alPrimerFotograma = () => {
 }
 alPrimerFotograma()
 
+/** Con los datos leídos y todos los bloques puestos. */
+const alUsarHoy = () => {
+  if (!document.querySelector('.bloque, .vacio-habitos')) return void requestAnimationFrame(alUsarHoy)
+  requestAnimationFrame(() => setTimeout(() => anotar({ usable: true, desdeLaPagina: Math.round(performance.now()) })))
+}
+alUsarHoy()
+
 let antes = 0
 setInterval(() => {
   anotar({ fotogramas: contador.fotogramas - antes, ms: contador.msPintando, oculta: document.hidden })
