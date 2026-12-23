@@ -173,6 +173,12 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 - Todos los personajes y símbolos son originales. Nada que se reconozca como Spider-Man, Batman u otra marca.
 - Si el sistema pide reducir movimiento, la escena queda quieta.
 
+### Panel secreto (fase 5)
+
+- Está también en la app final. Se abre con cinco clics en la Farola o con un atajo de teclado.
+- Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
+- Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.
+
 ## 10. Aspecto
 
 - Coherente con el pixel art: colores planos, bordes nítidos, iconos de píxel propios.
