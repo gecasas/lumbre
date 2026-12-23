@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 3, resto de Hoy, terminada en la rama `fase-3` y a la espera del visto bueno de Germán. La parte A de la fase 4 (datos y reglas, sin interfaz) está en `fase-4a`, creada desde `fase-3`.
+**Fase actual:** 4, Calendario, Dinero y Objetivos, terminada en la rama `fase-4b` y a la espera del visto bueno de Germán. Se apoya en `fase-4a` (datos y reglas) y esta en `fase-3` (resto de Hoy), que tampoco ha visto todavía. Nada de esto está en `main`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -107,6 +107,36 @@ Comprobado: 34 tests de Rust y 201 de TypeScript. En la app compilada, una base 
 
 Falta para la parte B: la interfaz, que lo de Cuando pueda con fecha pase al calendario, conectar el eje de Dinero y los bloques Por delante, Dinero y Objetivos de Hoy.
 
+## Hecho en la fase 4, parte B (rama `fase-4b`, sin fusionar)
+
+- Calendario: mes y semana. Crear con + o en un hueco, arrastrar, estirar, editar, borrar y deshacer (botón o Ctrl+Z). Texto rápido solo desde +. Pausas en su color.
+- Cuando pueda: lo que lleva fecha va al calendario. La migración 5 mueve lo que ya estaba escrito y lo avisa una vez.
+- Dinero: ingresos y gastos, balance, 6 meses, categorías y límite. Su eje está en la rueda, con «Cómo se calcula».
+- Objetivos: pasos, orden, archivo, lista y mapa mental.
+- Hoy: Por delante, Dinero y Objetivos. Los vacíos comparten una sola línea.
+- `npm run prueba`: abre la fase 4 (o la 3) con datos inventados en `.prueba/`. Los ejecutables guardados están en `ejecutables/`, fuera de git.
+
+Comprobado: 34 tests de Rust y 216 de TypeScript; el uso completo en Chrome, a 1280; capturas a 720, 1280 y maximizada. En la app compilada: una base de la versión 3 pasa a la 5 y su pendiente con fecha aparece una sola vez, en el calendario; arrastrar un evento; y un evento y un paso siguen tras matar el proceso.
+
+### Rendimiento de la fase 4
+
+App compilada (sin la optimización final de enlazado, para ir más rápido), enchufado, 23 de diciembre de 2026, con un año de datos. **Sesión bloqueada**, así que se midió en un escritorio virtual, como la fase 3.
+
+| | Límite | Resultado |
+|---|---|---|
+| CPU, 1280, despejado / lluvia | 20 % | 13,3 % / 14,1 % |
+| CPU, maximizada, despejado / lluvia | 20 % | 13,6 % / 19,4 % |
+| CPU en Calendario | 20 % | 1,0 % |
+| CPU en Hoy, con el paisaje fuera de la vista | 20 % | 7,2 % |
+| Arranque hasta usar Hoy, mediana / peor de 5, con la caché caliente | 2 s | 1,56 / 1,58 s |
+| Memoria | sin objetivo | 219-239 MB |
+| Marcar un hábito, mediana / peor | 100 ms | 18 / 26 ms |
+| Abrir Calendario / Dinero / Objetivos | 100 ms | 17 / 19 / 15 ms |
+| Volver a Hoy | 100 ms | 60 ms |
+| Cambiar de día en Hoy, mediana / peor | 100 ms | 27 / 38 ms |
+
+Maximizada y con lluvia queda muy poco margen: 19,4 %, y dos medidas iguales pueden diferir en uno o dos puntos.
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.
@@ -115,7 +145,18 @@ Tomadas sin Germán. Todas se pueden deshacer.
 |---|---|---|
 | 2 | Al maximizar, la sección Hábitos enseña esta semana y la anterior | Aprovecha el ancho con información útil, en vez de separar más las columnas |
 | 2 | En pausa, la racha también se escribe en gris | Que se lea como congelada y no como encendida |
-| 4A | Lo de Cuando pueda con fecha no se mueve solo al calendario | Sin interfaz de Calendario dejaría de verse. El paso está hecho y probado, a falta de usarlo |
+| 4B | **Se aparta de la especificación:** en la nota de Dinero las pausas sí cuentan | El alquiler se paga igual; quitar esos días daría una nota falsa. La especificación dice «sin contar pausas» para toda la rueda |
+| 4B | La nota de Dinero compara el gasto de los últimos 30 días con el límite mensual, y pide al menos 7 días de datos | Como el resto de la rueda. Con el mes en curso, los días 1 al 10 siempre saldría perfecta |
+| 4B | Lo atrasado con fecha también pasa al calendario, a su día. Lo ya hecho se queda en Cuando pueda | No se pierde nada, y un aviso lo cuenta una vez |
+| 4B | Al desmarcar algo hecho que tenía fecha, pasa al calendario | Es la misma regla para todo lo que tiene fecha |
+| 4B | Borrar un evento, movimiento u objetivo no pide confirmación, pero se puede deshacer durante 10 segundos. Borrar una categoría sí la pide | Menos pasos. Una categoría afecta a muchos movimientos |
+| 4B | La semana empieza a las 8, o antes si hay algo, con un botón para ver la madrugada | Que quepa sin desplazarse |
+| 4B | Una pausa sin fecha de fin se pinta solo hasta hoy | No se sabe cuándo acaba |
+| 4B | El límite solo se cambia desde el mes actual | Los meses pasados no cambian |
+| 4B | Las categorías sugeridas se crean al usarlas | No llenar la lista de cosas sin uso |
+| 4B | Un objetivo conseguido no sale en Hoy | No tiene siguiente paso |
+| 4B | En otro día, «Por delante» pasa a «Este día» y Dinero enseña el mes de ese día | Coherente con el resto de Hoy |
+| 4B | El mapa mental enseña todos los objetivos a la vez | Para ver uno solo ya está la lista |
 | 4A | Un evento dura como mucho un día y no hay eventos de varios días | La especificación no los pide; se pueden añadir con otra migración |
 | 4A | El límite de gasto vale desde un mes en adelante | Cambiarlo no altera los meses pasados, como con la meta de un hábito |
 | 4A | Borrar una categoría deja sus movimientos sin categoría | Borrar una etiqueta no debe borrar dinero |
@@ -168,7 +209,9 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
-- CPU y arranque de la fase 3 con la pantalla encendida: la sesión estaba bloqueada y se midieron en un escritorio virtual.
+- CPU y arranque de las fases 3 y 4 con la pantalla encendida: la sesión estaba bloqueada y se midieron en un escritorio virtual.
+- Arrastrar y estirar con un ratón de verdad en la app: en Chrome se probó con ratón simulado; en la app, solo mover en el mes y con eventos generados por programa.
+- Usar la fase 4 con la base real de Germán. No se ha abierto.
 - El cuadro del sistema para elegir el archivo al importar: se ha probado todo lo que viene después, pero no abrirlo.
 - Exportar a `Documentos/Lumbre`: solo lo hace la app real, y las pruebas usan otra carpeta para no acercarse a los datos de Germán.
 - Arranque con la caché de disco vacía desde la fase 1: vaciarla necesita `sudo`.
@@ -206,6 +249,24 @@ Desde la rama `fase-3`: `git switch fase-3`, `npm run compilar` y `src-tauri/tar
 8. Año: pulsa un día y se abre arriba. Pulsa el nombre de un mes para ampliarlo.
 9. Ajustes → Qué se ve en Hoy: oculta la rueda y comprueba que desaparece.
 10. Exporta, borra una tarjeta e importa el archivo: vuelve con sus apuntes.
+
+## Pruebas manuales de la fase 4
+
+`npm run prueba` la abre con datos inventados. `npm run prueba -- 4 nuevo` vuelve a los datos del principio.
+
+1. Calendario → arrastra un evento a otro día. Cambia de día, conserva la hora y sale «Deshacer». Ctrl+Z lo devuelve.
+2. Pasa a Semana. Tira del borde de abajo de un evento: se alarga de cuarto en cuarto de hora. Pulsa Escape a medias: no cambia.
+3. En Semana, arrastra por un hueco vacío: se abre el formulario con esas horas. Al pulsar un hueco no sale el texto rápido.
+4. Pulsa + y escribe «Dentista jue 16:30». Debajo se lee lo que ha entendido. Intro lo guarda.
+5. En Hoy, escribe en Cuando pueda «Pan mañana 9h». Aparece en Por delante, y no en la lista.
+6. En Hoy, Dinero → +. Apunta un gasto de 12,50. El balance baja y el gasto sale en la sección Dinero.
+7. Dinero → Cambiar el límite: pon uno menor que lo gastado. Dice cuánto te has pasado.
+8. Rueda → Cómo se calcula. La cifra de gasto y el límite cuadran con lo que ves.
+9. En Hoy, marca el siguiente paso de un objetivo. Sale el que va después y la escalera sube.
+10. Objetivos → Mapa mental: marca un paso y pulsa un objetivo para editarlo.
+11. Cierra la app y ábrela con `npm run prueba`: todo sigue.
+
+Antes de usarla con tus datos, exporta desde Ajustes. Al abrirla, actualiza la base (con copia previa) y las versiones anteriores ya no podrán abrirla.
 
 ## Decisiones
 

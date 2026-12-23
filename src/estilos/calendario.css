@@ -78,9 +78,7 @@ html:not([data-arrastrando]) .dia-cal:hover .dia-cal-numero .icono { visibility:
 /* En uno de un cuarto de hora tiene que quedar sitio para agarrarlo. */
 [data-corto='true'] .tirador { height: 6px; }
 .tirador::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; background: var(--texto); visibility: hidden; }
-.evento-cal:hover /* En uno de un cuarto de hora tiene que quedar sitio para agarrarlo. */
-[data-corto='true'] .tirador { height: 6px; }
-.tirador::after { visibility: visible; }
+.evento-cal:hover .tirador::after { visibility: visible; }
 .ahora-cal { position: absolute; z-index: 1; left: 0; right: 0; height: 3px; margin-top: -1px; background: var(--acento); pointer-events: none; }
 .leyenda-clases { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 12px; font-size: 15px; }
 .leyenda-clases > span { display: flex; align-items: center; gap: 9px; }
