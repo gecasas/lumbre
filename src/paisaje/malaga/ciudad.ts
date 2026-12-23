@@ -1,28 +1,35 @@
 import { azar, Rejilla } from '../rejilla'
 import { M } from './paleta'
 
-/** Medidas del mundo. La ventana enseña un trozo centrado en FOCO. */
+/** Ancho del mundo. La ventana enseña un trozo. */
 export const MUNDO = 960
-export const FOCO = 516
 export const ALTO = 132
+/**
+ * Primera columna visible. Al ensanchar la ventana se gana sobre todo ciudad por la izquierda, para
+ * que el sol del amanecer quede despejado del letrero.
+ */
+export const origenVisible = (ancho: number): number => {
+  const origen = ancho < 427 ? 512 - ancho / 2 : 299 - (ancho - 427) * 0.65
+  return Math.round(Math.max(0, Math.min(MUNDO - ancho, origen)))
+}
 /** Fila donde el muelle toca el agua. */
 export const ORILLA = 98
 /** Fila donde empieza el mar abierto, fuera del muelle. */
 export const HORIZONTE = 93
 const FIN_MUELLE = 742
 
-const FIN_ESPIGON = 806
+const FIN_ESPIGON = 792
 /** Centro de la luz de la Farola. */
 export const LINTERNA = { x: 690, y: 50 }
-/** Collados por los que se ve ponerse el sol: a los lados de la catedral. */
-export const PASOS_DE_PUESTA = [355, 469] as const
+/** Collados por los que se ve salir el sol: a los lados de la catedral. */
+export const COLLADOS = [355, 484] as const
 
 const campana = (x: number, centro: number, ancho: number) => Math.exp(-(((x - centro) / ancho) ** 2))
 const monte = (x: number) => 98 - 45 * campana(x, 614, 47) - 25 * campana(x, 536, 38) - 1.2 * Math.sin(x / 5)
 
 function sierras(r: Rejilla) {
-  // Baja hacia el este, donde sale el sol, y en los collados del oeste, donde se pone.
-  const caida = (x: number) => Math.min(17, Math.max(0, x - 690) * 0.17) + PASOS_DE_PUESTA.reduce((n, p) => n + 11 * campana(x, p, 24), 0)
+  // Baja hacia el mar abierto, donde se pone el sol, y en los collados, por donde sale.
+  const caida = (x: number) => Math.min(17, Math.max(0, x - 690) * 0.17) + COLLADOS.reduce((n, p) => n + 11 * campana(x, p, 24), 0)
   const lejos = (x: number) => 66 + 6 * Math.sin(x / 47) + 3 * Math.sin(x / 19 + 1) + caida(x)
   r.relieve(0, MUNDO, ORILLA, lejos, M.sierraLejos)
   const cerca = (x: number) => 79 + 5 * Math.sin(x / 38 + 2) + 2 * Math.sin(x / 11) + caida(x) * 0.6
@@ -434,7 +441,7 @@ export function dibujarCiudad(): Rejilla {
   barrio(r, rnd, 382, 450, 92, [14, 24], true)
   gibralfaro(r, rnd)
   barrio(r, rnd, 0, 330, 95, [15, 26], false)
-  // Casas bajas en los collados, para dejar ver el sol al ponerse.
+  // Casas bajas en los collados, para dejar ver el sol al salir.
   barrio(r, rnd, 332, 376, 95, [9, 13], false)
   barrio(r, rnd, 455, 482, 95, [9, 12], false)
   barrio(r, rnd, 588, 672, 95, [12, 22], false)

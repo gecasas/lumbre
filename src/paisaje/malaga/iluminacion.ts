@@ -32,7 +32,8 @@ function foco(indice: number, x: number, y: number): number {
 export function crearIluminacion(ciudad: Rejilla, a: Ambiente, c: Colores) {
   const deNoche = hayFocos(a)
   const calor = a.tiempo === 'lluvia' ? 0 : dorado(a.luz)
-  const lado = a.astro.cual === 'sol' ? (a.astro.avance < 0.5 ? 1 : -1) : a.astro.avance < 0.5 ? -1 : 1
+  // Sale por la izquierda y se pone por la derecha.
+  const lado = a.astro.avance < 0.5 ? -1 : 1
   return (x: number, y: number): Rgb | null => {
     const indice = ciudad.leer(x, y)
     const color = c.materiales[indice]

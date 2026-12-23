@@ -4,12 +4,12 @@ Planificador personal de escritorio para un solo usuario. Funciona en local, sin
 
 ## Estado
 
-En desarrollo, **fase 1 de 6**: cimientos y prueba de fluidez, pendiente del visto bueno. Todavía no guarda nada.
+En desarrollo, **fase 1 de 6**: cimientos y prueba de fluidez, terminada. Todavía no guarda nada.
 
 Ya existe:
 
 - Menú lateral con las seis secciones, vacías por ahora.
-- Hoy, con fecha, hora y un paisaje de Málaga en pixel art. El cielo, el sol, la luna y las luces de la ciudad siguen la hora real. La lluvia solo aparece desde el panel de desarrollo.
+- Hoy, con fecha, hora y un paisaje de Málaga en pixel art. El cielo, el sol, la luna con su fase y las luces de la ciudad siguen la hora real. La lluvia solo aparece desde el panel de desarrollo.
 - Panel de desarrollo para forzar hora, fecha y lluvia.
 
 El detalle está en [docs/PROGRESO.md](docs/PROGRESO.md) y lo decidido, en [docs/ESPECIFICACION.md](docs/ESPECIFICACION.md).

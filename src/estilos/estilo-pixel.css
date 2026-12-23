@@ -1,7 +1,7 @@
 /* Ajuste «Estilo»: forma, bordes y fuentes. Los componentes no cambian. */
 [data-estilo='pixel'] {
-  /* Provisional: Pixelify Sans no se lee bien. Falta elegir la definitiva (docs/PROGRESO.md). */
-  --fuente-titulo: 'Atkinson Hyperlegible', sans-serif;
+  /* Dibujada sobre 15 píxeles y con un solo grosor: usarla a 30, 45 o 60 px y en peso 400. */
+  --fuente-titulo: 'Jersey 15', sans-serif;
   --fuente-texto: 'Atkinson Hyperlegible', sans-serif;
   --borde: 3px;
   --radio: 0;

@@ -1,4 +1,4 @@
-/** Números grandes en píxel propio, 5×7: en Pixelify Sans el 2 y el 5 casi no se distinguen. */
+/** Números grandes en píxel propio, 5×7: se distinguen de un vistazo y escalan por enteros. */
 const CIFRAS: Record<string, string> = {
   '0': '.###. ##.## ##.## ##.## ##.## ##.## .###.',
   '1': '..##. .###. ..##. ..##. ..##. ..##. .####',

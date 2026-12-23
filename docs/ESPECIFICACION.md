@@ -15,7 +15,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - Marcar un hábito o cambiar de sección: respuesta visible en menos de 100 ms.
 - Arranque en frío hasta poder usar Hoy: menos de 2 s.
-- Paisaje a unos 12 fps, con menos del 10 % de un núcleo. Con la ventana oculta o minimizada, se detiene.
+- Paisaje a unos 12 fps, con un máximo del 20 % de un núcleo sumando todos los procesos de la app. Es un tope para todas las fases, también con lluvia, gente y sorpresas. Con la ventana oculta o minimizada, se detiene.
 - Prohibido: `backdrop-filter`, `filter: blur`, sombras animadas y animar propiedades que recalculen el diseño. Solo `transform` y `opacity`.
 
 ## 2. Tecnología
@@ -119,7 +119,7 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su única torre, Farola, puerto y mar. Debe sentirse viva y detallada, nunca un fondo vacío. Más adelante, un segundo escenario de campo fantástico: la escena se diseña como módulo intercambiable.
 
 - **Dibujo:** canvas 2D a baja resolución, escalado por un factor entero y sin suavizado. Capas estáticas dibujadas una vez y guardadas. Paleta limitada y común.
-- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. La luna cruza el cielo de la puesta al amanecer, con su fase real, para que siempre se vea de noche. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
+- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. Los dos cruzan de izquierda a derecha, por preferencia y no por geografía. La luna va de la puesta al amanecer, para que siempre se vea de noche, con su fase real y como se ve desde Málaga: la creciente iluminada por la derecha y la menguante, por la izquierda. El letrero de la fecha no tapa el reflejo del sol. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
 - **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de Málaga.
 - **Temperatura:** media de las horas de día y, tras la puesta, media de la noche.
 - **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.

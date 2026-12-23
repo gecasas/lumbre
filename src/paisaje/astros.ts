@@ -102,3 +102,16 @@ export function faseLunar(fecha: Date): number {
   const meses = (fecha.getTime() - LUNA_NUEVA_REFERENCIA) / DIA_MS / MES_LUNAR_DIAS
   return meses - Math.floor(meses)
 }
+
+/**
+ * Si se ve encendido un punto del disco lunar, con `dx` y `dy` desde su centro. Como en Málaga y en
+ * todo el hemisferio norte: la creciente se ilumina por la derecha y la menguante, por la izquierda.
+ */
+export function lunaIluminada(dx: number, dy: number, radio: number, fase: number): boolean {
+  const borde = Math.sqrt(Math.max(0, radio * radio - dy * dy))
+  const terminador = Math.cos(2 * Math.PI * fase) * borde
+  return fase < 0.5 ? dx > terminador : dx < -terminador
+}
+
+/** Parte del disco que se ve encendida: 0 en luna nueva, 1 en llena. */
+export const fraccionIluminada = (fase: number): number => (1 - Math.cos(2 * Math.PI * fase)) / 2

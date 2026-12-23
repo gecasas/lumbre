@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.5 var(--fuente-texto); }
 h1, p { margin: 0; }
-h1 { font: 700 34px/1.1 var(--fuente-titulo); }
+h1 { font: 400 45px/1 var(--fuente-titulo); }
 button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); background: none; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
 
@@ -17,7 +17,7 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 }
 .letrero h1 { display: grid; gap: 4px; justify-items: start; font-size: 22px; }
 .fecha { font: 400 18px/1.3 var(--fuente-texto); }
-.marca-hoy { padding: 1px 9px 2px; background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
+.marca-hoy { padding: 0 9px; background: var(--acento); color: var(--sobre-acento); font-size: 30px; line-height: 27px; }
 .hora svg { display: block; }
 
 .contenido { padding: 28px var(--margen); }
@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .menu[open] { animation: entrar 0.12s steps(4); }
 @keyframes entrar { from { transform: translateX(-100%); } }
 .menu-contenido { height: 100%; padding: 20px 12px; }
-.menu-marca { padding: 0 12px 18px; font: 700 32px/1 var(--fuente-titulo); color: var(--acento); }
+.menu-marca { padding: 0 12px 18px; font: 400 45px/1 var(--fuente-titulo); color: var(--acento); }
 .menu-opcion { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; text-align: left; }
 .menu-opcion:hover { background: var(--fondo-2); }
 .menu-opcion[aria-current] { background: var(--acento); color: var(--sobre-acento); font-weight: 700; }

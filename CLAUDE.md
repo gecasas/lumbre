@@ -27,12 +27,12 @@
 
 ## Rendimiento
 - Respuesta visible en menos de 100 ms. Arranque en frío hasta usar Hoy en menos de 2 s.
-- Paisaje a unos 12 fps con menos del 10 % de un núcleo, sumando todos los procesos. Parado si la ventana no se ve.
+- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. Parado si la ventana no se ve.
 - Prohibido `backdrop-filter`, `filter: blur` y sombras animadas. Solo se animan `transform` y `opacity`.
 
 ## Aspecto
 - Pixel art: colores planos, bordes nítidos, iconos de píxel propios. Sin degradados, cristal, brillos, morados de serie, emojis ni tarjetas redondeadas idénticas.
-- Fuente de píxel solo en títulos. Números grandes con `Cifras`. El texto normal, en Atkinson Hyperlegible.
+- Fuente de píxel (Jersey 15, a 30, 45 o 60 px) solo en títulos. Números grandes con `Cifras`. El texto normal, en Atkinson Hyperlegible.
 - Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables.
 - Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.
 

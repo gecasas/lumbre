@@ -1,6 +1,7 @@
+import { fraccionIluminada, lunaIluminada } from '../astros'
 import type { Ambiente, Escena, EscenaMontada } from '../escena'
 import { azar, crearCapa, mezclar, umbral, type Rgb } from '../rejilla'
-import { ALTO, crearBarcos, dibujarCiudad, FOCO, HORIZONTE, LINTERNA, MUNDO, ORILLA, PASOS_DE_PUESTA } from './ciudad'
+import { ALTO, COLLADOS, crearBarcos, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
 import { crearIluminacion, hayFocos } from './iluminacion'
 import { crearNubes, type Nube } from './nubes'
 import { dorado } from '../luz'
@@ -13,25 +14,28 @@ const DESTELLO = [0.4, 0.8, 1, 1, 1, 0.8, 0.4]
 
 const css = (c: Rgb) => `rgb(${c.map(Math.round).join(' ')})`
 
-/** Ancho que tapa el letrero de la fecha: el sol se pone siempre a su derecha para que se vea su reflejo. */
-const TAPADO_POR_LETRERO = 155
+/** El letrero de la fecha llega a la columna 153; con esto, el reflejo del sol al salir cabe a su derecha. */
+const LIBRE_DE_LETRERO = 180
 
 interface Recorrido {
   salida: number
   puesta: number
 }
 
-/** Miramos al norte desde el mar: sale por el este, a la derecha, y se pone a la izquierda. */
+/**
+ * El sol y la luna cruzan de izquierda a derecha. No es lo geográfico (miramos al norte desde el
+ * mar), sino lo que se prefirió. Salen por un collado junto a la catedral y se ponen sobre el mar.
+ */
 function recorrido(ancho: number, origen: number): Recorrido {
-  const paso = PASOS_DE_PUESTA.find((p) => p - origen > TAPADO_POR_LETRERO) ?? origen + ancho * 0.4
-  return { salida: Math.min(ancho - 2, 806 - origen), puesta: paso - origen }
+  const collado = COLLADOS.find((p) => p - origen > LIBRE_DE_LETRERO) ?? origen + ancho * 0.4
+  return { salida: collado - origen, puesta: Math.min(ancho - 2, 806 - origen) }
 }
 
 function posicionAstro(a: Ambiente, r: Recorrido): { x: number; y: number } {
   const arco = a.astro.cual === 'sol' ? 42 + 26 * (a.cenit / 77) : 66
   return {
-    // Frena al final: así se pone en el collado y no detrás de la torre de la catedral.
-    x: Math.round(r.puesta + (r.salida - r.puesta) * (1 - a.astro.avance) ** 1.7),
+    // Arranca despacio: así sale por el collado y no detrás de la torre de la catedral.
+    x: Math.round(r.salida + (r.puesta - r.salida) * a.astro.avance ** 1.7),
     // El exponente hace que suba deprisa: bajo, pero ya a la vista, cuando la luz es más bonita.
     y: Math.round(82 - Math.sin(Math.PI * a.astro.avance) ** 0.65 * arco),
   }
@@ -50,8 +54,9 @@ function crearCielo(ancho: number, a: Ambiente, c: Colores, ruta: Recorrido): HT
   const sol = a.astro.cual === 'sol'
   const radio = sol ? 8 : 7
   const { x: cx, y: cy } = posicionAstro(a, ruta)
+  // La luna brilla tanto como tenga encendido: la nueva no tiene halo.
+  const brillo = sol ? 1 : fraccionIluminada(a.faseLunar)
   const cubierto = a.tiempo === 'lluvia'
-  const terminador = Math.cos(2 * Math.PI * a.faseLunar)
   return crearCapa(ancho, ORILLA, (x, y) => {
     const fondo = banda(bandas, (y / HORIZONTE) * 4, x, y)
     if (cubierto) return fondo
@@ -60,15 +65,13 @@ function crearCielo(ancho: number, a: Ambiente, c: Colores, ruta: Recorrido): HT
     const d = Math.sqrt(dx * dx + dy * dy)
     if (d <= radio + 0.3) {
       if (sol) return d < radio - 2 ? mezclar(c.astro, [255, 255, 255], 0.5) : c.astro
-      const borde = Math.sqrt(Math.max(0, (radio + 0.3) ** 2 - dy * dy))
-      const encendida = a.faseLunar < 0.5 ? dx > terminador * borde : dx < -terminador * borde
-      if (!encendida) return mezclar(fondo, c.astro, 0.14)
+      if (!lunaIluminada(dx, dy, radio + 0.3, a.faseLunar)) return mezclar(fondo, c.astro, 0.14)
       const mancha = (dx + 2) ** 2 + (dy + 1) ** 2 < 5 || (dx - 3) ** 2 + (dy - 3) ** 2 < 3
       return mancha ? mezclar(c.astro, bandas[3], 0.3) : c.astro
     }
     // Halo tramado: los puntos se van separando al alejarse.
     const cerca = 1 - (d - radio) / (sol ? 15 : 10)
-    if (cerca > 0 && cerca ** 1.3 * 0.95 > umbral(x, y)) return mezclar(fondo, c.astro, cerca > 0.6 ? 0.62 : 0.4)
+    if (cerca > 0 && cerca ** 1.3 * 0.95 * brillo > umbral(x, y)) return mezclar(fondo, c.astro, cerca > 0.6 ? 0.62 : 0.4)
     return fondo
   })
 }
@@ -85,7 +88,7 @@ function crearHaz(largo: number): HTMLCanvasElement {
 
 function montar(ancho: number): EscenaMontada {
   const ciudad = dibujarCiudad()
-  const origen = Math.max(0, Math.min(MUNDO - ancho, Math.round(FOCO - ancho / 2)))
+  const origen = origenVisible(ancho)
   const ruta = recorrido(ancho, origen)
   const barcos = crearBarcos()
   const haz = crearHaz(70)
@@ -119,13 +122,14 @@ function montar(ancho: number): EscenaMontada {
     const sol = ambiente.astro.cual === 'sol'
     const bajo = sol ? dorado(ambiente.luz) : 0
     const cx = posicionAstro(ambiente, ruta).x
-    const fuerza = sol ? 1 : 0.35 + 0.65 * Math.sin(Math.PI * ambiente.faseLunar)
+    const fuerza = sol ? 1 : fraccionIluminada(ambiente.faseLunar)
+    if (fuerza < 0.04) return
     const suave = css(mezclar(c.mar[1], c.cielo[4], 0.55))
     const viva = css(mezclar(c.mar[2], c.astro, 0.35 + (sol ? 0.6 : 0.45) * fuerza))
     for (let y = 2; y < ALTO - ORILLA; y++) {
       const giro = Math.sin(y * 2.4 + Math.floor(tic / 2) * 0.7)
       if (bajo > 0) {
-        const largo = Math.round((14 + y * 1.5) * bajo * (0.6 + 0.4 * Math.sin(y * 1.7 + tic * 0.11)))
+        const largo = Math.round((12 + y * 1.3) * bajo * (0.6 + 0.4 * Math.sin(y * 1.7 + tic * 0.11)))
         ctx.fillStyle = suave
         if (y % 2 === 0) ctx.fillRect(Math.round(cx - largo / 2 - giro * 4), ORILLA + y, largo, 1)
       }
@@ -193,7 +197,9 @@ function montar(ancho: number): EscenaMontada {
 
       if (haceFalta && ambiente.alturaSol < -6 && !llueve) {
         const pocas = ambiente.alturaSol > -11
+        const luna = posicionAstro(ambiente, ruta)
         for (const [i, e] of estrellas.entries()) {
+          if (Math.hypot(e.x - luna.x, e.y - luna.y) < 9) continue
           if (pocas && i % 3) continue
           const apagada = (Math.floor(tic / 6) + e.ritmo) % 40 === 0
           ctx.fillStyle = css(apagada ? c.cielo[3] : e.grande ? c.astro : c.mar[4])
