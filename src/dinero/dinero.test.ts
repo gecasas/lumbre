@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanceDe, evolucion, limiteDe, notaDinero, problemaMovimiento, reparto, sumarMeses } from './cuentas'
+import { balanceDe, diasQueQuedan, evolucion, limiteDe, notaDinero, problemaMovimiento, reparto, sumarMeses } from './cuentas'
 import { leerEuros, mostrarEuros, paraEditarEuros } from './euros'
 import type { Movimiento } from './tipos'
 
@@ -38,12 +38,22 @@ describe('el límite', () => {
   it('vale desde su mes, y cambiarlo no toca los anteriores', () => {
     expect(['2026-10', '2026-11', '2026-12', '2027-01', '2027-05'].map((x) => limiteDe(limites, x))).toEqual([null, 4000, 4000, null, null])
   })
+  const nota = (l: Movimiento[], hoy = '2026-12-23') => notaDinero(l, limites, hoy)
   it('la nota es 1 dentro del límite y 0 al doble; sin límite no hay nota', () => {
-    expect(notaDinero([m('2026-12-01', -3000)], limites, '2026-12-23')).toBe(1)
-    expect(notaDinero([m('2026-12-01', -6000)], limites, '2026-12-23')).toBe(0.5)
-    expect(notaDinero([m('2026-12-01', -20000)], limites, '2026-12-23')).toBe(0)
-    expect(notaDinero(LISTA, limites, '2027-01-02')).toBeUndefined()
+    expect([-3000, -6000, -20000].map((n) => nota([m('2026-12-01', n)])!.valor)).toEqual([1, 0.5, 0])
+    expect(nota(LISTA, '2027-01-02')).toBeNull()
+    expect(nota([])).toBeNull()
   })
+  it('mira los últimos 30 días, no el mes: el día 1 no sale perfecto por ser día 1', () => {
+    expect(nota([m('2026-11-20', -8000)], '2026-12-01')!.valor).toBe(0)
+    // Con 30 días justos entra; con uno más, no.
+    expect([nota([m('2026-11-24', -8000)])!.gastado, nota([m('2026-11-23', -8000)])!.gastado]).toEqual([8000, 0])
+  })
+  it('dice cuántos días la respaldan y no cuenta lo que aún no ha llegado', () => {
+    expect(nota([m('2026-12-20', -100)])!.dias).toBe(4)
+    expect(nota([m('2026-12-20', -100), m('2026-12-30', -99999)])!.gastado).toBe(100)
+  })
+  it('hoy también cuenta entre los días que quedan', () => expect(['2026-12-23', '2026-12-31', '2027-02-01'].map(diasQueQuedan)).toEqual([9, 1, 28]))
 })
 
 it('dice qué falta para guardar', () => {

@@ -12,6 +12,9 @@ import './estilos/base.css'
 import './estilos/controles.css'
 import './estilos/habitos.css'
 import './estilos/hoy.css'
+import './estilos/calendario.css'
+import './estilos/dinero.css'
+import './estilos/objetivos.css'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')

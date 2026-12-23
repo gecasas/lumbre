@@ -1,9 +1,12 @@
-/** Los bloques de Hoy, en su orden. Los que aún no existen no están: nunca se enseña uno vacío. */
+/** Los bloques de Hoy, en su orden. Dos seguidos pueden ir uno al lado del otro si caben. */
 export const BLOQUES = [
   ['habitos', 'Hábitos'],
   ['animo', 'Ánimo y energía'],
   ['tarjetas', 'Tarjetas de seguimiento'],
+  ['delante', 'Por delante'],
+  ['dinero', 'Dinero'],
   ['pendientes', 'Cuando pueda'],
+  ['objetivos', 'Objetivos'],
   ['rueda', 'Rueda de hábitos'],
   ['ano', 'Año'],
 ] as const

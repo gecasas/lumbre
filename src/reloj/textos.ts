@@ -28,6 +28,12 @@ export function relativo(f: Fecha, hoy: Fecha): string {
   return n < 0 ? `Hace ${-n} días` : `En ${n} días`
 }
 
+/** «Mañana, 16:30», «mar, 29 dic». */
+export function cuando(f: Fecha, hora: string | null, hoy: Fecha): string {
+  const cerca = relativo(f, hoy)
+  return `${['Hoy', 'Mañana', 'Ayer'].includes(cerca) ? cerca : diaCorto(f)}${hora ? `, ${hora}` : ''}`
+}
+
 export const plural = (n: number, uno: string, varios: string): string => `${n.toLocaleString('es-ES')} ${n === 1 ? uno : varios}`
 
 export const INICIALES = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const

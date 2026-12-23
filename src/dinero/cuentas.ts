@@ -1,4 +1,4 @@
-import type { Fecha } from '../reloj/fechas'
+import { aNumero, sumarDias, type Fecha } from '../reloj/fechas'
 import { MAXIMO } from './euros'
 import type { Limite, Movimiento } from './tipos'
 
@@ -54,15 +54,38 @@ export function reparto(movimientos: readonly Movimiento[], mes: Mes): Parte[] {
 export const limiteDe = (limites: readonly Limite[], mes: Mes): number | null =>
   limites.reduce<Limite | null>((mejor, l) => (mesDe(l.desde) <= mes && (!mejor || l.desde > mejor.desde) ? l : mejor), null)?.centimos ?? null
 
-/**
- * La nota para la rueda, de 0 a 1: dentro del límite es un 1, y baja hasta 0 al gastar el doble.
- * Sin límite no hay con qué comparar: `undefined`, y el eje no sale.
- */
-export function notaDinero(movimientos: readonly Movimiento[], limites: readonly Limite[], hoy: Fecha): number | undefined {
-  const limite = limiteDe(limites, mesDe(hoy))
-  if (limite === null) return undefined
-  return Math.max(0, Math.min(1, 2 - balanceDe(movimientos, mesDe(hoy)).gastos / limite))
+export interface NotaDinero {
+  /** De 0 a 1. */
+  valor: number
+  /** Días con cuentas, hasta 30. Con pocos no se puede juzgar. */
+  dias: number
+  /** Lo gastado en esos 30 días, en positivo. */
+  gastado: number
+  limite: number
 }
+
+/**
+ * La nota para la rueda: lo gastado en los últimos 30 días frente al límite de un mes. Dentro del límite es un 1,
+ * y baja hasta 0 al gastar el doble. Se miran 30 días y no el mes en curso, porque el día 1 siempre saldría perfecto.
+ * Sin límite no hay con qué comparar: `null`, y el eje no sale.
+ */
+export function notaDinero(movimientos: readonly Movimiento[], limites: readonly Limite[], hoy: Fecha): NotaDinero | null {
+  const limite = limiteDe(limites, mesDe(hoy))
+  const pasados = movimientos.filter((m) => m.fecha <= hoy)
+  if (limite === null || !pasados.length) return null
+  const desde = sumarDias(hoy, -29)
+  const primero = pasados.reduce((a, m) => (m.fecha < a ? m.fecha : a), hoy)
+  const gastado = pasados.reduce((a, m) => (m.fecha >= desde && m.centimos < 0 ? a - m.centimos : a), 0)
+  return { valor: Math.max(0, Math.min(1, 2 - gastado / limite)), dias: Math.min(30, aNumero(hoy) - aNumero(primero) + 1), gastado, limite }
+}
+
+/** Para empezar sin tener que inventarlas. No se guardan hasta que se usan. */
+export const CATEGORIAS_SUGERIDAS: readonly (readonly [nombre: string, color: string])[] = [
+  ['Comida', 'menta'], ['Casa', 'arena'], ['Transporte', 'cielo'], ['Ocio', 'rosa'], ['Salud', 'coral'], ['Ropa', 'azul'], ['Estudios', 'ambar'], ['Nómina', 'lima'],
+]
+
+/** Los días que quedan del mes, contando hoy. */
+export const diasQueQuedan = (hoy: Fecha): number => aNumero(`${sumarMeses(mesDe(hoy), 1)}-01`) - aNumero(hoy)
 
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaMovimiento(m: Omit<Movimiento, 'id'>): string | null {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adivinarClase, colocar, comparar, estirar, eventoDeLinea, eventoDePendiente, faltan, fin, mover, problemaEvento, proximos, semanasDelMes } from './agenda'
+import { adivinarClase, agarre, colocar, cuentaAtras, comparar, estirar, estirarHasta, eventoDeLinea, eventoDePendiente, faltan, fin, hueco, leerHora, minutosEntre, mover, pausaEn, primeraHora, problemaEvento, proximos, semanasDelMes, soltar } from './agenda'
 import type { Evento } from './tipos'
 
 const HOY = '2026-12-23'
@@ -79,4 +79,49 @@ it('dice qué falta para guardar', () => {
   const bien = e(1, HOY, '10:00')
   expect(problemaEvento(bien)).toBeNull()
   for (const mal of [{ titulo: ' ' }, { fecha: '' }, { hora: '25:00' }, { minutos: null }, { minutos: 2 }, { minutos: 1500 }]) expect(problemaEvento({ ...bien, ...mal }), JSON.stringify(mal)).not.toBeNull()
+})
+
+describe('arrastrar en la semana', () => {
+  const noche = e(1, HOY, '23:00', 120)
+  it('no salta al agarrarlo por el medio', () => {
+    const x = e(1, HOY, '10:00', 90)
+    const a = agarre(x, HOY, 645)
+    expect(a).toBe(45)
+    expect(soltar(x, '2026-12-24', 825, a)).toMatchObject({ fecha: '2026-12-24', hora: '13:00', minutos: 90 })
+    expect(soltar(x, HOY, 645, a)).toEqual(x)
+  })
+  it('agarrado por la parte que cae en el día siguiente, sigue siendo el mismo evento', () => {
+    const a = agarre(noche, '2026-12-24', 30)
+    expect(a).toBe(90)
+    expect(soltar(noche, '2026-12-24', 30, a)).toEqual(noche)
+    expect(soltar(noche, '2026-12-24', 60, a)).toMatchObject({ fecha: HOY, hora: '23:30' })
+  })
+  it('se estira también pasada la medianoche', () => {
+    expect(estirarHasta(noche, '2026-12-24', 180).minutos).toBe(240)
+    expect(estirarHasta(e(1, HOY, '10:00'), HOY, 540).minutos).toBe(15)
+  })
+  it('un hueco se marca hacia abajo o hacia arriba; un clic es una hora', () => {
+    expect([hueco(HOY, 600, 700), hueco(HOY, 700, 600)].map((h) => [h.hora, h.minutos])).toEqual([['10:00', 105], ['10:00', 105]])
+    expect([hueco(HOY, 620, null).hora, hueco(HOY, 1439, null).hora]).toEqual(['10:00', '23:30'])
+    expect(problemaEvento({ ...hueco(HOY, 1440, 1440), titulo: 'x' })).toBeNull()
+  })
+  it('la semana empieza antes si hay algo temprano', () => {
+    expect([primeraHora([e(1, HOY, '10:00')], [HOY]), primeraHora([e(1, HOY, '06:45')], [HOY]), primeraHora([noche], ['2026-12-24'])]).toEqual([8, 6, 0])
+  })
+})
+
+it('lee horas escritas de varias formas', () => {
+  expect(['16:30', '16.30', '1630', '9', '930', ' 9h ', '9h30'].map(leerHora)).toEqual(['16:30', '16:30', '16:30', '09:00', '09:30', '09:00', '09:30'])
+  expect(['', '24:00', '12:60', 'tarde', '12345'].map(leerHora)).toEqual([null, null, null, null, null])
+  expect([minutosEntre('10:00', '11:30'), minutosEntre('23:00', '01:00'), minutosEntre('10:00', '10:00')]).toEqual([90, 120, 1440])
+})
+
+it('la cuenta atrás va de días a minutos', () => {
+  const ver = (x: Evento) => { const c = cuentaAtras(x, HOY, '10:40'); return `${c.numero ?? ''} ${c.texto}`.trim() }
+  expect([e(1, '2027-01-02'), e(1, '2026-12-24', '09:00'), e(1, HOY), e(1, HOY, '14:00'), e(1, HOY, '11:00'), e(1, HOY, '10:00'), e(1, '2026-12-22', '23:00', 900)].map(ver)).toEqual(['10 días', 'Mañana', 'Hoy', '3 h', '20 min', 'Ahora', 'Ahora'])
+})
+
+it('una pausa sin fin se pinta hasta hoy; con fin, entera', () => {
+  const p = (hasta: string | null) => [{ id: 1, desde: '2026-12-20', hasta, motivo: 'viaje' as const, nota: '' }]
+  expect([pausaEn(p(null), HOY, HOY), pausaEn(p(null), '2026-12-24', HOY), pausaEn(p('2026-12-30'), '2026-12-29', HOY)].map(Boolean)).toEqual([true, false, true])
 })

@@ -14,7 +14,8 @@ export function Dialogo({ titulo, alCerrar, children }: Props) {
     const d = dialogo.current!
     d.showModal()
     // `showModal` lleva el foco a la X, y ahí un espacio al empezar a escribir cerraría el formulario.
-    d.querySelector<HTMLElement>('input:not(:disabled)')?.focus()
+    const campo = d.querySelector<HTMLElement>('[data-foco]') ?? d.querySelector<HTMLElement>('input:not(:disabled)')
+    campo?.focus()
     return () => d.close()
   }, [])
   return (

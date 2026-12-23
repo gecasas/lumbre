@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import { Dialogo } from '../../componentes/Dialogo'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
+import { eventoDePendiente } from '../../calendario/agenda'
 import { fechaLarga, plural } from '../../reloj/textos'
 import { leerLista } from '../pendientes'
 
 export function VaciarCabeza({ alCerrar }: { alCerrar: () => void }) {
-  const { tienda, hoy } = useApp()
+  const { tienda, hoy, avisar } = useApp()
   const [texto, setTexto] = useState('')
   const { ocupado, error, ejecutar } = useAccion()
   const lista = useMemo(() => leerLista(texto, hoy), [texto, hoy])
@@ -18,7 +19,9 @@ export function VaciarCabeza({ alCerrar }: { alCerrar: () => void }) {
           e.preventDefault()
           if (!lista.length) return
           void ejecutar(async () => {
-            await tienda.hacer((d) => d.guardarPendientes(lista.map((p) => ({ ...p, id: null }))))
+            const eventos = conFecha.map((p) => eventoDePendiente({ ...p, id: 0 })!)
+            await tienda.hacer((d) => d.guardarPendientes(lista.filter((p) => !p.fecha).map((p) => ({ ...p, id: null })), eventos))
+            if (eventos.length) avisar({ texto: `${plural(eventos.length, 'cosa ha ido', 'cosas han ido')} al calendario.` })
             alCerrar()
           })
         }}
@@ -29,7 +32,7 @@ export function VaciarCabeza({ alCerrar }: { alCerrar: () => void }) {
         </label>
         {conFecha.length > 0 && (
           <div className="con-fecha">
-            <p className="suave">Con fecha:</p>
+            <p className="suave">Al calendario:</p>
             <ul>{conFecha.map((p, i) => <li key={i}><strong>{fechaLarga(p.fecha!)}{p.hora && `, ${p.hora}`}</strong> {p.texto}</li>)}</ul>
           </div>
         )}

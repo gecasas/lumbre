@@ -13,6 +13,8 @@ type Paso =
   /** Milisegundos desde el clic hasta que el cambio está en pantalla, varias veces. */
   | ['medir', string, number, string?]
   | ['bajar', number]
+  /** De un elemento a otro con el puntero, y si hace falta agarrado de otro punto: `[desde, hasta, dx, dy]` desde su esquina. */
+  | ['arrastrar', string, string, number?, number?]
 
 const PULSABLE = 'button, label, a, [role="gridcell"], summary'
 const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -34,6 +36,19 @@ export async function ejecutarGuion(texto: string, anotar: (datos: object) => vo
         case 'espera': await pausa(paso[1]); break
         case 'bajar': scrollTo(0, paso[1]); await pausa(200); break
         case 'leer': anotar({ leer: paso[1], hay: [...document.querySelectorAll(paso[1])].map((e) => `${e.getAttribute('aria-label') ?? ''} ${e instanceof HTMLInputElement ? e.value : e.textContent}`.trim()) }); break
+        case 'arrastrar': {
+          const [de, a] = [paso[1], paso[2]].map((x) => document.querySelector<HTMLElement>(x)!.getBoundingClientRect()) as [DOMRect, DOMRect]
+          const [x0, y0] = [de.left + (paso[3] ?? de.width / 2), de.top + (paso[4] ?? de.height / 2)]
+          const lanzar = (tipo: string, x: number, y: number) => (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent(tipo, { bubbles: true, button: 0, clientX: x, clientY: y }))
+          lanzar('pointerdown', x0, y0)
+          for (let i = 1; i <= 5; i++) {
+            lanzar('pointermove', x0 + ((a.left + a.width / 2 - x0) * i) / 5, y0 + ((a.top + a.height / 2 - y0) * i) / 5)
+            await enPantalla()
+          }
+          lanzar('pointerup', a.left + a.width / 2, a.top + a.height / 2)
+          await pausa(200)
+          break
+        }
         case 'escribir': {
           const e = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(paso[1])!
           // React guarda su propio valor: hay que escribir por debajo para que se entere.

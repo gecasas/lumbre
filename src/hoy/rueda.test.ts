@@ -96,6 +96,8 @@ describe('la rueda entera', () => {
   })
   it('Dinero no aparece mientras no haya datos suyos', () => {
     expect(ids(todosLosEjes({ ...vacio, habitos: [] }, HOY))).toEqual(['animo', 'energia'])
-    expect(calcularRueda({ ...vacio, habitos: [], dinero: 0.4 }, HOY).conDatos).toMatchObject([{ id: 'dinero', valor: 0.4 }])
+    expect(calcularRueda({ ...vacio, habitos: [], dinero: { valor: 0.4, dias: 30 } }, HOY).conDatos).toMatchObject([{ id: 'dinero', valor: 0.4 }])
+    // Con tres días de cuentas todavía no se puede juzgar.
+    expect(calcularRueda({ ...vacio, habitos: [], dinero: { valor: 0.4, dias: 3 } }, HOY)).toMatchObject({ conDatos: [], pocosDatos: [{ id: 'dinero' }] })
   })
 })

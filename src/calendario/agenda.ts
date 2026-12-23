@@ -1,5 +1,7 @@
 import { leerLinea } from '../hoy/pendientes'
 import type { Pendiente } from '../hoy/tipos'
+import { pausasDe } from '../habitos/pausas'
+import type { Pausa } from '../habitos/tipos'
 import { aFecha, aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
 import type { ClaseEvento, Evento, EventoNuevo } from './tipos'
 
@@ -53,6 +55,64 @@ export function mover<T extends EventoNuevo>(e: T, fecha: Fecha, minuto?: number
   if (minuto === null) return { ...e, fecha, hora: null, minutos: null }
   const inicio = Math.min(MINUTOS_DIA - SALTO, Math.max(0, aSalto(minuto)))
   return { ...e, fecha, hora: aHora(inicio), minutos: e.minutos ?? DURACION }
+}
+
+/** Minutos desde el principio del día del evento hasta un momento de otro día. */
+const desdeSuDia = (e: Pick<Evento, 'fecha'>, dia: Fecha, minuto: number): number => (aNumero(dia) - aNumero(e.fecha)) * MINUTOS_DIA + minuto
+
+/** A cuántos minutos de su inicio se ha agarrado. Sin hora, por el principio. */
+export const agarre = (e: Evento, dia: Fecha, minuto: number): number => (e.hora === null ? 0 : desdeSuDia(e, dia, minuto) - aMinutos(e.hora))
+
+/** Soltarlo en la semana sin que salte: lo que queda bajo el ratón es el punto por el que se agarró. */
+export function soltar<T extends EventoNuevo>(e: T, dia: Fecha, minuto: number, agarrado: number): T {
+  const total = aSalto(minuto - agarrado)
+  return mover(e, sumarDias(dia, Math.floor(total / MINUTOS_DIA)), ((total % MINUTOS_DIA) + MINUTOS_DIA) % MINUTOS_DIA)
+}
+
+/** Llevar el final hasta ahí, aunque sea ya del día siguiente. */
+export const estirarHasta = <T extends EventoNuevo>(e: T, dia: Fecha, minuto: number): T => (e.hora === null ? e : estirar(e, desdeSuDia(e, dia, minuto) - aMinutos(e.hora)))
+
+/** El hueco que se marca arrastrando, en cualquiera de los dos sentidos. Un clic suelto es una hora. */
+export function hueco(dia: Fecha, desde: number, hasta: number | null): EventoNuevo {
+  const nuevo = { titulo: '', clase: 'evento' as const, fecha: dia, nota: '' }
+  if (hasta === null) return { ...nuevo, hora: aHora(Math.min(MINUTOS_DIA - 30, Math.floor(desde / 30) * 30)), minutos: DURACION }
+  const [a, b] = [Math.min(desde, hasta), Math.max(desde, hasta)].map(aSalto) as [number, number]
+  const inicio = Math.min(a, MINUTOS_DIA - SALTO)
+  return { ...nuevo, hora: aHora(inicio), minutos: Math.max(SALTO, b - inicio) }
+}
+
+/** «16:30», «16.30», «1630» o «16». `null` si no es una hora. */
+export function leerHora(texto: string): string | null {
+  const m = /^(\d{1,2})(?:[:.h]?([0-5]\d))?h?$/.exec(texto.replace(/\s/g, ''))
+  return m && Number(m[1]) < 24 ? `${m[1]!.padStart(2, '0')}:${m[2] ?? '00'}` : null
+}
+
+/** De una hora a otra. Si la segunda no es posterior, es la del día siguiente. */
+export const minutosEntre = (desde: string, hasta: string): number => (aMinutos(hasta) - aMinutos(desde) + MINUTOS_DIA) % MINUTOS_DIA || MINUTOS_DIA
+
+/** La primera hora que se dibuja en la semana: las 8, o antes si hay algo más temprano. */
+export function primeraHora(eventos: readonly Evento[], dias: readonly Fecha[]): number {
+  return Math.floor(Math.min(8 * 60, ...dias.flatMap((d) => colocar(eventos, d).map((c) => c.desde))) / 60)
+}
+
+/** La pausa que se pinta ese día. Una sin fecha de fin llega solo hasta hoy: nadie sabe si seguirá. */
+export const pausaEn = (pausas: readonly Pausa[], dia: Fecha, hoy: Fecha): Pausa | undefined => pausasDe(pausas, dia).find((p) => p.hasta !== null || dia <= hoy)
+
+export interface CuentaAtras {
+  /** Lo que se lee en grande: un número, si lo hay. */
+  numero: number | null
+  texto: string
+}
+/** «En 6 días», «mañana», «en 3 h», «en 20 min» o «ahora». `ahora` es `HH:MM`. */
+export function cuentaAtras(e: Evento, hoy: Fecha, ahora: string): CuentaAtras {
+  const dias = faltan(e, hoy)
+  if (dias > 1) return { numero: dias, texto: 'días' }
+  if (dias === 1) return { numero: null, texto: 'Mañana' }
+  if (dias < 0) return { numero: null, texto: 'Ahora' }
+  if (e.hora === null) return { numero: null, texto: 'Hoy' }
+  const minutos = aMinutos(e.hora) - aMinutos(ahora)
+  if (minutos <= 0) return { numero: null, texto: 'Ahora' }
+  return minutos < 60 ? { numero: minutos, texto: 'min' } : { numero: Math.floor(minutos / 60), texto: 'h' }
 }
 
 /** Cambiar cuánto dura. Uno de todo el día no se puede estirar. */

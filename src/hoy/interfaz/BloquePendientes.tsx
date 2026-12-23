@@ -1,24 +1,34 @@
 import { useMemo, useState } from 'react'
 import { useAccion } from '../../componentes/useAccion'
+import { eventoDeLinea, eventoDePendiente } from '../../calendario/agenda'
 import { useApp } from '../../estado/contexto'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
-import { diaCorto, relativo } from '../../reloj/textos'
+import { cuando, plural } from '../../reloj/textos'
 import { leerLinea, ordenar, paraEditarLinea } from '../pendientes'
 import type { Pendiente } from '../tipos'
 
-const cuando = (p: Pick<Pendiente, 'fecha' | 'hora'>, hoy: Fecha): string => {
-  const cerca = relativo(p.fecha!, hoy)
-  return `${['Hoy', 'Mañana', 'Ayer'].includes(cerca) ? cerca : diaCorto(p.fecha!)}${p.hora ? `, ${p.hora}` : ''}`
+/** Lo que lleva día es del calendario: quita el pendiente y crea el evento a la vez, y se puede deshacer. */
+function usePasarACalendario() {
+  const { tienda, hoy, avisar } = useApp()
+  return async (antes: Pendiente, despues: Pendiente) => {
+    const evento = eventoDePendiente(despues)!
+    const id = await tienda.hacer((d) => d.pasarACalendario(antes.id, evento))
+    avisar({ texto: `${evento.titulo} está en el calendario, ${cuando(evento.fecha, evento.hora, hoy).toLowerCase()}.`, deshacer: () => tienda.hacer((d) => d.volverAPendiente(id, antes)) })
+  }
 }
 
+/** Lo deja la migración 5, una sola vez, con cuántas ha movido. */
+const AVISO = 'aviso.calendario'
+
 export function BloquePendientes() {
-  const { tienda, pendientes, hoy, abrir } = useApp()
+  const { tienda, pendientes, ajustes, hoy, abrir, avisar, irASeccion } = useApp()
   const [texto, setTexto] = useState('')
   const [verHechas, setVerHechas] = useState(false)
   const { ocupado, error, ejecutar } = useAccion()
   const lista = useMemo(() => ordenar(pendientes, hoy), [pendientes, hoy])
   const hechas = useMemo(() => pendientes.filter((p) => p.hecho !== null && p.hecho !== hoy).sort((a, b) => (a.hecho! < b.hecho! ? 1 : -1)), [pendientes, hoy])
+  const movidas = Number(ajustes.get(AVISO) ?? 0)
   const leida = texto.trim() ? leerLinea(texto, hoy) : null
   return (
     <section className="bloque" aria-labelledby="t-pendientes">
@@ -29,20 +39,33 @@ export function BloquePendientes() {
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'vaciar' })}>Vaciar cabeza</button>
         </span>
       </header>
+      {movidas > 0 && (
+        <div className="franja">
+          <p><strong>{plural(movidas, 'cosa con fecha está ahora en el calendario', 'cosas con fecha están ahora en el calendario')}</strong></p>
+          <span className="franja-botones">
+            <button className="boton" onClick={() => { tienda.ajustar(AVISO, null); irASeccion('calendario') }}>Ver el calendario</button>
+            <button className="boton boton-suave" onClick={() => tienda.ajustar(AVISO, null)}>Entendido</button>
+          </span>
+        </div>
+      )}
       <form
         className="campo pendiente-nuevo"
         onSubmit={(e) => {
           e.preventDefault()
           if (!leida) return
           void ejecutar(async () => {
-            await tienda.hacer((d) => d.guardarPendientes([{ ...leida, id: null }]))
+            if (leida.fecha) {
+              const evento = eventoDeLinea(texto, hoy, hoy)
+              const id = await tienda.hacer((d) => d.guardarEvento({ ...evento, id: null }))
+              avisar({ texto: `${evento.titulo} está en el calendario, ${cuando(evento.fecha, evento.hora, hoy).toLowerCase()}.`, deshacer: () => tienda.hacer((d) => d.borrarEvento(id)) })
+            } else await tienda.hacer((d) => d.guardarPendientes([{ ...leida, id: null }]))
             setTexto('')
           })
         }}
       >
         <input value={texto} maxLength={300} aria-label="Algo que hacer" placeholder="Algo que hacer, sin prisa" onChange={(e) => setTexto(e.target.value)} />
         <button className="boton" disabled={!leida || ocupado}><Icono id="mas" />Añadir</button>
-        <small aria-live="polite">{leida?.fecha ? <>«{leida.texto}», <strong>{cuando(leida, hoy)}</strong></> : 'Si escribes un día, como «dentista jue 16:30», se guarda con su fecha.'}</small>
+        <small aria-live="polite">{leida?.fecha ? <>«{leida.texto}» irá al calendario: <strong>{cuando(leida.fecha, leida.hora, hoy)}</strong></> : 'Si escribes un día, como «dentista jue 16:30», va al calendario.'}</small>
         {error && <span role="alert" className="error">{error}</span>}
       </form>
       {lista.length > 0 && <ul className="pendientes">{lista.map((p) => <FilaPendiente key={p.id} pendiente={p} hoy={hoy} />)}</ul>}
@@ -58,6 +81,11 @@ export function BloquePendientes() {
 
 function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha }) {
   const { tienda } = useApp()
+  const pasar = usePasarACalendario()
+  const cambiar = (despues: Pendiente) => {
+    if (despues.fecha && despues.hecho === null) void pasar(p, despues).catch(() => undefined)
+    else tienda.cambiarPendiente(despues)
+  }
   const [borrador, setBorrador] = useState<string | null>(null)
   const hecho = p.hecho !== null
   if (borrador !== null)
@@ -67,7 +95,7 @@ function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha
           className="campo pendiente-editar"
           onSubmit={(e) => {
             e.preventDefault()
-            if (borrador.trim()) tienda.cambiarPendiente({ ...p, ...leerLinea(borrador, hoy), hecho: p.hecho })
+            if (borrador.trim()) cambiar({ ...p, ...leerLinea(borrador, hoy), hecho: p.hecho })
             setBorrador(null)
           }}
           onKeyDown={(e) => {
@@ -82,11 +110,11 @@ function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha
     )
   return (
     <li>
-      <button className="fila-marca" aria-pressed={hecho} onClick={() => tienda.cambiarPendiente({ ...p, hecho: hecho ? null : hoy })}>
+      <button className="fila-marca" aria-pressed={hecho} onClick={() => cambiar({ ...p, hecho: hecho ? null : hoy })}>
         <span className="casilla casilla-chica" data-hecho={hecho}>{hecho && <Icono id="hecho" />}</span>
         <span className={hecho ? 'pendiente-hecho' : undefined}>
           {p.texto}
-          {p.fecha && <strong className={p.fecha < hoy && !hecho ? 'pendiente-fecha error' : 'pendiente-fecha'}>{cuando(p, hoy)}</strong>}
+          {p.fecha && <strong className={p.fecha < hoy && !hecho ? 'pendiente-fecha error' : 'pendiente-fecha'}>{cuando(p.fecha, p.hora, hoy)}</strong>}
         </span>
       </button>
       <button className="boton-icono boton-discreto" aria-label={`Editar ${p.texto}`} onClick={() => setBorrador(paraEditarLinea(p))}><Icono id="editar" /></button>

@@ -1,7 +1,12 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { FormularioEvento } from './calendario/interfaz/FormularioEvento'
+import { Aviso } from './componentes/Aviso'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
-import { ContextoApp, type Contexto, type Dialogo } from './estado/contexto'
+import { ContextoApp, type Aviso as Hecho, type Contexto, type Dialogo } from './estado/contexto'
 import { CONTENIDO_VACIO, type Contenido } from './datos/datos'
+import { FormularioCategorias } from './dinero/interfaz/FormularioCategorias'
+import { FormularioMovimiento } from './dinero/interfaz/FormularioMovimiento'
+import { FormularioLimite } from './dinero/interfaz/Limite'
 import type { Tienda } from './estado/tienda'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
@@ -9,15 +14,18 @@ import { FormularioValor } from './habitos/interfaz/FormularioValor'
 import { FormularioTarjeta } from './hoy/interfaz/FormularioTarjeta'
 import { VaciarCabeza } from './hoy/interfaz/VaciarCabeza'
 import { MenuLateral } from './navegacion/MenuLateral'
-import { SECCIONES, type IdSeccion } from './navegacion/secciones'
+import type { IdSeccion } from './navegacion/secciones'
+import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
 import { alDia, irA } from './reloj/diaVisto'
 import { fechaLocal } from './reloj/fechas'
 import { useAhora } from './reloj/useAhora'
 import { Ajustes } from './secciones/Ajustes'
+import { Calendario } from './secciones/Calendario'
+import { Dinero } from './secciones/Dinero'
 import { Habitos } from './secciones/Habitos'
 import { Hoy } from './secciones/Hoy'
+import { Objetivos } from './secciones/Objetivos'
 import { Problema } from './secciones/Problema'
-import { Vacia } from './secciones/Vacia'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
 const Panel =
@@ -32,6 +40,16 @@ export function App({ tienda }: { tienda: Tienda }) {
   const hoy = fechaLocal(ahora)
   const [seccion, setSeccion] = useState<IdSeccion>('hoy')
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
+  const [hecho, setHecho] = useState<Hecho | null>(null)
+  const avisar = useCallback((a: Hecho) => {
+    const { deshacer } = a
+    // Si no se puede deshacer, hay que decirlo: parecería que sí.
+    setHecho(!deshacer ? a : { ...a, deshacer: async () => { try { await deshacer() } catch (e) { setHecho({ texto: `No se ha podido deshacer. ${(e as Error).message}` }) } } })
+  }, [])
+  const irASeccion = useCallback((s: IdSeccion) => {
+    setSeccion(s)
+    scrollTo(0, 0)
+  }, [])
   const [visto, setVisto] = useState(() => irA(hoy, hoy))
 
   // A medianoche, o al cerrar el formulario que la esperaba, se pasa al día nuevo.
@@ -40,11 +58,15 @@ export function App({ tienda }: { tienda: Tienda }) {
 
   const listo = estado.clase === 'lista'
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
-  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo }), [contenido, tienda, hoy])
+  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion }), [contenido, tienda, hoy, avisar, irASeccion])
   const cerrar = useCallback(() => setDialogo(null), [])
+  const quitarHecho = useCallback(() => setHecho(null), [])
   const id = dialogo && 'id' in dialogo ? dialogo.id : undefined
   const elegido = contenido.habitos.find((h) => h.id === id)
   const tarjeta = contenido.tarjetas.find((t) => t.id === id)
+  const evento = contenido.eventos.find((e) => e.id === id)
+  const movimiento = contenido.movimientos.find((m) => m.id === id)
+  const objetivo = contenido.objetivos.find((o) => o.id === id)
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
@@ -55,16 +77,28 @@ export function App({ tienda }: { tienda: Tienda }) {
         <Hoy ahora={ahora} hoy={hoy} dia={corregido.dia} listo={listo} alIr={(dia) => setVisto(irA(dia, hoy))} />
       ) : seccion === 'habitos' ? (
         <Habitos />
-      ) : seccion === 'ajustes' ? (
-        <Ajustes />
+      ) : seccion === 'calendario' ? (
+        <Calendario ahora={ahora} />
+      ) : seccion === 'dinero' ? (
+        <Dinero />
+      ) : seccion === 'objetivos' ? (
+        <Objetivos />
       ) : (
-        <Vacia key={seccion} nombre={SECCIONES.find((s) => s.id === seccion)!.nombre} />
+        <Ajustes />
       )}
       {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} comoTarjeta={dialogo.tarjeta === true} alCerrar={cerrar} />}
       {dialogo?.cual === 'tarjeta' && <FormularioTarjeta {...(tarjeta && { tarjeta })} alCerrar={cerrar} />}
       {dialogo?.cual === 'vaciar' && <VaciarCabeza alCerrar={cerrar} />}
       {dialogo?.cual === 'pausas' && <FormularioPausas alCerrar={cerrar} />}
       {dialogo?.cual === 'valor' && elegido && <FormularioValor habito={elegido} dia={dialogo.dia} alCerrar={cerrar} />}
+      {dialogo?.cual === 'evento' && (evento ?? dialogo.nuevo ?? dialogo.rapido) && (
+        <FormularioEvento {...(evento && { evento })} {...(dialogo.nuevo && { nuevo: dialogo.nuevo })} {...(dialogo.rapido && { rapido: dialogo.rapido })} alCerrar={cerrar} />
+      )}
+      {dialogo?.cual === 'movimiento' && <FormularioMovimiento {...(movimiento && { movimiento })} dia={dialogo.dia ?? hoy} alCerrar={cerrar} />}
+      {dialogo?.cual === 'categorias' && <FormularioCategorias alCerrar={cerrar} />}
+      {dialogo?.cual === 'limite' && <FormularioLimite alCerrar={cerrar} />}
+      {dialogo?.cual === 'objetivo' && <FormularioObjetivo {...(objetivo && { objetivo })} alCerrar={cerrar} />}
+      {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}
       {aviso && (
         <div role="alert" className="aviso-guardar">
           {aviso}

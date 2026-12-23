@@ -4,11 +4,14 @@
  *
  * `?ejemplo=normal|ano|riesgo|ayer|pausa|fuegos|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
  */
+import type { Evento } from '../calendario/tipos'
 import type { Contenido, Datos } from '../datos/datos'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { crearDatosTauri } from '../datos/tauri'
+import type { Categoria, Movimiento } from '../dinero/tipos'
 import { TODOS_LOS_DIAS, UNO, type Config, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
 import type { Animo, Nivel, Pendiente, Tarjeta } from '../hoy/tipos'
+import type { Objetivo } from '../objetivos/tipos'
 import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
 
 const LABORABLES = 0b0011111
@@ -122,8 +125,46 @@ function crearResto(hoy: Fecha, dias: number): Partial<Contenido> {
   const p = (id: number, texto: string, fecha: number | null = null, hora: string | null = null, hecho = false): Pendiente => ({
     id, texto, hora, fecha: fecha === null ? null : sumarDias(hoy, fecha), hecho: hecho ? hoy : null,
   })
-  const pendientes = [p(601, 'Pedir cita para el pelo'), p(602, 'Dentista', 6, '16:30'), p(603, 'Ordenar el trastero'), p(604, 'Mirar un monitor de segunda mano'), p(605, 'Devolver el libro', null, null, true)]
-  return { animos, tarjetas, pendientes }
+  const pendientes = [p(601, 'Pedir cita para el pelo'), p(603, 'Ordenar el trastero'), p(604, 'Mirar un monitor de segunda mano'), p(605, 'Devolver el libro', null, null, true)]
+  return { animos, tarjetas, pendientes, ...crearFase4(hoy, dias) }
+}
+
+/** Eventos, cuentas y objetivos: con `dias` de historia y un par de meses por delante. */
+function crearFase4(hoy: Fecha, dias: number): Pick<Contenido, 'eventos' | 'movimientos' | 'categorias' | 'limites' | 'objetivos'> {
+  let id = 1000
+  const ev = (d: number, titulo: string, clase: Evento['clase'] = 'evento', hora: string | null = null, minutos = 60, nota = ''): Evento => ({ id: id++, titulo, clase, fecha: sumarDias(hoy, d), hora, minutos: hora ? minutos : null, nota })
+  const eventos = [
+    ev(0, 'Tutoría del proyecto', 'evento', '18:00', 45), ev(1, 'Cena en casa de los abuelos', 'evento', '21:00', 180), ev(-1, 'Comprar los regalos', 'evento', '17:30', 120), ev(-2, 'Revisión de Bases de datos', 'examen', '09:00', 90),
+    ev(6, 'Dentista', 'cita', '16:30', 60, 'Llevar la radiografía'), ev(8, 'Nochevieja', 'evento', '22:00', 240), ev(8, 'Recoger el traje', 'evento', '12:00', 30), ev(8, 'Llamar al casero', 'evento', '10:00', 30), ev(8, 'Compra para la cena', 'evento', '11:00'), ev(8, 'Vuelta en bici', 'evento', '08:30', 90),
+    ev(-1, 'Reunión del grupo', 'evento', '18:30', 60), ev(-1, 'Llamada con Marta', 'evento', '18:45', 30), ev(2, 'Comida de Navidad'), ev(23, 'Práctica de Redes', 'entrega'), ev(26, 'Examen de Redes', 'examen', '10:00', 120), ev(29, 'Examen de Sistemas', 'examen', '09:00', 180), ev(33, 'Revisión del coche', 'cita', '08:30'),
+  ]
+  const titulos: [string, Evento['clase'], string | null][] = [['Tutoría', 'evento', '12:00'], ['Entrega de ejercicios', 'entrega', null], ['Examen parcial', 'examen', '09:00'], ['Peluquería', 'cita', '17:00'], ['Cena con amigos', 'evento', '21:30']]
+  for (let i = 5; i < dias; i++) if (azar(i * 17) > 0.55) eventos.push(ev(-i, ...titulos[Math.floor(azar(i * 19) * 5)]!))
+
+  const nombres: [string, string][] = [['Comida', 'menta'], ['Casa', 'arena'], ['Transporte', 'cielo'], ['Ocio', 'rosa'], ['Estudios', 'ambar'], ['Nómina', 'lima']]
+  const categorias: Categoria[] = nombres.map(([nombre, color], i) => ({ id: 901 + i, nombre, color, archivada: false }))
+  const gastos: [string, number, number][] = [['Compra de la semana', 3400, 0], ['Gasolina', 4500, 2], ['Cine', 850, 3], ['Café con apuntes', 260, 3], ['Bonobús', 1220, 2], ['Fotocopias', 430, 4], ['Farmacia', 960, -1]]
+  const movimientos: Movimiento[] = []
+  const mov = (fecha: Fecha, concepto: string, centimos: number, c: number) => movimientos.push({ id: id++, fecha, concepto, centimos, categoriaId: c < 0 ? null : 901 + c })
+  for (let i = dias; i >= 0; i--) {
+    const fecha = sumarDias(hoy, -i)
+    if (fecha.endsWith('-01')) mov(fecha, 'Alquiler', -28000, 1)
+    if (fecha.endsWith('-02')) mov(fecha, 'Media jornada', 62000 + Math.round(azar(i) * 9000), 5)
+    if (azar(i * 13) > 0.5) {
+      const [concepto, base, c] = gastos[Math.floor(azar(i * 23) * gastos.length)]!
+      mov(fecha, concepto, -Math.round(base * (0.7 + azar(i * 29) * 0.7)), c)
+    }
+  }
+  const ob = (nombre: string, color: string, hechos: number, pasos: string[], nota = ''): Objetivo => ({
+    id: id++, nombre, color, nota, archivado: false, pasos: pasos.map((texto, i) => ({ id: id++, texto, hecho: i < hechos ? sumarDias(hoy, -20 + i) : null })),
+  })
+  const objetivos = [
+    ob('Aprobar el curso', 'menta', 3, ['Primera evaluación', 'Recuperar Sistemas', 'Apuntarme al proyecto', 'Entregar la práctica de Redes', 'Exámenes de enero', 'Segunda evaluación', 'Presentar el proyecto']),
+    ob('Correr 10 km', 'coral', 2, ['Correr 2 km sin parar', 'Correr 4 km', 'Correr 6 km', 'Correr 8 km', 'Correr los 10']),
+    ob('Sacarme el B2 de inglés', 'azul', 0, ['Mirar convocatorias', 'Hacer un simulacro', 'Pagar la matrícula'], 'La convocatoria suele salir en febrero'),
+    ob('Montar el ordenador', 'arena', 3, ['Elegir piezas', 'Comprarlas', 'Montarlo']),
+  ]
+  return { eventos, movimientos, categorias, limites: [{ desde: `${sumarDias(hoy, -dias).slice(0, 7)}-01`, centimos: 75000 }], objetivos }
 }
 
 /** Los mismos hábitos con un año entero de registros, con días buenos y malos. */

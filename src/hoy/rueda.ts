@@ -29,8 +29,8 @@ interface Entrada {
   pausas: readonly Pausa[]
   animos: ReadonlyMap<Fecha, Animo>
   ajustes: ReadonlyMap<string, string>
-  /** De 0 a 1. Lo dará la fase 4; mientras no llegue, el eje no existe. */
-  dinero?: number
+  /** Sin límite de gasto no hay nota, y el eje no existe. */
+  dinero?: { valor: number; dias: number } | null
 }
 
 type EjeSuelto = Omit<Eje, 'orden'>
@@ -72,7 +72,7 @@ function ejeEscala(id: 'animo' | 'energia', nombre: string, color: string, { ani
 export function todosLosEjes(e: Entrada, hoy: Fecha): Eje[] {
   const ejes: EjeSuelto[] = e.habitos.filter((h) => h.configs.at(-1)!.activo).map((h) => ejeHabito(h, e.pausas, hoy))
   ejes.push(ejeEscala('animo', 'Ánimo', 'ambar', e, hoy), ejeEscala('energia', 'Energía', 'cielo', e, hoy))
-  if (e.dinero !== undefined) ejes.push({ id: 'dinero', nombre: 'Dinero', color: 'lima', dias: DIAS_RUEDA, valor: e.dinero, quitado: !visible(e.ajustes, claveEje('dinero')) })
+  if (e.dinero) ejes.push({ id: 'dinero', nombre: 'Dinero', color: 'lima', dias: e.dinero.dias, valor: e.dinero.dias >= MINIMO_DIAS ? e.dinero.valor : null, quitado: !visible(e.ajustes, claveEje('dinero')) })
   return ejes.map((eje, orden) => ({ ...eje, orden }))
 }
 

@@ -1,0 +1,72 @@
+.cuadro { flex: none; width: 12px; height: 12px; background: var(--color); }
+i.ingresos { background: var(--h-cielo); }
+i.gastos { background: var(--h-coral); }
+.vacio-seccion { max-width: 560px; margin-top: 12px; }
+
+.dinero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 54px 72px; margin-top: 33px; align-items: start; }
+.dinero h2 { margin-bottom: 15px; }
+.balance-total { color: var(--texto); }
+.balance-total span { display: block; margin-bottom: 6px; color: var(--texto-suave); line-height: 1.2; }
+.balance-total svg { display: block; max-width: 100%; height: auto; }
+.balance dl { max-width: 390px; margin: 18px 0 0; }
+.balance dl > div { display: flex; justify-content: space-between; min-height: 33px; border-bottom: 3px solid var(--fondo-2); line-height: 30px; }
+.balance dt { display: flex; align-items: center; gap: 9px; color: var(--texto-suave); }
+.balance dt i { width: 12px; height: 12px; }
+.balance dd, .movimientos button > :last-child, .reparto strong { margin: 0; font-variant-numeric: tabular-nums; }
+.limite { display: grid; gap: 6px; max-width: 390px; margin-top: 21px; }
+.limite .eje-barra { display: block; }
+.limite-boton { margin-left: -14px; }
+.limite-nota { margin-top: 9px; }
+
+.barras6 { margin: 0; }
+.barras6-meses { display: grid; }
+.barras6-meses > * { display: grid; gap: 6px; min-width: 0; padding: 6px 0 3px; text-align: center; }
+.barras6-par { display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 3px solid var(--linea); }
+.barras6-par i { width: 27px; }
+.barras6-mes { color: var(--texto-suave); font-size: 15px; }
+.barras6-meses > [data-elegido='true'] .barras6-mes { color: var(--texto); font-weight: 700; }
+.barras6-meses > :hover { background: var(--fondo-2); }
+.barras6-meses > button[data-elegido='true'] { box-shadow: inset 0 -3px var(--acento); }
+.barras6-meses > :focus-visible { outline-offset: -3px; }
+.barras6 figcaption { margin-top: 6px; }
+.barras6 figcaption i.gastos { margin-left: 12px; }
+
+.reparto li { display: grid; grid-template-columns: minmax(0, 120px) minmax(40px, 1fr) 96px 48px; gap: 12px; align-items: center; min-height: 39px; }
+.reparto li > :nth-child(n + 3) { text-align: right; }
+.movimientos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 6px; border-bottom: 3px solid var(--fondo-2); text-align: left; }
+.movimientos button:hover { background: var(--fondo-2); }
+.movimientos button:focus-visible { outline-offset: -3px; }
+.movimiento-dia { flex: none; width: 96px; font-size: 16px; }
+.movimiento-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.movimiento-categoria { flex: 1; font-size: 16px; white-space: nowrap; }
+.lista-categorias { margin-top: 21px; }
+.dialogo-pie-normal { display: flex; gap: 9px; }
+
+/* En Hoy, lo que viene y el dinero van uno al lado del otro si caben los dos. */
+.bloque + .pareja, .vacio-habitos + .pareja { margin-top: 63px; }
+.pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr)); gap: 63px 48px; align-items: start; }
+.pareja > .bloque { min-width: 0; margin-top: 0; }
+.pareja + .bloque { margin-top: 63px; }
+.dinero-hoy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 36px; align-items: end; margin-top: 6px; }
+.dinero-hoy .barras6-par i { width: 15px; }
+.dinero-hoy .barras6-meses > :hover { background: none; }
+
+.delante button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 60px; padding: 3px 6px; border-bottom: 3px solid var(--fondo-2); text-align: left; }
+.delante button:hover { background: var(--fondo-2); }
+.delante button:focus-visible { outline-offset: -3px; }
+.delante-falta { display: flex; flex: none; align-items: flex-end; gap: 6px; width: 84px; color: var(--texto-suave); font-size: 16px; line-height: 1; }
+.delante-falta svg { color: var(--texto); }
+.delante-falta[data-cerca='true'], .delante-falta[data-cerca='true'] svg { color: var(--acento); font-weight: 700; }
+.delante-texto { display: grid; min-width: 0; }
+.delante-texto strong { overflow: hidden; font-size: 19px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.delante-texto > span { display: flex; align-items: center; gap: 9px; font-size: 16px; line-height: 1.35; }
+.bloque > .delante + .boton { margin: 9px 0 0 -8px; }
+
+.empezar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.empezar.bloque { margin-top: 36px; }
+summary { width: fit-content; color: var(--texto-suave); cursor: pointer; }
+summary:hover { color: var(--texto); }
+details li { margin-top: 9px; max-width: 640px; }
+
+@media (max-width: 1000px) { .dinero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .dinero-hoy { grid-template-columns: minmax(0, 1fr); } }

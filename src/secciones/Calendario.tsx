@@ -1,0 +1,256 @@
+import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { Opciones } from '../componentes/Opciones'
+import { aHora, colocar, comparar, fin, hueco, pausaEn, primeraHora, semanasDelMes, type Colocado } from '../calendario/agenda'
+import { claseDe, CLASES, Marca } from '../calendario/interfaz/clases'
+import { NUEVO, useArrastre, type Empezar } from '../calendario/interfaz/useArrastre'
+import type { Evento } from '../calendario/tipos'
+import { sumarMeses } from '../dinero/cuentas'
+import { useApp } from '../estado/contexto'
+import { motivo } from '../habitos/interfaz/textosPausa'
+import type { Pausa } from '../habitos/tipos'
+import { Icono } from '../navegacion/Icono'
+import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
+import { cuando, diaYMes, DIAS, fechaLarga, INICIALES, mesYAno } from '../reloj/textos'
+
+/** Lo que ocupa la pantalla fuera de la rejilla, para que el mes entero quepa sin desplazarse. */
+const FUERA = 246
+const [ALTO_NUMERO, ALTO_ETIQUETA, ALTO_MINIMO] = [33, 27, 96]
+const alRedimensionar = (f: () => void) => {
+  addEventListener('resize', f)
+  return () => removeEventListener('resize', f)
+}
+const color = (e: Evento) => ({ '--color': `var(--h-${claseDe(e.clase).color})` }) as CSSProperties
+const lunesDe = (f: Fecha): Fecha => sumarDias(f, -diaSemana(aNumero(f)))
+const horario = (e: Evento) => (e.hora ? `${e.hora} – ${fin(e).hora}` : 'todo el día')
+const descripcion = (e: Evento) => `${e.titulo}. ${claseDe(e.clase).nombre}, ${fechaLarga(e.fecha)}, ${horario(e)}${e.nota ? `. ${e.nota}` : ''}`
+
+export function Calendario({ ahora }: { ahora: Date }) {
+  const { tienda, eventos, pausas, ajustes, hoy, abrir, avisar } = useApp()
+  const vista = ajustes.get('calendario.vista') === 'semana' ? 'semana' : 'mes'
+  const [dia, setDia] = useState(hoy)
+  const arrastre = useArrastre({
+    alCrear: (nuevo) => abrir({ cual: 'evento', nuevo }),
+    alCambiar: (antes, despues) => {
+      tienda.cambiarEvento(despues)
+      const movido = antes.fecha !== despues.fecha || antes.hora !== despues.hora
+      avisar({
+        texto: movido ? `${despues.titulo}, movido a ${cuando(despues.fecha, despues.hora, hoy).toLowerCase()}.` : `${despues.titulo}, ahora ${horario(despues)}.`,
+        deshacer: () => tienda.cambiarEvento(antes),
+      })
+    },
+  })
+  const { previsto } = arrastre
+  const vistos = useMemo(() => {
+    if (!previsto) return eventos
+    return previsto.id === NUEVO ? [...eventos, previsto] : eventos.map((e) => (e.id === previsto.id ? previsto : e))
+  }, [eventos, previsto])
+
+  const mes = `${dia.slice(0, 7)}-01`
+  const lunes = lunesDe(dia)
+  const domingo = sumarDias(lunes, 6)
+  const mover = (n: number) => setDia(vista === 'mes' ? `${sumarMeses(dia.slice(0, 7), n)}-01` : sumarDias(lunes, n * 7))
+  const comun: Comun = { eventos: vistos, pausas, hoy, ...arrastre }
+  return (
+    <main className="contenido contenido-seccion seccion-calendario">
+      <header className="bloque-titulo">
+        <h1 className="titulo-fecha">{vista === 'mes' ? mesYAno(mes) : lunes.slice(0, 7) === domingo.slice(0, 7) ? `${Number(lunes.slice(8))} – ${diaYMes(domingo)}` : `${diaYMes(lunes)} – ${diaYMes(domingo)}`}</h1>
+        <button className="boton-icono" aria-label={vista === 'mes' ? 'Mes anterior' : 'Semana anterior'} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
+        <button className="boton-icono" aria-label={vista === 'mes' ? 'Mes siguiente' : 'Semana siguiente'} onClick={() => mover(1)}><Icono id="derecha" /></button>
+        <button className="boton boton-suave" onClick={() => setDia(hoy)}>Ir a hoy</button>
+        <span className="bloque-acciones">
+          <Opciones nombre="vista" etiqueta="Vista" valor={vista} opciones={[['mes', 'Mes'], ['semana', 'Semana']]} alCambiar={(v) => tienda.ajustar('calendario.vista', v === 'mes' ? null : v)} />
+          <button className="boton boton-principal" onClick={() => abrir({ cual: 'evento', rapido: hoy })}><Icono id="mas" />Añadir</button>
+        </span>
+      </header>
+      {vista === 'mes'
+        ? <Mes {...comun} mes={mes} alVerDia={(d) => { setDia(d); tienda.ajustar('calendario.vista', 'semana') }} />
+        : <Semana {...comun} lunes={lunes} ahora={ahora} />}
+      <footer className="leyenda-clases suave">
+        {CLASES.map((c) => <span key={c.id} style={{ '--color': `var(--h-${c.color})` } as CSSProperties}><Marca clase={c.id} />{c.nombre}</span>)}
+        <span><i />En pausa</span>
+        <span className="leyenda-ayuda">{vista === 'mes' ? 'Pulsa un hueco para añadir. Arrastra para mover.' : 'Arrastra en un hueco para añadir. Tira del borde de abajo para alargar.'}</span>
+      </footer>
+    </main>
+  )
+}
+
+interface Comun {
+  eventos: readonly Evento[]
+  previsto: Evento | null
+  pausas: readonly Pausa[]
+  hoy: Fecha
+  empezar: Empezar
+  esClic: () => boolean
+}
+
+function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }: Comun & { mes: Fecha; alVerDia: (d: Fecha) => void }) {
+  const dias = useMemo(() => semanasDelMes(mes), [mes])
+  const alto = useSyncExternalStore(alRedimensionar, () => innerHeight)
+  const fila = Math.max(ALTO_MINIMO, Math.floor((alto - FUERA) / (dias.length / 7)))
+  const caben = Math.floor((fila - ALTO_NUMERO) / ALTO_ETIQUETA)
+  const porDia = useMemo(() => {
+    const m = new Map<Fecha, Evento[]>()
+    for (const e of eventos) if (e.fecha >= dias[0]! && e.fecha <= dias.at(-1)!) m.set(e.fecha, [...(m.get(e.fecha) ?? []), e])
+    // Lo que se está arrastrando va el primero: si el día está lleno, tiene que verse igual.
+    for (const l of m.values()) l.sort((a, b) => Number(b === previsto) - Number(a === previsto) || comparar(a, b))
+    return m
+  }, [eventos, dias, previsto])
+  return (
+    <div className="mes-cal">
+      {INICIALES.map((i, n) => <span key={i} className="mes-cal-dia" aria-label={DIAS[n]}>{DIAS[n]!.slice(0, 3)}</span>)}
+      {dias.map((d, i) => {
+        const pausa = pausaEn(pausas, d, hoy)
+        const suyos = porDia.get(d) ?? NADA
+        return (
+          <DiaMes
+            key={d} dia={d} alto={fila} fuera={d.slice(0, 7) !== mes.slice(0, 7)} hoy={hoy} eventos={suyos} caben={caben} previsto={previsto?.fecha === d ? previsto : null}
+            enPausa={pausa !== undefined} pausa={pausa && (pausa.desde === d || i % 7 === 0) ? motivo(pausa) : null} empezar={empezar} esClic={esClic} alVerDia={alVerDia}
+          />
+        )
+      })}
+    </div>
+  )
+}
+const NADA: Evento[] = []
+
+interface PropsDia {
+  dia: Fecha
+  alto: number
+  fuera: boolean
+  hoy: Fecha
+  eventos: readonly Evento[]
+  caben: number
+  previsto: Evento | null
+  enPausa: boolean
+  pausa: string | null
+  empezar: Empezar
+  esClic: () => boolean
+  alVerDia: (d: Fecha) => void
+}
+
+function DiaMes({ dia, alto, fuera, hoy, eventos, caben, previsto, enPausa, pausa, empezar, esClic, alVerDia }: PropsDia) {
+  const { abrir } = useApp()
+  const visibles = eventos.length > caben ? eventos.slice(0, caben - 1) : eventos
+  return (
+    <div
+      className="dia-cal" data-zona="dia" data-dia={dia} data-fuera={fuera} data-pausa={enPausa} data-pasado={dia < hoy} data-destino={previsto !== null} style={{ height: alto }}
+      onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: dia, hora: null, minutos: null, nota: '' } })}
+    >
+      <p className="dia-cal-numero">
+        <b data-hoy={dia === hoy}>{Number(dia.slice(8))}</b>
+        {pausa && <span>{pausa}</span>}
+        <Icono id="mas" />
+      </p>
+      {visibles.map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
+      {visibles.length < eventos.length && (
+        <button className="dia-cal-mas" onClick={(e) => { e.stopPropagation(); alVerDia(dia) }}>y {eventos.length - visibles.length} más</button>
+      )}
+    </div>
+  )
+}
+
+/** Un evento en una línea: en el mes y en la fila de todo el día de la semana. */
+const Etiqueta = memo(function Etiqueta({ evento: e, arrastrando, empezar, esClic }: { evento: Evento; arrastrando: boolean; empezar: Empezar; esClic: () => boolean }) {
+  const { abrir } = useApp()
+  return (
+    <button
+      className="etiqueta" data-arrastrando={arrastrando} style={color(e)} title={descripcion(e)} aria-label={`Editar ${descripcion(e)}`}
+      onPointerDown={(p) => empezar(p, { clase: 'mover', evento: e })}
+      onClick={(c) => {
+        c.stopPropagation()
+        if (esClic()) abrir({ cual: 'evento', id: e.id })
+      }}
+    >
+      <Marca clase={e.clase} />
+      {e.hora && <b>{e.hora}</b>}
+      <span>{e.titulo}</span>
+    </button>
+  )
+})
+
+function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora }: Comun & { lunes: Fecha; ahora: Date }) {
+  const { abrir } = useApp()
+  const [entera, setEntera] = useState(false)
+  const dias = useMemo(() => Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)), [lunes])
+  // Mientras se arrastra no cambia: la rejilla se movería debajo del ratón.
+  const [fija, setFija] = useState(8)
+  const temprana = useMemo(() => primeraHora(eventos, dias), [eventos, dias])
+  if (!previsto && fija !== temprana) setFija(temprana)
+  const primera = entera ? 0 : fija
+  const horas = Array.from({ length: 24 - primera }, (_, i) => primera + i)
+  const colocados = useMemo(() => dias.map((d) => colocar(eventos, d)), [eventos, dias])
+  const minutoAhora = ahora.getHours() * 60 + ahora.getMinutes()
+  const enPorcentaje = (m: number) => `${((m - primera * 60) / (1440 - primera * 60)) * 100}%`
+  return (
+    <div className="semana-cal">
+      {entera || primera > 0 ? <button className="boton-icono madrugada" aria-label={entera ? 'Ocultar la madrugada' : 'Ver la madrugada'} title={entera ? 'Ocultar la madrugada' : 'Ver la madrugada'} onClick={() => setEntera(!entera)}><Icono id={entera ? 'abajo' : 'arriba'} /></button> : <span />}
+      {dias.map((d, i) => {
+        const pausa = pausaEn(pausas, d, hoy)
+        return (
+          <p key={d} className="semana-cal-dia" data-hoy={d === hoy} data-pasado={d < hoy}>
+            {DIAS[i]!.slice(0, 3)} <b>{Number(d.slice(8))}</b>
+            {pausa && (pausa.desde === d || i === 0) && <small>{motivo(pausa)}</small>}
+          </p>
+        )
+      })}
+      <span className="semana-cal-todo-titulo suave">Todo el día</span>
+      {dias.map((d) => (
+        <div
+          key={d} className="semana-cal-todo" data-zona="todo" data-dia={d} data-pausa={pausaEn(pausas, d, hoy) !== undefined}
+          onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: d, hora: null, minutos: null, nota: '' } })}
+        >
+          {eventos.filter((e) => e.fecha === d && e.hora === null).sort(comparar).map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
+        </div>
+      ))}
+      <div className="semana-cal-horas" style={{ '--horas': horas.length } as CSSProperties}>
+        {horas.map((h, i) => <span key={h} style={{ '--n': i } as CSSProperties}>{i > 0 && `${h}:00`}</span>)}
+      </div>
+      {dias.map((d, i) => (
+        <div
+          key={d} className="columna-cal" data-zona="horas" data-dia={d} data-desde={primera * 60} data-pausa={pausaEn(pausas, d, hoy) !== undefined} style={{ '--horas': horas.length } as CSSProperties}
+          onPointerDown={(p) => empezar(p, { clase: 'crear' })}
+          onClick={(c) => {
+            if (!esClic()) return
+            const { top, height } = c.currentTarget.getBoundingClientRect()
+            abrir({ cual: 'evento', nuevo: hueco(d, primera * 60 + ((c.clientY - top) / height) * (1440 - primera * 60), null) })
+          }}
+        >
+          {horas.map((h, n) => <i key={h} style={{ '--n': n } as CSSProperties} />)}
+          {colocados[i]!.filter((c) => c.hasta > primera * 60).map((c) => (
+            <Bloque key={c.evento.id} colocado={c} arriba={enPorcentaje(Math.max(primera * 60, c.desde))} abajo={enPorcentaje(c.hasta)} arrastrando={c.evento === previsto} empezar={empezar} esClic={esClic} />
+          ))}
+          {d === fechaLocal(ahora) && minutoAhora >= primera * 60 && <span className="ahora-cal" aria-hidden="true" style={{ top: enPorcentaje(minutoAhora) }} title={aHora(minutoAhora)} />}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+interface PropsBloque {
+  colocado: Colocado
+  arriba: string
+  abajo: string
+  arrastrando: boolean
+  empezar: Empezar
+  esClic: () => boolean
+}
+
+function Bloque({ colocado: { evento: e, desde, hasta, columna, columnas }, arriba, abajo, arrastrando, empezar, esClic }: PropsBloque) {
+  const { abrir } = useApp()
+  const acabaAqui = hasta < 1440 || fin(e).hora === '00:00'
+  return (
+    <button
+      className="evento-cal" data-arrastrando={arrastrando} data-corto={hasta - desde < 90} data-medio={hasta - desde < 120} title={descripcion(e)} aria-label={`Editar ${descripcion(e)}`}
+      style={{ ...color(e), top: arriba, height: `calc(${abajo} - ${arriba} - 3px)`, left: `calc(${(columna / columnas) * 100}% + 3px)`, width: `calc(${100 / columnas}% - 6px)` }}
+      onPointerDown={(p) => empezar(p, { clase: 'mover', evento: e })}
+      onClick={(c) => {
+        c.stopPropagation()
+        if (esClic()) abrir({ cual: 'evento', id: e.id })
+      }}
+    >
+      <strong>{e.titulo || 'Nuevo evento'}</strong>
+      <span>{horario(e)}</span>
+      {acabaAqui && <i className="tirador" onPointerDown={(p) => empezar(p, { clase: 'estirar', evento: e })} />}
+    </button>
+  )
+}
