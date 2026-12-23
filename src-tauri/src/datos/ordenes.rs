@@ -2,8 +2,11 @@
 
 use super::{
     base::{fallo, Problema, Res},
+    calendario::{self, Evento},
+    dinero::{self, Categoria, Dinero, Limite, Movimiento},
     habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
     hoy::{self, Animo, DatosTarjeta, EnTarjetas, Hoy, Pendiente},
+    objetivos::{self, Objetivo},
     Almacen, Copia,
 };
 use serde::Serialize;
@@ -43,6 +46,19 @@ fn tomar<'a>(almacen: &'a Compartido) -> Res<MutexGuard<'a, Almacen>> {
         .or_else(|_| fallo("La app se ha quedado en mal estado. Ciérrala y ábrela."))
 }
 
+/// Todo lo que se enseña, de una vez.
+#[derive(Serialize)]
+pub struct Contenido {
+    habitos: Vec<Habito>,
+    pausas: Vec<Pausa>,
+    #[serde(flatten)]
+    hoy: Hoy,
+    eventos: Vec<Evento>,
+    #[serde(flatten)]
+    dinero: Dinero,
+    objetivos: Vec<Objetivo>,
+}
+
 #[derive(Serialize)]
 #[serde(
     tag = "clase",
@@ -51,10 +67,8 @@ fn tomar<'a>(almacen: &'a Compartido) -> Res<MutexGuard<'a, Almacen>> {
 )]
 pub enum Apertura {
     Lista {
-        habitos: Vec<Habito>,
-        pausas: Vec<Pausa>,
         #[serde(flatten)]
-        hoy: Hoy,
+        contenido: Box<Contenido>,
         aviso_copia: Option<String>,
     },
     Problema {
@@ -73,9 +87,14 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
         Ok(base) => {
             let (habitos, pausas) = habitos::leer(base)?;
             Apertura::Lista {
-                habitos,
-                pausas,
-                hoy: hoy::leer(base)?,
+                contenido: Box::new(Contenido {
+                    habitos,
+                    pausas,
+                    hoy: hoy::leer(base)?,
+                    eventos: calendario::leer(base)?,
+                    dinero: dinero::leer(base)?,
+                    objetivos: objetivos::leer(base)?,
+                }),
                 aviso_copia: almacen.aviso_copia.clone(),
             }
         }
@@ -159,6 +178,66 @@ pub fn borrar_pendiente(almacen: Compartido, id: i64) -> Res<()> {
 #[tauri::command(async)]
 pub fn ajustar(almacen: Compartido, clave: String, valor: Option<String>) -> Res<()> {
     tomar(&almacen)?.escribir(|tx| hoy::ajustar(tx, &clave, valor.as_deref()))
+}
+
+#[tauri::command(async)]
+pub fn guardar_evento(almacen: Compartido, evento: Evento) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| calendario::guardar(tx, &evento))
+}
+
+#[tauri::command(async)]
+pub fn borrar_evento(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| calendario::borrar(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn pasar_a_calendario(almacen: Compartido, pendiente: i64, evento: Evento) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| calendario::desde_pendiente(tx, pendiente, &evento))
+}
+
+#[tauri::command(async)]
+pub fn guardar_movimiento(almacen: Compartido, movimiento: Movimiento) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| dinero::guardar_movimiento(tx, &movimiento))
+}
+
+#[tauri::command(async)]
+pub fn borrar_movimiento(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| dinero::borrar_movimiento(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn guardar_categoria(almacen: Compartido, categoria: Categoria) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| dinero::guardar_categoria(tx, &categoria))
+}
+
+#[tauri::command(async)]
+pub fn borrar_categoria(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| dinero::borrar_categoria(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn poner_limite(almacen: Compartido, limite: Limite) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| dinero::poner_limite(tx, &limite))
+}
+
+#[tauri::command(async)]
+pub fn guardar_objetivo(almacen: Compartido, objetivo: Objetivo) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| objetivos::guardar(tx, &objetivo))
+}
+
+#[tauri::command(async)]
+pub fn borrar_objetivo(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| objetivos::borrar(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn ordenar_objetivos(almacen: Compartido, orden: Vec<i64>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| objetivos::ordenar(tx, &orden))
+}
+
+#[tauri::command(async)]
+pub fn marcar_paso(almacen: Compartido, id: i64, hecho: Option<String>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| objetivos::marcar_paso(tx, id, hecho.as_deref()))
 }
 
 #[tauri::command(async)]

@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 3, resto de Hoy, terminada en la rama `fase-3` y a la espera del visto bueno de Germán.
+**Fase actual:** 3, resto de Hoy, terminada en la rama `fase-3` y a la espera del visto bueno de Germán. La parte A de la fase 4 (datos y reglas, sin interfaz) está en `fase-4a`, creada desde `fase-3`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -94,6 +94,19 @@ App compilada, enchufado, 23 de diciembre de 2026, con un año de datos en SQLit
 | Marcar, mediana / peor (con pantalla) | 100 ms | 16 / 21 ms |
 | Ánimo, tarjeta, mes, cambiar de día, peor caso (con pantalla) | 100 ms | 33 ms |
 
+## Hecho en la fase 4, parte A (rama `fase-4a`, sin fusionar)
+
+Solo datos y reglas: la app se ve igual que en la fase 3.
+
+- Migración 4: `evento`, `categoria`, `movimiento`, `limite`, `objetivo` y `paso`. Entran en las copias y en exportar e importar. Los JSON de las versiones 1 a 3 se importan.
+- Calendario: semanas de un mes, próximos eventos, mover, estirar, reparto de los que coinciden, texto rápido y validación.
+- Dinero: cantidades escritas a mano sin perder céntimos, balance, 6 meses, reparto por categorías, límite y nota para la rueda.
+- Objetivos: progreso, siguiente paso, orden y validación.
+
+Comprobado: 34 tests de Rust y 201 de TypeScript. En la app compilada, una base de la versión 3 con un año de datos pasa a la 4 sin perder nada, deja copia previa y se abre en 1,5 s.
+
+Falta para la parte B: la interfaz, que lo de Cuando pueda con fecha pase al calendario, conectar el eje de Dinero y los bloques Por delante, Dinero y Objetivos de Hoy.
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.
@@ -102,6 +115,12 @@ Tomadas sin Germán. Todas se pueden deshacer.
 |---|---|---|
 | 2 | Al maximizar, la sección Hábitos enseña esta semana y la anterior | Aprovecha el ancho con información útil, en vez de separar más las columnas |
 | 2 | En pausa, la racha también se escribe en gris | Que se lea como congelada y no como encendida |
+| 4A | Lo de Cuando pueda con fecha no se mueve solo al calendario | Sin interfaz de Calendario dejaría de verse. El paso está hecho y probado, a falta de usarlo |
+| 4A | Un evento dura como mucho un día y no hay eventos de varios días | La especificación no los pide; se pueden añadir con otra migración |
+| 4A | El límite de gasto vale desde un mes en adelante | Cambiarlo no altera los meses pasados, como con la meta de un hábito |
+| 4A | Borrar una categoría deja sus movimientos sin categoría | Borrar una etiqueta no debe borrar dinero |
+| 4A | Nota de Dinero: 100 % dentro del límite y 0 % al gastar el doble. Sin límite no hay nota | Es lo que hacía la maqueta |
+| 4A | «1.234» son mil doscientos treinta y cuatro euros; «12.50», doce con cincuenta | Así se escribe en España |
 | 3 | Los contadores y cantidades que ya existían pasan a ser tarjetas | Es lo que decía la especificación; en cada hábito se puede volver a la lista |
 | 3 | Si se ocultan las tarjetas, sus hábitos vuelven a la lista | Una racha no debe perderse por haberla dejado de ver |
 | 3 | «Dejar algo» no cuenta en el color del año | Se cumple solo: un día sin apuntar nada parecería bueno |

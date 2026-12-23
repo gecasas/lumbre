@@ -1,3 +1,4 @@
+import { eventoDePendiente } from '../calendario/agenda'
 import { expect, it, vi } from 'vitest'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { TODOS_LOS_DIAS, UNO, type Habito } from '../habitos/tipos'
@@ -79,4 +80,18 @@ it('en una tarjeta suelta, apuntar un cero no es lo mismo que no apuntar', async
   expect(ver()).toBe(0)
   tienda.apuntar(id, HOY, null)
   expect(ver()).toBeUndefined()
+})
+
+it('un pendiente con fecha pasa al calendario, y borrar una categoría no borra sus movimientos', async () => {
+  const { tienda } = await preparar()
+  const ver = () => tienda.leer() as Extract<ReturnType<typeof tienda.leer>, { clase: 'lista' }>
+  await tienda.hacer((d) => d.guardarPendientes([{ id: null, texto: 'Dentista', fecha: '2026-12-30', hora: '16:30', hecho: null }]))
+  const pendiente = ver().pendientes[0]!
+  await tienda.hacer((d) => d.pasarACalendario(pendiente.id, eventoDePendiente(pendiente)!))
+  expect([ver().pendientes, ver().eventos.map((e) => [e.titulo, e.fecha, e.hora])]).toEqual([[], [['Dentista', '2026-12-30', '16:30']]])
+
+  const categoriaId = await tienda.hacer((d) => d.guardarCategoria({ id: null, nombre: 'Ocio', color: 'rosa', archivada: false }))
+  await tienda.hacer((d) => d.guardarMovimiento({ id: null, fecha: HOY, concepto: 'Cena', centimos: -1850, categoriaId }))
+  await tienda.hacer((d) => d.borrarCategoria(categoriaId))
+  expect(ver().movimientos).toMatchObject([{ centimos: -1850, categoriaId: null }])
 })

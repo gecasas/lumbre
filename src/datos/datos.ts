@@ -1,5 +1,8 @@
 import type { Config, DatosHabito, Habito, Pausa, TipoHabito } from '../habitos/tipos'
+import type { Evento } from '../calendario/tipos'
+import type { Categoria, Limite, Movimiento } from '../dinero/tipos'
 import type { Animo, DatosTarjeta, Pendiente, Tarjeta } from '../hoy/tipos'
+import type { Objetivo, Paso } from '../objetivos/tipos'
 import type { Fecha } from '../reloj/fechas'
 
 export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso'
@@ -20,6 +23,14 @@ export interface Contenido {
   pendientes: Pendiente[]
   /** Solo lo que no está como de fábrica. */
   ajustes: ReadonlyMap<string, string>
+  eventos: Evento[]
+  movimientos: Movimiento[]
+  categorias: Categoria[]
+  limites: Limite[]
+  objetivos: Objetivo[]
+}
+export const CONTENIDO_VACIO: Contenido = {
+  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], movimientos: [], categorias: [], limites: [], objetivos: [],
 }
 
 export type Apertura =
@@ -46,7 +57,10 @@ export interface CambiosHabito {
   config?: Config
 }
 
-export type PendienteGuardado = Omit<Pendiente, 'id'> & { id: number | null }
+/** Lo mismo, pero sin número si es nuevo. */
+type Guardado<T> = Omit<T, 'id'> & { id: number | null }
+export type PendienteGuardado = Guardado<Pendiente>
+export type ObjetivoGuardado = Omit<Guardado<Objetivo>, 'pasos'> & { pasos: Guardado<Paso>[] }
 /** Una tarjeta puede ser de un hábito o ir suelta. */
 export type EnTarjetas = { habito: number } | { suelta: number }
 
@@ -82,6 +96,21 @@ export interface Datos {
   borrarPendiente(id: number): Promise<void>
   /** Con `null` vuelve a lo de fábrica. */
   ajustar(clave: string, valor: string | null): Promise<void>
+  guardarEvento(evento: Guardado<Evento>): Promise<number>
+  borrarEvento(id: number): Promise<void>
+  /** Quita el pendiente y crea su evento, las dos cosas o ninguna. */
+  pasarACalendario(pendiente: number, evento: Omit<Evento, 'id'>): Promise<number>
+  guardarMovimiento(movimiento: Guardado<Movimiento>): Promise<number>
+  borrarMovimiento(id: number): Promise<void>
+  guardarCategoria(categoria: Guardado<Categoria>): Promise<number>
+  /** Sus movimientos se quedan sin categoría. */
+  borrarCategoria(id: number): Promise<void>
+  ponerLimite(limite: Limite): Promise<void>
+  /** Con sus pasos, en ese orden. Los que falten en la lista se borran. */
+  guardarObjetivo(objetivo: ObjetivoGuardado): Promise<number>
+  borrarObjetivo(id: number): Promise<void>
+  ordenarObjetivos(orden: number[]): Promise<void>
+  marcarPaso(id: number, hecho: Fecha | null): Promise<void>
   listarCopias(): Promise<Copia[]>
   restaurarCopia(nombre: string): Promise<void>
   /** Devuelve la ruta del archivo. */

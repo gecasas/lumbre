@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
 import { ContextoApp, type Contexto, type Dialogo } from './estado/contexto'
-import type { Contenido } from './datos/datos'
+import { CONTENIDO_VACIO, type Contenido } from './datos/datos'
 import type { Tienda } from './estado/tienda'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
@@ -25,8 +25,6 @@ const Panel =
     ? lazy(() => import('./desarrollo/PanelDesarrollo'))
     : null
 
-const NADA: Contenido = { habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map() }
-
 export function App({ tienda }: { tienda: Tienda }) {
   const estado = useSyncExternalStore(tienda.suscribir, tienda.leer)
   const aviso = useSyncExternalStore(tienda.suscribir, tienda.leerAviso)
@@ -41,7 +39,7 @@ export function App({ tienda }: { tienda: Tienda }) {
   if (corregido !== visto) setVisto(corregido)
 
   const listo = estado.clase === 'lista'
-  const contenido: Contenido = listo ? estado : NADA
+  const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
   const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo }), [contenido, tienda, hoy])
   const cerrar = useCallback(() => setDialogo(null), [])
   const id = dialogo && 'id' in dialogo ? dialogo.id : undefined

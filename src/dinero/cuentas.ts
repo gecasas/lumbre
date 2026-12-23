@@ -1,0 +1,74 @@
+import type { Fecha } from '../reloj/fechas'
+import { MAXIMO } from './euros'
+import type { Limite, Movimiento } from './tipos'
+
+/** Un mes, `AAAA-MM`. */
+export type Mes = string
+export const mesDe = (f: Fecha): Mes => f.slice(0, 7)
+export function sumarMeses(mes: Mes, n: number): Mes {
+  const total = Number(mes.slice(0, 4)) * 12 + Number(mes.slice(5, 7)) - 1 + n
+  return `${String(Math.floor(total / 12)).padStart(4, '0')}-${String((total % 12) + 1).padStart(2, '0')}`
+}
+
+export interface Balance {
+  mes: Mes
+  ingresos: number
+  /** En positivo. */
+  gastos: number
+  /** Ingresos menos gastos. */
+  balance: number
+}
+
+export function balanceDe(movimientos: readonly Movimiento[], mes: Mes): Balance {
+  let [ingresos, gastos] = [0, 0]
+  for (const m of movimientos) {
+    if (mesDe(m.fecha) !== mes) continue
+    if (m.centimos > 0) ingresos += m.centimos
+    else gastos -= m.centimos
+  }
+  return { mes, ingresos, gastos, balance: ingresos - gastos }
+}
+
+/** La evolución: los `n` meses que acaban en ese, también los que no tienen nada. */
+export const evolucion = (movimientos: readonly Movimiento[], mes: Mes, n = 6): Balance[] =>
+  Array.from({ length: n }, (_, i) => balanceDe(movimientos, sumarMeses(mes, i + 1 - n)))
+
+export interface Parte {
+  /** `null`: sin categoría. */
+  categoriaId: number | null
+  /** En positivo. */
+  centimos: number
+  /** De 0 a 1, sobre el total. */
+  parte: number
+}
+
+/** En qué se va el dinero de un mes, de más a menos. */
+export function reparto(movimientos: readonly Movimiento[], mes: Mes): Parte[] {
+  const suma = new Map<number | null, number>()
+  for (const m of movimientos) if (m.centimos < 0 && mesDe(m.fecha) === mes) suma.set(m.categoriaId, (suma.get(m.categoriaId) ?? 0) - m.centimos)
+  const total = [...suma.values()].reduce((a, n) => a + n, 0)
+  return [...suma].map(([categoriaId, centimos]) => ({ categoriaId, centimos, parte: centimos / total })).sort((a, b) => b.centimos - a.centimos)
+}
+
+/** El límite que valía ese mes, o `null` si no había. */
+export const limiteDe = (limites: readonly Limite[], mes: Mes): number | null =>
+  limites.reduce<Limite | null>((mejor, l) => (mesDe(l.desde) <= mes && (!mejor || l.desde > mejor.desde) ? l : mejor), null)?.centimos ?? null
+
+/**
+ * La nota para la rueda, de 0 a 1: dentro del límite es un 1, y baja hasta 0 al gastar el doble.
+ * Sin límite no hay con qué comparar: `undefined`, y el eje no sale.
+ */
+export function notaDinero(movimientos: readonly Movimiento[], limites: readonly Limite[], hoy: Fecha): number | undefined {
+  const limite = limiteDe(limites, mesDe(hoy))
+  if (limite === null) return undefined
+  return Math.max(0, Math.min(1, 2 - balanceDe(movimientos, mesDe(hoy)).gastos / limite))
+}
+
+/** El motivo por el que no se puede guardar, o `null`. */
+export function problemaMovimiento(m: Omit<Movimiento, 'id'>): string | null {
+  if (!m.concepto.trim()) return 'Escribe en qué ha sido.'
+  if (m.concepto.length > 120) return 'El concepto es demasiado largo.'
+  if (!m.fecha || m.fecha < '1900-01-01') return 'Pon una fecha.'
+  if (!Number.isInteger(m.centimos) || m.centimos === 0 || Math.abs(m.centimos) > MAXIMO) return 'Escribe una cantidad mayor que cero.'
+  return null
+}

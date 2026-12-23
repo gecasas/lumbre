@@ -1,6 +1,11 @@
 //! Todo ocurre en carpetas temporales: ningún test conoce la carpeta real.
 
 use super::{base::ClaseProblema::*, habitos::*, hoy::*, *};
+use super::{
+    calendario::Evento,
+    dinero::*,
+    objetivos::{Objetivo, Paso},
+};
 use std::{
     env, process,
     sync::{
@@ -133,7 +138,87 @@ fn llenar_hoy(tx: &Transaction) -> Res<()> {
             pendiente("Ordenar el trastero", None, None),
         ],
     )?;
-    ajustar(tx, "bloque.rueda", Some("no"))
+    ajustar(tx, "bloque.rueda", Some("no"))?;
+    llenar_fase_4(tx)
+}
+
+/// Eventos con y sin hora, dinero con y sin categoría, un límite que cambia y un objetivo a medias.
+fn llenar_fase_4(tx: &Transaction) -> Res<()> {
+    calendario::guardar(
+        tx,
+        &evento("Examen de Redes", "2027-01-18", Some(("10:00", 120))),
+    )?;
+    calendario::guardar(tx, &evento("Entrega «final»", "2027-01-15", None))?;
+    guardar_categoria(tx, &categoria(None, "Ocio"))?;
+    guardar_movimiento(tx, &movimiento(-1850, Some(1)))?;
+    guardar_movimiento(tx, &movimiento(16000, None))?;
+    poner_limite(
+        tx,
+        &Limite {
+            desde: "2026-11-01".into(),
+            centimos: Some(15000),
+        },
+    )?;
+    poner_limite(
+        tx,
+        &Limite {
+            desde: "2027-01-01".into(),
+            centimos: None,
+        },
+    )?;
+    objetivos::guardar(
+        tx,
+        &objetivo(
+            "Aprobar",
+            &[(None, "Primera evaluación", true), (None, "Segunda", false)],
+        ),
+    )?;
+    Ok(())
+}
+fn evento(titulo: &str, fecha: &str, hora: Option<(&str, i64)>) -> Evento {
+    Evento {
+        id: None,
+        titulo: titulo.into(),
+        clase: "examen".into(),
+        fecha: fecha.into(),
+        hora: hora.map(|h| h.0.into()),
+        minutos: hora.map(|h| h.1),
+        nota: "".into(),
+    }
+}
+fn categoria(id: Option<i64>, nombre: &str) -> Categoria {
+    Categoria {
+        id,
+        nombre: nombre.into(),
+        color: "rosa".into(),
+        archivada: false,
+    }
+}
+fn movimiento(centimos: i64, categoria_id: Option<i64>) -> Movimiento {
+    Movimiento {
+        id: None,
+        fecha: "2026-12-20".into(),
+        concepto: "Cena".into(),
+        centimos,
+        categoria_id,
+    }
+}
+fn objetivo(nombre: &str, pasos: &[(Option<i64>, &str, bool)]) -> Objetivo {
+    Objetivo {
+        id: None,
+        nombre: nombre.into(),
+        color: "menta".into(),
+        nota: "".into(),
+        archivado: false,
+        pasos: pasos
+            .iter()
+            .map(|(id, texto, hecho)| Paso {
+                id: *id,
+                texto: (*texto).into(),
+                hecho: hecho.then(|| "2026-12-01".into()),
+            })
+            .collect(),
+    }
 }
 fn tarjeta(nombre: &str, archivada: bool) -> DatosTarjeta {
     DatosTarjeta {
@@ -232,6 +317,19 @@ fn el_esquema_rechaza_lo_invalido() {
         "INSERT INTO pendiente (texto, fecha, hora) VALUES ('x', '2026-12-09', '25:00')".into(),
         "INSERT INTO pendiente (texto, fecha, hora) VALUES ('x', '2026-12-09', '9:30')".into(),
         "INSERT INTO pendiente (texto, fecha, hora) VALUES ('x', '2026-12-09', 'now')".into(),
+        "INSERT INTO evento (titulo, clase, fecha) VALUES ('x', 'fiesta', '2026-12-09')".into(),
+        "INSERT INTO evento (titulo, clase, fecha) VALUES (' ', 'cita', '2026-12-09')".into(),
+        "INSERT INTO evento (titulo, clase, fecha, hora) VALUES ('x', 'cita', '2026-12-09', '10:00')".into(),
+        "INSERT INTO evento (titulo, clase, fecha, minutos) VALUES ('x', 'cita', '2026-12-09', 60)".into(),
+        "INSERT INTO evento (titulo, clase, fecha, hora, minutos) VALUES ('x', 'cita', '2026-12-09', '24:00', 60)".into(),
+        "INSERT INTO evento (titulo, clase, fecha, hora, minutos) VALUES ('x', 'cita', '2026-12-09', '10:00', 0)".into(),
+        "INSERT INTO movimiento (fecha, concepto, centimos) VALUES ('2026-12-09', 'x', 0)".into(),
+        "INSERT INTO movimiento (fecha, concepto, centimos) VALUES ('2026-12-09', 'x', 1.5)".into(),
+        "INSERT INTO movimiento (fecha, concepto, centimos, categoria_id) VALUES ('2026-12-09', 'x', 5, 99)".into(),
+        "INSERT INTO categoria (nombre, color) VALUES ('a', 'ROSA')".into(),
+        "INSERT INTO limite VALUES ('2026-12-02', 100)".into(),
+        "INSERT INTO limite VALUES ('2026-12-01', 0)".into(),
+        "INSERT INTO paso (objetivo_id, texto, orden) VALUES (99, 'x', 1)".into(),
     ];
     for fecha in [
         "2026-02-30",
@@ -566,6 +664,7 @@ const CON_REHACER: &[&str] = &[
     MIGRACIONES[0],
     MIGRACIONES[1],
     MIGRACIONES[2],
+    MIGRACIONES[3],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -577,6 +676,7 @@ const CON_FALLO: &[&str] = &[
     MIGRACIONES[0],
     MIGRACIONES[1],
     MIGRACIONES[2],
+    MIGRACIONES[3],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -810,6 +910,178 @@ fn vaciar_la_cabeza_guarda_todo_o_nada() {
     assert_eq!(todo(&a), antes);
 }
 
+/// De la 3 a la 4 solo se añaden tablas: lo de antes no cambia ni una letra.
+#[test]
+fn la_version_3_no_pierde_nada_y_su_json_se_importa() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..3]);
+    a.escribir(|tx| {
+        crear(tx, &nuevo("Agua", "contador"))?;
+        guardar_animo(tx, &animo("2026-12-21", Some(4), None, ""))?;
+        guardar_pendientes(
+            tx,
+            &[pendiente("Dentista", Some("2026-12-30"), Some("16:30"))],
+        )
+    })
+    .unwrap();
+    let vieja = todo(&a);
+    drop(a);
+    let mut a = p.abrir();
+    let despues = todo(&a);
+    for fila in vieja.lines().filter(|l| l.starts_with("{\"")) {
+        assert!(
+            despues.contains(fila.trim_end_matches([',', ']'])),
+            "falta {fila}"
+        );
+    }
+    assert!(p.copias().iter().any(|c| c.contains("antes-de-migrar")));
+    a.importar(&vieja).unwrap();
+    assert_eq!(todo(&a), despues);
+}
+
+// --- Calendario, Dinero y Objetivos
+
+fn contar(a: &Almacen, tabla: &str) -> i64 {
+    a.base()
+        .unwrap()
+        .query_row(&format!("SELECT count(*) FROM {tabla}"), [], |f| f.get(0))
+        .unwrap()
+}
+
+#[test]
+fn un_pendiente_pasa_al_calendario_sin_perderse_ni_duplicarse() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    // Si el evento no vale, el pendiente se queda.
+    assert!(a
+        .escribir(|tx| calendario::desde_pendiente(tx, 1, &evento("", "2026-12-30", None)))
+        .is_err());
+    assert!(a
+        .escribir(|tx| calendario::desde_pendiente(tx, 99, &evento("x", "2026-12-30", None)))
+        .is_err());
+    assert_eq!(todo(&a), antes);
+    a.escribir(|tx| {
+        calendario::desde_pendiente(
+            tx,
+            1,
+            &evento("Dentista", "2026-12-30", Some(("16:30", 60))),
+        )
+    })
+    .unwrap();
+    assert_eq!((contar(&a, "pendiente"), contar(&a, "evento")), (1, 3));
+    let eventos = calendario::leer(a.base().unwrap()).unwrap();
+    assert_eq!(eventos[0].titulo, "Dentista", "van por fecha");
+}
+
+/// Tal como los manda la interfaz: un nombre de campo distinto solo se vería con la app abierta.
+#[test]
+fn se_entiende_lo_que_manda_la_interfaz() {
+    let m: Movimiento = serde_json::from_str(
+        r#"{"id":null,"fecha":"2026-12-23","concepto":"Cena","centimos":-1850,"categoriaId":1}"#,
+    )
+    .unwrap();
+    assert_eq!((m.categoria_id, m.centimos), (Some(1), -1850));
+    serde_json::from_str::<Evento>(r#"{"id":4,"titulo":"x","clase":"cita","fecha":"2026-12-23","hora":null,"minutos":null,"nota":""}"#).unwrap();
+    serde_json::from_str::<Categoria>(
+        r#"{"id":null,"nombre":"Ocio","color":"rosa","archivada":false}"#,
+    )
+    .unwrap();
+    serde_json::from_str::<Limite>(r#"{"desde":"2026-12-01","centimos":null}"#).unwrap();
+    let o: Objetivo = serde_json::from_str(r#"{"id":null,"nombre":"x","color":"menta","nota":"","archivado":false,"pasos":[{"id":null,"texto":"a","hecho":null}]}"#).unwrap();
+    assert_eq!(o.pasos.len(), 1);
+}
+
+#[test]
+fn mover_y_borrar_un_evento() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let mut e = calendario::leer(a.base().unwrap()).unwrap().remove(1);
+    e.fecha = "2027-01-19".into();
+    e.hora = Some("23:30".into());
+    a.escribir(|tx| calendario::guardar(tx, &e)).unwrap();
+    assert_eq!(
+        calendario::leer(a.base().unwrap()).unwrap()[1].fecha,
+        "2027-01-19"
+    );
+    a.escribir(|tx| calendario::borrar(tx, e.id.unwrap()))
+        .unwrap();
+    assert!(a.escribir(|tx| calendario::guardar(tx, &e)).is_err());
+    assert_eq!(contar(&a, "evento"), 1);
+}
+
+#[test]
+fn borrar_una_categoria_no_borra_dinero() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let repetida = a.escribir(|tx| guardar_categoria(tx, &categoria(None, "ocio")));
+    assert!(error(repetida).contains("Ya hay una categoría"));
+    a.escribir(|tx| guardar_categoria(tx, &categoria(Some(1), "Salir")))
+        .unwrap();
+    a.escribir(|tx| borrar_categoria(tx, 1)).unwrap();
+    let (n, suma, con): (i64, i64, i64) = a
+        .base()
+        .unwrap()
+        .query_row(
+            "SELECT count(*), sum(centimos), count(categoria_id) FROM movimiento",
+            [],
+            |f| Ok((f.get(0)?, f.get(1)?, f.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!((n, suma, con), (2, 14150, 0));
+}
+
+#[test]
+fn un_objetivo_se_guarda_con_sus_pasos_o_no_se_guarda() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    a.escribir(|tx| objetivos::guardar(tx, &objetivo("Otro", &[(None, "Suyo", false)])))
+        .unwrap();
+    let antes = todo(&a);
+    let con = |id, pasos: &[(Option<i64>, &str, bool)]| Objetivo {
+        id: Some(id),
+        ..objetivo("Aprobar", pasos)
+    };
+    // El paso 3 es del otro objetivo; y un texto vacío no vale.
+    assert!(a
+        .escribir(|tx| objetivos::guardar(tx, &con(1, &[(Some(3), "Robado", false)])))
+        .is_err());
+    assert!(a
+        .escribir(|tx| objetivos::guardar(
+            tx,
+            &con(1, &[(Some(1), "Bien", false), (None, " ", false)])
+        ))
+        .is_err());
+    assert_eq!(todo(&a), antes);
+    // Cambia el orden, quita el primero y añade uno.
+    a.escribir(|tx| {
+        objetivos::guardar(
+            tx,
+            &con(1, &[(None, "Nuevo", false), (Some(2), "Segunda", true)]),
+        )
+    })
+    .unwrap();
+    a.escribir(|tx| objetivos::marcar_paso(tx, 2, None))
+        .unwrap();
+    a.escribir(|tx| objetivos::ordenar(tx, &[2, 1])).unwrap();
+    let o = objetivos::leer(a.base().unwrap()).unwrap();
+    let ver: Vec<_> = o[1]
+        .pasos
+        .iter()
+        .map(|p| (p.texto.as_str(), p.hecho.is_some()))
+        .collect();
+    assert_eq!(
+        (o[0].nombre.as_str(), ver),
+        ("Otro", vec![("Nuevo", false), ("Segunda", false)])
+    );
+    a.escribir(|tx| objetivos::borrar(tx, 1)).unwrap();
+    assert_eq!(contar(&a, "paso"), 1);
+}
+
 // --- JSON
 
 #[test]
@@ -819,7 +1091,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 3"));
+    assert!(texto.contains("\"version\": 4"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -839,9 +1111,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 3", "\"version\": 4", "versión 4"),
-        ("\"version\": 3", "\"version\": 0", "qué versión"),
-        ("\"version\": 3", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 4", "\"version\": 5", "versión 5"),
+        ("\"version\": 4", "\"version\": 0", "qué versión"),
+        ("\"version\": 4", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",

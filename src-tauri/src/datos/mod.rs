@@ -4,9 +4,12 @@
 //! versión, queda como está hasta que el usuario elija, y al sustituirla se aparta, no se borra.
 
 mod base;
+mod calendario;
+mod dinero;
 mod habitos;
 mod hoy;
 mod json;
+mod objetivos;
 pub mod ordenes;
 #[cfg(test)]
 mod pruebas;

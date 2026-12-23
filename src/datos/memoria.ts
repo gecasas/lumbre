@@ -1,12 +1,10 @@
 import type { Habito } from '../habitos/tipos'
-import type { Contenido, Datos } from './datos'
-
-const VACIO: Contenido = { habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map() }
+import { CONTENIDO_VACIO, type Contenido, type Datos } from './datos'
 
 /** Datos que viven en la página y se pierden al cerrarla: para `npm run dev`, las capturas y los tests. */
 export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
-  const c: Contenido = { ...VACIO, ...inicial }
-  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes].flatMap((l) => l.map((x) => x.id)))
+  const c: Contenido = { ...CONTENIDO_VACIO, ...inicial }
+  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos)].flatMap((l) => l.map((x) => x.id)))
   const hecho = () => Promise.resolve()
   const cambiar = (id: number, f: (h: Habito) => Habito) => {
     c.habitos = c.habitos.map((h) => (h.id === id ? f(h) : h))
@@ -14,6 +12,11 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
   }
   const ultimoSitio = () => 1 + Math.max(0, ...c.habitos.map((h) => h.sitio ?? 0), ...c.tarjetas.map((t) => t.orden))
   const colocar = (h: Habito): Habito => ({ ...h, sitio: h.enTarjeta ? (h.sitio ?? ultimoSitio()) : null })
+  /** Cambia el que tenga ese número o lo añade. */
+  const poner = <T extends { id: number }>(lista: T[], x: Omit<T, 'id'> & { id: number | null }): [T[], number] => {
+    const nuevo = { ...x, id: x.id ?? siguiente++ } as T
+    return [lista.some((y) => y.id === nuevo.id) ? lista.map((y) => (y.id === nuevo.id ? nuevo : y)) : [...lista, nuevo], nuevo.id]
+  }
   const noDisponible = () => Promise.reject(new Error('Esto solo funciona en la app de escritorio.'))
   return {
     cargar: () => Promise.resolve({ clase: 'lista', ...c, avisoCopia: null }),
@@ -102,6 +105,59 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
       if (valor === null) ajustes.delete(clave)
       else ajustes.set(clave, valor)
       c.ajustes = ajustes
+      return hecho()
+    },
+    guardarEvento(e) {
+      const [lista, id] = poner(c.eventos, e)
+      c.eventos = lista
+      return Promise.resolve(id)
+    },
+    borrarEvento(id) {
+      c.eventos = c.eventos.filter((e) => e.id !== id)
+      return hecho()
+    },
+    pasarACalendario(pendiente, evento) {
+      c.pendientes = c.pendientes.filter((p) => p.id !== pendiente)
+      return this.guardarEvento({ ...evento, id: null })
+    },
+    guardarMovimiento(m) {
+      const [lista, id] = poner(c.movimientos, m)
+      c.movimientos = lista
+      return Promise.resolve(id)
+    },
+    borrarMovimiento(id) {
+      c.movimientos = c.movimientos.filter((m) => m.id !== id)
+      return hecho()
+    },
+    guardarCategoria(x) {
+      const [lista, id] = poner(c.categorias, x)
+      c.categorias = lista
+      return Promise.resolve(id)
+    },
+    borrarCategoria(id) {
+      c.categorias = c.categorias.filter((x) => x.id !== id)
+      c.movimientos = c.movimientos.map((m) => (m.categoriaId === id ? { ...m, categoriaId: null } : m))
+      return hecho()
+    },
+    ponerLimite(l) {
+      c.limites = [...c.limites.filter((x) => x.desde !== l.desde), l].sort((a, b) => (a.desde < b.desde ? -1 : 1))
+      return hecho()
+    },
+    guardarObjetivo(o) {
+      const [lista, id] = poner(c.objetivos, { ...o, pasos: o.pasos.map((p) => ({ ...p, id: p.id ?? siguiente++ })) })
+      c.objetivos = lista
+      return Promise.resolve(id)
+    },
+    borrarObjetivo(id) {
+      c.objetivos = c.objetivos.filter((o) => o.id !== id)
+      return hecho()
+    },
+    ordenarObjetivos(orden) {
+      c.objetivos = [...c.objetivos].sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id))
+      return hecho()
+    },
+    marcarPaso(id, dia) {
+      c.objetivos = c.objetivos.map((o) => ({ ...o, pasos: o.pasos.map((p) => (p.id === id ? { ...p, hecho: dia } : p)) }))
       return hecho()
     },
     listarCopias: () => Promise.resolve([]),
