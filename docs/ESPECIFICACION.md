@@ -29,6 +29,18 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
 - Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración. Exportar e importar en JSON.
 
+### Datos
+
+- La racha no se guarda. Las cantidades van en centésimas enteras (7,5 h = 750).
+- El color de un hábito es un nombre de la paleta («coral»), nunca un código, para que cada estilo lo reinterprete.
+- Claves foráneas activadas en cada conexión, borrado en cascada y restricciones que rechazan tipos, márgenes, días y fechas inválidos.
+- El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
+- Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
+- Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
+- El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
+- Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra.
+- Solo una ventana de la app puede usar los datos a la vez.
+
 ## 3. Navegación
 
 - Menú desplegable a la izquierda, cerrado por defecto. Se abre con un engranaje.
@@ -52,11 +64,18 @@ Todo lo importante y lo que se toca a diario está aquí. De arriba abajo:
 
 Cada bloque se puede ocultar desde Ajustes. Los días pasados se editan enteros. En los futuros se pueden planificar eventos, pero no marcar hábitos ni registros.
 
+- Si la app sigue abierta a medianoche, pasa sola al día nuevo, salvo que se esté viendo otro día o haya un formulario a medias. Al cerrar el formulario, pasa.
+- En un día pasado, el fuego enseña la racha que había ese día.
+- Hasta la fase 3, los contadores y cantidades salen en la lista de hábitos. Después pasan a sus tarjetas.
+
 ## 5. Hábitos y rachas
 
 Tipos: sí/no, contador, cantidad y «dejar algo». Se crean, editan, archivan (conservan historial) y borran (con confirmación).
 
-Cada hábito tiene nombre, color, meta y unidad si procede, **días que tocan**, **margen de descanso** de 0 a 2 días y si aparece en la rueda.
+Cada hábito tiene nombre, color, meta y unidad si procede, **días que tocan**, **margen de descanso** de 0 a 2 días y si aparece en la rueda. Los contadores y cantidades tienen además un **paso** para los botones + y −.
+
+- El tipo no se cambia después de crear el hábito.
+- La fecha de inicio puede ser anterior a hoy. Al crearlo así se ofrece «Ya llevaba esta racha», que marca como cumplidos los días que tocaban desde esa fecha hasta ayer, con un resumen antes de confirmar. En «dejar algo» no hace falta.
 
 ### Reglas de la racha
 
@@ -69,8 +88,9 @@ Cada hábito tiene nombre, color, meta y unidad si procede, **días que tocan**,
 - Un día que no toca siempre se puede marcar desde la sección Hábitos, aunque el hábito no salga en Hoy.
 - El día actual sin marcar no es un fallo hasta que termina.
 - Marcar tarde un día pasado recalcula la racha.
-- Cambiar los días o el margen solo afecta de ese día en adelante: la configuración lleva fecha de inicio.
-- «Dejar algo» suma cada día sin recaída. Una recaída la pone a cero. No tiene margen.
+- Cambiar los días, el margen o la meta solo afecta de ese día en adelante: la configuración lleva fecha de inicio.
+- Archivar congela la racha, que sigue al recuperar el hábito.
+- «Dejar algo» suma cada día sin recaída, incluido hoy. Una recaída la pone a cero. No tiene margen.
 
 ### Casos que deben tener test
 
@@ -90,6 +110,9 @@ Hábito diario, margen 0: fallar un día la pierde. Añadir también casos de pa
 ### Pausas
 
 - Vacaciones, viaje, enfermedad u otro motivo, por rango de fechas y sin límite. También hacia atrás.
+- Puede quedar abierta, sin fecha de fin. Mientras dure una pausa, Hoy muestra un aviso con un botón para terminarla. El día en que se termina ya cuenta.
+- Las pausas que se solapan cuentan como una sola.
+- En pausa no se puede marcar. Lo ya marcado se conserva, pero no suma.
 - La racha se congela: no avanza ni se pierde. Tampoco avanza la cuenta de fallos.
 - Se ven en otro color en el calendario y en el año. No cuentan en la rueda.
 
@@ -160,7 +183,7 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 3. **Resto de Hoy.** Ánimo, tarjetas, Cuando pueda, rueda y año.
 4. **Calendario, Dinero y Objetivos.**
 5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
-6. **Estilos, Google Calendar en solo lectura y pulido.** Instalador `.deb`.
+6. **Estilos, Google Calendar en solo lectura y pulido.** Instalador `.deb`. Elegir una segunda carpeta para las copias automáticas, por si falla el disco.
 
 ## 12. Fuera de alcance por ahora
 
