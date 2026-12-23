@@ -1,5 +1,5 @@
 /* El resto de Hoy. Solo el ánimo va en un panel: lo demás se separa con aire, para que nada parezca igual. */
-.bloque + .bloque { margin-top: 63px; }
+:is(.bloque, .vacio-habitos) + .bloque { margin-top: 63px; }
 .bloque-animo { padding: 24px 27px 27px; background: var(--fondo-alto); clip-path: var(--contorno); }
 .leido { color: var(--texto); }
 .boton-discreto { box-shadow: none; background: none; color: var(--linea); }
