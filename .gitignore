@@ -36,3 +36,7 @@ capturas/
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Ejecutables guardados para probar
+ejecutables/
+.prueba/
