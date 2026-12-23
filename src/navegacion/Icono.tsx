@@ -1,4 +1,5 @@
 import type { IdSeccion } from './secciones'
+import { trazar } from './trazar'
 
 /** Iconos propios de 12×12: cada # es un píxel. */
 type IdIcono = IdSeccion | 'engranaje' | 'izquierda' | 'derecha' | 'mas' | 'menos' | 'hecho' | 'cerrar' | 'pausa' | 'aviso' | 'editar' | 'deshacer'
@@ -227,10 +228,7 @@ const DIBUJOS: Record<IdIcono, string> = {
 }
 
 const TRAZOS = Object.fromEntries(
-  Object.entries(DIBUJOS).map(([id, dibujo]) => {
-    const filas = dibujo.trim().split('\n')
-    return [id, filas.flatMap((f, y) => [...f.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join('')]
-  }),
+  Object.entries(DIBUJOS).map(([id, dibujo]) => [id, trazar(dibujo.trim().split('\n'))]),
 ) as Record<IdIcono, string>
 
 export function Icono({ id }: { id: IdIcono }) {

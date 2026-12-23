@@ -3,9 +3,10 @@ import { Copias } from '../ajustes/Copias'
 import { useAccion } from '../componentes/useAccion'
 import type { Copia } from '../datos/datos'
 import { useApp } from '../estado/contexto'
+import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
 export function Ajustes() {
-  const { tienda } = useApp()
+  const { tienda, ajustes } = useApp()
   const [copias, setCopias] = useState<Copia[]>([])
   const [ruta, setRuta] = useState<string | null>(null)
   const { ocupado, error, ejecutar } = useAccion()
@@ -15,6 +16,18 @@ export function Ajustes() {
   return (
     <main className="contenido contenido-seccion contenido-estrecho">
       <h1>Ajustes</h1>
+      <h2 className="subtitulo">Qué se ve en Hoy</h2>
+      <div className="elegir-bloques">
+        {BLOQUES.map(([id, nombre]) => (
+          <label key={id} className="casilla-texto">
+            <input type="checkbox" checked={visible(ajustes, claveBloque(id))} onChange={(e) => tienda.ajustar(claveBloque(id), e.target.checked ? null : 'no')} />
+            <span>
+              {nombre}
+              {id === 'tarjetas' && <small>Si las ocultas, tus hábitos con tarjeta vuelven a la lista.</small>}
+            </span>
+          </label>
+        ))}
+      </div>
       <h2 className="subtitulo">Tus datos</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">La última copia automática ha fallado. {estado.avisoCopia}</p>}
       <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas, en este mismo disco. Para estar a salvo de una avería, exporta de vez en cuando y guarda el archivo en otro sitio.</p>

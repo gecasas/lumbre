@@ -65,6 +65,16 @@ Con batería y ahorro de energía, el mismo trabajo ocupa más porcentaje de un 
 
 Comprobado en la app compilada: medianoche con reloj simulado, también con un formulario a medias; importar por la interfaz un JSON de la versión 1; exportar; un JSON roto no cambia nada; todo sigue tras matar el proceso.
 
+## Fase 3: plan
+
+En la rama `fase-3`. Sin dependencias nuevas. Un paso, un commit.
+
+1. **Datos (migración 3).** `habito.tarjeta` (su sitio entre las tarjetas; vacío = en la lista), y las tablas `tarjeta`, `apunte`, `animo`, `pendiente` y `ajuste`. Exportar, importar y las copias las recogen solas, porque leen el esquema.
+2. **Reglas puras, con tests.** Últimos 14 días, ejes de la rueda, casillas del año y fechas escritas a mano («dentista jue 16:30»).
+3. **Bloques de Hoy**, en el orden de la especificación: hábitos, ánimo y energía, tarjetas, Cuando pueda, rueda y año. Por delante, Dinero y Objetivos no aparecen hasta la fase 4.
+4. **Ajustes:** qué bloques se ven.
+5. **Comprobar** en la app compilada con un año de datos: uso, persistencia, CPU, arranque, memoria y respuesta. Revisar capturas a 1280 y maximizada.
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.

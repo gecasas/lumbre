@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { Fuego } from '../../fuego/Fuego'
+import { claveBloque, visible } from '../../hoy/bloques'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
 import { ayerSinMarcar } from '../ayer'
@@ -12,8 +13,11 @@ import { FranjaAyer } from './FranjaAyer'
 import { motivo, periodo } from './textosPausa'
 
 export function BloqueHabitos({ dia }: { dia: Fecha }) {
-  const { tienda, habitos, pausas, hoy, abrir } = useApp()
-  const situaciones = useMemo(() => habitos.map((h) => ({ h, s: evaluar(h, pausas, dia, hoy) })), [habitos, pausas, dia, hoy])
+  const { tienda, habitos, pausas, ajustes, hoy, abrir } = useApp()
+  // Los que son tarjeta se ven allí. Si las tarjetas están ocultas vuelven a la lista: no se puede perder de vista una racha.
+  const hayTarjetas = visible(ajustes, claveBloque('tarjetas'))
+  const deLista = useMemo(() => habitos.filter((h) => !h.enTarjeta || !hayTarjetas), [habitos, hayTarjetas])
+  const situaciones = useMemo(() => deLista.map((h) => ({ h, s: evaluar(h, pausas, dia, hoy) })), [deLista, pausas, dia, hoy])
   const visibles = situaciones.filter(({ s }) => s.enHoy)
   const hacer = visibles.filter(({ h }) => h.tipo !== 'dejar')
   const dejar = visibles.filter(({ h }) => h.tipo === 'dejar')
@@ -25,7 +29,7 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
     return <SinHabitos />
 
   return (
-    <section aria-label="Hábitos">
+    <section className="bloque" aria-label="Hábitos">
       <header className="bloque-titulo">
         <h2>Hábitos</h2>
         {hacer.some(({ s }) => sePuedeMarcar(s)) && <span className="suave">{hechos} de {hacer.length}</span>}
@@ -36,8 +40,8 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
       </header>
       <FranjaPausa dia={dia} />
       {deAyer.length > 0 && <FranjaAyer habitos={deAyer} hoy={hoy} tienda={tienda} />}
-      {dia > hoy && <p className="suave">Los hábitos se marcan cuando llegue el día.</p>}
-      {hacer.length > 0 ? <ul className="filas">{hacer.map(fila)}</ul> : <p className="suave">Ningún hábito toca este día.</p>}
+      {dia > hoy && hacer.length > 0 && <p className="suave">Los hábitos se marcan cuando llegue el día.</p>}
+      {hacer.length > 0 ? <ul className="filas">{hacer.map(fila)}</ul> : <p className="suave">{deLista.some((h) => h.configs.at(-1)!.activo) ? 'Ningún hábito toca este día.' : 'Tus hábitos están abajo, en Seguimiento.'}</p>}
       {dejar.length > 0 && (
         <>
           <h3 className="subtitulo">Lo que estás dejando</h3>

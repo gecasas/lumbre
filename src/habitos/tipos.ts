@@ -25,6 +25,8 @@ export interface DatosHabito {
   unidad: string
   paso: number
   enRueda: boolean
+  /** Se ve como tarjeta con gráfica y no en la lista. Solo contadores y cantidades. */
+  enTarjeta: boolean
 }
 
 /** Lo que las reglas necesitan saber de un hábito. */
@@ -39,6 +41,8 @@ export interface Historial {
 export interface Habito extends DatosHabito, Historial {
   id: number
   orden: number
+  /** Su sitio entre las tarjetas, si es una. */
+  sitio: number | null
   /** Días en que se contestó «No lo hice». Solo evita volver a preguntar: no entra en ningún cálculo. */
   noHechos: ReadonlySet<Fecha>
 }

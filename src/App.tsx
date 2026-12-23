@@ -1,11 +1,13 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
 import { ContextoApp, type Contexto, type Dialogo } from './estado/contexto'
+import type { Contenido } from './datos/datos'
 import type { Tienda } from './estado/tienda'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
 import { FormularioValor } from './habitos/interfaz/FormularioValor'
-import type { Habito, Pausa } from './habitos/tipos'
+import { FormularioTarjeta } from './hoy/interfaz/FormularioTarjeta'
+import { VaciarCabeza } from './hoy/interfaz/VaciarCabeza'
 import { MenuLateral } from './navegacion/MenuLateral'
 import { SECCIONES, type IdSeccion } from './navegacion/secciones'
 import { alDia, irA } from './reloj/diaVisto'
@@ -23,8 +25,7 @@ const Panel =
     ? lazy(() => import('./desarrollo/PanelDesarrollo'))
     : null
 
-const SIN_HABITOS: readonly Habito[] = []
-const SIN_PAUSAS: readonly Pausa[] = []
+const NADA: Contenido = { habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map() }
 
 export function App({ tienda }: { tienda: Tienda }) {
   const estado = useSyncExternalStore(tienda.suscribir, tienda.leer)
@@ -40,11 +41,12 @@ export function App({ tienda }: { tienda: Tienda }) {
   if (corregido !== visto) setVisto(corregido)
 
   const listo = estado.clase === 'lista'
-  const habitos = listo ? estado.habitos : SIN_HABITOS
-  const pausas = listo ? estado.pausas : SIN_PAUSAS
-  const contexto = useMemo((): Contexto => ({ tienda, habitos, pausas, hoy, abrir: setDialogo }), [tienda, habitos, pausas, hoy])
+  const contenido: Contenido = listo ? estado : NADA
+  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo }), [contenido, tienda, hoy])
   const cerrar = useCallback(() => setDialogo(null), [])
-  const elegido = dialogo && 'id' in dialogo ? habitos.find((h) => h.id === dialogo.id) : undefined
+  const id = dialogo && 'id' in dialogo ? dialogo.id : undefined
+  const elegido = contenido.habitos.find((h) => h.id === id)
+  const tarjeta = contenido.tarjetas.find((t) => t.id === id)
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
@@ -60,7 +62,9 @@ export function App({ tienda }: { tienda: Tienda }) {
       ) : (
         <Vacia key={seccion} nombre={SECCIONES.find((s) => s.id === seccion)!.nombre} />
       )}
-      {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} comoTarjeta={dialogo.tarjeta === true} alCerrar={cerrar} />}
+      {dialogo?.cual === 'tarjeta' && <FormularioTarjeta {...(tarjeta && { tarjeta })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'vaciar' && <VaciarCabeza alCerrar={cerrar} />}
       {dialogo?.cual === 'pausas' && <FormularioPausas alCerrar={cerrar} />}
       {dialogo?.cual === 'valor' && elegido && <FormularioValor habito={elegido} dia={dialogo.dia} alCerrar={cerrar} />}
       {aviso && (

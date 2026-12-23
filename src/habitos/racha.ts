@@ -28,6 +28,10 @@ export interface Situacion {
   enHoy: boolean
   /** «Hoy toca o pierdes la racha». */
   aviso: boolean
+  /** Si es uno de los días que tocan. En «dejar algo», todos. */
+  toca: boolean
+  /** Qué parte de la meta se cumplió, de 0 a 1. */
+  parte: number
 }
 
 const toca = (c: Config, dia: number): boolean => ((c.dias >> diaSemana(dia)) & 1) === 1
@@ -59,6 +63,8 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
     let estado: EstadoDia
     let enHoy = false
     let aviso = false
+    let leToca = false
+    const parte = !config ? 0 : dejar ? (valor > 0 ? 0 : 1) : Math.min(1, valor / config.meta)
 
     if (!config) estado = 'sin_empezar'
     else if (!config.activo) {
@@ -70,7 +76,7 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
         fallos = 0
       }
     } else {
-      const leToca = dejar || toca(config, d)
+      leToca = dejar || toca(config, d)
       enHoy = leToca
       if (d > actual) estado = 'futuro'
       else if (enPausa) estado = 'pausa'
@@ -97,7 +103,7 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
       }
     }
     mejor = Math.max(mejor, racha)
-    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso })
+    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte })
   }
   return salida
 }

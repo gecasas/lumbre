@@ -7,29 +7,32 @@ interface Props {
   /** En centésimas, como todo. */
   valor: number
   paso: number
+  /** Todavía sin apuntar: el campo sale en blanco y − apunta un cero. */
+  vacio?: boolean
   deshabilitado?: boolean
   alCambiar: (valor: number) => void
 }
 
 /** − y + con el paso del hábito, y el número también se puede escribir. */
-export function EntradaCantidad({ etiqueta, valor, paso, deshabilitado, alCambiar }: Props) {
+export function EntradaCantidad({ etiqueta, valor, paso, vacio = false, deshabilitado, alCambiar }: Props) {
   /** Solo mientras se escribe. */
   const [borrador, setBorrador] = useState<string | null>(null)
   const confirmar = () => {
     const leido = borrador === null ? null : leerCantidad(borrador)
     setBorrador(null)
-    if (leido !== null && leido !== valor) alCambiar(leido)
+    if (leido !== null && (vacio || leido !== valor)) alCambiar(leido)
   }
   return (
     <div className="cantidad" role="group" aria-label={etiqueta}>
-      <button type="button" className="boton-icono" aria-label="Restar" disabled={deshabilitado || valor <= 0} onClick={() => alCambiar(Math.max(0, valor - paso))}>
+      <button type="button" className="boton-icono" aria-label="Restar" disabled={deshabilitado || (valor <= 0 && !vacio)} onClick={() => alCambiar(Math.max(0, valor - paso))}>
         <Icono id="menos" />
       </button>
       <input
         inputMode="decimal"
         aria-label={etiqueta}
         disabled={deshabilitado}
-        value={borrador ?? paraEditar(valor)}
+        value={borrador ?? (vacio ? '' : paraEditar(valor))}
+        placeholder={vacio ? '–' : undefined}
         onFocus={(e) => e.target.select()}
         onChange={(e) => setBorrador(e.target.value)}
         onBlur={confirmar}

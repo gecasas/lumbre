@@ -1,18 +1,19 @@
 import { createContext, useContext } from 'react'
-import type { Habito, Pausa } from '../habitos/tipos'
+import type { Contenido } from '../datos/datos'
 import type { Fecha } from '../reloj/fechas'
 import type { Tienda } from './tienda'
 
 /** El formulario abierto. Mientras hay uno, la app no cambia de día sola. */
 export type Dialogo =
-  | { cual: 'habito'; id?: number }
+  /** Uno nuevo puede empezar como contador, si se pide desde las tarjetas. */
+  | { cual: 'habito'; id?: number; tarjeta?: boolean }
+  | { cual: 'tarjeta'; id?: number }
+  | { cual: 'vaciar' }
   | { cual: 'pausas' }
   | { cual: 'valor'; id: number; dia: Fecha }
 
-export interface Contexto {
+export interface Contexto extends Readonly<Contenido> {
   tienda: Tienda
-  habitos: readonly Habito[]
-  pausas: readonly Pausa[]
   hoy: Fecha
   abrir: (dialogo: Dialogo) => void
 }

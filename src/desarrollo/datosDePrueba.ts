@@ -2,12 +2,13 @@
  * Solo en desarrollo y en la compilación `medir`. Los ejemplos viven en la memoria de la página: no
  * hay ningún camino que los lleve a una base de datos.
  *
- * `?ejemplo=normal|riesgo|ayer|pausa|fuegos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
+ * `?ejemplo=normal|ano|riesgo|ayer|pausa|fuegos|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
  */
-import type { Datos } from '../datos/datos'
+import type { Contenido, Datos } from '../datos/datos'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { crearDatosTauri } from '../datos/tauri'
 import { TODOS_LOS_DIAS, UNO, type Config, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
+import type { Animo, Nivel, Pendiente, Tarjeta } from '../hoy/tipos'
 import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
 
 const LABORABLES = 0b0011111
@@ -24,7 +25,8 @@ export async function elegirDatos(): Promise<Datos> {
   if (enTauri && !ejemplo) return crearDatosTauri()
   if (ejemplo === 'vacio') return crearDatosEnMemoria()
   const hoy = p.get('fecha') ?? p.get('reloj')?.slice(0, 10) ?? fechaLocal(new Date())
-  return crearDatosEnMemoria(...crearEjemplo(ejemplo ?? 'normal', hoy))
+  const [habitos, pausas] = ejemplo === 'ano' ? crearAno(hoy) : crearEjemplo(ejemplo ?? 'normal', hoy)
+  return crearDatosEnMemoria({ habitos, pausas, ...(ejemplo === 'pocos' ? {} : crearResto(hoy, ejemplo === 'ano' ? 365 : 40)) })
 }
 
 interface Receta {
@@ -60,7 +62,7 @@ function crearEjemplo(ejemplo: string, hoy: Fecha): [Habito[], Pausa[]] {
       if (r.hoy) registros.set(hoy, r.hoy)
     }
     return {
-      id: i + 1, orden: i, tipo, nombre: r.nombre, color: r.color, unidad: r.unidad ?? '', paso: r.paso ?? UNO, enRueda: true,
+      id: i + 1, orden: i, tipo, sitio: r.unidad ? i : null, enTarjeta: r.unidad !== undefined, nombre: r.nombre, color: r.color, unidad: r.unidad ?? '', paso: r.paso ?? UNO, enRueda: true,
       configs: [{ desde: sumarDias(dia, tipo === 'dejar' ? -r.racha - 60 : -30), activo: true, dias, margen, meta }],
       registros, noHechos: new Set(r.contestado ? [sumarDias(hoy, -1)] : []),
     }
@@ -86,6 +88,8 @@ function crearEjemplo(ejemplo: string, hoy: Fecha): [Habito[], Pausa[]] {
     case 'pausa':
       // El mismo historial que un día normal: lo marcado desde que empezó la pausa se conserva, pero no suma.
       return [crear(base.map((r) => ({ ...r, hoy: 0 }))), [pausa(-3, null, 'viaje', 'Viaje a Granada'), pausa(-90, -80, 'vacaciones')]]
+    case 'pocos':
+      return [crear([{ ...estirar, racha: 2 }, { ...agua, racha: 3 }]).map((h) => ({ ...h, configs: [{ ...h.configs[0]!, desde: sumarDias(hoy, -3) }] })), []]
     case 'fuegos':
       return [crear([1, 3, 7, 14, 30, 100, 365].flatMap((n, i) => [
         { nombre: `${n} ${n === 1 ? 'día' : 'días'}, hecho`, color: ['ambar', 'coral', 'arena', 'rosa', 'coral', 'menta', 'cielo'][i]!, racha: n - 1, hoy: UNO, contestado: true },
@@ -94,4 +98,52 @@ function crearEjemplo(ejemplo: string, hoy: Fecha): [Habito[], Pausa[]] {
     default:
       return [crear(base), [pausa(-90, -80, 'vacaciones')]]
   }
+}
+
+/** Siempre lo mismo para el mismo número: las capturas se pueden comparar. */
+const azar = (n: number): number => {
+  const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453
+  return x - Math.floor(x)
+}
+
+/** Lo que no son hábitos, durante los últimos `dias`. */
+function crearResto(hoy: Fecha, dias: number): Partial<Contenido> {
+  const animos = new Map<Fecha, Animo>()
+  const cafes = new Map<Fecha, number>()
+  const notas = ['Entrega acabada, por fin', '', '', 'He dormido fatal', '', 'Paseo por el puerto', '']
+  for (let i = dias; i >= 1; i--) {
+    const fecha = sumarDias(hoy, -i)
+    const nivel = (k: number) => Math.min(5, 1 + Math.floor(1 + azar(i * 7 + k) * 4 + Math.sin(i / 9) * 0.8)) as Nivel
+    if (azar(i) > 0.12) animos.set(fecha, { fecha, animo: nivel(1), energia: nivel(2), nota: notas[i % 7]! })
+    if (azar(i * 3) > 0.15) cafes.set(fecha, Math.floor(azar(i * 5) * 4) * UNO)
+  }
+  animos.set(hoy, { fecha: hoy, animo: 4, energia: 3, nota: '' })
+  const tarjetas: Tarjeta[] = [{ id: 501, orden: 90, nombre: 'Café', color: 'coral', unidad: 'tazas', paso: UNO, archivada: false, apuntes: cafes }]
+  const p = (id: number, texto: string, fecha: number | null = null, hora: string | null = null, hecho = false): Pendiente => ({
+    id, texto, hora, fecha: fecha === null ? null : sumarDias(hoy, fecha), hecho: hecho ? hoy : null,
+  })
+  const pendientes = [p(601, 'Pedir cita para el pelo'), p(602, 'Dentista', 6, '16:30'), p(603, 'Ordenar el trastero'), p(604, 'Mirar un monitor de segunda mano'), p(605, 'Devolver el libro', null, null, true)]
+  return { animos, tarjetas, pendientes }
+}
+
+/** Los mismos hábitos con un año entero de registros, con días buenos y malos. */
+function crearAno(hoy: Fecha): [Habito[], Pausa[]] {
+  const [habitos] = crearEjemplo('normal', hoy)
+  const desde = sumarDias(hoy, -364)
+  const pausa = (id: number, a: number, b: number, motivo: Pausa['motivo']): Pausa => ({ id, desde: sumarDias(hoy, -a), hasta: sumarDias(hoy, -b), motivo, nota: '' })
+  return [
+    habitos.map((h) => {
+      const c = { ...h.configs[0]!, desde }
+      const registros = new Map(h.registros)
+      for (let i = 364; i > 45; i--) {
+        const fecha = sumarDias(hoy, -i)
+        const suerte = azar(i * 11 + h.id) + Math.sin(i / 25) * 0.25
+        if (h.tipo === 'dejar') {
+          if (suerte > 1.1) registros.set(fecha, UNO)
+        } else if (((c.dias >> diaSemana(aNumero(fecha))) & 1) === 1 && suerte > 0.3) registros.set(fecha, h.tipo === 'si_no' || suerte > 0.6 ? c.meta : Math.round(c.meta / 200) * 100)
+      }
+      return { ...h, configs: [c], registros }
+    }),
+    [pausa(801, 140, 127, 'vacaciones'), pausa(802, 40, 36, 'viaje')],
+  ]
 }

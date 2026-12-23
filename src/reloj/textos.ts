@@ -12,6 +12,13 @@ export const diaYMes = escribir({ day: 'numeric', month: 'long' })
 /** «23 dic» */
 export const diaYMesCorto = escribir({ day: 'numeric', month: 'short' })
 
+/** «mié, 23 dic» */
+export const diaCorto = escribir({ weekday: 'short', day: 'numeric', month: 'short' })
+/** «diciembre de 2026» */
+export const mesYAno = escribir({ month: 'long', year: 'numeric' })
+/** «dic» */
+export const mesCorto = escribir({ month: 'short' })
+
 /** «Hoy», «Ayer», «Hace 3 días»… */
 export function relativo(f: Fecha, hoy: Fecha): string {
   const n = aNumero(f) - aNumero(hoy)

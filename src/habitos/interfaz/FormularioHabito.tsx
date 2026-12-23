@@ -1,12 +1,13 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Dialogo } from '../../componentes/Dialogo'
+import { ElegirColor } from '../../componentes/ElegirColor'
 import { Opciones } from '../../componentes/Opciones'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { DIAS, diaYMes, INICIALES, plural } from '../../reloj/textos'
 import { leerCantidad, paraEditar } from '../cantidades'
 import { cambiarConfig, inicioMaximo, rachaPrevia, type RachaPrevia } from '../cambios'
-import { COLORES, colorCss, NOMBRES_COLOR } from '../colores'
+import { COLORES } from '../colores'
 import { TODOS_LOS_DIAS, UNO, type Config, type Habito, type Margen, type TipoHabito } from '../tipos'
 
 const TIPOS: readonly (readonly [TipoHabito, string, string])[] = [
@@ -35,20 +36,28 @@ function resumenPrevia({ registros, desde, hasta, racha, enPausa }: RachaPrevia)
   return `${dias} Empezarás con una racha de ${plural(racha, 'día', 'días')}.${enPausa ? ` No marca ${plural(enPausa, 'día', 'días')} en pausa.` : ''}`
 }
 
-export function FormularioHabito({ habito, alCerrar }: { habito?: Habito; alCerrar: () => void }) {
+interface Props {
+  habito?: Habito
+  /** Uno nuevo pedido desde las tarjetas: empieza como contador. */
+  comoTarjeta?: boolean
+  alCerrar: () => void
+}
+
+export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Props) {
   const { tienda, habitos, pausas, hoy } = useApp()
   const ultima = habito?.configs.at(-1)
-  const [tipo, setTipo] = useState<TipoHabito>(habito?.tipo ?? 'si_no')
+  const [tipo, setTipo] = useState<TipoHabito>(habito?.tipo ?? (comoTarjeta ? 'contador' : 'si_no'))
   const [nombre, setNombre] = useState(habito?.nombre ?? '')
-  const [color, setColor] = useState(habito?.color ?? COLORES.find((c) => !habitos.some((h) => h.color === c)) ?? COLORES[0])
-  const [meta, setMeta] = useState(ultima ? paraEditar(ultima.meta) : '1')
-  const [paso, setPaso] = useState(habito ? paraEditar(habito.paso) : '1')
-  const [unidad, setUnidad] = useState(habito?.unidad ?? '')
+  const [color, setColor] = useState<string>(habito?.color ?? COLORES.find((c) => !habitos.some((h) => h.color === c)) ?? COLORES[0])
+  const [meta, setMeta] = useState(ultima ? paraEditar(ultima.meta) : INICIAL[tipo][0])
+  const [paso, setPaso] = useState(habito ? paraEditar(habito.paso) : INICIAL[tipo][1])
+  const [unidad, setUnidad] = useState(habito?.unidad ?? INICIAL[tipo][2])
   const [dias, setDias] = useState(ultima?.dias ?? TODOS_LOS_DIAS)
   const [margen, setMargen] = useState<Margen>(ultima?.margen ?? 0)
   const [inicio, setInicio] = useState(habito?.configs[0]!.desde ?? hoy)
   const [conPrevia, setConPrevia] = useState(false)
   const [enRueda, setEnRueda] = useState(habito?.enRueda ?? true)
+  const [enTarjeta, setEnTarjeta] = useState(habito?.enTarjeta ?? true)
   const [borrando, setBorrando] = useState(false)
   const { ocupado, error, ejecutar } = useAccion()
 
@@ -81,7 +90,7 @@ export function FormularioHabito({ habito, alCerrar }: { habito?: Habito; alCerr
   })
   const guardar = () => {
     if (problema) return
-    const datos = { nombre: nombre.trim(), color, unidad: contable ? unidad.trim() : '', paso: pasoLeido!, enRueda }
+    const datos = { nombre: nombre.trim(), color, unidad: contable ? unidad.trim() : '', paso: pasoLeido!, enRueda, enTarjeta: contable && enTarjeta }
     cerrarTras(() =>
       tienda.hacer(async (d) => {
         if (!habito) await d.crearHabito({ tipo, datos, config, registros: conPrevia && previa ? previa.registros : [] })
@@ -148,6 +157,13 @@ export function FormularioHabito({ habito, alCerrar }: { habito?: Habito; alCerr
           </div>
         )}
 
+        {contable && (
+          <div className="campo campo-ancho">
+            Dónde se ve en Hoy
+            <Opciones nombre="sitio" etiqueta="Dónde se ve en Hoy" valor={enTarjeta ? 'tarjeta' : 'lista'} alCambiar={(v) => setEnTarjeta(v === 'tarjeta')} opciones={[['tarjeta', 'Tarjeta con gráfica'], ['lista', 'Lista de hábitos']]} />
+          </div>
+        )}
+
         {!dejar && (
           <>
             <div className="campo">
@@ -175,17 +191,7 @@ export function FormularioHabito({ habito, alCerrar }: { habito?: Habito; alCerr
           </>
         )}
 
-        <div className="campo">
-          Color
-          <div className="opciones iguales colores" role="radiogroup" aria-label="Color">
-            {COLORES.map((c) => (
-              <label key={c} className="opcion" title={NOMBRES_COLOR[c]} style={{ '--color': colorCss(c) } as CSSProperties}>
-                <input type="radio" name="color" aria-label={NOMBRES_COLOR[c]} checked={c === color} onChange={() => setColor(c)} />
-                <span />
-              </label>
-            ))}
-          </div>
-        </div>
+        <ElegirColor color={color} alCambiar={setColor} />
         <label className="campo">
           Empieza el
           <input type="date" value={inicio} max={tope ?? undefined} onChange={(e) => setInicio(e.target.value)} />

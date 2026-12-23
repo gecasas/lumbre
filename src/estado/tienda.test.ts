@@ -5,12 +5,12 @@ import { crearTienda } from './tienda'
 
 const HOY = '2026-12-23'
 const habito: Habito = {
-  id: 1, orden: 1, nombre: 'Leer', tipo: 'si_no', color: 'coral', unidad: '', paso: UNO, enRueda: true,
+  id: 1, orden: 1, sitio: null, nombre: 'Leer', tipo: 'si_no', color: 'coral', unidad: '', paso: UNO, enRueda: true, enTarjeta: false,
   configs: [{ desde: HOY, activo: true, dias: TODOS_LOS_DIAS, margen: 0, meta: UNO }],
   registros: new Map(), noHechos: new Set([HOY]),
 }
 async function preparar() {
-  const datos = crearDatosEnMemoria([habito])
+  const datos = crearDatosEnMemoria({ habitos: [habito] })
   const tienda = crearTienda(datos)
   await tienda.recargar()
   const ver = () => {
@@ -50,4 +50,33 @@ it('una marca hecha mientras se relee no se pierde de vista', async () => {
   await tienda.recargar()
   expect(ver().registros.get(HOY)).toBe(UNO)
   expect(veces).toBe(2)
+})
+
+it('el ánimo se completa a trozos, y vacío del todo desaparece', async () => {
+  const { tienda } = await preparar()
+  const ver = () => {
+    const e = tienda.leer()
+    return e.clase === 'lista' ? e.animos.get(HOY) : undefined
+  }
+  tienda.anotarAnimo(HOY, { animo: 4 })
+  tienda.anotarAnimo(HOY, { nota: 'Bien' })
+  expect(ver()).toEqual({ fecha: HOY, animo: 4, energia: null, nota: 'Bien' })
+  await tienda.recargar()
+  expect(ver()?.nota).toBe('Bien')
+  tienda.anotarAnimo(HOY, { animo: null })
+  tienda.anotarAnimo(HOY, { nota: '' })
+  expect(ver()).toBeUndefined()
+})
+
+it('en una tarjeta suelta, apuntar un cero no es lo mismo que no apuntar', async () => {
+  const { tienda } = await preparar()
+  const id = await tienda.hacer((d) => d.crearTarjeta({ nombre: 'Café', color: 'arena', unidad: '', paso: UNO, archivada: false }))
+  const ver = () => {
+    const e = tienda.leer()
+    return e.clase === 'lista' ? e.tarjetas[0]!.apuntes.get(HOY) : null
+  }
+  tienda.apuntar(id, HOY, 0)
+  expect(ver()).toBe(0)
+  tienda.apuntar(id, HOY, null)
+  expect(ver()).toBeUndefined()
 })

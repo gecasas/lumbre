@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { Cifras } from '../componentes/Cifras'
+import { useApp } from '../estado/contexto'
 import { BloqueHabitos } from '../habitos/interfaz/BloqueHabitos'
+import { claveBloque, visible, type IdBloque } from '../hoy/bloques'
+import { BloqueAnimo } from '../hoy/interfaz/BloqueAnimo'
+import { BloqueAno } from '../hoy/interfaz/BloqueAno'
+import { BloquePendientes } from '../hoy/interfaz/BloquePendientes'
+import { BloqueRueda } from '../hoy/interfaz/BloqueRueda'
+import { BloqueTarjetas } from '../hoy/interfaz/BloqueTarjetas'
 import { Icono } from '../navegacion/Icono'
 import { malaga } from '../paisaje/malaga'
 import { Paisaje } from '../paisaje/Paisaje'
@@ -46,8 +53,32 @@ export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
             <button className="boton" onClick={() => alIr(hoy)}>Volver a hoy</button>
           </p>
         )}
-        {listo && <BloqueHabitos dia={dia} />}
+        {listo && <Bloques dia={dia} alIr={alIr} />}
       </main>
+    </>
+  )
+}
+
+function Bloques({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => void }) {
+  const { ajustes, habitos } = useApp()
+  const se = (id: IdBloque) => visible(ajustes, claveBloque(id))
+  return (
+    <>
+      {se('habitos') && <BloqueHabitos dia={dia} />}
+      {se('animo') && <BloqueAnimo dia={dia} />}
+      {se('tarjetas') && <BloqueTarjetas dia={dia} />}
+      {se('pendientes') && <BloquePendientes />}
+      {/* Sin hábitos no hay nada que comparar ni que pintar. */}
+      {se('rueda') && habitos.length > 0 && <BloqueRueda />}
+      {se('ano') && habitos.length > 0 && (
+        <BloqueAno
+          dia={dia}
+          alIr={(d) => {
+            alIr(d)
+            scrollTo(0, 0)
+          }}
+        />
+      )}
     </>
   )
 }

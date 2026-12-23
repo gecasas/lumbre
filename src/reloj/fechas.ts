@@ -9,6 +9,9 @@ export const aFecha = (n: number): Fecha => new Date(n * MS_DIA).toISOString().s
 
 export const sumarDias = (f: Fecha, dias: number): Fecha => aFecha(aNumero(f) + dias)
 
+/** Los `n` días que acaban en ese, incluido. */
+export const ultimosDias = (hasta: Fecha, n: number): Fecha[] => Array.from({ length: n }, (_, i) => sumarDias(hasta, i + 1 - n))
+
 /** 0 es lunes y 6, domingo. El 1 de enero de 1970 fue jueves. */
 export const diaSemana = (numero: number): number => (((numero + 3) % 7) + 7) % 7
 

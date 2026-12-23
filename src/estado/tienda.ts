@@ -1,5 +1,6 @@
-import type { Apertura, Datos } from '../datos/datos'
+import type { Apertura, Contenido, Datos } from '../datos/datos'
 import type { Habito } from '../habitos/tipos'
+import type { Animo, Pendiente } from '../hoy/tipos'
 import type { Fecha } from '../reloj/fechas'
 
 export type Estado = { clase: 'cargando' } | Apertura
@@ -11,18 +12,30 @@ export interface Tienda {
   leerAviso: () => string | null
   quitarAviso: () => void
   recargar: () => Promise<void>
-  /** Se ve al instante y se guarda después. Si no se puede guardar, vuelve a lo que hay en el disco y avisa. */
+  // Lo siguiente se ve al instante y se guarda después. Si no se puede guardar, vuelve a lo que hay en el disco y avisa.
   marcar: (id: number, fecha: Fecha, valor: number) => void
   noHecho: (id: number, fecha: Fecha) => void
+  apuntar: (idTarjeta: number, fecha: Fecha, valor: number | null) => void
+  anotarAnimo: (fecha: Fecha, cambio: Partial<Omit<Animo, 'fecha'>>) => void
+  cambiarPendiente: (p: Pendiente) => void
+  ajustar: (clave: string, valor: string | null) => void
   /** Para lo que puede esperar: guarda, relee y rechaza la promesa si algo falla. */
   hacer: <T>(cambio: (datos: Datos) => Promise<T>) => Promise<T>
+}
+
+/** Una copia del mapa con esa clave puesta, o quitada si no hay valor. */
+function con<K, V>(mapa: ReadonlyMap<K, V>, clave: K, valor: V | null): Map<K, V> {
+  const nuevo = new Map(mapa)
+  if (valor === null) nuevo.delete(clave)
+  else nuevo.set(clave, valor)
+  return nuevo
 }
 
 export function crearTienda(datos: Datos): Tienda {
   let estado: Estado = { clase: 'cargando' }
   let aviso: string | null = null
-  /** Sube con cada marca: si cambia mientras se lee del disco, lo leído ya es antiguo. */
-  let marcas = 0
+  /** Sube con cada cambio al instante: si cambia mientras se lee del disco, lo leído ya es antiguo. */
+  let cambios = 0
   const oyentes = new Set<() => void>()
   const avisar = () => oyentes.forEach((f) => f())
 
@@ -30,17 +43,17 @@ export function crearTienda(datos: Datos): Tienda {
     let antes: number
     let leido: Apertura
     do {
-      antes = marcas
+      antes = cambios
       leido = await datos.cargar()
-    } while (antes !== marcas)
+    } while (antes !== cambios)
     estado = leido
     avisar()
   }
 
-  function alInstante(id: number, cambio: (h: Habito) => Habito, guardar: () => Promise<void>): void {
+  function alInstante(cambio: (c: Contenido) => Partial<Contenido>, guardar: () => Promise<void>): void {
     if (estado.clase !== 'lista') return
-    marcas++
-    estado = { ...estado, habitos: estado.habitos.map((h) => (h.id === id ? cambio(h) : h)) }
+    cambios++
+    estado = { ...estado, ...cambio(estado) }
     aviso = null
     avisar()
     guardar().catch(async (e: Error) => {
@@ -49,6 +62,7 @@ export function crearTienda(datos: Datos): Tienda {
       await recargar()
     }).catch(() => undefined)
   }
+  const enHabito = (id: number, cambio: (h: Habito) => Habito) => ({ habitos }: Contenido) => ({ habitos: habitos.map((h) => (h.id === id ? cambio(h) : h)) })
 
   return {
     leer: () => estado,
@@ -63,22 +77,33 @@ export function crearTienda(datos: Datos): Tienda {
     },
     recargar,
     marcar(id, fecha, valor) {
-      alInstante(
-        id,
-        (h) => {
-          const registros = new Map(h.registros)
-          const noHechos = new Set(h.noHechos)
-          if (valor > 0) {
-            registros.set(fecha, valor)
-            noHechos.delete(fecha)
-          } else registros.delete(fecha)
-          return { ...h, registros, noHechos }
-        },
-        () => datos.marcar(id, fecha, valor),
-      )
+      const cambio = (h: Habito): Habito => {
+        const noHechos = new Set(h.noHechos)
+        if (valor > 0) noHechos.delete(fecha)
+        return { ...h, registros: con(h.registros, fecha, valor || null), noHechos }
+      }
+      alInstante(enHabito(id, cambio), () => datos.marcar(id, fecha, valor))
     },
     noHecho(id, fecha) {
-      alInstante(id, (h) => ({ ...h, noHechos: new Set(h.noHechos).add(fecha) }), () => datos.noHecho(id, fecha))
+      alInstante(enHabito(id, (h) => ({ ...h, noHechos: new Set(h.noHechos).add(fecha) })), () => datos.noHecho(id, fecha))
+    },
+    apuntar(id, fecha, valor) {
+      alInstante(
+        ({ tarjetas }) => ({ tarjetas: tarjetas.map((t) => (t.id === id ? { ...t, apuntes: con(t.apuntes, fecha, valor) } : t)) }),
+        () => datos.apuntar(id, fecha, valor),
+      )
+    },
+    anotarAnimo(fecha, cambio) {
+      if (estado.clase !== 'lista') return
+      const nuevo: Animo = { animo: null, energia: null, nota: '', ...estado.animos.get(fecha), ...cambio, fecha }
+      const vacio = nuevo.animo === null && nuevo.energia === null && !nuevo.nota
+      alInstante(({ animos }) => ({ animos: con(animos, fecha, vacio ? null : nuevo) }), () => datos.guardarAnimo(nuevo))
+    },
+    cambiarPendiente(p) {
+      alInstante(({ pendientes }) => ({ pendientes: pendientes.map((x) => (x.id === p.id ? p : x)) }), () => datos.guardarPendientes([p]))
+    },
+    ajustar(clave, valor) {
+      alInstante(({ ajustes }) => ({ ajustes: con(ajustes, clave, valor) }), () => datos.ajustar(clave, valor))
     },
     async hacer(cambio) {
       const valor = await cambio(datos)

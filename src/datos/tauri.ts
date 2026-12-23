@@ -1,14 +1,21 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { Habito } from '../habitos/tipos'
+import type { Animo, Tarjeta } from '../hoy/tipos'
 import type { Fecha } from '../reloj/fechas'
-import type { Apertura, Datos } from './datos'
+import type { Apertura, Contenido, Datos } from './datos'
 
 type Invocar = <T>(orden: string, datos?: Record<string, unknown>) => Promise<T>
 
-/** Los registros y los «No lo hice» llegan como listas: es lo único que cambia de forma por el camino. */
+/** Los mapas y conjuntos llegan como listas: es lo único que cambia de forma por el camino. */
 type HabitoRecibido = Omit<Habito, 'registros' | 'noHechos'> & { registros: [Fecha, number][]; noHechos: Fecha[] }
+type Recibido = Omit<Contenido, 'habitos' | 'tarjetas' | 'animos' | 'ajustes'> & {
+  habitos: HabitoRecibido[]
+  tarjetas: (Omit<Tarjeta, 'apuntes'> & { apuntes: [Fecha, number][] })[]
+  animos: Animo[]
+  ajustes: Record<string, string>
+}
 type AperturaRecibida =
-  | (Omit<Extract<Apertura, { clase: 'lista' }>, 'habitos'> & { habitos: HabitoRecibido[] })
+  | (Recibido & { clase: 'lista'; avisoCopia: string | null })
   | Extract<Apertura, { clase: 'problema' }>
 
 /** Las órdenes están en `src-tauri/src/datos/ordenes.rs`. */
@@ -29,7 +36,13 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     async cargar() {
       const r = await pedir<AperturaRecibida>('cargar')
       if (r.clase === 'problema') return r
-      return { ...r, habitos: r.habitos.map((h) => ({ ...h, registros: new Map(h.registros), noHechos: new Set(h.noHechos) })) }
+      return {
+        ...r,
+        habitos: r.habitos.map((h) => ({ ...h, registros: new Map(h.registros), noHechos: new Set(h.noHechos) })),
+        tarjetas: r.tarjetas.map((t) => ({ ...t, apuntes: new Map(t.apuntes) })),
+        animos: new Map(r.animos.map((a) => [a.fecha, a])),
+        ajustes: new Map(Object.entries(r.ajustes)),
+      }
     },
     crearHabito: (nuevo) => pedir('crear_habito', { nuevo }),
     editarHabito: (id, cambios) => pedir('editar_habito', { id, cambios }),
@@ -37,6 +50,15 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     marcar: (id, fecha, valor) => pedir('marcar', { id, fecha, valor }),
     noHecho: (id, fecha) => pedir('no_hecho', { id, fecha }),
     cambiarPausas: (cambio) => pedir('cambiar_pausas', { cambio }),
+    crearTarjeta: (datos) => pedir('crear_tarjeta', { datos }),
+    editarTarjeta: (id, datos) => pedir('editar_tarjeta', { id, datos }),
+    borrarTarjeta: (id) => pedir('borrar_tarjeta', { id }),
+    apuntar: (id, fecha, valor) => pedir('apuntar', { id, fecha, valor }),
+    ordenarTarjetas: (orden) => pedir('ordenar_tarjetas', { orden }),
+    guardarAnimo: (animo) => pedir('guardar_animo', { animo }),
+    guardarPendientes: (lista) => pedir('guardar_pendientes', { lista }),
+    borrarPendiente: (id) => pedir('borrar_pendiente', { id }),
+    ajustar: (clave, valor) => pedir('ajustar', { clave, valor }),
     listarCopias: () => pedir('listar_copias'),
     restaurarCopia: (nombre) => pedir('restaurar_copia', { nombre }),
     exportar: () => pedir('exportar'),

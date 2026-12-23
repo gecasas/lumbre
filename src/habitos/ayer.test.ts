@@ -12,7 +12,7 @@ const CINCO = Array.from({ length: 5 }, (_, i) => sumarDias(ANTEAYER, i - 4))
 
 function habito(hechos: Fecha[], otros: Partial<Habito> = {}, config: Partial<Config> = {}): Habito {
   return {
-    id: 1, orden: 1, nombre: 'Leer', tipo: 'si_no', color: 'coral', unidad: '', paso: UNO, enRueda: true,
+    id: 1, orden: 1, sitio: null, nombre: 'Leer', tipo: 'si_no', color: 'coral', unidad: '', paso: UNO, enRueda: true, enTarjeta: false,
     configs: [{ desde: CINCO[0]!, activo: true, dias: TODOS_LOS_DIAS, margen: 0, meta: UNO, ...config }],
     registros: new Map(hechos.map((f) => [f, UNO])), noHechos: new Set(), ...otros,
   }

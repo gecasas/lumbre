@@ -1,0 +1,61 @@
+import { expect, it } from 'vitest'
+import { TODOS_LOS_DIAS, UNO, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
+import type { Fecha } from '../reloj/fechas'
+import { casillas, tono } from './ano'
+
+const HOY = '2026-12-23'
+function habito(id: number, desde: Fecha, registros: Record<Fecha, number>, tipo: TipoHabito = 'si_no', dias = TODOS_LOS_DIAS): Habito {
+  return {
+    id, orden: id, sitio: null, nombre: 'Leer', tipo, color: 'coral', unidad: '', paso: UNO, enRueda: true, enTarjeta: false,
+    configs: [{ desde, activo: true, dias, margen: 0, meta: tipo === 'contador' ? 800 : UNO }], registros: new Map(Object.entries(registros)), noHechos: new Set(),
+  }
+}
+const pausa: Pausa = { id: 1, desde: '2026-12-10', hasta: '2026-12-11', motivo: 'viaje', nota: '' }
+const ver = (h: Habito[], dia: Fecha, pausas: Pausa[] = []) => casillas(h, pausas, dia, dia, HOY)[0]!
+
+it('un año tiene una casilla por día, también el bisiesto', () => {
+  expect(casillas([], [], '2026-01-01', '2026-12-31', HOY)).toHaveLength(365)
+  const bisiesto = casillas([], [], '2028-01-01', '2028-12-31', HOY)
+  expect([bisiesto.length, bisiesto[59]!.dia, bisiesto.at(-1)!.dia]).toEqual([366, '2028-02-29', '2028-12-31'])
+})
+
+it('cada día dice qué parte se cumplió de lo que tocaba', () => {
+  const si = habito(1, '2026-12-01', { '2026-12-21': UNO })
+  const agua = habito(2, '2026-12-05', { '2026-12-21': 400, '2026-12-22': 800 }, 'contador')
+  expect(ver([si, agua], '2026-12-21')).toMatchObject({ clase: 'dia', parte: 0.75, hechos: 1, tocaban: 2 })
+  expect(ver([si, agua], '2026-12-22')).toMatchObject({ parte: 0.5, hechos: 1, tocaban: 2 })
+  expect(ver([si, agua], '2026-12-02'), 'agua aún no había empezado').toMatchObject({ parte: 0, tocaban: 1 })
+  expect(ver([si, agua], '2026-11-30')).toMatchObject({ clase: 'vacio' })
+  expect(ver([si, agua], HOY), 'hoy cuenta lo que se lleva').toMatchObject({ clase: 'dia', parte: 0 })
+})
+
+it('las pausas van aparte y el futuro queda vacío, aunque haya una pausa prevista', () => {
+  const si = habito(1, '2026-12-01', { '2026-12-10': UNO })
+  expect(ver([si], '2026-12-10', [pausa])).toMatchObject({ clase: 'pausa' })
+  expect(ver([si], '2026-12-12', [pausa])).toMatchObject({ clase: 'dia' })
+  expect(ver([si], '2026-12-24', [{ ...pausa, hasta: null }])).toMatchObject({ clase: 'futuro' })
+})
+
+it('un día que no toca no cuenta en contra, pero hacerlo cuenta a favor', () => {
+  const lunes = habito(1, '2026-12-01', { '2026-12-07': UNO, '2026-12-16': UNO }, 'si_no', 1)
+  expect(ver([lunes], '2026-12-15')).toMatchObject({ clase: 'vacio' })
+  expect(ver([lunes], '2026-12-16')).toMatchObject({ clase: 'dia', parte: 1 })
+})
+
+it('«dejar algo» no hace bueno un día sin apuntar nada, salvo que no haya otra cosa', () => {
+  const dejar = habito(2, '2026-12-01', { '2026-12-20': UNO }, 'dejar')
+  expect(ver([habito(1, '2026-12-01', {}), dejar], '2026-12-15')).toMatchObject({ parte: 0, tocaban: 1 })
+  expect(ver([dejar], '2026-12-15')).toMatchObject({ parte: 1 })
+  expect(ver([dejar], '2026-12-20')).toMatchObject({ parte: 0 })
+})
+
+it('al cambiar un hábito, su casilla cambia aunque los demás salgan de lo ya calculado', () => {
+  const [a, b] = [habito(1, '2026-12-01', {}), habito(2, '2026-12-01', { '2026-12-21': UNO })]
+  expect(ver([a, b], '2026-12-21').parte).toBe(0.5)
+  expect(ver([{ ...a, registros: new Map([['2026-12-21', UNO]]) }, b], '2026-12-21').parte).toBe(1)
+  expect(ver([a, b], '2026-12-21', [{ ...pausa, hasta: null }]).clase).toBe('pausa')
+})
+
+it('el tono más alto es solo para los días completos', () => {
+  expect([0, 0.01, 0.33, 0.34, 0.66, 0.67, 0.99, 1].map(tono)).toEqual([0, 1, 1, 2, 2, 3, 3, 4])
+})
