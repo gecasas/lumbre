@@ -1,6 +1,7 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react'
+import type { ModoFuego } from '../habitos/ayer'
 import { alEscalar, leerFactor } from '../paisaje/escala'
-import { alLatir } from '../paisaje/latido'
+import { alLatirALaVista } from '../paisaje/latido'
 import { crearCapa } from '../paisaje/rejilla'
 import { ALTO, ANCHO, CUADROS, dibujarFuego } from './dibujo'
 
@@ -9,11 +10,11 @@ import { ALTO, ANCHO, CUADROS, dibujarFuego } from './dibujo'
  * WebKit difumina una capa ampliada aunque se le pida `pixelated`.
  */
 const dibujadas = new Map<string, string>()
-function tira(nivel: number, encendido: boolean, factor: number): string {
-  const clave = `${nivel}${encendido ? 'e' : 'a'}${factor}`
+function tira(nivel: number, modo: ModoFuego, factor: number): string {
+  const clave = `${nivel}-${modo}-${factor}`
   let url = dibujadas.get(clave)
   if (!url) {
-    const cuadros = Array.from({ length: CUADROS }, (_, c) => dibujarFuego(nivel, encendido, c))
+    const cuadros = Array.from({ length: CUADROS }, (_, c) => dibujarFuego(nivel, modo, c))
     url = crearCapa(ANCHO * CUADROS * factor, ALTO * factor, (px, py) => {
       const x = Math.floor(px / factor)
       const { rejilla, paleta } = cuadros[Math.floor(x / ANCHO)]!
@@ -27,29 +28,31 @@ function tira(nivel: number, encendido: boolean, factor: number): string {
 interface Props {
   /** De 0 (sin racha) a 7. */
   nivel: number
-  encendido: boolean
+  modo: ModoFuego
   /** Para que varios fuegos iguales no se muevan a la vez. */
   fase?: number
+  /** Veces más grande de lo normal. */
+  aumento?: number
 }
 
 /**
  * La tira se desplaza detrás de una ventana de un cuadro. Así WebKit solo mueve una capa ya pintada:
  * con un lienzo por fuego, o cambiando el fondo, había que repintarlos y la CPU pasaba del 20 %.
  */
-export function Fuego({ nivel, encendido, fase = 0 }: Props) {
+export function Fuego({ nivel, modo, fase = 0, aumento = 1 }: Props) {
   const cinta = useRef<HTMLSpanElement>(null)
-  const factor = useSyncExternalStore(alEscalar, leerFactor)
+  const factor = useSyncExternalStore(alEscalar, leerFactor) * aumento
   useEffect(() => {
-    // Sin racha no hay nada que se mueva.
-    if (!nivel) return
-    return alLatir((tic) => {
+    // Sin racha no hay nada que se mueva, y en pausa se queda quieto.
+    if (!nivel || modo === 'pausa') return void (cinta.current!.style.transform = '')
+    return alLatirALaVista(cinta.current!.parentElement!, (tic) => {
       const cuadro = ((tic >> 1) + fase * 5) % CUADROS
       cinta.current!.style.transform = `translateX(${(-100 * cuadro) / CUADROS}%)`
     }, 2)
-  }, [nivel, fase])
+  }, [nivel, modo, fase])
   return (
-    <span className="fuego" aria-hidden="true">
-      <span ref={cinta} style={{ width: `${CUADROS * 100}%`, backgroundImage: `url(${tira(nivel, encendido, factor)})` }} />
+    <span className="fuego" aria-hidden="true" style={{ '--aumento': aumento } as CSSProperties}>
+      <span ref={cinta} style={{ width: `${CUADROS * 100}%`, backgroundImage: `url(${tira(nivel, modo, factor)})` }} />
     </span>
   )
 }

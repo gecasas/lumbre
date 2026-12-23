@@ -1,12 +1,15 @@
 /* Todo cuelga de la misma línea izquierda: engranaje, letrero y contenido. */
 :root { --margen: 24px; }
 *, *::before, *::after { box-sizing: border-box; }
-/* Barra propia y siempre con su sitio: la de WebKitGTK se desvanece a 60 cuadros por segundo y obliga a
-   recomponer la ventana entera, y al aparecer estrecharía el cabecero. */
-html { overflow-y: scroll; }
-::-webkit-scrollbar { width: 12px; background: var(--fondo); }
-::-webkit-scrollbar-thumb { background: var(--linea); }
-::-webkit-scrollbar-thumb:hover { background: var(--texto-suave); }
+/* La barra de la página es `BarraDesplazamiento`, superpuesta. La de WebKitGTK se desvanece a 60 cuadros por
+   segundo y obliga a recomponer la ventana entera. */
+::-webkit-scrollbar { width: 0; height: 0; }
+.dialogo::-webkit-scrollbar { width: 9px; background: var(--fondo); }
+.dialogo::-webkit-scrollbar-thumb { background: var(--linea); }
+.barra { position: fixed; z-index: 4; top: 0; right: 0; width: 18px; height: 100vh; visibility: hidden; }
+.barra[data-visible='true'] { visibility: visible; }
+.barra > div { width: 6px; margin-left: 9px; background: var(--texto-suave); box-shadow: 0 0 0 3px var(--fondo); }
+.barra:hover > div, .barra[data-tirando='true'] > div { width: 9px; margin-left: 6px; background: var(--acento); }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.5 var(--fuente-texto); }
 h1, p { margin: 0; }
 h1 { font: 400 45px/1 var(--fuente-titulo); }
@@ -39,8 +42,6 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .contenido { padding: 28px var(--margen); }
 .contenido-seccion { padding-top: 92px; }
 .contenido-estrecho { max-width: 780px; }
-/* Más ancha, el nombre queda demasiado lejos de sus días. */
-.contenido-semana { max-width: 1280px; }
 .contenido-estrecho > * + p { margin-top: 12px; }
 .vacio { color: var(--texto-suave); margin-top: 8px; }
 .suave { color: var(--texto-suave); }

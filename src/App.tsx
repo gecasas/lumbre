@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
 import { ContextoApp, type Contexto, type Dialogo } from './estado/contexto'
 import type { Tienda } from './estado/tienda'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
@@ -48,6 +49,7 @@ export function App({ tienda }: { tienda: Tienda }) {
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
     <ContextoApp value={contexto}>
+      <BarraDesplazamiento />
       <MenuLateral actual={seccion} alElegir={setSeccion} />
       {seccion === 'hoy' ? (
         <Hoy ahora={ahora} hoy={hoy} dia={corregido.dia} listo={listo} alIr={(dia) => setVisto(irA(dia, hoy))} />

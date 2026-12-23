@@ -23,6 +23,12 @@ const INICIAL: Record<TipoHabito, readonly [string, string, string]> = {
   dejar: ['1', '1', ''],
 }
 
+const MARGEN: Record<Margen, string> = {
+  0: 'Si fallas un día que toca, pierdes la racha.',
+  1: 'Puedes fallar un día sin perder la racha.',
+  2: 'Puedes fallar dos días seguidos sin perder la racha.',
+}
+
 function resumenPrevia({ registros, desde, hasta, racha, enPausa }: RachaPrevia): string {
   const n = registros.length
   const dias = n === 1 ? `Marca como hecho el ${diaYMes(registros[0]![0])}.` : `Marca como hechos los ${n} días que tocaban, del ${diaYMes(desde)} al ${diaYMes(hasta)}.`
@@ -164,6 +170,7 @@ export function FormularioHabito({ habito, alCerrar }: { habito?: Habito; alCerr
             <div className="campo">
               Margen de descanso
               <Opciones nombre="margen" etiqueta="Margen de descanso" valor={margen} alCambiar={setMargen} opciones={[[0, 'Ninguno'], [1, '1 día'], [2, '2 días']]} />
+              <small>{MARGEN[margen]}</small>
             </div>
           </>
         )}

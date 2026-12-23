@@ -23,7 +23,7 @@ interface Props {
 function detalle(h: Habito, { situacion: s, fuego }: Vista, esHoy: boolean, margen: number): ReactNode {
   if (s.aviso) return <span className="fila-riesgo"><Icono id="aviso" />Hoy toca o pierdes la racha</span>
   if (fuego.pendienteDeAyer) return 'Pendiente de ayer'
-  if (h.tipo === 'dejar') return s.estado === 'fallo' ? (esHoy ? 'Hoy has caído. Mañana se empieza otra vez.' : 'Recaída') : null
+  if (h.tipo === 'dejar') return s.estado === 'fallo' ? (esHoy ? 'Hoy has caído' : 'Ese día caíste') : null
   if (esHoy && s.estado === 'pendiente' && s.racha > 0 && s.fallos > 0) return `Te queda ${plural(margen - s.fallos, 'día', 'días')} de margen`
   return null
 }
@@ -66,7 +66,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
       )}
       {contable && <EntradaCantidad etiqueta={h.nombre} valor={valor} paso={h.paso} deshabilitado={!libre} alCambiar={poner} />}
       {h.tipo === 'dejar' && libre && (
-        <button className="boton boton-suave" onClick={() => poner(valor ? 0 : UNO)}>{valor ? 'Deshacer' : 'He caído'}</button>
+        <button className={valor ? 'boton' : 'boton boton-suave'} onClick={() => poner(valor ? 0 : UNO)}>{valor ? <><Icono id="deshacer" />Deshacer</> : 'He caído'}</button>
       )}
       <RachaConFuego fuego={fuego} fase={h.id} />
     </li>

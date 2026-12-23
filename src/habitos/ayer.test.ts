@@ -50,7 +50,7 @@ describe('cuándo se pregunta por ayer', () => {
 })
 
 describe('el fuego mientras ayer está pendiente', () => {
-  const pendiente = { racha: 5, encendido: false, pendienteDeAyer: true }
+  const pendiente = { racha: 5, modo: 'apagado', pendienteDeAyer: true }
 
   it('apagado y con el número anterior, aunque el cálculo ya dé 0', () => {
     const { fuego, situacion } = verHabito(habito(CINCO), [], HOY, HOY)
@@ -60,17 +60,17 @@ describe('el fuego mientras ayer está pendiente', () => {
   it('sigue así aunque hoy ya esté marcado', () => expect(verHabito(habito([...CINCO, HOY]), [], HOY, HOY).fuego).toEqual(pendiente))
   it('igual al mirar ayer, pero no al mirar otro día', () => {
     expect(verHabito(habito(CINCO), [], AYER, HOY).fuego).toEqual(pendiente)
-    expect(verHabito(habito(CINCO), [], ANTEAYER, HOY).fuego).toEqual({ racha: 5, encendido: true, pendienteDeAyer: false })
+    expect(verHabito(habito(CINCO), [], ANTEAYER, HOY).fuego).toEqual({ racha: 5, modo: 'encendido', pendienteDeAyer: false })
   })
   it('«Hecho» la recupera', () => expect(verHabito(habito([...CINCO, AYER]), [], HOY, HOY).fuego).toMatchObject({ racha: 6, pendienteDeAyer: false }))
   it('«No lo hice» la enseña perdida', () => {
-    expect(verHabito(habito(CINCO, { noHechos: new Set([AYER]) }), [], HOY, HOY).fuego).toEqual({ racha: 0, encendido: false, pendienteDeAyer: false })
+    expect(verHabito(habito(CINCO, { noHechos: new Set([AYER]) }), [], HOY, HOY).fuego).toEqual({ racha: 0, modo: 'apagado', pendienteDeAyer: false })
   })
   it('al acabar hoy, también', () => expect(verHabito(habito(CINCO), [], MANANA, MANANA).fuego).toMatchObject({ racha: 0, pendienteDeAyer: false }))
   it('dentro del margen no hay nada que perder: la racha se ve normal', () => {
     const h = habito(CINCO, {}, { margen: 1 })
     expect(ayerSinMarcar(h, [], HOY)).toBe(true)
-    expect(verHabito(h, [], HOY, HOY).fuego).toEqual({ racha: 5, encendido: false, pendienteDeAyer: false })
+    expect(verHabito(h, [], HOY, HOY).fuego).toEqual({ racha: 5, modo: 'apagado', pendienteDeAyer: false })
   })
   it('«No lo hice» no cambia ningún cálculo', () => {
     for (const dia of [AYER, HOY, MANANA]) expect(evaluar(habito(CINCO, { noHechos: new Set([AYER]) }), [], dia, dia)).toEqual(evaluar(habito(CINCO), [], dia, dia))
@@ -79,12 +79,12 @@ describe('el fuego mientras ayer está pendiente', () => {
 
 describe('cuándo está encendido', () => {
   it('hoy, solo si está marcado', () => {
-    expect(verHabito(habito([...CINCO, AYER]), [], HOY, HOY).fuego.encendido).toBe(false)
-    expect(verHabito(habito([...CINCO, AYER, HOY]), [], HOY, HOY).fuego).toMatchObject({ racha: 7, encendido: true })
+    expect(verHabito(habito([...CINCO, AYER]), [], HOY, HOY).fuego.modo).toBe('apagado')
+    expect(verHabito(habito([...CINCO, AYER, HOY]), [], HOY, HOY).fuego).toMatchObject({ racha: 7, modo: 'encendido' })
   })
-  it('si hoy no toca o está en pausa, sigue encendido', () => {
-    expect(verHabito(habito([...CINCO, AYER], {}, { dias: 0b1111011 }), [], HOY, HOY).fuego.encendido).toBe(true)
-    expect(verHabito(habito([...CINCO, AYER]), [pausa(HOY, null)], HOY, HOY).fuego.encendido).toBe(true)
+  it('si hoy no toca, sigue encendido; en pausa, ni encendido ni apagado', () => {
+    expect(verHabito(habito([...CINCO, AYER], {}, { dias: 0b1111011 }), [], HOY, HOY).fuego.modo).toBe('encendido')
+    expect(verHabito(habito([...CINCO, AYER]), [pausa(HOY, null)], HOY, HOY).fuego).toMatchObject({ racha: 6, modo: 'pausa' })
   })
 })
 

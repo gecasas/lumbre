@@ -134,6 +134,17 @@ describe('pausas', () => {
     expect(racha(h, MIE, [pausa(MAR, MAR)])).toBe(2)
     expect(racha(h, MIE)).toBe(3)
   })
+  it('todo marcado y una pausa de los últimos cuatro días: cada tipo de hábito pierde justo lo de dentro', () => {
+    // El caso de la captura: pausa abierta el domingo 20 de diciembre y mirando el miércoles 23.
+    const [hoy, inicio] = ['2026-12-23', '2026-12-20']
+    const p = [pausa(inicio, null)]
+    const marcados = seguidos('2026-12-14', 9) // del 14 al 22
+    const diario = habito(config('2026-12-14', TODOS_LOS_DIAS, 0), marcados)
+    const laborables = habito(config('2026-12-14', LABORABLES, 2), marcados.filter((f) => f !== '2026-12-19' && f !== '2026-12-20'))
+    const dejar = habito(config('2026-12-14', TODOS_LOS_DIAS, 0), [], 'dejar')
+    expect([diario, laborables, dejar].map((h) => racha(h, hoy))).toEqual([9, 7, 10])
+    expect([diario, laborables, dejar].map((h) => racha(h, hoy, p))).toEqual([6, 5, 6])
+  })
   it('una recaída en pausa no rompe «dejar algo»', () => {
     expect(racha(habito(config(LUN, TODOS_LOS_DIAS, 0), [MIE], 'dejar'), VIE, [pausa(MIE, MIE)])).toBe(4)
   })

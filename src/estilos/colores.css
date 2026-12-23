@@ -3,6 +3,8 @@
   color-scheme: dark;
   --fondo: #171a2e;
   --fondo-2: #22273f;
+  /* Apenas más claro que el fondo: para distinguir zonas, no para llamar la atención. */
+  --fondo-alto: #1c2035;
   --texto: #f4ead6;
   --texto-suave: #b3b1bd;
   --linea: #474c6b;

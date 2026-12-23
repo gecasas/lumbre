@@ -1,8 +1,9 @@
 # Progreso
 
-**Fase actual:** 2, datos, hábitos y rachas. Parte A (reglas y datos) con el visto bueno de Germán. La parte B (interfaz) funciona y espera que Germán vea el diseño.
+**Fase actual:** 3, resto de Hoy, en la rama `fase-3`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
+**Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 
 ## Hecho en la fase 1
 
@@ -31,19 +32,48 @@ Medido en la app compilada, en el disco del portátil, el 23 de diciembre de 202
 
 También en la app compilada: crear, borrar, restaurar y comparar (idéntico), segunda ventana bloqueada y datos intactos tras matar el proceso.
 
-## Fase 2, parte B, en curso
+## Hecho en la fase 2, parte B
 
 - Hoy: hábitos, flechas de día, franja «Ayer te quedó sin marcar», pausa activa y fuegos de siete niveles.
-- Sección Hábitos: semana, crear, editar, archivar, recuperar y borrar. Pausas por rango o sin fecha de fin.
+- Sección Hábitos: semana (dos si la ventana pasa de 1500 px), crear, editar, archivar, recuperar y borrar. Pausas por rango o sin fecha de fin.
 - Ajustes: exportar, importar y restaurar copias. Pantalla propia si la base está mal; «empezar de cero» pide confirmación.
 - Migración 2: tabla `no_hecho`, para recordar «No lo hice».
 - Ejemplos para capturas con `?ejemplo=normal|riesgo|ayer|pausa|fuegos|vacio`. Viven en memoria y no entran en el paquete final.
+- `guion=[…]` en `LUMBRE_ESCENA`, solo en la compilación `medir`: maneja la app de verdad para probarla en WebKit (`src/desarrollo/guion.ts`).
 
-Comprobado: 24 interacciones en Chrome, con medianoche simulada. En la app compilada, crear los cuatro tipos y marcar, matarla y reabrirla sin perder nada; marcar se ve en 16 ms.
+Cambios pedidos al cerrar: barra de desplazamiento superpuesta, fuegos quietos y grises en pausa, sección Hábitos a todo el ancho, «Deshacer» visible tras «He caído», frase del margen y pantalla vacía recompuesta.
 
-Medidas provisionales, con batería y en ahorro de energía: CPU del 18 % a 1280, 19-20 % maximizada con lluvia y 22 % con 14 fuegos a la vez, maximizada y con lluvia. Listo en unos 1,5 s. Unos 220 MB.
+**La captura de la pausa: eran los datos de ejemplo, no el cálculo.** El ejemplo creaba las rachas ya terminadas antes de la pausa, así que no había nada dentro que descontar; en los de «dejar algo» sí. Ahora usa el mismo historial que el día normal y Gimnasio baja de 17 a 14 (lunes, martes y hoy) y Estirar de 6 a 3. Hay un test con ese caso exacto para los tres tipos.
 
-Falta para cerrar, tras el visto bueno del diseño: la medición formal, medianoche en la app compilada y las pruebas manuales de Germán, incluidos el selector de archivo y exportar a `Documentos/Lumbre`.
+### Rendimiento al cerrar la fase 2
+
+App compilada, enchufado, 23 de diciembre de 2026. CPU en porcentaje de un núcleo, sumando todos los procesos, 9 segundos.
+
+| | Límite | Resultado |
+|---|---|---|
+| CPU, 1280, despejado | 20 % | 14,8 % |
+| CPU, 1280, lluvia | 20 % | 15,8 % |
+| CPU, maximizada, despejado | 20 % | 15,8 % |
+| CPU, maximizada, lluvia | 20 % | 16,6 % |
+| CPU, maximizada, lluvia y 14 fuegos | 20 % | 15,8 % |
+| CPU, maximizada, lluvia y en pausa | 20 % | 18,1 % |
+| Arranque hasta usar Hoy, con la caché caliente | 2 s | 1,0 s |
+| Memoria | sin objetivo | 213-219 MB |
+| Marcar un hábito, en WebKit | 100 ms | 16 ms |
+
+Con batería y ahorro de energía, el mismo trabajo ocupa más porcentaje de un procesador más lento: entre 18 y 20 %, y 22 % con 14 fuegos. Lo que quede fuera de la vista al desplazar ya no se pinta.
+
+Comprobado en la app compilada: medianoche con reloj simulado, también con un formulario a medias; importar por la interfaz un JSON de la versión 1; exportar; un JSON roto no cambia nada; todo sigue tras matar el proceso.
+
+## Decisiones para revisar
+
+Tomadas sin Germán. Todas se pueden deshacer.
+
+| Fase | Decisión | Motivo |
+|---|---|---|
+| 2 | Al maximizar, la sección Hábitos enseña esta semana y la anterior | Aprovecha el ancho con información útil, en vez de separar más las columnas |
+| 2 | En pausa, la racha también se escribe en gris | Que se lea como congelada y no como encendida |
+| 2 | La barra de los formularios sigue siendo fija, de 9 px | Solo sale si el formulario no cabe, y ahí no quita ancho al paisaje |
 
 ## Mediciones de la fase 1
 
@@ -79,11 +109,28 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
+- El cuadro del sistema para elegir el archivo al importar: se ha probado todo lo que viene después, pero no abrirlo.
+- Exportar a `Documentos/Lumbre`: solo lo hace la app real, y las pruebas usan otra carpeta para no acercarse a los datos de Germán.
+- Arranque con la caché de disco vacía desde la fase 1: vaciarla necesita `sudo`.
+
 - Un apagón real mientras se guarda. SQLite está configurado para aguantarlo, pero solo se ha probado a matar el proceso.
 - Disco lleno o con errores de escritura.
 
 - Ventana en otro escritorio virtual o tapada del todo por otra.
 - Escalas de pantalla distintas de la que usa Germán.
+
+## Pruebas manuales de la fase 2
+
+Con la app normal: `npm run compilar` y `src-tauri/target/release/lumbre`.
+
+1. Crea un hábito de cada tipo y márcalos. El fuego se enciende al instante.
+2. Cierra la ventana y vuelve a abrir: todo sigue igual.
+3. Ajustes → Exportar en JSON. Dice la ruta y el archivo está en `Documentos/Lumbre`.
+4. Borra un hábito de prueba y después Ajustes → Importar un JSON, elige ese archivo y «Sustituir todo». El hábito vuelve con su racha.
+5. Crea una pausa sin fecha de fin. Los fuegos se quedan quietos y grises. «Terminar pausa» los devuelve.
+6. Pulsa «He caído» en algo que estés dejando y luego «Deshacer»: vuelve la racha de antes.
+7. Abre la app dos veces: la segunda avisa y no deja escribir.
+8. Acerca el ratón al borde derecho: sale la barra. Tira de ella.
 
 ## Decisiones
 
@@ -113,5 +160,5 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 | El aviso «Hoy toca» sale también en días que tocan, pero nunca con margen 0 | Con margen 0 saldría a diario y dejaría de avisar |
 | «No lo hice» va en su tabla y no como un registro a 0 | En `registro`, una fila significa que algo se hizo |
 | Cada fuego es una tira ya ampliada que se desplaza | Un lienzo por fuego pasaba del 20 % de CPU, y WebKit difumina las capas ampliadas |
-| Barra de desplazamiento propia y siempre visible | La de WebKitGTK se desvanece a 60 fps y triplicaba la CPU unos 3 segundos. Fija, el cabecero no cambia de ancho |
+| Barra de desplazamiento propia y superpuesta | La de WebKitGTK se desvanece a 60 fps y triplicaba la CPU unos 3 segundos |
 | `npm run compilar:medir` es una compilación aparte | Mide en producción con hora y tiempo forzados, sin meter el panel en la app final |

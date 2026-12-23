@@ -1,4 +1,5 @@
-import { hex, Rejilla, umbral, type Rgb } from '../paisaje/rejilla'
+import type { ModoFuego } from '../habitos/ayer'
+import { hex, mezclar, Rejilla, umbral, type Rgb } from '../paisaje/rejilla'
 
 /** Tamaño de cada fotograma, en píxeles de los del paisaje. */
 export const ANCHO = 28
@@ -163,11 +164,18 @@ function chispa(n: Nivel, i: number, t: number): { x: number; y: number; viva: n
 const HUMO = ['#6d7088', '#4b4f69', '#34384f']
 const ASCUAS = ['#ff9a4a', '#e0532c', '#8f2f2a']
 
+/** El mismo dibujo en azul grisáceo, según lo claro que era cada color. */
+function congelar([r, g, b]: Rgb): Rgb {
+  const claro = (r * 0.3 + g * 0.59 + b * 0.11) / 255
+  return mezclar([38, 44, 66], [186, 199, 219], claro)
+}
+
 /**
  * Un fotograma, en índices de color, y su paleta. `nivel` va de 0 (sin racha) a 7.
  * Apagado se quedan la base, las ascuas y el humo: se reconoce el nivel que espera.
  */
-export function dibujarFuego(nivel: number, encendido: boolean, cuadro: number): { rejilla: Rejilla; paleta: (Rgb | null)[] } {
+export function dibujarFuego(nivel: number, modo: ModoFuego, cuadro: number): { rejilla: Rejilla; paleta: (Rgb | null)[] } {
+  const encendido = modo !== 'apagado'
   const r = new Rejilla(ANCHO, ALTO)
   const n = NIVELES[nivel - 1]
   const extra = n ? [...n.colores, ...HUMO, ...ASCUAS] : []
@@ -228,5 +236,5 @@ export function dibujarFuego(nivel: number, encendido: boolean, cuadro: number):
       r.punto(cx + x + 0.5, suelo - 2 - i, H + Math.min(2, Math.floor(u * 3)))
     }
   }
-  return { rejilla: r, paleta }
+  return { rejilla: r, paleta: modo === 'pausa' ? paleta.map((c) => c && congelar(c)) : paleta }
 }

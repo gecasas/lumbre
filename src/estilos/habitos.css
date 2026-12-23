@@ -1,4 +1,4 @@
-.fuego { display: block; width: calc(28 * var(--px)); height: calc(28 * var(--px)); overflow: hidden; }
+.fuego { display: block; width: calc(28 * var(--px) * var(--aumento)); height: calc(28 * var(--px) * var(--aumento)); overflow: hidden; }
 .fuego > span { display: block; height: 100%; background-size: 100% 100%; will-change: transform; }
 
 .bloque-titulo { display: flex; align-items: center; gap: 15px; min-height: 44px; margin-bottom: 9px; }
@@ -51,8 +51,11 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
 .franja-pausa { background: var(--fondo-pausa); }
 .franja-pausa > .icono { color: var(--pausa); }
 
-.vacio-habitos { display: flex; align-items: flex-end; gap: 24px; }
-.vacio-habitos p { margin-top: 6px; }
+/* La hoguera se apoya en una línea, como en las filas. */
+.vacio-habitos { display: grid; justify-items: center; max-width: 480px; margin: 0 auto; text-align: center; }
+.vacio-habitos .fuego { margin-top: -30px; }
+.vacio-habitos h2 { width: 100%; padding-top: 21px; border-top: 3px solid var(--linea); }
+.vacio-habitos p { margin: 9px 0 21px; }
 
 .semana { width: 100%; }
 .semana th { font-weight: 400; }
@@ -79,6 +82,11 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
 .niveles { display: flex; flex-wrap: wrap; gap: 12px 36px; }
 .niveles li { display: grid; justify-items: center; gap: 9px; color: var(--texto-suave); }
 
+.semana thead th:nth-child(n + 9):nth-last-child(n + 4), .semana tbody tr > :nth-child(n + 9):nth-last-child(n + 4) { background: var(--fondo-alto); }
+@media (min-width: 1500px) {
+  .semana td { width: 72px; }
+  .semana td:has(.racha) { width: 210px; }
+}
 @media (max-width: 1000px) {
   .semana td:has(.racha) { width: 170px; padding-left: 9px; }
   .semana td { width: 45px; }

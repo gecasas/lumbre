@@ -1,5 +1,5 @@
 import type { Ambiente, Escena, EscenaMontada } from './escena'
-import { alLatir } from './latido'
+import { alLatirALaVista } from './latido'
 
 export interface Motor {
   ambiente(a: Ambiente): void
@@ -52,7 +52,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
       montada?.preparar(a)
       if (dejarDeLatir) pintar()
       else
-        dejarDeLatir = alLatir((t) => {
+        dejarDeLatir = alLatirALaVista(marco, (t) => {
           tic = t
           pintar()
         })

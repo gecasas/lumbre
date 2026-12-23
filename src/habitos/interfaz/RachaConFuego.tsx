@@ -5,10 +5,10 @@ import type { FuegoVisto } from '../ayer'
 import { nivelFuego } from '../racha'
 
 export function RachaConFuego({ fuego, fase }: { fuego: FuegoVisto; fase: number }) {
-  const { racha, encendido } = fuego
+  const { racha, modo } = fuego
   return (
-    <div className={encendido ? 'racha' : 'racha racha-apagada'} role="img" aria-label={`Racha de ${plural(racha, 'día', 'días')}${encendido || !racha ? '' : ', apagada'}`}>
-      <Fuego nivel={nivelFuego(racha)} encendido={encendido} fase={fase} />
+    <div className={modo === 'encendido' ? 'racha' : 'racha racha-apagada'} role="img" aria-label={`Racha de ${plural(racha, 'día', 'días')}${!racha || modo === 'encendido' ? '' : modo === 'pausa' ? ', en pausa' : ', apagada'}`}>
+      <Fuego nivel={nivelFuego(racha)} modo={modo} fase={fase} />
       <span className="racha-numero" aria-hidden="true">
         <Cifras texto={String(racha)} escala={3} />
         {racha === 1 ? 'día' : 'días'}

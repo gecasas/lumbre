@@ -20,7 +20,7 @@ export function Problema({ apertura, tienda }: { apertura: Extract<Apertura, { c
   const { ocupado, error, ejecutar } = useAccion()
   return (
     <main className="contenido contenido-estrecho">
-      <Fuego nivel={1} encendido={false} />
+      <Fuego nivel={3} modo="apagado" />
       <h1>{titulo}</h1>
       <p>{explicacion}</p>
       <p className="suave">{apertura.detalle}</p>

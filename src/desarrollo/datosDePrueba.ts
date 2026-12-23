@@ -84,7 +84,8 @@ function crearEjemplo(ejemplo: string, hoy: Fecha): [Habito[], Pausa[]] {
     case 'ayer':
       return [crear([{ ...gimnasio, dias: TODOS_LOS_DIAS, margen: 0, racha: 32, fallos: 1, hoy: 0 }, estudiar, estirar, { ...agua, racha: 15, fallos: 1 }, sueno, lectura, bolleria]), []]
     case 'pausa':
-      return [crear(base.map((r) => ({ ...r, hoy: 0, fallos: r.tipo === 'dejar' ? 0 : 3 }))), [pausa(-3, null, 'viaje', 'Viaje a Granada'), pausa(-90, -80, 'vacaciones')]]
+      // El mismo historial que un día normal: lo marcado desde que empezó la pausa se conserva, pero no suma.
+      return [crear(base.map((r) => ({ ...r, hoy: 0 }))), [pausa(-3, null, 'viaje', 'Viaje a Granada'), pausa(-90, -80, 'vacaciones')]]
     case 'fuegos':
       return [crear([1, 3, 7, 14, 30, 100, 365].flatMap((n, i) => [
         { nombre: `${n} ${n === 1 ? 'día' : 'días'}, hecho`, color: ['ambar', 'coral', 'arena', 'rosa', 'coral', 'menta', 'cielo'][i]!, racha: n - 1, hoy: UNO, contestado: true },

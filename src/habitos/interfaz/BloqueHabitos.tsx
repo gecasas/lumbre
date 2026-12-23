@@ -22,16 +22,7 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
   const fila = ({ h }: (typeof visibles)[number]) => <FilaHabito key={h.id} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
 
   if (!habitos.length)
-    return (
-      <section className="vacio-habitos">
-        <Fuego nivel={0} encendido={false} />
-        <div>
-          <h2>Todavía no hay hábitos</h2>
-          <p className="suave">Crea el primero y enciende tu primera lumbre.</p>
-        </div>
-        <button className="boton boton-principal" onClick={() => abrir({ cual: 'habito' })}>Nuevo hábito</button>
-      </section>
-    )
+    return <SinHabitos />
 
   return (
     <section aria-label="Hábitos">
@@ -53,6 +44,19 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
           <ul className="filas">{dejar.map(fila)}</ul>
         </>
       )}
+    </section>
+  )
+}
+
+/** Una hoguera preparada, esperando a que alguien la encienda. */
+export function SinHabitos() {
+  const { abrir } = useApp()
+  return (
+    <section className="vacio-habitos">
+      <Fuego nivel={5} modo="apagado" aumento={2} />
+      <h2>La hoguera está lista</h2>
+      <p className="suave">Crea tu primer hábito. Al cumplirlo se enciende, y crece con cada día de racha.</p>
+      <button className="boton boton-principal" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />Nuevo hábito</button>
     </section>
   )
 }

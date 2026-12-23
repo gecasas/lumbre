@@ -10,9 +10,12 @@ export function ayerSinMarcar(h: Habito, pausas: readonly Pausa[], hoy: Fecha): 
   return s.enHoy && s.estado === 'fallo'
 }
 
+/** En pausa sale quieto y en azul grisáceo. */
+export type ModoFuego = 'encendido' | 'apagado' | 'pausa'
+
 export interface FuegoVisto {
   racha: number
-  encendido: boolean
+  modo: ModoFuego
   /** La racha solo está perdida porque ayer quedó sin marcar, y aún se puede contestar. */
   pendienteDeAyer: boolean
 }
@@ -30,8 +33,8 @@ export function verHabito(h: Habito, pausas: readonly Pausa[], dia: Fecha, hoy: 
   if ((dia === hoy || dia === ayer) && ayerSinMarcar(h, pausas, hoy)) {
     const [antes, despues] = evaluarRango(h, pausas, sumarDias(ayer, -1), ayer, hoy)
     if (antes!.racha > 0 && despues!.racha === 0)
-      return { situacion, fuego: { racha: antes!.racha, encendido: false, pendienteDeAyer: true } }
+      return { situacion, fuego: { racha: antes!.racha, modo: 'apagado', pendienteDeAyer: true } }
   }
-  const apagado = estado === 'pendiente' || estado === 'fallo' || estado === 'futuro'
-  return { situacion, fuego: { racha, encendido: racha > 0 && !apagado, pendienteDeAyer: false } }
+  const apagado = racha === 0 || estado === 'pendiente' || estado === 'fallo' || estado === 'futuro'
+  return { situacion, fuego: { racha, modo: estado === 'pausa' ? 'pausa' : apagado ? 'apagado' : 'encendido', pendienteDeAyer: false } }
 }

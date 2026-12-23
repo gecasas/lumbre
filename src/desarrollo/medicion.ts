@@ -1,6 +1,7 @@
 /** Solo en la compilación `medir`: cuenta cuándo se puede usar Hoy y cuántos fotogramas se pintan. */
 import type { Tiempo } from '../paisaje/escena'
 import { contador } from '../paisaje/motor'
+import { ejecutarGuion } from './guion'
 import { simular, simularReloj } from '../reloj/simulacion'
 
 interface Puente {
@@ -25,6 +26,8 @@ async function prepararEscena(): Promise<void> {
     fecha: p.get('fecha'),
     tiempo: p.get('tiempo') as Tiempo | null,
   })
+  const guion = p.get('guion')
+  if (guion) setTimeout(() => void ejecutarGuion(guion, anotar), 1200)
 }
 
 const alPrimerFotograma = () => {

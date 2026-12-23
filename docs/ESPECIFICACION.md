@@ -123,7 +123,7 @@ Hábito diario, margen 0: fallar un día la pierde. Añadir también casos de pa
 
 ### Fuego
 
-Pixel art, con niveles a los 1, 3, 7, 14, 30, 100 y 365 días. Cada nivel es mayor, más detallado y de otro color. Si hoy toca y falta por marcar, se ve apagado.
+Pixel art, con niveles a los 1, 3, 7, 14, 30, 100 y 365 días. Cada nivel es mayor, más detallado y de otro color. Si hoy toca y falta por marcar, se ve apagado. En pausa se queda quieto y en azul grisáceo.
 
 ## 6. Calendario
 

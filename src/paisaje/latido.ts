@@ -45,6 +45,35 @@ function arrancar(): void {
   if (!quieto?.matches) programar()
 }
 
+// Al desplazar la página, lo que queda fuera de la vista no se pinta.
+const vigilados = new Map<Element, { pintar: Pintar; cada: number }>()
+let vigia: IntersectionObserver | undefined
+
+/** Como `alLatir`, pero solo mientras `elemento` esté a la vista. */
+export function alLatirALaVista(elemento: Element, pintar: Pintar, cada = 1): () => void {
+  vigia ??= new IntersectionObserver((entradas) => {
+    for (const { target, isIntersecting } of entradas) {
+      const v = vigilados.get(target)
+      if (!v) continue
+      if (isIntersecting && !oyentes.has(v.pintar)) alLatir(v.pintar, v.cada)
+      else if (!isIntersecting) dejar(v.pintar)
+    }
+  })
+  vigilados.set(elemento, { pintar, cada })
+  vigia.observe(elemento)
+  const parada = alLatir(pintar, cada)
+  return () => {
+    vigia?.unobserve(elemento)
+    vigilados.delete(elemento)
+    parada()
+  }
+}
+
+function dejar(pintar: Pintar): void {
+  oyentes.delete(pintar)
+  if (!oyentes.size) parar()
+}
+
 /** Pinta ya una vez y después cada `cada` tics, mientras la ventana se vea. Devuelve cómo dejarlo. */
 export function alLatir(pintar: Pintar, cada = 1): () => void {
   if (!quieto) {
@@ -55,8 +84,5 @@ export function alLatir(pintar: Pintar, cada = 1): () => void {
   oyentes.set(pintar, cada)
   if (oyentes.size === 1) arrancar()
   else pintar(tic)
-  return () => {
-    oyentes.delete(pintar)
-    if (!oyentes.size) parar()
-  }
+  return () => dejar(pintar)
 }

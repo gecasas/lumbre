@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, type CSSProperties } from 'react'
+import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { useApp, type Dialogo } from '../estado/contexto'
 import type { Tienda } from '../estado/tienda'
 import { Fuego } from '../fuego/Fuego'
@@ -6,6 +6,7 @@ import { verHabito } from '../habitos/ayer'
 import { mostrar } from '../habitos/cantidades'
 import { cambiarConfig, configVigente } from '../habitos/cambios'
 import { colorCss } from '../habitos/colores'
+import { SinHabitos } from '../habitos/interfaz/BloqueHabitos'
 import { RachaConFuego } from '../habitos/interfaz/RachaConFuego'
 import { evaluarRango, NIVELES_FUEGO, sePuedeMarcar, type Situacion } from '../habitos/racha'
 import { TODOS_LOS_DIAS, UNO, type Habito, type Pausa } from '../habitos/tipos'
@@ -14,6 +15,13 @@ import { aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
 import { diaYMesCorto, DIAS, fechaLarga, INICIALES, plural } from '../reloj/textos'
 
 const lunesDe = (f: Fecha): Fecha => sumarDias(f, -diaSemana(aNumero(f)))
+
+/** Con la ventana ancha caben dos semanas. */
+const ANCHA = matchMedia('(min-width: 1500px)')
+const alEnsanchar = (f: () => void) => {
+  ANCHA.addEventListener('change', f)
+  return () => ANCHA.removeEventListener('change', f)
+}
 
 /** «Lunes a viernes, margen de 2 días», «8 vasos, todos los días»… */
 function resumen(h: Habito, hoy: Fecha): string {
@@ -31,12 +39,13 @@ function resumen(h: Habito, hoy: Fecha): string {
 export function Habitos() {
   const { tienda, habitos, pausas, hoy, abrir } = useApp()
   const [semanas, setSemanas] = useState(0)
-  const lunes = sumarDias(lunesDe(hoy), semanas * 7)
-  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
+  const cuantas = useSyncExternalStore(alEnsanchar, () => (ANCHA.matches ? 2 : 1))
+  const lunes = sumarDias(lunesDe(hoy), (semanas + 1 - cuantas) * 7)
+  const dias = Array.from({ length: cuantas * 7 }, (_, i) => sumarDias(lunes, i))
   const activos = habitos.filter((h) => h.configs.at(-1)!.activo)
   const archivados = habitos.filter((h) => !h.configs.at(-1)!.activo)
   return (
-    <main className="contenido contenido-seccion contenido-semana">
+    <main className="contenido contenido-seccion">
       <header className="bloque-titulo">
         <h1>Hábitos</h1>
         <span className="bloque-acciones">
@@ -51,11 +60,11 @@ export function Habitos() {
               <th className="semana-nav">
                 <button className="boton-icono" aria-label="Semana anterior" onClick={() => setSemanas(semanas - 1)}><Icono id="izquierda" /></button>
                 <button className="boton-icono" aria-label="Semana siguiente" onClick={() => setSemanas(semanas + 1)}><Icono id="derecha" /></button>
-                {semanas === 0 ? 'Esta semana' : `${diaYMesCorto(dias[0]!)} – ${diaYMesCorto(dias[6]!)}`}
+                {semanas === 0 ? (cuantas === 1 ? 'Esta semana' : 'Esta semana y la anterior') : `${diaYMesCorto(dias[0]!)} – ${diaYMesCorto(dias.at(-1)!)}`}
               </th>
               {dias.map((d, i) => (
                 <th key={d} scope="col" className={d === hoy ? 'es-hoy' : undefined}>
-                  <span>{INICIALES[i]}</span>
+                  <span>{INICIALES[i % 7]}</span>
                   {Number(d.slice(8))}
                 </th>
               ))}
@@ -65,18 +74,18 @@ export function Habitos() {
             </tr>
           </thead>
           <tbody>
-            {activos.map((h) => <FilaSemana key={h.id} habito={h} pausas={pausas} lunes={lunes} hoy={hoy} tienda={tienda} abrir={abrir} />)}
+            {activos.map((h) => <FilaSemana key={h.id} habito={h} pausas={pausas} desde={dias[0]!} hasta={dias.at(-1)!} hoy={hoy} tienda={tienda} abrir={abrir} />)}
           </tbody>
         </table>
       ) : (
-        <p className="suave">Todavía no hay hábitos.</p>
+        <SinHabitos />
       )}
 
       <h2 className="subtitulo">Cómo crece el fuego</h2>
       <ul className="niveles">
         {NIVELES_FUEGO.map((dias, i) => (
           <li key={dias}>
-            <Fuego nivel={i + 1} encendido fase={i} />
+            <Fuego nivel={i + 1} modo="encendido" fase={i} />
             {plural(dias, 'día', 'días')}
           </li>
         ))}
@@ -103,14 +112,15 @@ export function Habitos() {
 interface PropsFila {
   habito: Habito
   pausas: readonly Pausa[]
-  lunes: Fecha
+  desde: Fecha
+  hasta: Fecha
   hoy: Fecha
   tienda: Tienda
   abrir: (d: Dialogo) => void
 }
 
-const FilaSemana = memo(function FilaSemana({ habito: h, pausas, lunes, hoy, tienda, abrir }: PropsFila) {
-  const dias = useMemo(() => evaluarRango(h, pausas, lunes, sumarDias(lunes, 6), hoy), [h, pausas, lunes, hoy])
+const FilaSemana = memo(function FilaSemana({ habito: h, pausas, desde, hasta, hoy, tienda, abrir }: PropsFila) {
+  const dias = useMemo(() => evaluarRango(h, pausas, desde, hasta, hoy), [h, pausas, desde, hasta, hoy])
   const { situacion, fuego } = useMemo(() => verHabito(h, pausas, hoy, hoy), [h, pausas, hoy])
   return (
     <tr style={{ '--color': colorCss(h.color) } as CSSProperties}>
