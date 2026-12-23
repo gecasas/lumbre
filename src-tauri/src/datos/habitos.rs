@@ -28,6 +28,7 @@ pub struct Config {
 type Registro = (String, i64);
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Habito {
     id: i64,
     tipo: String,
@@ -36,6 +37,7 @@ pub struct Habito {
     datos: Datos,
     configs: Vec<Config>,
     registros: Vec<Registro>,
+    no_hechos: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -91,6 +93,7 @@ pub fn leer(base: &Connection) -> Res<(Vec<Habito>, Vec<Pausa>)> {
                 },
                 configs: vec![],
                 registros: vec![],
+                no_hechos: vec![],
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
@@ -116,6 +119,12 @@ pub fn leer(base: &Connection) -> Res<(Vec<Habito>, Vec<Pausa>)> {
         habitos[sitio[&f.get(0)?]]
             .registros
             .push((f.get(1)?, f.get(2)?));
+    }
+    let mut consulta =
+        base.prepare("SELECT habito_id, fecha FROM no_hecho ORDER BY habito_id, fecha")?;
+    let mut filas = consulta.query([])?;
+    while let Some(f) = filas.next()? {
+        habitos[sitio[&f.get(0)?]].no_hechos.push(f.get(1)?);
     }
     let pausas = base
         .prepare("SELECT id, desde, hasta, motivo, nota FROM pausa ORDER BY desde, id")?
@@ -205,7 +214,20 @@ pub fn marcar(tx: &Transaction, id: i64, fecha: &str, valor: i64) -> Res<()> {
              ON CONFLICT (habito_id, fecha) DO UPDATE SET valor = excluded.valor",
             params![id, fecha, valor],
         )?;
+        tx.execute(
+            "DELETE FROM no_hecho WHERE habito_id = ?1 AND fecha = ?2",
+            params![id, fecha],
+        )?;
     }
+    Ok(())
+}
+
+/// Recuerda que se ha contestado «No lo hice». No cambia ningún cálculo.
+pub fn no_hecho(tx: &Transaction, id: i64, fecha: &str) -> Res<()> {
+    tx.execute(
+        "INSERT INTO no_hecho (habito_id, fecha) VALUES (?1, ?2) ON CONFLICT DO NOTHING",
+        params![id, fecha],
+    )?;
     Ok(())
 }
 

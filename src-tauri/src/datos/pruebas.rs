@@ -110,6 +110,7 @@ fn llenar(a: &mut Almacen) {
             },
         )?;
         cambiar_pausas(tx, &pausa("2026-12-05", Some("2026-12-08")))?;
+        no_hecho(tx, 1, "2026-12-22")?;
         cambiar_pausas(tx, &pausa("2026-12-22", None))
     })
     .unwrap();
@@ -121,6 +122,9 @@ fn todo(a: &Almacen) -> String {
 }
 fn clase(a: &Almacen) -> Option<ClaseProblema> {
     a.conexion.as_ref().err().map(|p| p.problema)
+}
+fn version(a: &Almacen) -> usize {
+    base::version(a.base().unwrap()).unwrap()
 }
 fn error<T>(r: Res<T>) -> String {
     r.err().expect("tenía que fallar").0
@@ -208,7 +212,14 @@ fn borrar_un_habito_borra_lo_suyo_y_nada_mas() {
             .query_row(&orden, [], |f| f.get(0))
             .unwrap()
     };
-    assert_eq!((contar("habito_config"), contar("registro")), (0, 0));
+    assert_eq!(
+        (
+            contar("habito_config"),
+            contar("registro"),
+            contar("no_hecho")
+        ),
+        (0, 0, 0)
+    );
 }
 
 #[test]
@@ -230,7 +241,7 @@ fn las_claves_foraneas_estan_activas_en_todas_las_conexiones() {
     assert!(activas(&a), "tras restaurar");
     drop(a);
     assert!(activas(&p.abrir()), "al reabrir");
-    assert!(activas(&p.abrir_con(CON_DOS)), "tras migrar");
+    assert!(activas(&p.abrir_con(CON_REHACER)), "tras migrar");
 }
 
 #[test]
@@ -493,8 +504,9 @@ fn una_segunda_ventana_no_puede_escribir() {
 // --- Migraciones
 
 /// Rehace `habito`, como habrá que hacer algún día, y añade una columna a `registro`.
-const CON_DOS: &[&str] = &[
+const CON_REHACER: &[&str] = &[
     MIGRACIONES[0],
+    MIGRACIONES[1],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -504,6 +516,7 @@ const CON_DOS: &[&str] = &[
 ];
 const CON_FALLO: &[&str] = &[
     MIGRACIONES[0],
+    MIGRACIONES[1],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -515,14 +528,14 @@ fn migrar_guarda_una_copia_y_conserva_el_historial() {
     let antes = todo(&a);
     let registros = antes.matches("\"valor\"").count();
     drop(a);
-    let a = p.abrir_con(CON_DOS);
-    assert_eq!(base::version(a.base().unwrap()).unwrap(), 2);
+    let a = p.abrir_con(CON_REHACER);
+    assert_eq!(version(&a), CON_REHACER.len());
     assert_eq!(todo(&a).matches("\"valor\"").count(), registros);
     drop(a);
     let copia = p
         .carpeta
         .join("copias/antes-de-migrar-2026-12-23T10-00-00.db");
-    let copia = base::abrir_existente(&copia, 1).unwrap();
+    let copia = base::abrir_existente(&copia, MIGRACIONES.len()).unwrap();
     assert_eq!(json::escribir(&copia, "").unwrap(), antes);
 }
 
@@ -539,6 +552,55 @@ fn una_migracion_que_falla_no_cambia_nada() {
     assert_eq!(todo(&p.abrir()), antes);
 }
 
+/// La base que dejó la parte A, sin la tabla `no_hecho`.
+#[test]
+fn la_version_1_se_actualiza_sin_perder_nada() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..1]);
+    a.escribir(|tx| {
+        tx.execute_batch(
+            "INSERT INTO habito VALUES (7, 'Gimnasio', 'si_no', 'coral', '', 100, 1, 1);
+             INSERT INTO habito_config VALUES (7, '2026-12-01', 1, 31, 2, 100);
+             INSERT INTO registro VALUES (7, '2026-12-22', 100);",
+        )?;
+        cambiar_pausas(tx, &pausa("2026-12-05", None))
+    })
+    .unwrap();
+    let antes = todo(&a);
+    drop(a);
+    let mut a = p.abrir();
+    assert_eq!(version(&a), 2);
+    let despues = todo(&a);
+    for fila in antes.lines().filter(|l| l.starts_with('{') && l.len() > 1) {
+        assert!(
+            despues.contains(fila.trim_end_matches([',', ']'])),
+            "falta {fila}"
+        );
+    }
+    assert!(p.copias().iter().any(|c| c.starts_with("antes-de-migrar")));
+    // Y un JSON exportado entonces también entra.
+    a.importar(&antes).unwrap();
+    assert_eq!(todo(&a), despues);
+}
+
+#[test]
+fn el_no_lo_hice_se_recuerda_hasta_que_se_marca() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    let contar = |a: &Almacen| todo(a).matches("\"2026-12-22\"").count();
+    a.escribir(|tx| crear(tx, &nuevo("Leer", "si_no"))).unwrap();
+    for _ in 0..2 {
+        a.escribir(|tx| no_hecho(tx, 1, "2026-12-22")).unwrap();
+    }
+    drop(a);
+    let mut a = p.abrir();
+    assert_eq!(leer(a.base().unwrap()).unwrap().0.len(), 1);
+    assert_eq!(contar(&a), 1, "se conserva al cerrar, sin repetirse");
+    a.escribir(|tx| marcar(tx, 1, "2026-12-22", 100)).unwrap();
+    a.escribir(|tx| marcar(tx, 1, "2026-12-22", 0)).unwrap();
+    assert_eq!(contar(&a), 0, "marcarlo lo olvida");
+}
+
 // --- JSON
 
 #[test]
@@ -548,7 +610,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 1"));
+    assert!(texto.contains("\"version\": 2"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -568,9 +630,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 1", "\"version\": 2", "versión 2"),
-        ("\"version\": 1", "\"version\": 0", "qué versión"),
-        ("\"version\": 1", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 2", "\"version\": 3", "versión 3"),
+        ("\"version\": 2", "\"version\": 0", "qué versión"),
+        ("\"version\": 2", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",
@@ -642,8 +704,8 @@ fn una_exportacion_antigua_se_actualiza_al_importarla() {
     let (p, q) = (Prueba::nueva(), Prueba::nueva());
     let mut a = p.abrir();
     llenar(&mut a);
-    let mut b = q.abrir_con(CON_DOS);
+    let mut b = q.abrir_con(CON_REHACER);
     b.importar(&todo(&a)).unwrap();
-    assert_eq!(base::version(b.base().unwrap()).unwrap(), 2);
+    assert_eq!(version(&b), CON_REHACER.len());
     assert!(todo(&b).contains("Gimnasio"));
 }

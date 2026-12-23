@@ -38,7 +38,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
-- Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra.
+- Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.
 - Solo una ventana de la app puede usar los datos a la vez.
 
 ## 3. Navegación
@@ -66,6 +66,11 @@ Cada bloque se puede ocultar desde Ajustes. Los días pasados se editan enteros.
 
 - Si la app sigue abierta a medianoche, pasa sola al día nuevo, salvo que se esté viendo otro día o haya un formulario a medias. Al cerrar el formulario, pasa.
 - En un día pasado, el fuego enseña la racha que había ese día.
+- Si ayer quedó sin marcar algún hábito que tocaba, arriba de los hábitos sale una franja discreta, «Ayer te quedó sin marcar», con «Hecho» y «No lo hice» para cada uno. En contadores y cantidades se pone el valor.
+  - Si por ese día sin marcar la racha se perdería, durante hoy el fuego se ve apagado, con el número anterior y «pendiente de ayer». Al pulsar «No lo hice», o al acabar hoy, se muestra perdida.
+  - «No lo hice» se recuerda al cerrar la app.
+  - Es solo presentación: el cálculo de la racha no cambia. No sale por días en pausa ni en «dejar algo».
+  - Un valor por debajo de la meta también es una respuesta: ese día ya no se pregunta.
 - Hasta la fase 3, los contadores y cantidades salen en la lista de hábitos. Después pasan a sus tarjetas.
 
 ## 5. Hábitos y rachas

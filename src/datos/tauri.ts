@@ -5,8 +5,8 @@ import type { Apertura, Datos } from './datos'
 
 type Invocar = <T>(orden: string, datos?: Record<string, unknown>) => Promise<T>
 
-/** Los registros llegan como pares: es lo único que cambia de forma por el camino. */
-type HabitoRecibido = Omit<Habito, 'registros'> & { registros: [Fecha, number][] }
+/** Los registros y los «No lo hice» llegan como listas: es lo único que cambia de forma por el camino. */
+type HabitoRecibido = Omit<Habito, 'registros' | 'noHechos'> & { registros: [Fecha, number][]; noHechos: Fecha[] }
 type AperturaRecibida =
   | (Omit<Extract<Apertura, { clase: 'lista' }>, 'habitos'> & { habitos: HabitoRecibido[] })
   | Extract<Apertura, { clase: 'problema' }>
@@ -29,12 +29,13 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     async cargar() {
       const r = await pedir<AperturaRecibida>('cargar')
       if (r.clase === 'problema') return r
-      return { ...r, habitos: r.habitos.map((h) => ({ ...h, registros: new Map(h.registros) })) }
+      return { ...r, habitos: r.habitos.map((h) => ({ ...h, registros: new Map(h.registros), noHechos: new Set(h.noHechos) })) }
     },
     crearHabito: (nuevo) => pedir('crear_habito', { nuevo }),
     editarHabito: (id, cambios) => pedir('editar_habito', { id, cambios }),
     borrarHabito: (id) => pedir('borrar_habito', { id }),
     marcar: (id, fecha, valor) => pedir('marcar', { id, fecha, valor }),
+    noHecho: (id, fecha) => pedir('no_hecho', { id, fecha }),
     cambiarPausas: (cambio) => pedir('cambiar_pausas', { cambio }),
     listarCopias: () => pedir('listar_copias'),
     restaurarCopia: (nombre) => pedir('restaurar_copia', { nombre }),

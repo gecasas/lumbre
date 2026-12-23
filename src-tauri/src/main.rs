@@ -28,6 +28,7 @@ fn main() {
             ordenes::editar_habito,
             ordenes::borrar_habito,
             ordenes::marcar,
+            ordenes::no_hecho,
             ordenes::cambiar_pausas,
             ordenes::listar_copias,
             ordenes::restaurar_copia,

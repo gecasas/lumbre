@@ -11,7 +11,10 @@ use std::{
 };
 
 /// La versión de la base de datos es el número de migraciones aplicadas.
-pub const MIGRACIONES: &[&str] = &[include_str!("001_inicial.sql")];
+pub const MIGRACIONES: &[&str] = &[
+    include_str!("001_inicial.sql"),
+    include_str!("002_no_hecho.sql"),
+];
 /// «LUMB»: distingue nuestros archivos de cualquier otro SQLite.
 const ID_APP: u32 = 0x4C55_4D42;
 

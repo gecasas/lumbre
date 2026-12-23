@@ -51,6 +51,8 @@ export interface Datos {
   borrarHabito(id: number): Promise<void>
   /** Fija el valor del día; con 0, quita la marca. */
   marcar(id: number, fecha: Fecha, valor: number): Promise<void>
+  /** Recuerda un «No lo hice». Marcar ese día lo olvida. */
+  noHecho(id: number, fecha: Fecha): Promise<void>
   cambiarPausas(cambio: { guardar?: PausaNueva[]; borrar?: number[] }): Promise<void>
   listarCopias(): Promise<Copia[]>
   restaurarCopia(nombre: string): Promise<void>

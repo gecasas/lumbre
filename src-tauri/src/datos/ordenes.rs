@@ -103,6 +103,11 @@ pub fn marcar(almacen: Compartido, id: i64, fecha: String, valor: i64) -> Res<()
 }
 
 #[tauri::command(async)]
+pub fn no_hecho(almacen: Compartido, id: i64, fecha: String) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| habitos::no_hecho(tx, id, &fecha))
+}
+
+#[tauri::command(async)]
 pub fn cambiar_pausas(almacen: Compartido, cambio: CambioPausas) -> Res<()> {
     tomar(&almacen)?.escribir(|tx| habitos::cambiar_pausas(tx, &cambio))
 }

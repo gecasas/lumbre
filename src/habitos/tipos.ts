@@ -39,6 +39,8 @@ export interface Historial {
 export interface Habito extends DatosHabito, Historial {
   id: number
   orden: number
+  /** Días en que se contestó «No lo hice». Solo evita volver a preguntar: no entra en ningún cálculo. */
+  noHechos: ReadonlySet<Fecha>
 }
 
 export type MotivoPausa = 'vacaciones' | 'viaje' | 'enfermedad' | 'otro'
