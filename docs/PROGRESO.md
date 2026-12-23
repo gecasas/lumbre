@@ -1,8 +1,10 @@
 # Progreso
 
-**Fase actual:** 1, cimientos y prueba de fluidez. Terminada. La fase 2 no ha empezado: espera el visto bueno de Germán.
+**Fase actual:** 2, datos, hábitos y rachas. En plan: no hay código hasta que Germán lo apruebe.
 
-## Hecho
+**Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
+
+## Hecho en la fase 1
 
 - Base del proyecto: Tauri 2, React, TypeScript estricto y Vite, con `npm run check` y hook pre-commit.
 - Menú lateral con engranaje y seis secciones, probado en Tauri y en Chrome con teclado y ratón.
@@ -41,6 +43,8 @@ Hizo todas las pruebas manuales de la fase 1 con resultado correcto. En concreto
 - La CPU cae casi a cero al minimizar.
 - La app arranca en menos de 2 segundos tras reiniciar el equipo.
 - Se ve nítida con la escala de su pantalla.
+
+También dio por buenas las capturas y los cambios de encuadre, brillo de la luna y estrellas.
 
 ## Sin verificar
 
