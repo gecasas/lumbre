@@ -1,0 +1,3 @@
+{
+  "build": { "beforeBuildCommand": "npx vite build --mode medir", "frontendDist": "../dist-medir" }
+}

@@ -1,0 +1,44 @@
+/** Solo en la compilación `medir`: cuenta cuándo se puede usar Hoy y cuántos fotogramas se pintan. */
+import type { Tiempo } from '../paisaje/escena'
+import { contador } from '../paisaje/motor'
+import { simular } from '../reloj/simulacion'
+
+interface Puente {
+  invoke<T>(orden: string, datos?: object): Promise<T>
+}
+const tauri = (window as { __TAURI_INTERNALS__?: Puente }).__TAURI_INTERNALS__
+
+function anotar(datos: object): void {
+  const linea = JSON.stringify({ t: Date.now(), ...datos })
+  if (tauri) void tauri.invoke('anotar', { linea })
+  else void fetch('/anotar', { method: 'POST', body: linea })
+}
+
+/** La misma escena en Tauri (variable LUMBRE_ESCENA) y en Chrome (dirección): `minutos=780&tiempo=lluvia`. */
+async function prepararEscena(): Promise<void> {
+  const p = new URLSearchParams(tauri ? await tauri.invoke<string>('escena') : location.search)
+  if (!p.size) return
+  simular({
+    minutos: p.has('minutos') ? Number(p.get('minutos')) : null,
+    fecha: p.get('fecha'),
+    tiempo: p.get('tiempo') as Tiempo | null,
+  })
+}
+
+const alPrimerFotograma = () => {
+  if (contador.fotogramas === 0) return void requestAnimationFrame(alPrimerFotograma)
+  // Dos cuadros después, lo pintado ya se ha enviado a la pantalla.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      anotar({ listo: true, ancho: innerWidth, alto: innerHeight, densidad: devicePixelRatio })
+      void prepararEscena()
+    }),
+  )
+}
+alPrimerFotograma()
+
+let antes = 0
+setInterval(() => {
+  anotar({ fotogramas: contador.fotogramas - antes, ms: contador.msPintando, oculta: document.hidden })
+  antes = contador.fotogramas
+}, 1000)

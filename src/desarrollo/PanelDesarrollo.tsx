@@ -7,7 +7,7 @@ import './panel.css'
 const MOMENTOS: readonly [string, number][] = [
   ['Alba', 8 * 60 + 50],
   ['Mediodía', 13 * 60],
-  ['Atardecer', 17 * 60 + 30],
+  ['Atardecer', 17 * 60 + 40],
   ['Crepúsculo', 18 * 60 + 35],
   ['Noche', 22 * 60],
 ]
@@ -30,7 +30,7 @@ const texto = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${S
 
 export default function PanelDesarrollo() {
   const s = useSyncExternalStore(alSimular, leerSimulacion)
-  const [abierto, setAbierto] = useState(parametros.get('panel') !== 'no')
+  const [abierto, setAbierto] = useState(import.meta.env.DEV && parametros.get('panel') !== 'no')
   const [fps, setFps] = useState('')
 
   useEffect(() => {

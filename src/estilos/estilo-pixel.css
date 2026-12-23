@@ -1,6 +1,7 @@
 /* Ajuste «Estilo»: forma, bordes y fuentes. Los componentes no cambian. */
 [data-estilo='pixel'] {
-  --fuente-titulo: 'Pixelify Sans', sans-serif;
+  /* Provisional: Pixelify Sans no se lee bien. Falta elegir la definitiva (docs/PROGRESO.md). */
+  --fuente-titulo: 'Atkinson Hyperlegible', sans-serif;
   --fuente-texto: 'Atkinson Hyperlegible', sans-serif;
   --borde: 3px;
   --radio: 0;

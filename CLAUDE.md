@@ -22,6 +22,7 @@
 - `npx vitest run src/ruta/archivo.test.ts`: tests de un archivo.
 - `npm run check`: tipos, lint, tests y Rust. El único que vale para dar algo por bueno.
 - `npm run compilar`: binario de producción en `src-tauri/target/release/lumbre`.
+- `npm run compilar:medir`: igual, con el panel y anotando fps y arranque. `LUMBRE_ESCENA='minutos=780&tiempo=lluvia'` fija la escena.
 - Durante el trabajo, ejecuta solo los tests afectados. `npm run check` completo antes de cada commit, sin repetirlo si nada ha cambiado (el hook pre-commit lo pasa).
 
 ## Rendimiento

@@ -9,10 +9,11 @@
     "app": "tauri dev",
     "build": "vite build",
     "compilar": "tauri build --no-bundle",
+    "compilar:medir": "tauri build --no-bundle --features medir --config src-tauri/tauri.medir.conf.json",
     "test": "vitest run",
     "tipos": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "check:rust": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked",
+    "check:rust": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features --locked -- -D warnings && cargo test --locked",
     "check": "sh scripts/check.sh",
     "tauri": "tauri"
   },

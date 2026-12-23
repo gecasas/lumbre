@@ -10,6 +10,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
+[features]
+# Compilación de producción que además anota fps y arranque. Nunca en la app final.
+medir = []
+
 [profile.release]
 codegen-units = 1
 lto = true

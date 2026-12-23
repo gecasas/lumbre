@@ -2,6 +2,8 @@ import type { Ambiente, Escena, EscenaMontada } from './escena'
 
 const FPS = 12
 const INTERVALO = 1000 / FPS
+/** Medio cuadro de una pantalla de 60 Hz: compensa la espera media de requestAnimationFrame. */
+const MARGEN_CUADRO = 8
 
 export interface Motor {
   ambiente(a: Ambiente): void
@@ -37,14 +39,18 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
     espera = cuadro = 0
   }
   // El temporizador marca el ritmo y requestAnimationFrame evita pintar lo que nadie ve.
+  // Se apunta a una hora fija y no a «dentro de 83 ms», para que los retrasos no se acumulen.
+  let siguiente = 0
   const programar = () => {
+    const ahora = performance.now()
+    siguiente = Math.max(siguiente + INTERVALO, ahora)
     espera = window.setTimeout(() => {
       cuadro = requestAnimationFrame(() => {
         tic++
         pintar()
         programar()
       })
-    }, INTERVALO - 4)
+    }, siguiente - ahora - MARGEN_CUADRO)
   }
   const arrancar = () => {
     parar()

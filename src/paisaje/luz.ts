@@ -10,8 +10,14 @@ export interface Luz {
 }
 
 const ESCALONES = 6
-const MANANA: readonly [number, Momento][] = [[-13, 'noche'], [-1, 'alba'], [11, 'dia']]
-const TARDE: readonly [number, Momento][] = [[-14, 'noche'], [-6, 'crepusculo'], [2, 'atardecer'], [12, 'dia']]
+const MANANA: readonly [number, Momento][] = [[-14, 'noche'], [-6, 'crepusculo'], [1, 'alba'], [5, 'alba'], [16, 'dia']]
+const TARDE: readonly [number, Momento][] = [[-14, 'noche'], [-6, 'crepusculo'], [0, 'atardecer'], [6, 'atardecer'], [16, 'dia']]
+
+/** Cuánto pesa la luz rasante y cálida del sol bajo, de 0 a 1. */
+export function dorado(luz: Luz): number {
+  const peso = (m: Momento) => (m === 'alba' || m === 'atardecer' ? 1 : 0)
+  return peso(luz.desde) * (1 - luz.mezcla) + peso(luz.hasta) * luz.mezcla
+}
 
 export function luzPorAltura(altura: number, esManana: boolean): Luz {
   const tramos = esManana ? MANANA : TARDE

@@ -9,6 +9,8 @@ import './estilos/colores.css'
 import './estilos/estilo-pixel.css'
 import './estilos/base.css'
 
+if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')
+
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
     <App />

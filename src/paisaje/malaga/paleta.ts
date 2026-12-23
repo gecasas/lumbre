@@ -32,7 +32,10 @@ const MATERIALES = {
   piedraLuz: m('#f2dcb0'),
   ladrillo: m('#c98a5b'),
   ladrilloSombra: m('#9a5f41'),
-  ladrilloLuz: m('#e3b07a'),
+  ladrilloLuz: m('#e8b981'),
+  muroAlto: m('#b58a68', 0.14),
+  muroAltoSombra: m('#8d6a56', 0.14),
+  muroAltoLuz: m('#cda683', 0.14),
   teja: m('#b9583c'),
   tejaSombra: m('#8f3f33'),
   cal: m('#f3eee0'),
@@ -43,6 +46,17 @@ const MATERIALES = {
   azulejo: m('#6d9fb0'),
   lejosClaro: m('#d8cfc0', 0.35),
   lejosOscuro: m('#a99f9c', 0.35),
+  naranja: m('#e88a34'),
+  buganvilla: m('#c9507a'),
+  copa: m('#5f8f4a'),
+  copaSombra: m('#3f6e44'),
+  copaLuz: m('#8bb058'),
+  paseo: m('#d9c7a4'),
+  paseoSombra: m('#b8a383'),
+  puerta: m('#74503c'),
+  roca: m('#8f8a86'),
+  rocaSombra: m('#625f66'),
+  rocaLuz: m('#b9b2a6'),
   muelle: m('#a49a8c'),
   muelleSombra: m('#6b6562'),
   hierro: m('#3e4a59'),
@@ -53,9 +67,14 @@ const MATERIALES = {
   ventanaPronto: luz('#5c6d7c', '#ffd071', -1),
   ventanaTarde: luz('#5c6d7c', '#ffb454', -7, [1, 7]),
   ventanaNunca: m('#5c6d7c'),
+  cruz: luz('#3e4a59', '#ffe6a8', -3),
+  baliza: luz('#4f8f6a', '#7dffb0', 0),
   farola: luz('#8fb7bf', '#fff2b0', 0),
   foco: luz('#8c6a4c', '#ffc873', -4),
 } satisfies Record<string, Material>
+
+/** Color a pleno sol, para lo que se ilumina con focos de noche. */
+export const aPlenoSol = (indice: number): Rgb => MATERIALES[NOMBRES[indice - 1]!].dia
 
 export type NombreMaterial = keyof typeof MATERIALES
 const NOMBRES = Object.keys(MATERIALES) as NombreMaterial[]
@@ -87,10 +106,10 @@ const TONOS: Record<Momento, Tono> = {
     astro: hex('#f4eed2'),
   },
   alba: {
-    cielo: cinco('#41538f', '#7e72ab', '#ca8fa9', '#f3ae8f', '#ffdc9f'),
-    mar: cinco('#e0a596', '#a9839c', '#6f6d98', '#4b5a89', '#ffe3b0'),
-    nube: nube('#ffd3b0', '#e8a3a3', '#a77fa6'),
-    filtro: [0.92, 0.76, 0.8],
+    cielo: cinco('#4a62a6', '#9a7fbd', '#ea9bb2', '#ffb48d', '#ffe3a0'),
+    mar: cinco('#f7b795', '#c993a6', '#8078a6', '#515f96', '#ffe9bb'),
+    nube: nube('#c795bd', '#f3a7ae', '#ffd2a0'),
+    filtro: [0.96, 0.8, 0.8],
     astro: hex('#fff0b8'),
   },
   dia: {
@@ -101,9 +120,9 @@ const TONOS: Record<Momento, Tono> = {
     astro: hex('#fff3a6'),
   },
   atardecer: {
-    cielo: cinco('#35487f', '#7d5c92', '#d06f7c', '#f3935a', '#ffca69'),
-    mar: cinco('#ee9a62', '#b56f7c', '#6f5784', '#45456f', '#ffe09a'),
-    nube: nube('#ffc58a', '#e3807a', '#8b5c8a'),
+    cielo: cinco('#384a8a', '#93589a', '#e4687f', '#ff8f55', '#ffcc62'),
+    mar: cinco('#ff9f62', '#cc707c', '#7d588c', '#474875', '#ffdf95'),
+    nube: nube('#a8609a', '#ee7f80', '#ffc073'),
     filtro: [1, 0.78, 0.66],
     astro: hex('#ffe07a'),
   },

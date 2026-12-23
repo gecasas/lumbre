@@ -1,3 +1,5 @@
+/* Todo cuelga de la misma línea izquierda: engranaje, letrero y contenido. */
+:root { --margen: 24px; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.5 var(--fuente-texto); }
 h1, p { margin: 0; }
@@ -10,7 +12,7 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .paisaje canvas { display: block; image-rendering: pixelated; }
 
 .letrero {
-  position: absolute; left: 24px; bottom: 15px; display: flex; align-items: center; gap: 22px;
+  position: absolute; left: var(--margen); bottom: 15px; display: flex; align-items: center; gap: 22px;
   padding: 10px 20px; background: var(--fondo); clip-path: var(--contorno);
 }
 .letrero h1 { display: grid; gap: 4px; justify-items: start; font-size: 22px; }
@@ -18,12 +20,12 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .marca-hoy { padding: 1px 9px 2px; background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
 .hora svg { display: block; }
 
-.contenido { max-width: 1320px; margin: 0 auto; padding: 28px 24px; }
-.contenido-seccion { padding-top: 84px; }
+.contenido { padding: 28px var(--margen); }
+.contenido-seccion { padding-top: 92px; }
 .vacio { color: var(--texto-suave); margin-top: 8px; }
 
 .engranaje {
-  position: fixed; z-index: 3; top: 15px; left: 15px; width: 48px; height: 48px; display: grid; place-items: center;
+  position: fixed; z-index: 3; top: var(--margen); left: var(--margen); width: 48px; height: 48px; display: grid; place-items: center;
   background: var(--fondo); clip-path: var(--contorno);
 }
 .engranaje:hover { color: var(--acento); }
