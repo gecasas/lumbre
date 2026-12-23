@@ -63,6 +63,8 @@ Todo lo importante y lo que se toca a diario está aquí. De arriba abajo:
 9. **Rueda de hábitos**.
 10. **Año**: un cuadrado por día, abajo del todo.
 
+Encima de los hábitos sale una línea discreta, «Se te pasó», si algo que venía de Cuando pueda se pasó de fecha sin hacer. Tiene «Hecho», «Cambiar día» y «Quitar». Los eventos normales no salen ahí.
+
 Cada bloque se puede ocultar desde Ajustes. Los días pasados se editan enteros. En los futuros se pueden planificar eventos, pero no marcar hábitos ni registros.
 
 - Si la app sigue abierta a medianoche, pasa sola al día nuevo, salvo que se esté viendo otro día o haya un formulario a medias. Al cerrar el formulario, pasa.
@@ -140,7 +142,7 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 
 ## 8. Objetivos, rueda y año
 
-- **Objetivos:** divididos en pasos que se marcan. Vista de lista y de mapa mental.
+- **Objetivos:** divididos en pasos que se marcan. Vista de lista y de mapa mental. Borrar uno con pasos pide confirmación.
 - **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
   - La nota de un hábito es lo cumplido entre los días que tocaban, sin pausas ni días anteriores a su inicio. Un contador a medias suma su parte.
   - Sin una semana de datos no se da nota. Con menos de 3 ejes se ven barras.

@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 4, Calendario, Dinero y Objetivos, terminada en la rama `fase-4b` y a la espera del visto bueno de Germán. Se apoya en `fase-4a` (datos y reglas) y esta en `fase-3` (resto de Hoy), que tampoco ha visto todavía. Nada de esto está en `main`.
+**Fase actual:** 4, Calendario, Dinero y Objetivos, terminada y a la espera del visto bueno de Germán. Lo último está en la rama `ajustes-4`: menos coste del paisaje, «Se te pasó» y la revisión del código. Sale de `fase-4b`, que se apoya en `fase-4a` (datos y reglas) y esta en `fase-3` (resto de Hoy), que tampoco ha visto todavía. Nada de esto está en `main`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -137,19 +137,70 @@ App compilada (sin la optimización final de enlazado, para ir más rápido), en
 
 Maximizada y con lluvia queda muy poco margen: 19,4 %, y dos medidas iguales pueden diferir en uno o dos puntos.
 
+## Hecho en los ajustes de la fase 4 (rama `ajustes-4`, sin fusionar)
+
+- Paisaje más barato, con el mismo tamaño, detalle y fotogramas (tabla de abajo).
+- «Se te pasó» en Hoy. La migración 6 anota qué eventos vienen de Cuando pueda.
+- Borrar un objetivo con pasos pide confirmación, y después aún se puede deshacer.
+- Revisión de las fases 3 y 4. Fallos corregidos:
+
+| Fallo | Qué pasaba |
+|---|---|
+| Vaciar cabeza recortaba | Una línea de más de 300 letras perdía el final sin avisar. Ahora lo dice y no deja guardar |
+| Vaciar cabeza y Escape | Un Escape sin querer borraba todo lo escrito. Ahora sigue ahí al volver a abrir |
+| Pegar pasos en un objetivo | Los de más de 200 letras se recortaban. Ahora lo dice |
+| Hora de un evento | Al borrar y reescribir «Desde», cambiaba lo que duraba: de 10 a 11 pasaba a ser de 16:30 a 2:00 |
+| Categoría archivada | Se proponía por el nombre y se guardaba sin verse en el formulario |
+| Meses futuros en Dinero | Decían «Sobraron 750 €» |
+| Fallos callados | Ordenar, recuperar o editar en la lista no decían nada si no se podía guardar |
+| «Deshacer» caducado | Seguía activo tras importar o restaurar, y el de crear un objetivo, tras editarlo |
+
+Recortes, hora, categoría, meses futuros y fallos callados tienen test. El de Escape solo se probó usándolo en Chrome, y el «Deshacer» caducado se vio leyendo el código y no tiene prueba. En la importación, las copias y las migraciones no se encontró ningún fallo.
+
+Comprobado: 35 tests de Rust y 225 de TypeScript, el uso en Chrome y capturas a 720, 1280 y maximizada. En la app compilada: bases de las versiones 3 y 5 pasan a la 6 sin perder nada, y «Hecho» sigue tras matar el proceso.
+
+### Dónde se iba la CPU
+
+Maximizada y con lluvia, de un 19 %: entre 12 y 13 puntos son presentar un fotograma, aunque solo cambie un píxel (es el suelo de WebKit); unos 3, las órdenes de dibujo, casi la mitad por el reflejo; y de 3 a 5, el recolector de memoria de WebKit durante los primeros segundos o tras pulsar algo.
+
+Ahora el paisaje se compone en memoria y se entrega de una vez, el fondo se guarda entre fotogramas y el recolector usa un solo hilo.
+
+### Rendimiento de `ajustes-4`
+
+Enchufado, 23 de diciembre de 2026, con un año de datos y en un escritorio virtual, con la sesión bloqueada. La app final no permite forzar la lluvia, así que casi todo se midió con su gemela `medir`: mismo código y misma optimización, más el panel.
+
+| | Límite | Antes | Ahora |
+|---|---|---|---|
+| CPU, maximizada, lluvia | 15 % | 19,4 % | 13,1-13,7 % |
+| CPU, maximizada, despejado | 15 % | 13,6 % | 12,8 % |
+| CPU, 1280, lluvia / despejado | 20 % | 14,1 / 13,3 % | 12,3 / 11,4 % |
+| CPU, maximizada, lluvia y pulsando algo cada segundo y medio | 20 % | sin medir igual | 16,2 % |
+| Arranque hasta usar Hoy, mediana / peor de 5 | 2 s | 1,56 / 1,58 s | 1,48 / 1,56 s |
+| Marcar, mediana / peor | 100 ms | 18 / 26 ms | 13 / 20 ms |
+| Cambiar de día, mediana / peor | 100 ms | 27 / 38 ms | 23 / 40 ms |
+| Abrir Calendario / Dinero / Objetivos / Hoy | 100 ms | 17 / 19 / 15 / 60 ms | 18 / 16 / 15 / 44 ms |
+
+Con el ejecutable final exacto, de noche y despejado: 11,6 % a 1280, 9,6-9,8 % maximizada y 240 MB. Ahí la ventana la maximizó el escritorio y no la app. De esa forma la gemela, con lluvia, también gasta menos (10,6 %), así que la cifra prudente es la de la tabla.
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Ajustes 4 | «Hecho» en «Se te pasó» deja el evento en su día del calendario y lo anota como hecho. No vuelve a «Ver hechas» | No se pierden la nota ni el día, y se deshace sin más |
+| Ajustes 4 | «Se te pasó» enseña solo lo último, con «y 2 cosas más» para ver el resto. Sale el día siguiente, no al pasar la hora | Que sea una línea y no agobie |
+| Ajustes 4 | Al traer algo a hoy, si su hora ya pasó, queda para todo el día | Con la hora vieja desaparecería de Hoy |
+| Ajustes 4 | Lo que pasó al calendario con la migración 5 solo se reconoce al actualizar desde la fase 3 | En una base que ya tenía eventos no se puede saber cuáles eran. Solo afecta a las de prueba |
+| Ajustes 4 | Con lluvia, las nubes se mueven 4 veces por segundo en vez de 12 | Avanzan un píxel cada diez fotogramas: no se nota y ahorra trabajo |
+| Ajustes 4 | El recolector de WebKit usa un hilo, con la variable `JSC_numberOfGCMarkers` | Repartirlo gastaba más. Es una opción interna de WebKit: si algún día desaparece, solo se pierde el ahorro |
 | 2 | Al maximizar, la sección Hábitos enseña esta semana y la anterior | Aprovecha el ancho con información útil, en vez de separar más las columnas |
 | 2 | En pausa, la racha también se escribe en gris | Que se lea como congelada y no como encendida |
 | 4B | **Se aparta de la especificación:** en la nota de Dinero las pausas sí cuentan | El alquiler se paga igual; quitar esos días daría una nota falsa. La especificación dice «sin contar pausas» para toda la rueda |
 | 4B | La nota de Dinero compara el gasto de los últimos 30 días con el límite mensual, y pide al menos 7 días de datos | Como el resto de la rueda. Con el mes en curso, los días 1 al 10 siempre saldría perfecta |
 | 4B | Lo atrasado con fecha también pasa al calendario, a su día. Lo ya hecho se queda en Cuando pueda | No se pierde nada, y un aviso lo cuenta una vez |
 | 4B | Al desmarcar algo hecho que tenía fecha, pasa al calendario | Es la misma regla para todo lo que tiene fecha |
-| 4B | Borrar un evento, movimiento u objetivo no pide confirmación, pero se puede deshacer durante 10 segundos. Borrar una categoría sí la pide | Menos pasos. Una categoría afecta a muchos movimientos |
+| 4B | Borrar un evento o un movimiento no pide confirmación, pero se puede deshacer durante 10 segundos. Borrar una categoría o un objetivo con pasos sí la pide | Menos pasos. Una categoría afecta a muchos movimientos |
 | 4B | La semana empieza a las 8, o antes si hay algo, con un botón para ver la madrugada | Que quepa sin desplazarse |
 | 4B | Una pausa sin fecha de fin se pinta solo hasta hoy | No se sabe cuándo acaba |
 | 4B | El límite solo se cambia desde el mes actual | Los meses pasados no cambian |
@@ -209,7 +260,7 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
-- CPU y arranque de las fases 3 y 4 con la pantalla encendida: la sesión estaba bloqueada y se midieron en un escritorio virtual.
+- CPU y arranque de las fases 3 y 4, también de `ajustes-4`, con la pantalla encendida: la sesión estaba bloqueada y se midieron en un escritorio virtual.
 - Arrastrar y estirar con un ratón de verdad en la app: en Chrome se probó con ratón simulado; en la app, solo mover en el mes y con eventos generados por programa.
 - Usar la fase 4 con la base real de Germán. No se ha abierto.
 - El cuadro del sistema para elegir el archivo al importar: se ha probado todo lo que viene después, pero no abrirlo.
@@ -265,6 +316,10 @@ Desde la rama `fase-3`: `git switch fase-3`, `npm run compilar` y `src-tauri/tar
 9. En Hoy, marca el siguiente paso de un objetivo. Sale el que va después y la escalera sube.
 10. Objetivos → Mapa mental: marca un paso y pulsa un objetivo para editarlo.
 11. Cierra la app y ábrela con `npm run prueba`: todo sigue.
+12. Arriba de Hoy, en «Se te pasó»: pulsa «Hecho». Sale lo siguiente que quedó atrás, y «Deshacer» lo devuelve.
+13. En la misma línea, Cambiar día → Mañana. Desaparece de ahí y está en Por delante.
+14. Objetivos → edita uno con pasos → Borrar. Pregunta antes, y dice cuántos pasos tiene.
+15. Vaciar cabeza: escribe algo y pulsa Escape. Al volver a abrirlo, sigue ahí. «Cancelar» sí lo borra.
 
 Antes de usarla con tus datos, exporta desde Ajustes. Al abrirla, actualiza la base (con copia previa) y las versiones anteriores ya no podrán abrirla.
 
