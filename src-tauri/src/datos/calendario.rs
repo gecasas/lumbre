@@ -1,6 +1,9 @@
 //! Eventos. Aquí tampoco hay reglas.
 
-use super::base::{fallo, Res};
+use super::{
+    base::{fallo, Res},
+    hoy::{guardar_pendientes, Pendiente},
+};
 use rusqlite::{params, Connection, Transaction};
 use serde::{Deserialize, Serialize};
 
@@ -70,4 +73,12 @@ pub fn desde_pendiente(tx: &Transaction, pendiente: i64, e: &Evento) -> Res<i64>
             ..e.clone()
         },
     )
+}
+
+/// Para deshacer lo anterior. También los dos cambios o ninguno.
+pub fn volver_a_pendiente(tx: &Transaction, evento: i64, p: Pendiente) -> Res<()> {
+    if tx.execute("DELETE FROM evento WHERE id = ?1", [evento])? != 1 {
+        return fallo("Ese evento ya no existe.");
+    }
+    guardar_pendientes(tx, &[Pendiente { id: None, ..p }])
 }

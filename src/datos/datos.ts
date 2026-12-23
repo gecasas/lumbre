@@ -58,7 +58,7 @@ export interface CambiosHabito {
 }
 
 /** Lo mismo, pero sin número si es nuevo. */
-type Guardado<T> = Omit<T, 'id'> & { id: number | null }
+export type Guardado<T> = Omit<T, 'id'> & { id: number | null }
 export type PendienteGuardado = Guardado<Pendiente>
 export type ObjetivoGuardado = Omit<Guardado<Objetivo>, 'pasos'> & { pasos: Guardado<Paso>[] }
 /** Una tarjeta puede ser de un hábito o ir suelta. */
@@ -91,8 +91,8 @@ export interface Datos {
   ordenarTarjetas(orden: EnTarjetas[]): Promise<void>
   /** Sin nada anotado, el día se queda sin fila. */
   guardarAnimo(animo: Animo): Promise<void>
-  /** Entran todos o ninguno. */
-  guardarPendientes(lista: PendienteGuardado[]): Promise<void>
+  /** Entra todo o nada, también los eventos que salgan de la misma lista. */
+  guardarPendientes(lista: PendienteGuardado[], eventos?: Omit<Evento, 'id'>[]): Promise<void>
   borrarPendiente(id: number): Promise<void>
   /** Con `null` vuelve a lo de fábrica. */
   ajustar(clave: string, valor: string | null): Promise<void>
@@ -100,6 +100,8 @@ export interface Datos {
   borrarEvento(id: number): Promise<void>
   /** Quita el pendiente y crea su evento, las dos cosas o ninguna. */
   pasarACalendario(pendiente: number, evento: Omit<Evento, 'id'>): Promise<number>
+  /** Lo deshace: quita el evento y devuelve el pendiente. */
+  volverAPendiente(evento: number, pendiente: Omit<Pendiente, 'id'>): Promise<void>
   guardarMovimiento(movimiento: Guardado<Movimiento>): Promise<number>
   borrarMovimiento(id: number): Promise<void>
   guardarCategoria(categoria: Guardado<Categoria>): Promise<number>

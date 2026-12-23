@@ -90,7 +90,8 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
       c.animos = animos
       return hecho()
     },
-    guardarPendientes(lista) {
+    guardarPendientes(lista, eventos = []) {
+      for (const e of eventos) c.eventos = poner(c.eventos, { ...e, id: null })[0]
       const guardados = lista.map((p) => ({ ...p, id: p.id ?? siguiente++ }))
       const nuevos = new Map(guardados.map((p) => [p.id, p]))
       c.pendientes = [...c.pendientes.map((p) => nuevos.get(p.id) ?? p), ...guardados.filter((p) => !c.pendientes.some((x) => x.id === p.id))]
@@ -119,6 +120,10 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
     pasarACalendario(pendiente, evento) {
       c.pendientes = c.pendientes.filter((p) => p.id !== pendiente)
       return this.guardarEvento({ ...evento, id: null })
+    },
+    volverAPendiente(evento, pendiente) {
+      c.eventos = c.eventos.filter((e) => e.id !== evento)
+      return this.guardarPendientes([{ ...pendiente, id: null }])
     },
     guardarMovimiento(m) {
       const [lista, id] = poner(c.movimientos, m)

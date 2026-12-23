@@ -166,8 +166,17 @@ pub fn guardar_animo(almacen: Compartido, animo: Animo) -> Res<()> {
 }
 
 #[tauri::command(async)]
-pub fn guardar_pendientes(almacen: Compartido, lista: Vec<Pendiente>) -> Res<()> {
-    tomar(&almacen)?.escribir(|tx| hoy::guardar_pendientes(tx, &lista))
+pub fn guardar_pendientes(
+    almacen: Compartido,
+    lista: Vec<Pendiente>,
+    eventos: Vec<Evento>,
+) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| {
+        hoy::guardar_pendientes(tx, &lista)?;
+        eventos
+            .iter()
+            .try_for_each(|e| calendario::guardar(tx, e).map(|_| ()))
+    })
 }
 
 #[tauri::command(async)]
@@ -193,6 +202,11 @@ pub fn borrar_evento(almacen: Compartido, id: i64) -> Res<()> {
 #[tauri::command(async)]
 pub fn pasar_a_calendario(almacen: Compartido, pendiente: i64, evento: Evento) -> Res<i64> {
     tomar(&almacen)?.escribir(|tx| calendario::desde_pendiente(tx, pendiente, &evento))
+}
+
+#[tauri::command(async)]
+pub fn volver_a_pendiente(almacen: Compartido, evento: i64, pendiente: Pendiente) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| calendario::volver_a_pendiente(tx, evento, pendiente))
 }
 
 #[tauri::command(async)]

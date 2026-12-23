@@ -665,6 +665,7 @@ const CON_REHACER: &[&str] = &[
     MIGRACIONES[1],
     MIGRACIONES[2],
     MIGRACIONES[3],
+    MIGRACIONES[4],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -677,6 +678,7 @@ const CON_FALLO: &[&str] = &[
     MIGRACIONES[1],
     MIGRACIONES[2],
     MIGRACIONES[3],
+    MIGRACIONES[4],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -910,7 +912,7 @@ fn vaciar_la_cabeza_guarda_todo_o_nada() {
     assert_eq!(todo(&a), antes);
 }
 
-/// De la 3 a la 4 solo se añaden tablas: lo de antes no cambia ni una letra.
+/// Lo de antes no cambia ni una letra, salvo lo que tenía fecha en Cuando pueda, que pasa al calendario.
 #[test]
 fn la_version_3_no_pierde_nada_y_su_json_se_importa() {
     let p = Prueba::nueva();
@@ -918,9 +920,18 @@ fn la_version_3_no_pierde_nada_y_su_json_se_importa() {
     a.escribir(|tx| {
         crear(tx, &nuevo("Agua", "contador"))?;
         guardar_animo(tx, &animo("2026-12-21", Some(4), None, ""))?;
+        let hecha = Pendiente {
+            hecho: Some("2026-12-22".into()),
+            ..pendiente("Devolver el libro", Some("2026-12-20"), None)
+        };
         guardar_pendientes(
             tx,
-            &[pendiente("Dentista", Some("2026-12-30"), Some("16:30"))],
+            &[
+                pendiente("Dentista", Some("2026-12-30"), Some("16:30")),
+                pendiente("Entregar la práctica", Some("2026-12-01"), None),
+                pendiente("Ordenar el trastero", None, None),
+                hecha,
+            ],
         )
     })
     .unwrap();
@@ -928,13 +939,34 @@ fn la_version_3_no_pierde_nada_y_su_json_se_importa() {
     drop(a);
     let mut a = p.abrir();
     let despues = todo(&a);
+    let movidas = ["Dentista", "Entregar la práctica"];
     for fila in vieja.lines().filter(|l| l.starts_with("{\"")) {
+        if movidas.iter().any(|m| fila.contains(m)) {
+            continue;
+        }
         assert!(
             despues.contains(fila.trim_end_matches([',', ']'])),
             "falta {fila}"
         );
     }
     assert!(p.copias().iter().any(|c| c.contains("antes-de-migrar")));
+    let eventos: Vec<_> = calendario::leer(a.base().unwrap())
+        .unwrap()
+        .into_iter()
+        .map(|e| (e.titulo, e.clase, e.fecha, e.hora, e.minutos))
+        .collect();
+    let e = |t: &str, c: &str, f: &str, h: Option<&str>, m| {
+        (t.into(), c.into(), f.into(), h.map(String::from), m)
+    };
+    assert_eq!(
+        eventos,
+        [
+            e("Entregar la práctica", "entrega", "2026-12-01", None, None),
+            e("Dentista", "cita", "2026-12-30", Some("16:30"), Some(60)),
+        ]
+    );
+    assert_eq!(contar(&a, "pendiente"), 2);
+    assert!(despues.contains(r#""clave":"aviso.calendario","valor":"2""#));
     a.importar(&vieja).unwrap();
     assert_eq!(todo(&a), despues);
 }
@@ -973,6 +1005,16 @@ fn un_pendiente_pasa_al_calendario_sin_perderse_ni_duplicarse() {
     assert_eq!((contar(&a, "pendiente"), contar(&a, "evento")), (1, 3));
     let eventos = calendario::leer(a.base().unwrap()).unwrap();
     assert_eq!(eventos[0].titulo, "Dentista", "van por fecha");
+    // Y al deshacerlo vuelve, también sin duplicarse.
+    let id = eventos[0].id.unwrap();
+    let p = || pendiente("Dentista", Some("2026-12-30"), Some("16:30"));
+    a.escribir(|tx| calendario::volver_a_pendiente(tx, id, p()))
+        .unwrap();
+    assert_eq!((contar(&a, "pendiente"), contar(&a, "evento")), (2, 2));
+    assert!(a
+        .escribir(|tx| calendario::volver_a_pendiente(tx, id, p()))
+        .is_err());
+    assert_eq!(contar(&a, "pendiente"), 2);
 }
 
 /// Tal como los manda la interfaz: un nombre de campo distinto solo se vería con la app abierta.
@@ -1091,7 +1133,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 4"));
+    assert!(texto.contains("\"version\": 5"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -1111,9 +1153,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 4", "\"version\": 5", "versión 5"),
-        ("\"version\": 4", "\"version\": 0", "qué versión"),
-        ("\"version\": 4", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 5", "\"version\": 6", "versión 6"),
+        ("\"version\": 5", "\"version\": 0", "qué versión"),
+        ("\"version\": 5", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",

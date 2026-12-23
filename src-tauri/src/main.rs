@@ -42,6 +42,7 @@ fn main() {
             ordenes::guardar_evento,
             ordenes::borrar_evento,
             ordenes::pasar_a_calendario,
+            ordenes::volver_a_pendiente,
             ordenes::guardar_movimiento,
             ordenes::borrar_movimiento,
             ordenes::guardar_categoria,

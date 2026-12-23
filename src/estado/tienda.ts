@@ -1,3 +1,4 @@
+import type { Evento } from '../calendario/tipos'
 import type { Apertura, Contenido, Datos } from '../datos/datos'
 import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
@@ -19,6 +20,9 @@ export interface Tienda {
   anotarAnimo: (fecha: Fecha, cambio: Partial<Omit<Animo, 'fecha'>>) => void
   cambiarPendiente: (p: Pendiente) => void
   ajustar: (clave: string, valor: string | null) => void
+  /** Uno que ya existe: moverlo, estirarlo o editarlo. */
+  cambiarEvento: (e: Evento) => void
+  marcarPaso: (id: number, hecho: Fecha | null) => void
   /** Para lo que puede esperar: guarda, relee y rechaza la promesa si algo falla. */
   hacer: <T>(cambio: (datos: Datos) => Promise<T>) => Promise<T>
 }
@@ -104,6 +108,15 @@ export function crearTienda(datos: Datos): Tienda {
     },
     ajustar(clave, valor) {
       alInstante(({ ajustes }) => ({ ajustes: con(ajustes, clave, valor) }), () => datos.ajustar(clave, valor))
+    },
+    cambiarEvento(e) {
+      alInstante(({ eventos }) => ({ eventos: eventos.map((x) => (x.id === e.id ? e : x)) }), async () => void (await datos.guardarEvento(e)))
+    },
+    marcarPaso(id, hecho) {
+      alInstante(
+        ({ objetivos }) => ({ objetivos: objetivos.map((o) => (o.pasos.some((p) => p.id === id) ? { ...o, pasos: o.pasos.map((p) => (p.id === id ? { ...p, hecho } : p)) } : o)) }),
+        () => datos.marcarPaso(id, hecho),
+      )
     },
     async hacer(cambio) {
       const valor = await cambio(datos)

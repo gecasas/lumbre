@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Contenido } from '../datos/datos'
+import type { EventoNuevo } from '../calendario/tipos'
+import type { IdSeccion } from '../navegacion/secciones'
 import type { Fecha } from '../reloj/fechas'
 import type { Tienda } from './tienda'
 
@@ -11,11 +13,25 @@ export type Dialogo =
   | { cual: 'vaciar' }
   | { cual: 'pausas' }
   | { cual: 'valor'; id: number; dia: Fecha }
+  /** Con texto rápido al pulsar +. En un hueco ya se sabe el día: `nuevo` viene relleno. */
+  | { cual: 'evento'; id?: number; nuevo?: EventoNuevo; rapido?: Fecha }
+  | { cual: 'movimiento'; id?: number; dia?: Fecha }
+  | { cual: 'categorias' }
+  | { cual: 'limite' }
+  | { cual: 'objetivo'; id?: number }
+
+/** Lo que se acaba de hacer, con la forma de volver atrás. */
+export interface Aviso {
+  texto: string
+  deshacer?: () => Promise<unknown> | void
+}
 
 export interface Contexto extends Readonly<Contenido> {
   tienda: Tienda
   hoy: Fecha
   abrir: (dialogo: Dialogo) => void
+  avisar: (aviso: Aviso) => void
+  irASeccion: (seccion: IdSeccion) => void
 }
 
 export const ContextoApp = createContext<Contexto | null>(null)
