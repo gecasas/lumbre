@@ -13,6 +13,6 @@ export const irA = (dia: Fecha, hoy: Fecha): DiaVisto => ({ dia, sigueAHoy: dia 
  * se esté viendo otro o haya un formulario a medias; en ese caso, pasa al cerrarlo.
  */
 export function alDia(visto: DiaVisto, hoy: Fecha, formularioAMedias: boolean): DiaVisto {
-  if (visto.dia !== hoy && (!visto.sigueAHoy || formularioAMedias)) return visto
+  if (visto.dia === hoy ? visto.sigueAHoy : !visto.sigueAHoy || formularioAMedias) return visto
   return { dia: hoy, sigueAHoy: true }
 }

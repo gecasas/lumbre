@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Tiempo } from '../paisaje/escena'
 import { contador } from '../paisaje/motor'
-import { alSimular, leerSimulacion, simular } from '../reloj/simulacion'
+import { alSimular, leerSimulacion, simular, simularReloj } from '../reloj/simulacion'
 import './panel.css'
 
 const MOMENTOS: readonly [string, number][] = [
@@ -25,6 +25,9 @@ if (parametros.size)
     fecha: parametros.get('fecha'),
     tiempo: TIEMPOS.find(([, t]) => t === parametros.get('tiempo'))?.[1] ?? null,
   })
+
+const reloj = parametros.get('reloj')
+if (reloj) simularReloj(reloj)
 
 const texto = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
@@ -77,7 +80,7 @@ export default function PanelDesarrollo() {
         <input type="date" value={s.fecha ?? ''} onChange={(e) => simular({ fecha: e.target.value || null })} />
       </label>
       <div className="panel-fila">
-        <button onClick={() => simular({ minutos: null, fecha: null, tiempo: null })}>Volver a lo real</button>
+        <button onClick={() => simular({ minutos: null, fecha: null, tiempo: null, desfase: 0 })}>Volver a lo real</button>
         <span>{fps}</span>
       </div>
     </aside>

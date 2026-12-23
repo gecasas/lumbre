@@ -1,9 +1,5 @@
 import type { Ambiente, Escena, EscenaMontada } from './escena'
-
-const FPS = 12
-const INTERVALO = 1000 / FPS
-/** Medio cuadro de una pantalla de 60 Hz: compensa la espera media de requestAnimationFrame. */
-const MARGEN_CUADRO = 8
+import { alLatir } from './latido'
 
 export interface Motor {
   ambiente(a: Ambiente): void
@@ -19,12 +15,10 @@ export const factorDeEscala = (densidad: number, anchoCss: number): number =>
 
 export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena: Escena): Motor {
   const ctx = lienzo.getContext('2d', { alpha: false })!
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)')
   let montada: EscenaMontada | undefined
   let actual: Ambiente | undefined
   let tic = 0
-  let espera = 0
-  let cuadro = 0
+  let dejarDeLatir: (() => void) | undefined
 
   const pintar = () => {
     if (!montada || !actual) return
@@ -32,31 +26,6 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
     montada.pintar(ctx, tic)
     contador.fotogramas++
     contador.msPintando += performance.now() - inicio
-  }
-  const parar = () => {
-    clearTimeout(espera)
-    cancelAnimationFrame(cuadro)
-    espera = cuadro = 0
-  }
-  // El temporizador marca el ritmo y requestAnimationFrame evita pintar lo que nadie ve.
-  // Se apunta a una hora fija y no a «dentro de 83 ms», para que los retrasos no se acumulen.
-  let siguiente = 0
-  const programar = () => {
-    const ahora = performance.now()
-    siguiente = Math.max(siguiente + INTERVALO, ahora)
-    espera = window.setTimeout(() => {
-      cuadro = requestAnimationFrame(() => {
-        tic++
-        pintar()
-        programar()
-      })
-    }, siguiente - ahora - MARGEN_CUADRO)
-  }
-  const arrancar = () => {
-    parar()
-    if (document.hidden) return
-    pintar()
-    if (!quieto.matches) programar()
   }
   const medir = () => {
     const densidad = window.devicePixelRatio || 1
@@ -75,23 +44,22 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
 
   const observador = new ResizeObserver(medir)
   observador.observe(marco)
-  document.addEventListener('visibilitychange', arrancar)
-  quieto.addEventListener('change', arrancar)
   medir()
 
   return {
     ambiente(a) {
-      const primera = !actual
       actual = a
       montada?.preparar(a)
-      if (primera) arrancar()
-      else pintar()
+      if (dejarDeLatir) pintar()
+      else
+        dejarDeLatir = alLatir((t) => {
+          tic = t
+          pintar()
+        })
     },
     destruir() {
-      parar()
+      dejarDeLatir?.()
       observador.disconnect()
-      document.removeEventListener('visibilitychange', arrancar)
-      quieto.removeEventListener('change', arrancar)
     },
   }
 }

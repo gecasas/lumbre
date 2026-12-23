@@ -9,4 +9,16 @@
   --acento: #f08a3c;
   --sobre-acento: #1d1420;
   --velo: rgb(10 11 24 / 0.6);
+  --peligro: #ff8570;
+  --pausa: #8fb4e6;
+  --fondo-pausa: #26355c;
+  /* La paleta de los hábitos: en la base de datos solo está el nombre. */
+  --h-coral: #f4775f;
+  --h-ambar: #f2b544;
+  --h-lima: #b5cf5a;
+  --h-menta: #5fc79a;
+  --h-cielo: #63bfe6;
+  --h-azul: #7f9df0;
+  --h-rosa: #ee86a8;
+  --h-arena: #dcc39a;
 }

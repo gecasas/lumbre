@@ -1,9 +1,19 @@
 /* Todo cuelga de la misma línea izquierda: engranaje, letrero y contenido. */
 :root { --margen: 24px; }
 *, *::before, *::after { box-sizing: border-box; }
+/* Barra propia y siempre con su sitio: la de WebKitGTK se desvanece a 60 cuadros por segundo y obliga a
+   recomponer la ventana entera, y al aparecer estrecharía el cabecero. */
+html { overflow-y: scroll; }
+::-webkit-scrollbar { width: 12px; background: var(--fondo); }
+::-webkit-scrollbar-thumb { background: var(--linea); }
+::-webkit-scrollbar-thumb:hover { background: var(--texto-suave); }
 body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.5 var(--fuente-texto); }
 h1, p { margin: 0; }
 h1 { font: 400 45px/1 var(--fuente-titulo); }
+h2 { margin: 0; font: 400 30px/1 var(--fuente-titulo); }
+h3 { margin: 0; font: 700 17px/1.4 var(--fuente-texto); }
+ul { margin: 0; padding: 0; list-style: none; }
+table { border-collapse: collapse; }
 button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); background: none; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
 
@@ -15,14 +25,27 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
   position: absolute; left: var(--margen); bottom: 15px; display: flex; align-items: center; gap: 22px;
   padding: 10px 20px; background: var(--fondo); clip-path: var(--contorno);
 }
-.letrero h1 { display: grid; gap: 4px; justify-items: start; font-size: 22px; }
-.fecha { font: 400 18px/1.3 var(--fuente-texto); }
-.marca-hoy { padding: 0 9px; background: var(--acento); color: var(--sobre-acento); font-size: 30px; line-height: 27px; }
+.letrero-dia { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; width: 234px; }
+.fecha { grid-column: 1 / -1; font: 400 18px/1.3 var(--fuente-texto); white-space: nowrap; }
+.marca-hoy { justify-self: start; padding: 0 9px; background: var(--acento); color: var(--sobre-acento); font-size: 30px; line-height: 27px; white-space: nowrap; }
+.marca-otro { background: var(--texto); }
+.flechas { display: flex; }
+/* Más altas que la línea: el margen negativo da sitio al dedo sin agrandar el letrero. */
+.flechas button { display: grid; place-items: center; width: 38px; height: 39px; margin: -6px 0; }
+.flechas button:hover { color: var(--acento); }
+.flechas button:focus-visible { outline-offset: -4px; }
 .hora svg { display: block; }
 
 .contenido { padding: 28px var(--margen); }
 .contenido-seccion { padding-top: 92px; }
+.contenido-estrecho { max-width: 780px; }
+/* Más ancha, el nombre queda demasiado lejos de sus días. */
+.contenido-semana { max-width: 1280px; }
+.contenido-estrecho > * + p { margin-top: 12px; }
 .vacio { color: var(--texto-suave); margin-top: 8px; }
+.suave { color: var(--texto-suave); }
+.error { color: var(--peligro); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .engranaje {
   position: fixed; z-index: 3; top: var(--margen); left: var(--margen); width: 48px; height: 48px; display: grid; place-items: center;

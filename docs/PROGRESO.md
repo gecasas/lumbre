@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 2, datos, hábitos y rachas. Parte A (reglas y datos) terminada. La parte B (interfaz) espera el visto bueno de Germán.
+**Fase actual:** 2, datos, hábitos y rachas. Parte A (reglas y datos) con el visto bueno de Germán. La parte B (interfaz) funciona y espera que Germán vea el diseño.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 
@@ -16,8 +16,6 @@
 
 ## Hecho en la fase 2, parte A
 
-Sin interfaz: la app todavía no enseña hábitos.
-
 - Reglas puras en `src/habitos` y `src/reloj`: rachas, márgenes, avisos, pausas, archivo, cambios de configuración, «Ya llevaba esta racha», niveles del fuego y paso de medianoche.
 - Base de datos en `src-tauri/src/datos`: esquema, migraciones, copias, restauración, JSON y cerrojo. `src/datos/datos.ts` es lo único que verá la interfaz.
 - Carpetas en `~/.local/share/`: `io.github.gecasas.lumbre` (real), con `.desarrollo` y `.medicion` aparte. `LUMBRE_DATOS=/ruta` fuerza otra.
@@ -32,6 +30,20 @@ Medido en la app compilada, en el disco del portátil, el 23 de diciembre de 202
 | Calcular esas 20 rachas | 24 ms |
 
 También en la app compilada: crear, borrar, restaurar y comparar (idéntico), segunda ventana bloqueada y datos intactos tras matar el proceso.
+
+## Fase 2, parte B, en curso
+
+- Hoy: hábitos, flechas de día, franja «Ayer te quedó sin marcar», pausa activa y fuegos de siete niveles.
+- Sección Hábitos: semana, crear, editar, archivar, recuperar y borrar. Pausas por rango o sin fecha de fin.
+- Ajustes: exportar, importar y restaurar copias. Pantalla propia si la base está mal; «empezar de cero» pide confirmación.
+- Migración 2: tabla `no_hecho`, para recordar «No lo hice».
+- Ejemplos para capturas con `?ejemplo=normal|riesgo|ayer|pausa|fuegos|vacio`. Viven en memoria y no entran en el paquete final.
+
+Comprobado: 24 interacciones en Chrome, con medianoche simulada. En la app compilada, crear los cuatro tipos y marcar, matarla y reabrirla sin perder nada; marcar se ve en 16 ms.
+
+Medidas provisionales, con batería y en ahorro de energía: CPU del 18 % a 1280, 19-20 % maximizada con lluvia y 22 % con 14 fuegos a la vez, maximizada y con lluvia. Listo en unos 1,5 s. Unos 220 MB.
+
+Falta para cerrar, tras el visto bueno del diseño: la medición formal, medianoche en la app compilada y las pruebas manuales de Germán, incluidos el selector de archivo y exportar a `Documentos/Lumbre`.
 
 ## Mediciones de la fase 1
 
@@ -99,4 +111,7 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 | La interfaz pide las escrituras de una en una | Dos toques rápidos podrían guardarse al revés |
 | Lo hecho el día en que se archiva sí cuenta | Archivar por la noche no debe quitar el día ya cumplido |
 | El aviso «Hoy toca» sale también en días que tocan, pero nunca con margen 0 | Con margen 0 saldría a diario y dejaría de avisar |
+| «No lo hice» va en su tabla y no como un registro a 0 | En `registro`, una fila significa que algo se hizo |
+| Cada fuego es una tira ya ampliada que se desplaza | Un lienzo por fuego pasaba del 20 % de CPU, y WebKit difumina las capas ampliadas |
+| Barra de desplazamiento propia y siempre visible | La de WebKitGTK se desvanece a 60 fps y triplicaba la CPU unos 3 segundos. Fija, el cabecero no cambia de ancho |
 | `npm run compilar:medir` es una compilación aparte | Mide en producción con hora y tiempo forzados, sin meter el panel en la app final |

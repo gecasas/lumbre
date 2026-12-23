@@ -1,0 +1,97 @@
+/* Botones, campos y diálogos. El borde son cuatro sombras rectas: deja las esquinas mordidas, como en un juego de píxel. */
+.boton, .boton-icono, .campo input, .cantidad input, .opcion > span, .dialogo, .casilla-texto input {
+  --linea-borde: var(--linea);
+  box-shadow: 0 -3px var(--linea-borde), 0 3px var(--linea-borde), -3px 0 var(--linea-borde), 3px 0 var(--linea-borde);
+}
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; margin: 3px; padding: 0 14px; background: var(--fondo-2); white-space: nowrap; }
+.boton:hover:enabled, label.boton:hover { --linea-borde: var(--texto-suave); }
+.boton:active:enabled, .boton-icono:active:enabled { transform: translateY(2px); }
+.boton:disabled, .boton-icono:disabled { cursor: default; opacity: 0.45; }
+.boton .icono { width: 18px; height: 18px; }
+.boton-suave { --linea-borde: transparent !important; background: none; color: var(--texto-suave); }
+.boton-suave:hover:enabled { color: var(--texto); background: var(--fondo-2); }
+.boton-principal { --linea-borde: var(--acento) !important; background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
+.boton-peligro { --linea-borde: var(--peligro) !important; background: var(--peligro); color: var(--sobre-acento); font-weight: 700; }
+.boton-archivo { cursor: pointer; }
+.boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.boton-archivo:focus-within { outline: 3px solid var(--acento); outline-offset: 6px; }
+.boton-icono { display: grid; place-items: center; width: 38px; height: 38px; margin: 3px; background: var(--fondo-2); }
+.boton-icono:hover:enabled { color: var(--acento); }
+.boton:focus-visible, .boton-icono:focus-visible, .campo input:focus-visible { outline-offset: 6px; }
+
+.cantidad { display: flex; align-items: center; }
+.cantidad input {
+  width: 58px; height: 38px; margin: 3px; border: 0; border-radius: 0; background: var(--fondo); color: var(--texto);
+  font: 700 18px/1 var(--fuente-texto); text-align: center;
+}
+.cantidad input:disabled { opacity: 0.45; }
+.linea { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+
+.dialogo {
+  width: min(680px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); margin: auto; padding: 24px 27px 27px; border: 0; overflow-y: auto;
+  background: var(--fondo); color: var(--texto);
+}
+.dialogo::backdrop { background: var(--velo); }
+.dialogo-titulo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.dialogo-titulo .boton-icono { box-shadow: none; background: none; }
+.dialogo > p + p { margin-top: 9px; }
+.dialogo-pie { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+/* Si el formulario no cabe, los botones siguen a la vista. */
+.formulario .dialogo-pie { position: sticky; bottom: -27px; margin: 0 -27px -27px; padding: 12px 27px 24px; background: var(--fondo); }
+.dialogo > .dialogo-pie { margin-top: 24px; }
+.dialogo-aparte { display: flex; margin-left: auto; }
+
+.formulario { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 27px; }
+.dialogo > p + .formulario { margin-top: 18px; }
+.campo { display: grid; gap: 6px; align-content: start; color: var(--texto-suave); font-size: 16px; }
+.campo-ancho { grid-column: 1 / -1; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 27px; }
+.campo input:not([type='radio'], [type='checkbox']) {
+  width: calc(100% - 6px); height: 42px; margin: 3px; padding: 0 12px; border: 0; border-radius: 0; background: var(--fondo-2); color: var(--texto); font: inherit; font-size: 17px;
+}
+.campo input::placeholder { color: var(--texto-suave); opacity: 0.8; }
+.campo input:disabled { opacity: 0.45; }
+
+.opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.iguales { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.iguales .opcion > span { min-width: 0; padding: 0; }
+.tipos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.opcion { position: relative; display: grid; cursor: pointer; }
+.opcion input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.opcion > span { display: grid; place-items: center; min-width: 36px; min-height: 38px; margin: 3px; padding: 0 9px; background: var(--fondo-2); color: var(--texto); }
+.opcion:hover > span { --linea-borde: var(--texto-suave); }
+.opcion input:checked + span { --linea-borde: var(--acento); background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
+.opcion input:focus-visible + span, .casilla-texto input:focus-visible { outline: 3px solid var(--texto); outline-offset: 6px; }
+.tipos .opcion > span { place-items: start; align-content: center; padding: 9px 12px; }
+.tipos small { font-size: 14px; font-weight: 400; line-height: 1.3; }
+.tipos .opcion input:not(:checked) + span small { color: var(--texto-suave); }
+.colores .opcion > span { min-height: 30px; margin: 6px 3px; background: var(--color); --linea-borde: var(--fondo); }
+.colores .opcion input:checked + span { --linea-borde: var(--texto); background: var(--color); }
+
+.casilla-texto { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; cursor: pointer; }
+.casilla-texto input { appearance: none; width: 21px; height: 21px; margin: 3px; background: var(--fondo-2); cursor: pointer; }
+.casilla-texto input:checked { --linea-borde: var(--acento); background: var(--acento); }
+/* Un visto de 7×7 píxeles. */
+.casilla-texto input:checked::before {
+  content: ''; display: block; height: 21px; background: var(--sobre-acento);
+  clip-path: polygon(0 9px, 3px 9px, 3px 12px, 6px 12px, 6px 15px, 9px 15px, 9px 12px, 12px 12px, 12px 9px, 15px 9px, 15px 6px, 18px 6px, 18px 3px, 21px 3px,
+    21px 9px, 18px 9px, 18px 12px, 15px 12px, 15px 15px, 12px 15px, 12px 18px, 9px 18px, 9px 21px, 6px 21px, 6px 18px, 3px 18px, 3px 15px, 0 15px);
+}
+.casilla-texto small { display: block; color: var(--texto-suave); font-size: 16px; }
+
+.lista li { display: flex; align-items: center; gap: 6px; min-height: 51px; border-top: 3px solid var(--fondo-2); }
+.lista li:first-child { border-top: 0; }
+.lista li > :first-child { flex: 1; }
+.lista li[data-actual='true'] { background: var(--fondo-2); }
+.ruta { overflow-wrap: anywhere; }
+.aviso-guardar {
+  position: fixed; z-index: 4; left: var(--margen); bottom: var(--margen); display: flex; align-items: center; gap: 18px; max-width: 620px;
+  padding: 12px 18px; background: var(--peligro); color: var(--sobre-acento);
+}
+.aviso-guardar .boton { color: var(--texto); }
+
+/* Sin esto, lo seleccionado sale en el azul del sistema. */
+::selection,
+::-webkit-datetime-edit-day-field:focus,
+::-webkit-datetime-edit-month-field:focus,
+::-webkit-datetime-edit-year-field:focus { background: var(--acento); color: var(--sobre-acento); }

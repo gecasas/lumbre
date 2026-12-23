@@ -1,0 +1,156 @@
+import { memo, useMemo, useState, type CSSProperties } from 'react'
+import { useApp, type Dialogo } from '../estado/contexto'
+import type { Tienda } from '../estado/tienda'
+import { Fuego } from '../fuego/Fuego'
+import { verHabito } from '../habitos/ayer'
+import { mostrar } from '../habitos/cantidades'
+import { cambiarConfig, configVigente } from '../habitos/cambios'
+import { colorCss } from '../habitos/colores'
+import { RachaConFuego } from '../habitos/interfaz/RachaConFuego'
+import { evaluarRango, NIVELES_FUEGO, sePuedeMarcar, type Situacion } from '../habitos/racha'
+import { TODOS_LOS_DIAS, UNO, type Habito, type Pausa } from '../habitos/tipos'
+import { Icono } from '../navegacion/Icono'
+import { aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
+import { diaYMesCorto, DIAS, fechaLarga, INICIALES, plural } from '../reloj/textos'
+
+const lunesDe = (f: Fecha): Fecha => sumarDias(f, -diaSemana(aNumero(f)))
+
+/** «Lunes a viernes, margen de 2 días», «8 vasos, todos los días»… */
+function resumen(h: Habito, hoy: Fecha): string {
+  const c = configVigente(h, hoy)
+  if (h.tipo === 'dejar') return 'Dejar algo'
+  const elegidos = INICIALES.filter((_, i) => (c.dias >> i) & 1)
+  const dias = c.dias === TODOS_LOS_DIAS ? 'todos los días' : c.dias === 0b11111 ? 'de lunes a viernes' : elegidos.length === 1 ? `cada ${DIAS[INICIALES.indexOf(elegidos[0]!)]}` : elegidos.join(' ')
+  const partes = [dias]
+  if (h.tipo !== 'si_no') partes.unshift(`${mostrar(c.meta)} ${h.unidad}`.trim())
+  if (c.margen) partes.push(`margen de ${plural(c.margen, 'día', 'días')}`)
+  const texto = partes.join(', ')
+  return texto[0]!.toUpperCase() + texto.slice(1)
+}
+
+export function Habitos() {
+  const { tienda, habitos, pausas, hoy, abrir } = useApp()
+  const [semanas, setSemanas] = useState(0)
+  const lunes = sumarDias(lunesDe(hoy), semanas * 7)
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
+  const activos = habitos.filter((h) => h.configs.at(-1)!.activo)
+  const archivados = habitos.filter((h) => !h.configs.at(-1)!.activo)
+  return (
+    <main className="contenido contenido-seccion contenido-semana">
+      <header className="bloque-titulo">
+        <h1>Hábitos</h1>
+        <span className="bloque-acciones">
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'pausas' })}><Icono id="pausa" />Pausas</button>
+          <button className="boton boton-principal" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />Nuevo hábito</button>
+        </span>
+      </header>
+      {activos.length > 0 ? (
+        <table className="semana">
+          <thead>
+            <tr>
+              <th className="semana-nav">
+                <button className="boton-icono" aria-label="Semana anterior" onClick={() => setSemanas(semanas - 1)}><Icono id="izquierda" /></button>
+                <button className="boton-icono" aria-label="Semana siguiente" onClick={() => setSemanas(semanas + 1)}><Icono id="derecha" /></button>
+                {semanas === 0 ? 'Esta semana' : `${diaYMesCorto(dias[0]!)} – ${diaYMesCorto(dias[6]!)}`}
+              </th>
+              {dias.map((d, i) => (
+                <th key={d} scope="col" className={d === hoy ? 'es-hoy' : undefined}>
+                  <span>{INICIALES[i]}</span>
+                  {Number(d.slice(8))}
+                </th>
+              ))}
+              <th>Racha</th>
+              <th>Mejor</th>
+              <th><span className="oculto">Editar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {activos.map((h) => <FilaSemana key={h.id} habito={h} pausas={pausas} lunes={lunes} hoy={hoy} tienda={tienda} abrir={abrir} />)}
+          </tbody>
+        </table>
+      ) : (
+        <p className="suave">Todavía no hay hábitos.</p>
+      )}
+
+      <h2 className="subtitulo">Cómo crece el fuego</h2>
+      <ul className="niveles">
+        {NIVELES_FUEGO.map((dias, i) => (
+          <li key={dias}>
+            <Fuego nivel={i + 1} encendido fase={i} />
+            {plural(dias, 'día', 'días')}
+          </li>
+        ))}
+      </ul>
+
+      {archivados.length > 0 && (
+        <>
+          <h2 className="subtitulo">Archivados</h2>
+          <ul className="lista">
+            {archivados.map((h) => (
+              <li key={h.id}>
+                <span>{h.nombre}</span>
+                <button className="boton boton-suave" onClick={() => void tienda.hacer((d) => d.editarHabito(h.id, { config: cambiarConfig(h, { activo: true }, hoy)! }))}>Recuperar</button>
+                <button className="boton boton-suave" onClick={() => abrir({ cual: 'habito', id: h.id })}>Editar</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </main>
+  )
+}
+
+interface PropsFila {
+  habito: Habito
+  pausas: readonly Pausa[]
+  lunes: Fecha
+  hoy: Fecha
+  tienda: Tienda
+  abrir: (d: Dialogo) => void
+}
+
+const FilaSemana = memo(function FilaSemana({ habito: h, pausas, lunes, hoy, tienda, abrir }: PropsFila) {
+  const dias = useMemo(() => evaluarRango(h, pausas, lunes, sumarDias(lunes, 6), hoy), [h, pausas, lunes, hoy])
+  const { situacion, fuego } = useMemo(() => verHabito(h, pausas, hoy, hoy), [h, pausas, hoy])
+  return (
+    <tr style={{ '--color': colorCss(h.color) } as CSSProperties}>
+      <th scope="row">
+        <span className="fila-nombre">{h.nombre}</span>
+        <span className="fila-nota">{fuego.pendienteDeAyer ? 'Pendiente de ayer' : resumen(h, hoy)}</span>
+      </th>
+      {dias.map((s) => <td key={s.dia}><Celda habito={h} s={s} hoy={hoy} tienda={tienda} abrir={abrir} /></td>)}
+      <td><RachaConFuego fuego={fuego} fase={h.id} /></td>
+      <td className="mejor">{situacion.mejor}</td>
+      <td>
+        <button className="boton-icono" aria-label={`Editar ${h.nombre}`} onClick={() => abrir({ cual: 'habito', id: h.id })}><Icono id="editar" /></button>
+      </td>
+    </tr>
+  )
+})
+
+const ESTADO: Record<Situacion['estado'], string> = {
+  sin_empezar: 'aún no había empezado', archivado: 'archivado', pausa: 'en pausa', futuro: 'aún no ha llegado',
+  hecho: 'hecho', pendiente: 'sin marcar', fallo: 'sin hacer', libre: 'no toca',
+}
+
+function Celda({ habito: h, s, hoy, tienda, abrir }: { habito: Habito; s: Situacion; hoy: Fecha; tienda: Tienda; abrir: (d: Dialogo) => void }) {
+  const valor = h.registros.get(s.dia) ?? 0
+  const contable = h.tipo === 'contador' || h.tipo === 'cantidad'
+  const lleno = Math.min(1, valor / configVigente(h, s.dia).meta)
+  const recaida = h.tipo === 'dejar' && s.estado === 'fallo'
+  return (
+    <button
+      className="celda"
+      data-estado={s.estado}
+      data-hoy={s.dia === hoy}
+      disabled={!sePuedeMarcar(s)}
+      aria-label={`${h.nombre}, ${fechaLarga(s.dia)}: ${recaida ? 'recaída' : ESTADO[s.estado]}`}
+      onClick={() => (contable ? abrir({ cual: 'valor', id: h.id, dia: s.dia }) : tienda.marcar(h.id, s.dia, valor ? 0 : UNO))}
+    >
+      <span className="casilla casilla-chica" data-hecho={s.estado === 'hecho'} style={{ '--lleno': lleno } as CSSProperties}>
+        {contable && s.estado !== 'hecho' && valor > 0 && <span className="casilla-nivel" />}
+        {s.estado === 'hecho' ? <Icono id="hecho" /> : recaida ? <Icono id="cerrar" /> : s.estado === 'pausa' ? <Icono id="pausa" /> : null}
+      </span>
+    </button>
+  )
+}

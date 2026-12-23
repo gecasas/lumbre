@@ -5,12 +5,13 @@ import { alSimular, aplicar, leerSimulacion } from './simulacion'
 export function useAhora(): Date {
   const [real, setReal] = useState(() => new Date())
   const simulacion = useSyncExternalStore(alSimular, leerSimulacion)
+  const { desfase } = simulacion
   useEffect(() => {
     let espera = 0
     const renovar = () => {
       clearTimeout(espera)
       setReal(new Date())
-      espera = window.setTimeout(renovar, 60_000 - (Date.now() % 60_000) + 20)
+      espera = window.setTimeout(renovar, 60_000 - ((Date.now() + leerSimulacion().desfase) % 60_000) + 20)
     }
     renovar()
     document.addEventListener('visibilitychange', renovar)
@@ -18,6 +19,6 @@ export function useAhora(): Date {
       clearTimeout(espera)
       document.removeEventListener('visibilitychange', renovar)
     }
-  }, [])
+  }, [desfase])
   return aplicar(real, simulacion)
 }

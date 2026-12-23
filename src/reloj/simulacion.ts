@@ -7,9 +7,11 @@ export interface Simulacion {
   /** AAAA-MM-DD. */
   fecha: string | null
   tiempo: Tiempo | null
+  /** Milisegundos de adelanto sobre el reloj real: así el tiempo simulado también corre. */
+  desfase: number
 }
 
-let valor: Simulacion = { minutos: null, fecha: null, tiempo: null }
+let valor: Simulacion = { minutos: null, fecha: null, tiempo: null, desfase: 0 }
 const oyentes = new Set<() => void>()
 
 export const leerSimulacion = (): Simulacion => valor
@@ -22,8 +24,13 @@ export function alSimular(f: () => void): () => void {
   return () => oyentes.delete(f)
 }
 
+/** `2026-12-23T23:59:50`: el reloj sigue corriendo desde ese momento. */
+export function simularReloj(desde: string): void {
+  simular({ desfase: new Date(desde).getTime() - Date.now() })
+}
+
 export function aplicar(real: Date, s: Simulacion): Date {
-  const d = new Date(real)
+  const d = new Date(real.getTime() + s.desfase)
   if (s.fecha) {
     const [a, m, dia] = s.fecha.split('-').map(Number)
     d.setFullYear(a!, m! - 1, dia)

@@ -1,7 +1,7 @@
 /** Solo en la compilación `medir`: cuenta cuándo se puede usar Hoy y cuántos fotogramas se pintan. */
 import type { Tiempo } from '../paisaje/escena'
 import { contador } from '../paisaje/motor'
-import { simular } from '../reloj/simulacion'
+import { simular, simularReloj } from '../reloj/simulacion'
 
 interface Puente {
   invoke<T>(orden: string, datos?: object): Promise<T>
@@ -18,6 +18,8 @@ function anotar(datos: object): void {
 async function prepararEscena(): Promise<void> {
   const p = new URLSearchParams(tauri ? await tauri.invoke<string>('escena') : location.search)
   if (!p.size) return
+  const reloj = p.get('reloj')
+  if (reloj) simularReloj(reloj)
   simular({
     minutos: p.has('minutos') ? Number(p.get('minutos')) : null,
     fecha: p.get('fecha'),

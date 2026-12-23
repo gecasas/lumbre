@@ -1,7 +1,19 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { ContextoApp, type Contexto, type Dialogo } from './estado/contexto'
+import type { Tienda } from './estado/tienda'
+import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
+import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
+import { FormularioValor } from './habitos/interfaz/FormularioValor'
+import type { Habito, Pausa } from './habitos/tipos'
 import { MenuLateral } from './navegacion/MenuLateral'
 import { SECCIONES, type IdSeccion } from './navegacion/secciones'
+import { alDia, irA } from './reloj/diaVisto'
+import { fechaLocal } from './reloj/fechas'
+import { useAhora } from './reloj/useAhora'
+import { Ajustes } from './secciones/Ajustes'
+import { Habitos } from './secciones/Habitos'
 import { Hoy } from './secciones/Hoy'
+import { Problema } from './secciones/Problema'
 import { Vacia } from './secciones/Vacia'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
@@ -10,17 +22,56 @@ const Panel =
     ? lazy(() => import('./desarrollo/PanelDesarrollo'))
     : null
 
-export function App() {
-  const [actual, setActual] = useState<IdSeccion>('hoy')
+const SIN_HABITOS: readonly Habito[] = []
+const SIN_PAUSAS: readonly Pausa[] = []
+
+export function App({ tienda }: { tienda: Tienda }) {
+  const estado = useSyncExternalStore(tienda.suscribir, tienda.leer)
+  const aviso = useSyncExternalStore(tienda.suscribir, tienda.leerAviso)
+  const ahora = useAhora()
+  const hoy = fechaLocal(ahora)
+  const [seccion, setSeccion] = useState<IdSeccion>('hoy')
+  const [dialogo, setDialogo] = useState<Dialogo | null>(null)
+  const [visto, setVisto] = useState(() => irA(hoy, hoy))
+
+  // A medianoche, o al cerrar el formulario que la esperaba, se pasa al día nuevo.
+  const corregido = alDia(visto, hoy, dialogo !== null)
+  if (corregido !== visto) setVisto(corregido)
+
+  const listo = estado.clase === 'lista'
+  const habitos = listo ? estado.habitos : SIN_HABITOS
+  const pausas = listo ? estado.pausas : SIN_PAUSAS
+  const contexto = useMemo((): Contexto => ({ tienda, habitos, pausas, hoy, abrir: setDialogo }), [tienda, habitos, pausas, hoy])
+  const cerrar = useCallback(() => setDialogo(null), [])
+  const elegido = dialogo && 'id' in dialogo ? habitos.find((h) => h.id === dialogo.id) : undefined
+
+  if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
-    <>
-      <MenuLateral actual={actual} alElegir={setActual} />
-      {actual === 'hoy' ? <Hoy /> : <Vacia key={actual} nombre={SECCIONES.find((s) => s.id === actual)!.nombre} />}
+    <ContextoApp value={contexto}>
+      <MenuLateral actual={seccion} alElegir={setSeccion} />
+      {seccion === 'hoy' ? (
+        <Hoy ahora={ahora} hoy={hoy} dia={corregido.dia} listo={listo} alIr={(dia) => setVisto(irA(dia, hoy))} />
+      ) : seccion === 'habitos' ? (
+        <Habitos />
+      ) : seccion === 'ajustes' ? (
+        <Ajustes />
+      ) : (
+        <Vacia key={seccion} nombre={SECCIONES.find((s) => s.id === seccion)!.nombre} />
+      )}
+      {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'pausas' && <FormularioPausas alCerrar={cerrar} />}
+      {dialogo?.cual === 'valor' && elegido && <FormularioValor habito={elegido} dia={dialogo.dia} alCerrar={cerrar} />}
+      {aviso && (
+        <div role="alert" className="aviso-guardar">
+          {aviso}
+          <button className="boton" onClick={() => tienda.quitarAviso()}>Entendido</button>
+        </div>
+      )}
       {Panel && (
         <Suspense>
           <Panel />
         </Suspense>
       )}
-    </>
+    </ContextoApp>
   )
 }

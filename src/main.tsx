@@ -4,14 +4,28 @@ import '@fontsource/jersey-15/latin-400.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { crearDatosTauri } from './datos/tauri'
+import { crearTienda } from './estado/tienda'
 import './estilos/colores.css'
 import './estilos/estilo-pixel.css'
 import './estilos/base.css'
+import './estilos/controles.css'
+import './estilos/habitos.css'
+import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')
 
+// En la app final la condición es falsa: los datos de ejemplo no entran ni en el paquete.
+const datos =
+  import.meta.env.DEV || import.meta.env.MODE === 'medir'
+    ? await (await import('./desarrollo/datosDePrueba')).elegirDatos()
+    : crearDatosTauri()
+const tienda = crearTienda(datos)
+
+seguirEscala()
+void tienda.recargar()
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
-    <App />
+    <App tienda={tienda} />
   </StrictMode>,
 )

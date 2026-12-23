@@ -1,0 +1,39 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Icono } from '../navegacion/Icono'
+
+interface Props {
+  titulo: string
+  alCerrar: () => void
+  children: ReactNode
+}
+
+/** El `dialog` nativo ya da Escape, foco atrapado y vuelta del foco. Un clic fuera no cierra: se perdería lo escrito. */
+export function Dialogo({ titulo, alCerrar, children }: Props) {
+  const dialogo = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = dialogo.current!
+    d.showModal()
+    // `showModal` lleva el foco a la X, y ahí un espacio al empezar a escribir cerraría el formulario.
+    d.querySelector<HTMLElement>('input:not(:disabled)')?.focus()
+    return () => d.close()
+  }, [])
+  return (
+    <dialog
+      ref={dialogo}
+      className="dialogo"
+      aria-label={titulo}
+      onCancel={(e) => {
+        e.preventDefault()
+        alCerrar()
+      }}
+    >
+      <header className="dialogo-titulo">
+        <h2>{titulo}</h2>
+        <button type="button" className="boton-icono" aria-label="Cerrar" onClick={alCerrar}>
+          <Icono id="cerrar" />
+        </button>
+      </header>
+      {children}
+    </dialog>
+  )
+}
