@@ -1,0 +1,12 @@
+/* Ajuste «Colores»: solo color. Otra paleta es otro bloque con los mismos nombres. */
+[data-colores='brasa'] {
+  color-scheme: dark;
+  --fondo: #171a2e;
+  --fondo-2: #22273f;
+  --texto: #f4ead6;
+  --texto-suave: #b3b1bd;
+  --linea: #474c6b;
+  --acento: #f08a3c;
+  --sobre-acento: #1d1420;
+  --velo: rgb(10 11 24 / 0.6);
+}

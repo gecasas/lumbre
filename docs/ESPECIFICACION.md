@@ -1,0 +1,167 @@
+# Lumbre: especificación
+
+Planificador personal diario para un solo usuario y un solo portátil (Kubuntu). Interfaz en español. Nombre provisional: Lumbre.
+
+`docs/maqueta.html` es la referencia de **funciones y flujos**, no de aspecto. Si la maqueta y este documento se contradicen, manda este documento.
+
+## 1. Prioridades, por orden
+
+1. Los datos no se pierden nunca.
+2. Fluidez: todo responde al instante.
+3. Interfaz limpia y con personalidad propia.
+4. Fácil de ampliar: añadir, editar o quitar tarjetas y secciones sin tocar el resto.
+
+### Objetivos de rendimiento (en el portátil, versión de producción)
+
+- Marcar un hábito o cambiar de sección: respuesta visible en menos de 100 ms.
+- Arranque en frío hasta poder usar Hoy: menos de 2 s.
+- Paisaje a unos 12 fps, con menos del 10 % de un núcleo. Con la ventana oculta o minimizada, se detiene.
+- Prohibido: `backdrop-filter`, `filter: blur`, sombras animadas y animar propiedades que recalculen el diseño. Solo `transform` y `opacity`.
+
+## 2. Tecnología
+
+- Tauri 2, React, TypeScript estricto, Vite y SQLite.
+- Todo gratis, local y sin cuentas. Sin telemetría.
+- Funciona sin conexión. Solo usan la red el tiempo y Google Calendar.
+- Las reglas (rachas, puntuaciones, días) son funciones puras, sin React ni base de datos, con la fecha actual como parámetro.
+- La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
+- **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
+- Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
+- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración. Exportar e importar en JSON.
+
+## 3. Navegación
+
+- Menú desplegable a la izquierda, cerrado por defecto. Se abre con un engranaje.
+- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos y Ajustes.
+- Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
+
+## 4. Hoy
+
+Todo lo importante y lo que se toca a diario está aquí. De arriba abajo:
+
+1. **Cabecera con paisaje** (sección 9): fecha, hora, marca clara de «Hoy», temperatura y flechas para cambiar de día. Las flechas llegan en la fase 2 y la temperatura en la fase 5; hasta entonces no aparecen.
+2. **Hábitos** de ese día con su fuego, y lo que se está dejando.
+3. **Ánimo y energía**, en una tarjeta más grande que el resto: escala de 5, gráfica de 14 días y una línea de nota.
+4. **Tarjetas de seguimiento**: agua, sueño, lectura y las que se creen.
+5. **Por delante**: próximos eventos con cuenta atrás.
+6. **Dinero**: balance del mes, gráfica de ingresos y gastos, y botón +.
+7. **Cuando pueda**: cosas sin fecha ni prisa, con «Vaciar cabeza» (una cosa por línea; si lleva día, va al calendario).
+8. **Objetivos**: progreso y siguiente paso de cada uno.
+9. **Rueda de hábitos**.
+10. **Año**: un cuadrado por día, abajo del todo.
+
+Cada bloque se puede ocultar desde Ajustes. Los días pasados se editan enteros. En los futuros se pueden planificar eventos, pero no marcar hábitos ni registros.
+
+## 5. Hábitos y rachas
+
+Tipos: sí/no, contador, cantidad y «dejar algo». Se crean, editan, archivan (conservan historial) y borran (con confirmación).
+
+Cada hábito tiene nombre, color, meta y unidad si procede, **días que tocan**, **margen de descanso** de 0 a 2 días y si aparece en la rueda.
+
+### Reglas de la racha
+
+- La racha se calcula siempre desde el historial. No se guarda como contador.
+- Cumplir suma 1, sea o no un día que toca.
+- Tras cumplir el último día que tocaba, los días que no tocan no cuentan ni se muestran.
+- Fallar un día que toca abre una cuenta de días seguidos sin cumplir. Desde ese momento también cuentan los días que no tocan, hasta que se cumpla.
+- La racha se pierde cuando esa cuenta supera el margen.
+- Un día que no toca aparece en Hoy solo si fallarlo haría perder la racha, con el aviso «Hoy toca o pierdes la racha».
+- Un día que no toca siempre se puede marcar desde la sección Hábitos, aunque el hábito no salga en Hoy.
+- El día actual sin marcar no es un fallo hasta que termina.
+- Marcar tarde un día pasado recalcula la racha.
+- Cambiar los días o el margen solo afecta de ese día en adelante: la configuración lleva fecha de inicio.
+- «Dejar algo» suma cada día sin recaída. Una recaída la pone a cero. No tiene margen.
+
+### Casos que deben tener test
+
+Hábito de lunes a viernes, margen 2:
+
+| Caso | Resultado |
+|---|---|
+| Viernes hecho, fin de semana sin ir, lunes hecho | Sigue. El fin de semana no aparece |
+| Lunes y martes fallados, miércoles hecho | Sigue |
+| Lunes, martes y miércoles fallados | Se pierde al acabar el miércoles |
+| Viernes fallado, sábado sin ir | Sigue. El domingo aparece con el aviso |
+| Viernes fallado, sábado y domingo sin ir | Se pierde al acabar el domingo |
+| Viernes fallado, sábado hecho | Sigue. El domingo no aparece |
+
+Hábito diario, margen 0: fallar un día la pierde. Añadir también casos de pausa, cambio de año, cambio de hora y cambio de configuración a mitad de racha.
+
+### Pausas
+
+- Vacaciones, viaje, enfermedad u otro motivo, por rango de fechas y sin límite. También hacia atrás.
+- La racha se congela: no avanza ni se pierde. Tampoco avanza la cuenta de fallos.
+- Se ven en otro color en el calendario y en el año. No cuentan en la rueda.
+
+### Fuego
+
+Pixel art, con niveles a los 1, 3, 7, 14, 30, 100 y 365 días. Cada nivel es mayor, más detallado y de otro color. Si hoy toca y falta por marcar, se ve apagado.
+
+## 6. Calendario
+
+- Para eventos, exámenes, entregas y citas. No para la rutina diaria.
+- Vistas de mes y semana. Crear con + o en un hueco vacío, arrastrar para mover, estirar para cambiar la duración y pulsar para editar.
+- El campo de texto rápido («Dentista jue 16:30») solo aparece al pulsar +.
+- Google Calendar en solo lectura, eligiendo qué calendarios se ven. La credencial se guarda en el llavero del sistema, nunca en el repositorio ni en la base de datos.
+
+## 7. Dinero
+
+Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución de 6 meses, reparto por categorías y límite mensual de gasto.
+
+## 8. Objetivos, rueda y año
+
+- **Objetivos:** divididos en pasos que se marcan. Vista de lista y de mapa mental.
+- **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
+- **Año:** al pulsar un día se abre ese día. Ampliable, con vista mensual.
+
+## 9. Paisaje
+
+Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su única torre, Farola, puerto y mar. Debe sentirse viva y detallada, nunca un fondo vacío. Más adelante, un segundo escenario de campo fantástico: la escena se diseña como módulo intercambiable.
+
+- **Dibujo:** canvas 2D a baja resolución, escalado por un factor entero y sin suavizado. Capas estáticas dibujadas una vez y guardadas. Paleta limitada y común.
+- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. La luna cruza el cielo de la puesta al amanecer, con su fase real, para que siempre se vea de noche. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
+- **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de Málaga.
+- **Temperatura:** media de las horas de día y, tras la puesta, media de la noche.
+- **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.
+- **Modo de prueba:** en desarrollo, un panel permite forzar hora, tiempo y evento.
+
+### Vida y sorpresas
+
+| Frecuencia media | Ejemplos |
+|---|---|
+| Siempre, discreto | Gente paseando, ventanas que se encienden, gaviotas, barcos |
+| Casi a diario | Gato por los tejados, alguien tendiendo ropa, músico callejero |
+| Semanal | Enmascarado balanceándose entre edificios, foco con un símbolo en las nubes, delfines |
+| Mensual | Ovni, dragón lejano, ballena voladora, barco fantasma |
+| Fechas y logros | Reyes Magos, feria de agosto, fuegos artificiales a los 100 días de racha |
+
+- Nunca más de una sorpresa a la vez. Cada una tarda en repetirse y se recuerda cuándo salió.
+- Un álbum guarda las descubiertas. Las que faltan se ven como siluetas.
+- Añadir una sorpresa es añadir un archivo, sin tocar el motor.
+- Todos los personajes y símbolos son originales. Nada que se reconozca como Spider-Man, Batman u otra marca.
+- Si el sistema pide reducir movimiento, la escena queda quieta.
+
+## 10. Aspecto
+
+- Coherente con el pixel art: colores planos, bordes nítidos, iconos de píxel propios.
+- Fuente de píxel solo en títulos y números grandes. El texto normal, en una fuente legible. Fuentes incluidas en la app.
+- Nada de aspecto genérico de IA: sin degradados, cristal, brillos, morados de serie ni todo en tarjetas redondeadas idénticas. Tampoco emojis como iconos.
+- **Colores** y **estilo** son dos ajustes separados. El estilo cambia bordes, botones, fuentes y texturas mediante variables, sobre los mismos componentes.
+- Estilos previstos: píxel propio (por defecto) y variantes inspiradas en NES.css, 98.css y papercade. Son referencias: no se instalan como dependencias.
+- Todo recurso externo se anota en `CREDITOS.md` con autor, enlace y licencia. Solo licencias que permitan redistribuir.
+- Contraste suficiente, foco visible y zonas de clic cómodas.
+
+## 11. Fases
+
+Cada fase termina con la app funcionando, comprobada y con una lista de pruebas para el usuario. No se empieza la siguiente sin su visto bueno.
+
+1. **Cimientos y prueba de fluidez.** Proyecto, repositorio, menú lateral y una primera Málaga con cielo, sol, luna y lluvia. Medir el rendimiento en Tauri y en Chrome y decidir con datos.
+2. **Datos, hábitos y rachas.** Base de datos, copias de seguridad, todos los tipos de hábito, pausas, fuego y navegación entre días.
+3. **Resto de Hoy.** Ánimo, tarjetas, Cuando pueda, rueda y año.
+4. **Calendario, Dinero y Objetivos.**
+5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
+6. **Estilos, Google Calendar en solo lectura y pulido.** Instalador `.deb`.
+
+## 12. Fuera de alcance por ahora
+
+IA dentro de la app, versión móvil, sincronización entre equipos, cuentas de usuario y escritura en Google Calendar.

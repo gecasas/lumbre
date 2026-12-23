@@ -1,0 +1,44 @@
+# Lumbre
+
+- Empieza TODAS las respuestas con «Germán,». Es el canario: indica que sigues leyendo este archivo.
+- Al empezar una sesión, lee `docs/PROGRESO.md` y la parte de `docs/ESPECIFICACION.md` que toque.
+- Si `docs/maqueta.html` y la especificación se contradicen, manda la especificación. La maqueta es referencia de funciones, no de aspecto.
+
+## Prioridades, por orden
+1. No perder datos. 2. Fluidez. 3. Interfaz limpia. 4. Facilidad para ampliar.
+
+## Forma de trabajar
+- Paso a paso: una fase cada vez. No empieces la siguiente sin el visto bueno de Germán.
+- Antes de un cambio grande, di en una o dos frases qué vas a hacer. En lo pequeño y reversible, decide y cuéntalo al final.
+- Pregunta antes de borrar datos, añadir una dependencia, cambiar la arquitectura o desviarte de la especificación.
+- Si algo que se pide es mala idea o hay una opción mejor, dilo claramente.
+- No inventes: si no lo has comprobado, dilo. «Hecho» significa ejecutado y verificado.
+- Actualiza `docs/PROGRESO.md` al cerrar cada paso.
+- Al cerrar una fase: qué está hecho, qué no, qué no se ha podido verificar y pruebas manuales con el resultado esperado. Después, para y espera.
+
+## Comandos
+- `npm run app`: arranca la app en Tauri, en desarrollo.
+- `npm run dev`: solo la web, en http://localhost:1420.
+- `npx vitest run src/ruta/archivo.test.ts`: tests de un archivo.
+- `npm run check`: tipos, lint, tests y Rust. El único que vale para dar algo por bueno.
+- `npm run compilar`: binario de producción en `src-tauri/target/release/lumbre`.
+- Durante el trabajo, ejecuta solo los tests afectados. `npm run check` completo antes de cada commit, sin repetirlo si nada ha cambiado (el hook pre-commit lo pasa).
+
+## Rendimiento
+- Respuesta visible en menos de 100 ms. Arranque en frío hasta usar Hoy en menos de 2 s.
+- Paisaje a unos 12 fps con menos del 10 % de un núcleo, sumando todos los procesos. Parado si la ventana no se ve.
+- Prohibido `backdrop-filter`, `filter: blur` y sombras animadas. Solo se animan `transform` y `opacity`.
+
+## Aspecto
+- Pixel art: colores planos, bordes nítidos, iconos de píxel propios. Sin degradados, cristal, brillos, morados de serie, emojis ni tarjetas redondeadas idénticas.
+- Fuente de píxel solo en títulos. Números grandes con `Cifras`. El texto normal, en Atkinson Hyperlegible.
+- Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables.
+- Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.
+
+## Reglas que no se ven en el código
+- Las reglas de negocio son funciones puras: ni React ni base de datos, y la fecha actual entra como parámetro.
+- La interfaz nunca usa SQL directo. Fechas `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
+- Nunca subas claves, bases de datos, copias de seguridad ni correos personales.
+
+## Git
+- Commits pequeños, en español, que expliquen el porqué. Push al cerrar cada paso.

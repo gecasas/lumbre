@@ -1,0 +1,38 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dist-medir/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.tsbuildinfo
+
+# Datos del usuario: nunca al repositorio
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+copias/
+backups/
+*.bak
+exportacion*.json
+
+# Claves y credenciales
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*.json
+client_secret*.json
+
+# Capturas y mediciones de trabajo
+capturas/
+
+# Sistema y editores
+.DS_Store
+*.log
+.vscode/
+.idea/
+.claude/settings.local.json

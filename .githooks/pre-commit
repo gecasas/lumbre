@@ -1,0 +1,3 @@
+#!/bin/sh
+# Ningún commit entra sin pasar todas las comprobaciones.
+exec npm run check
