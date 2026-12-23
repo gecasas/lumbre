@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 2, datos, hábitos y rachas. En plan: no hay código hasta que Germán lo apruebe.
+**Fase actual:** 2, datos, hábitos y rachas. Parte A (reglas y datos) terminada. La parte B (interfaz) espera el visto bueno de Germán.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 
@@ -13,6 +13,25 @@
 - Málaga detallada: Alcazaba, Gibralfaro, catedral, Farola, puerto, espigón, paseo y tres barcos. Alba, día, atardecer, crepúsculo, noche con focos y lluvia.
 - Panel de desarrollo: hora, fecha y lluvia.
 - Medición en producción.
+
+## Hecho en la fase 2, parte A
+
+Sin interfaz: la app todavía no enseña hábitos.
+
+- Reglas puras en `src/habitos` y `src/reloj`: rachas, márgenes, avisos, pausas, archivo, cambios de configuración, «Ya llevaba esta racha», niveles del fuego y paso de medianoche.
+- Base de datos en `src-tauri/src/datos`: esquema, migraciones, copias, restauración, JSON y cerrojo. `src/datos/datos.ts` es lo único que verá la interfaz.
+- Carpetas en `~/.local/share/`: `io.github.gecasas.lumbre` (real), con `.desarrollo` y `.medicion` aparte. `LUMBRE_DATOS=/ruta` fuerza otra.
+- Dentro: `lumbre.db`, `copias/`, `apartadas/` (bases sustituidas por estar mal) y `lumbre.lock`.
+
+Medido en la app compilada, en el disco del portátil, el 23 de diciembre de 2026:
+
+| | Resultado |
+|---|---|
+| Guardar una marca, ida y vuelta (200 veces) | 11 ms de mediana, 15 ms la peor |
+| Cargar 20 hábitos con 10 años diarios (en `/tmp`, en memoria) | 37 ms |
+| Calcular esas 20 rachas | 24 ms |
+
+También en la app compilada: crear, borrar, restaurar y comparar (idéntico), segunda ventana bloqueada y datos intactos tras matar el proceso.
 
 ## Mediciones de la fase 1
 
@@ -48,6 +67,9 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
+- Un apagón real mientras se guarda. SQLite está configurado para aguantarlo, pero solo se ha probado a matar el proceso.
+- Disco lleno o con errores de escritura.
+
 - Ventana en otro escritorio virtual o tapada del todo por otra.
 - Escalas de pantalla distintas de la que usa Germán.
 
@@ -70,4 +92,11 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 | La app se ejecuta a través de XWayland (`GDK_BACKEND=x11`) | En Wayland, GTK 3 no sabe si la ventana está minimizada y el paisaje seguía pintando |
 | El sol sale por un collado junto a la catedral, distinto según el ancho, y se pone junto a la Farola o el espigón | Que se vea en ambos momentos y que el letrero no tape su reflejo |
 | El cielo se repinta una vez por segundo y la lluvia son dos capas que se desplazan | Menos trabajo por fotograma sin cambio visible. La lluvia bajó de un 20 % a un 16 % de CPU |
+| El SQL está solo en Rust, con `rusqlite`, y no con `tauri-plugin-sql` | El complemento llevaría el SQL a la interfaz |
+| Diario clásico de SQLite, no WAL | Todo queda en un solo archivo: copiar `lumbre.db` a mano nunca deja fuera lo último |
+| Las migraciones desactivan las claves foráneas y las comprueban al final | Con ellas activas, rehacer la tabla `habito` borraría todo el historial en cascada |
+| La copia diaria sale al abrir o antes del primer cambio del día | No hace falta un temporizador, y siempre guarda el estado previo |
+| La interfaz pide las escrituras de una en una | Dos toques rápidos podrían guardarse al revés |
+| Lo hecho el día en que se archiva sí cuenta | Archivar por la noche no debe quitar el día ya cumplido |
+| El aviso «Hoy toca» sale también en días que tocan, pero nunca con margen 0 | Con margen 0 saldría a diario y dejaría de avisar |
 | `npm run compilar:medir` es una compilación aparte | Mide en producción con hora y tiempo forzados, sin meter el panel en la app final |

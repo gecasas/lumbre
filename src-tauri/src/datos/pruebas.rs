@@ -1,0 +1,649 @@
+//! Todo ocurre en carpetas temporales: ningún test conoce la carpeta real.
+
+use super::{base::ClaseProblema::*, habitos::*, *};
+use std::{
+    env, process,
+    sync::{
+        atomic::{AtomicU32, Ordering},
+        Arc, Mutex,
+    },
+};
+
+struct Prueba {
+    carpeta: PathBuf,
+    ahora: Arc<Mutex<String>>,
+}
+
+impl Prueba {
+    fn nueva() -> Self {
+        static N: AtomicU32 = AtomicU32::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let carpeta = env::temp_dir().join(format!("lumbre-test-{}-{n}", process::id()));
+        fs::create_dir_all(&carpeta).unwrap();
+        let ahora = Arc::new(Mutex::new("2026-12-23T10-00-00".into()));
+        Prueba { carpeta, ahora }
+    }
+    fn es(&self, dia: &str) {
+        *self.ahora.lock().unwrap() = format!("{dia}T10-00-00");
+    }
+    fn abrir(&self) -> Almacen {
+        self.abrir_con(MIGRACIONES)
+    }
+    fn abrir_con(&self, migraciones: &'static [&'static str]) -> Almacen {
+        let ahora = self.ahora.clone();
+        let reloj = Box::new(move || Ok(ahora.lock().unwrap().clone()));
+        Almacen::abrir_con(&self.carpeta, reloj, migraciones)
+    }
+    fn db(&self) -> PathBuf {
+        self.carpeta.join("lumbre.db")
+    }
+    fn copias(&self) -> Vec<String> {
+        let mut nombres: Vec<String> = fs::read_dir(self.carpeta.join("copias"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        nombres.sort();
+        nombres
+    }
+}
+impl Drop for Prueba {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.carpeta);
+    }
+}
+
+fn nuevo(nombre: &str, tipo: &str) -> Nuevo {
+    Nuevo {
+        tipo: tipo.into(),
+        datos: Datos {
+            nombre: nombre.into(),
+            color: "coral".into(),
+            unidad: "".into(),
+            paso: 50,
+            en_rueda: true,
+        },
+        config: Config {
+            desde: "2026-12-01".into(),
+            activo: true,
+            dias: 31,
+            margen: 2,
+            meta: 100,
+        },
+        registros: vec![("2026-12-01".into(), 100), ("2026-12-02".into(), 100)],
+    }
+}
+
+fn pausa(desde: &str, hasta: Option<&str>) -> CambioPausas {
+    CambioPausas {
+        guardar: vec![Pausa {
+            id: None,
+            desde: desde.into(),
+            hasta: hasta.map(Into::into),
+            motivo: "viaje".into(),
+            nota: "Sierra «norte»".into(),
+        }],
+        borrar: vec![],
+    }
+}
+
+/// Un hábito de cada tipo, un cambio de configuración, un archivado y dos pausas, una abierta.
+fn llenar(a: &mut Almacen) {
+    a.escribir(|tx| {
+        for (nombre, tipo) in [
+            ("Gimnasio", "si_no"),
+            ("Agua", "contador"),
+            ("Sueño", "cantidad"),
+            ("Bollería", "dejar"),
+        ] {
+            crear(tx, &nuevo(nombre, tipo))?;
+        }
+        marcar(tx, 3, "2026-12-20", 750)?;
+        let mut config = nuevo("", "si_no").config;
+        config.desde = "2026-12-15".into();
+        config.activo = false;
+        editar(
+            tx,
+            2,
+            &Cambios {
+                config: Some(config),
+                ..Default::default()
+            },
+        )?;
+        cambiar_pausas(tx, &pausa("2026-12-05", Some("2026-12-08")))?;
+        cambiar_pausas(tx, &pausa("2026-12-22", None))
+    })
+    .unwrap();
+}
+
+/// Todo el contenido, en texto: dos bases son iguales si esto es igual.
+fn todo(a: &Almacen) -> String {
+    json::escribir(a.base().unwrap(), "").unwrap()
+}
+fn clase(a: &Almacen) -> Option<ClaseProblema> {
+    a.conexion.as_ref().err().map(|p| p.problema)
+}
+fn error<T>(r: Res<T>) -> String {
+    r.err().expect("tenía que fallar").0
+}
+
+// --- Esquema
+
+#[test]
+fn se_conserva_al_cerrar_y_abrir() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    drop(a);
+    assert_eq!(todo(&p.abrir()), antes);
+}
+
+#[test]
+fn el_esquema_rechaza_lo_invalido() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    let habito =
+        |columna: &str, valor: &str| format!("UPDATE habito SET {columna} = {valor} WHERE id = 1");
+    let config = |columna: &str, valor: &str| {
+        format!("UPDATE habito_config SET {columna} = {valor} WHERE habito_id = 1")
+    };
+    let registro = |fecha: &str| format!("INSERT INTO registro VALUES (1, '{fecha}', 100)");
+    let mut ordenes = vec![
+        habito("tipo", "'otro'"),
+        habito("nombre", "'   '"),
+        habito("color", "'#ff8a78'"),
+        habito("paso", "0"),
+        habito("paso", "'mucho'"),
+        config("margen", "3"),
+        config("margen", "-1"),
+        config("dias", "0"),
+        config("dias", "128"),
+        config("meta", "0"),
+        config("meta", "7.5"),
+        config("desde", "NULL"),
+        "INSERT INTO registro VALUES (1, '2026-12-01', 100)".into(),
+        "INSERT INTO registro VALUES (1, '2026-12-09', 0)".into(),
+        "INSERT INTO registro VALUES (99, '2026-12-09', 100)".into(),
+        "INSERT INTO habito_config VALUES (1, '2026-12-01', 1, 1, 1, 1)".into(),
+        "INSERT INTO pausa (desde, hasta, motivo) VALUES ('2026-12-09', '2026-12-08', 'viaje')"
+            .into(),
+        "INSERT INTO pausa (desde, motivo) VALUES ('2026-12-09', 'pereza')".into(),
+    ];
+    for fecha in [
+        "2026-02-30",
+        "2026-13-01",
+        "2026-1-5",
+        "23/12/2026",
+        "2026-12-23 ",
+        "2026-12-23T10:00",
+        "now",
+        "",
+        "0001-01-01",
+    ] {
+        ordenes.push(registro(fecha));
+    }
+    for orden in ordenes {
+        assert!(
+            a.escribir(|tx| Ok(tx.execute(&orden, [])?)).is_err(),
+            "ha aceptado: {orden}"
+        );
+    }
+    assert_eq!(todo(&a), antes);
+}
+
+#[test]
+fn borrar_un_habito_borra_lo_suyo_y_nada_mas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    a.escribir(|tx| borrar(tx, 1)).unwrap();
+    let (habitos, pausas) = leer(a.base().unwrap()).unwrap();
+    assert_eq!((habitos.len(), pausas.len()), (3, 2));
+    let contar = |tabla: &str| -> i64 {
+        let orden = format!("SELECT count(*) FROM {tabla} WHERE habito_id = 1");
+        a.base()
+            .unwrap()
+            .query_row(&orden, [], |f| f.get(0))
+            .unwrap()
+    };
+    assert_eq!((contar("habito_config"), contar("registro")), (0, 0));
+}
+
+#[test]
+fn las_claves_foraneas_estan_activas_en_todas_las_conexiones() {
+    let activas = |a: &Almacen| -> bool {
+        a.base()
+            .unwrap()
+            .pragma_query_value(None, "foreign_keys", |f| f.get(0))
+            .unwrap()
+    };
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    assert!(activas(&a), "al crear");
+    llenar(&mut a);
+    let texto = todo(&a);
+    a.importar(&texto).unwrap();
+    assert!(activas(&a), "tras importar");
+    a.restaurar("diaria-2026-12-23.db").unwrap();
+    assert!(activas(&a), "tras restaurar");
+    drop(a);
+    assert!(activas(&p.abrir()), "al reabrir");
+    assert!(activas(&p.abrir_con(CON_DOS)), "tras migrar");
+}
+
+#[test]
+fn un_cambio_a_medias_no_deja_rastro() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    let antes = todo(&a);
+    let mut malo = nuevo("Leer", "si_no");
+    malo.registros.push(("2026-02-30".into(), 100));
+    assert!(a.escribir(|tx| crear(tx, &malo)).is_err());
+    assert_eq!(todo(&a), antes);
+}
+
+#[test]
+fn el_inicio_se_mueve_pero_sigue_siendo_el_primero() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let mut mover = |a_: &str| {
+        let cambios = Cambios {
+            inicio: Some(a_.into()),
+            ..Default::default()
+        };
+        a.escribir(|tx| editar(tx, 2, &cambios))
+    };
+    mover("2026-11-01").unwrap();
+    mover("2026-12-14").unwrap();
+    assert!(mover("2026-12-15").is_err());
+    assert!(mover("2026-12-16").is_err());
+}
+
+// --- Copias
+
+#[test]
+fn una_copia_al_dia_y_solo_las_14_ultimas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    // Con la app siempre abierta: la copia sale con el primer cambio de cada día.
+    for dia in 1..=20 {
+        p.es(&format!("2027-01-{dia:02}"));
+        for valor in [100, 200] {
+            a.escribir(|tx| {
+                if dia == 1 && valor == 100 {
+                    crear(tx, &nuevo("Agua", "contador"))?;
+                }
+                marcar(tx, 1, &format!("2027-01-{dia:02}"), valor)
+            })
+            .unwrap();
+        }
+    }
+    let esperadas: Vec<_> = (7..=20)
+        .map(|d| format!("diaria-2027-01-{d:02}.db"))
+        .collect();
+    assert_eq!(p.copias(), esperadas);
+}
+
+#[test]
+fn si_la_copia_falla_se_avisa_y_no_se_borra_ninguna() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    for dia in 1..=14 {
+        p.es(&format!("2027-01-{dia:02}"));
+        a.copia_diaria();
+    }
+    let antes = p.copias();
+    p.es("2027-01-15");
+    // Una carpeta con el nombre del archivo provisional impide escribirlo.
+    let estorbo = p.carpeta.join("copias/diaria-2027-01-15.tmp");
+    fs::create_dir(&estorbo).unwrap();
+    a.escribir(|tx| marcar(tx, 1, "2027-01-15", 100)).unwrap();
+    assert!(a.aviso_copia.is_some());
+    fs::remove_dir(&estorbo).unwrap();
+    assert_eq!(p.copias(), antes);
+    a.copia_diaria();
+    assert!(a.aviso_copia.is_none());
+    assert_eq!(p.copias().len(), 14);
+}
+
+/// La prueba de verdad: crear, borrar, restaurar y comparar.
+/// Para verla: `cargo test restaura_de_verdad -- --nocapture`
+#[test]
+fn una_copia_se_restaura_de_verdad() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    p.es("2026-12-24");
+    a.copia_diaria();
+
+    a.escribir(|tx| {
+        for id in 1..=4 {
+            borrar(tx, id)?;
+        }
+        cambiar_pausas(
+            tx,
+            &CambioPausas {
+                borrar: vec![1, 2],
+                ..Default::default()
+            },
+        )
+    })
+    .unwrap();
+    let borrado = todo(&a);
+    assert!(!borrado.contains("Gimnasio") && !borrado.contains("viaje"));
+
+    a.restaurar("diaria-2026-12-24.db").unwrap();
+    let despues = todo(&a);
+    println!("ANTES\n{antes}\nBORRADO\n{borrado}\nRESTAURADO\n{despues}");
+    assert_eq!(despues, antes);
+
+    // También sobrevive a cerrar la app, y lo que había justo antes de restaurar quedó guardado.
+    drop(a);
+    let mut a = p.abrir();
+    assert_eq!(todo(&a), antes);
+    a.restaurar("antes-de-restaurar-2026-12-24T10-00-00.db")
+        .unwrap();
+    assert_eq!(todo(&a), borrado);
+}
+
+#[test]
+fn una_copia_mala_no_cambia_nada() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    let copias = p.carpeta.join("copias");
+    fs::write(copias.join("diaria-2026-01-01.db"), "esto no es una copia").unwrap();
+    fs::write(p.carpeta.join("ajena.db"), "x").unwrap();
+    assert!(error(a.restaurar("diaria-2026-01-01.db")).contains("no sirve"));
+    assert!(error(a.restaurar("../ajena.db")).contains("no existe"));
+    assert_eq!(todo(&a), antes);
+}
+
+// --- Bases que no se pueden usar
+
+/// Comprueba que ni abrir ni intentar escribir cambian un solo byte, y que restaurar lo arregla y lo aparta.
+fn no_se_toca_y_se_recupera(estropear: impl Fn(&Path), esperado: ClaseProblema) {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    p.es("2026-12-24");
+    a.copia_diaria();
+    drop(a);
+    estropear(&p.db());
+    let bytes = fs::read(p.db()).unwrap();
+    let copias = p.copias();
+
+    let mut a = p.abrir();
+    assert_eq!(clase(&a), Some(esperado));
+    assert!(a.escribir(|tx| marcar(tx, 1, "2026-12-24", 100)).is_err());
+    assert!(a.exportar(&p.carpeta).is_err());
+    assert_eq!(fs::read(p.db()).unwrap(), bytes, "se ha modificado");
+    assert_eq!(p.copias(), copias, "ha tocado las copias");
+
+    a.restaurar("diaria-2026-12-24.db").unwrap();
+    assert_eq!(todo(&a), antes);
+    let apartada = p.carpeta.join("apartadas/lumbre-2026-12-24T10-00-00.db");
+    assert_eq!(
+        fs::read(apartada).unwrap(),
+        bytes,
+        "la original se ha perdido"
+    );
+}
+
+#[test]
+fn mas_nueva_que_la_app() {
+    no_se_toca_y_se_recupera(
+        |db| {
+            let base = Connection::open(db).unwrap();
+            base.pragma_update(None, "user_version", 99).unwrap();
+        },
+        MasNueva,
+    );
+}
+
+#[test]
+fn danada_de_varias_formas() {
+    no_se_toca_y_se_recupera(|db| fs::write(db, "").unwrap(), Danada);
+    no_se_toca_y_se_recupera(|db| fs::write(db, "basura".repeat(500)).unwrap(), Danada);
+    no_se_toca_y_se_recupera(
+        |db| {
+            let bytes = fs::read(db).unwrap();
+            fs::write(db, &bytes[..bytes.len() / 2]).unwrap();
+        },
+        Danada,
+    );
+    // La cabecera está bien, pero hay una página interior destrozada.
+    no_se_toca_y_se_recupera(
+        |db| {
+            let mut bytes = fs::read(db).unwrap();
+            bytes[4096..8192].fill(0xAB);
+            fs::write(db, bytes).unwrap();
+        },
+        Danada,
+    );
+}
+
+#[test]
+fn si_falta_y_hay_copias_no_crea_otra_vacia() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    p.es("2026-12-24");
+    a.copia_diaria();
+    drop(a);
+    fs::remove_file(p.db()).unwrap();
+    let mut a = p.abrir();
+    assert_eq!(clase(&a), Some(Falta));
+    assert!(!p.db().exists());
+    a.restaurar("diaria-2026-12-24.db").unwrap();
+    assert_eq!(todo(&a), antes);
+}
+
+#[test]
+fn sin_copias_se_puede_importar_o_empezar_de_cero() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    assert!(
+        a.empezar_de_cero().is_err(),
+        "con la base sana no se permite"
+    );
+    llenar(&mut a);
+    let texto = todo(&a);
+    drop(a);
+    fs::write(p.db(), "rota").unwrap();
+    let mut a = p.abrir();
+    a.importar(&texto).unwrap();
+    assert_eq!(todo(&a), texto);
+    drop(a);
+    fs::write(p.db(), "rota").unwrap();
+    let mut a = p.abrir();
+    a.empezar_de_cero().unwrap();
+    assert!(!todo(&a).contains("Gimnasio"));
+    assert_eq!(
+        fs::read_dir(p.carpeta.join("apartadas")).unwrap().count(),
+        2
+    );
+}
+
+#[test]
+fn una_segunda_ventana_no_puede_escribir() {
+    let p = Prueba::nueva();
+    let mut primera = p.abrir();
+    llenar(&mut primera);
+    let antes = todo(&primera);
+    let mut segunda = p.abrir();
+    assert_eq!(clase(&segunda), Some(EnUso));
+    assert!(segunda.escribir(|tx| borrar(tx, 1)).is_err());
+    assert!(segunda.restaurar("diaria-2026-12-23.db").is_err());
+    assert!(segunda.importar(&antes).is_err());
+    assert!(segunda.empezar_de_cero().is_err());
+    assert_eq!(todo(&primera), antes);
+    drop((primera, segunda));
+    assert_eq!(clase(&p.abrir()), None);
+}
+
+// --- Migraciones
+
+/// Rehace `habito`, como habrá que hacer algún día, y añade una columna a `registro`.
+const CON_DOS: &[&str] = &[
+    MIGRACIONES[0],
+    "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
+       unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL) STRICT;
+     INSERT INTO habito_nuevo SELECT * FROM habito;
+     DROP TABLE habito;
+     ALTER TABLE habito_nuevo RENAME TO habito;
+     ALTER TABLE registro ADD COLUMN apuntado TEXT;",
+];
+const CON_FALLO: &[&str] = &[
+    MIGRACIONES[0],
+    "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
+];
+
+#[test]
+fn migrar_guarda_una_copia_y_conserva_el_historial() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    let registros = antes.matches("\"valor\"").count();
+    drop(a);
+    let a = p.abrir_con(CON_DOS);
+    assert_eq!(base::version(a.base().unwrap()).unwrap(), 2);
+    assert_eq!(todo(&a).matches("\"valor\"").count(), registros);
+    drop(a);
+    let copia = p
+        .carpeta
+        .join("copias/antes-de-migrar-2026-12-23T10-00-00.db");
+    let copia = base::abrir_existente(&copia, 1).unwrap();
+    assert_eq!(json::escribir(&copia, "").unwrap(), antes);
+}
+
+#[test]
+fn una_migracion_que_falla_no_cambia_nada() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    drop(a);
+    let a = p.abrir_con(CON_FALLO);
+    assert!(clase(&a).is_some());
+    drop(a);
+    assert_eq!(todo(&p.abrir()), antes);
+}
+
+// --- JSON
+
+#[test]
+fn exportar_e_importar_en_otro_equipo() {
+    let (p, q) = (Prueba::nueva(), Prueba::nueva());
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let ruta = a.exportar(&p.carpeta).unwrap();
+    let texto = fs::read_to_string(&ruta).unwrap();
+    assert!(texto.contains("\"version\": 1"));
+    assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
+    let mut b = q.abrir();
+    b.importar(&texto).unwrap();
+    assert_eq!(todo(&b), todo(&a));
+}
+
+#[test]
+fn importar_mal_no_cambia_nada() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    // Cada caso estropea una sola cosa de una exportación buena, casi siempre al final.
+    let casos = [
+        (
+            "\"formato\": \"lumbre\"",
+            "\"formato\": \"otra\"",
+            "no es una exportación",
+        ),
+        ("\"version\": 1", "\"version\": 2", "versión 2"),
+        ("\"version\": 1", "\"version\": 0", "qué versión"),
+        ("\"version\": 1", "\"version\": \"1\"", "qué versión"),
+        ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
+        (
+            "\"motivo\":\"viaje\"",
+            "\"motivo\":\"pereza\"",
+            "«pausa», fila",
+        ),
+        (
+            "\"motivo\":\"viaje\"",
+            "\"motivo\":\"viaje\",\"x\":1",
+            "campo desconocido",
+        ),
+        (
+            "\"desde\":\"2026-12-22\"",
+            "\"desde\":\"2026-02-30\"",
+            "«pausa», fila",
+        ),
+        ("\"valor\":750", "\"valor\":7.5", "número entero"),
+        ("\"valor\":750", "\"valor\":true", "«valor»"),
+        ("\"valor\":750", "\"valor\":null", "«registro», fila"),
+        ("\"tipo\":\"dejar\"", "\"tipo\":\"otro\"", "«habito», fila"),
+        (
+            "\"habito_config\": [",
+            "\"habito_config\": [{},",
+            "«habito_config», fila 1",
+        ),
+    ];
+    for (bueno, malo, motivo) in casos {
+        assert!(antes.contains(bueno), "el caso no aplica: {bueno}");
+        let e = error(a.importar(&antes.replacen(bueno, malo, 1)));
+        assert!(e.contains(motivo), "{malo}: {e}");
+    }
+    assert!(error(a.importar(&antes[..antes.len() / 2])).contains("JSON válido"));
+    // Registros de un hábito que no está, y un hábito sin configuración.
+    let sin_filas_de = |tabla: &str, id: &str| {
+        let mut raiz: serde_json::Value = serde_json::from_str(&antes).unwrap();
+        let filas = raiz["tablas"][tabla].as_array_mut().unwrap();
+        filas.retain(|f| f[id] != 4);
+        raiz.to_string()
+    };
+    assert!(error(a.importar(&sin_filas_de("habito", "id"))).contains("no son de ningún hábito"));
+    assert!(
+        error(a.importar(&sin_filas_de("habito_config", "habito_id"))).contains("fecha de inicio")
+    );
+    assert_eq!(todo(&a), antes);
+    // Y si todo se valida antes, ni siquiera se ha llegado a hacer la copia previa.
+    assert!(!p
+        .copias()
+        .iter()
+        .any(|c| c.starts_with("antes-de-importar")));
+}
+
+#[test]
+fn si_se_corta_al_sustituir_queda_lo_de_antes() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    let vacia = base::en_memoria(MIGRACIONES).unwrap();
+    {
+        let actual = a.conexion.as_mut().unwrap();
+        let paso = rusqlite::backup::Backup::new(&vacia, actual).unwrap();
+        paso.step(3).unwrap();
+    }
+    assert_eq!(todo(&a), antes);
+}
+
+#[test]
+fn una_exportacion_antigua_se_actualiza_al_importarla() {
+    let (p, q) = (Prueba::nueva(), Prueba::nueva());
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let mut b = q.abrir_con(CON_DOS);
+    b.importar(&todo(&a)).unwrap();
+    assert_eq!(base::version(b.base().unwrap()).unwrap(), 2);
+    assert!(todo(&b).contains("Gimnasio"));
+}

@@ -1,0 +1,154 @@
+//! Lo que la interfaz puede pedir. Es la otra mitad de `src/datos/tauri.ts`.
+
+use super::{
+    base::{fallo, Problema, Res},
+    habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
+    Almacen, Copia,
+};
+use serde::Serialize;
+use std::{
+    env,
+    path::{Path, PathBuf},
+    sync::{Mutex, MutexGuard},
+};
+use tauri::{App, Manager, State};
+
+type Compartido<'a> = State<'a, Mutex<Almacen>>;
+
+/// Lo real, el desarrollo y la medición no comparten carpeta.
+const VARIANTE: &str = if cfg!(feature = "medir") {
+    ".medicion"
+} else if cfg!(debug_assertions) {
+    ".desarrollo"
+} else {
+    ""
+};
+
+/// Con `LUMBRE_DATOS` se usa otra carpeta: así se prueba la app final sin acercarse a los datos de verdad.
+fn elegir_carpeta(datos: &Path, identificador: &str, forzada: Option<PathBuf>) -> PathBuf {
+    forzada.unwrap_or_else(|| datos.join(format!("{identificador}{VARIANTE}")))
+}
+
+pub fn preparar(app: &App) -> tauri::Result<()> {
+    let forzada = env::var_os("LUMBRE_DATOS").map(PathBuf::from);
+    let carpeta = elegir_carpeta(&app.path().data_dir()?, &app.config().identifier, forzada);
+    app.manage(Mutex::new(Almacen::abrir(&carpeta)));
+    Ok(())
+}
+
+fn tomar<'a>(almacen: &'a Compartido) -> Res<MutexGuard<'a, Almacen>> {
+    almacen
+        .lock()
+        .or_else(|_| fallo("La app se ha quedado en mal estado. Ciérrala y ábrela."))
+}
+
+#[derive(Serialize)]
+#[serde(
+    tag = "clase",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
+pub enum Apertura {
+    Lista {
+        habitos: Vec<Habito>,
+        pausas: Vec<Pausa>,
+        aviso_copia: Option<String>,
+    },
+    Problema {
+        #[serde(flatten)]
+        problema: Problema,
+        copias: Vec<Copia>,
+    },
+}
+
+// `async` las saca del hilo de la ventana: el disco no puede frenar el paisaje.
+
+#[tauri::command(async)]
+pub fn cargar(almacen: Compartido) -> Res<Apertura> {
+    let almacen = tomar(&almacen)?;
+    Ok(match &almacen.conexion {
+        Ok(base) => {
+            let (habitos, pausas) = habitos::leer(base)?;
+            Apertura::Lista {
+                habitos,
+                pausas,
+                aviso_copia: almacen.aviso_copia.clone(),
+            }
+        }
+        Err(problema) => Apertura::Problema {
+            problema: problema.clone(),
+            copias: almacen.listar_copias().unwrap_or_default(),
+        },
+    })
+}
+
+#[tauri::command(async)]
+pub fn crear_habito(almacen: Compartido, nuevo: Nuevo) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| habitos::crear(tx, &nuevo))
+}
+
+#[tauri::command(async)]
+pub fn editar_habito(almacen: Compartido, id: i64, cambios: Cambios) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| habitos::editar(tx, id, &cambios))
+}
+
+#[tauri::command(async)]
+pub fn borrar_habito(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| habitos::borrar(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn marcar(almacen: Compartido, id: i64, fecha: String, valor: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| habitos::marcar(tx, id, &fecha, valor))
+}
+
+#[tauri::command(async)]
+pub fn cambiar_pausas(almacen: Compartido, cambio: CambioPausas) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| habitos::cambiar_pausas(tx, &cambio))
+}
+
+#[tauri::command(async)]
+pub fn listar_copias(almacen: Compartido) -> Res<Vec<Copia>> {
+    tomar(&almacen)?.listar_copias()
+}
+
+#[tauri::command(async)]
+pub fn restaurar_copia(almacen: Compartido, nombre: String) -> Res<()> {
+    tomar(&almacen)?.restaurar(&nombre)
+}
+
+#[tauri::command(async)]
+pub fn importar(almacen: Compartido, texto: String) -> Res<()> {
+    tomar(&almacen)?.importar(&texto)
+}
+
+#[tauri::command(async)]
+pub fn empezar_de_cero(almacen: Compartido) -> Res<()> {
+    tomar(&almacen)?.empezar_de_cero()
+}
+
+/// Devuelve la ruta del archivo. Solo la app real, con sus datos de siempre, escribe en Documentos.
+#[tauri::command(async)]
+pub fn exportar(app: tauri::AppHandle, almacen: Compartido) -> Res<String> {
+    let almacen = tomar(&almacen)?;
+    let carpeta = match app.path().document_dir() {
+        Ok(documentos) if VARIANTE.is_empty() && env::var_os("LUMBRE_DATOS").is_none() => {
+            documentos.join("Lumbre")
+        }
+        _ => almacen.carpeta.join("exportaciones"),
+    };
+    Ok(almacen.exportar(&carpeta)?.display().to_string())
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn los_datos_de_verdad_van_aparte() {
+        let en = |forzada| elegir_carpeta(Path::new("/d"), "app", forzada);
+        // Los tests se compilan como desarrollo, o como medición con esa opción: nunca como la real.
+        assert_ne!(en(None), Path::new("/d/app"));
+        assert_eq!(en(Some("/otra".into())), Path::new("/otra"));
+    }
+}

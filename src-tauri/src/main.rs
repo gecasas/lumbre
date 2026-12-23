@@ -1,7 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod datos;
 #[cfg(feature = "medir")]
 mod medir;
+
+use datos::ordenes;
 
 /// En Wayland, GTK 3 no se entera de que la ventana está minimizada y el paisaje seguiría gastando
 /// CPU sin que nadie lo vea. A través de XWayland sí lo sabe y `document.hidden` funciona.
@@ -18,16 +21,30 @@ fn main() {
     #[cfg(target_os = "linux")]
     elegir_entorno_grafico();
 
-    let app = tauri::Builder::default();
-
-    #[cfg(feature = "medir")]
-    let app = app
-        .invoke_handler(tauri::generate_handler![medir::escena, medir::anotar])
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            ordenes::cargar,
+            ordenes::crear_habito,
+            ordenes::editar_habito,
+            ordenes::borrar_habito,
+            ordenes::marcar,
+            ordenes::cambiar_pausas,
+            ordenes::listar_copias,
+            ordenes::restaurar_copia,
+            ordenes::exportar,
+            ordenes::importar,
+            ordenes::empezar_de_cero,
+            #[cfg(feature = "medir")]
+            medir::escena,
+            #[cfg(feature = "medir")]
+            medir::anotar,
+        ])
         .setup(|app| {
+            ordenes::preparar(app)?;
+            #[cfg(feature = "medir")]
             medir::preparar_ventana(app);
             Ok(())
-        });
-
-    app.run(tauri::generate_context!())
+        })
+        .run(tauri::generate_context!())
         .expect("no se pudo arrancar Lumbre");
 }

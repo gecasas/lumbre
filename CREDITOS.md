@@ -9,4 +9,6 @@ Recursos externos incluidos en la app.
 
 Las fuentes se incluyen a través de los paquetes de [Fontsource](https://fontsource.org).
 
+La base de datos es [SQLite](https://sqlite.org), de dominio público, a través de [rusqlite](https://github.com/rusqlite/rusqlite) (MIT).
+
 El paisaje, los iconos y las cifras son propios. La posición del sol usa las fórmulas públicas de la [NOAA](https://gml.noaa.gov/grad/solcalc/calcdetails.html).
