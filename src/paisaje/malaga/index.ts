@@ -1,6 +1,6 @@
 import { fraccionIluminada, lunaIluminada } from '../astros'
 import type { Ambiente, Escena, EscenaMontada } from '../escena'
-import { azar, crearCapa, mezclar, umbral, type Rgb } from '../rejilla'
+import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rgb } from '../rejilla'
 import { ALTO, COLLADOS, crearBarcos, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
 import { crearIluminacion, hayFocos } from './iluminacion'
 import { crearNubes, type Nube } from './nubes'
@@ -11,8 +11,6 @@ import { calcularColores, M, type Colores } from './paleta'
 const TECHO_DEL_MAR = 84
 /** Apertura del haz de la Farola en cada fotograma del destello. */
 const DESTELLO = [0.4, 0.8, 1, 1, 1, 0.8, 0.4]
-
-const css = (c: Rgb) => `rgb(${c.map(Math.round).join(' ')})`
 
 /** El letrero de la fecha llega a la columna 153; con esto, el reflejo del sol al salir cabe a su derecha. */
 const LIBRE_DE_LETRERO = 180
@@ -49,7 +47,7 @@ function banda(colores: readonly Rgb[], posicion: number, x: number, y: number):
   return colores[resto > umbral(x, y) ? i + 1 : i]!
 }
 
-function crearCielo(ancho: number, a: Ambiente, c: Colores, ruta: Recorrido): HTMLCanvasElement {
+function crearCielo(ancho: number, a: Ambiente, c: Colores, ruta: Recorrido): Capa {
   const bandas = c.cielo
   const sol = a.astro.cual === 'sol'
   const radio = sol ? 8 : 7
@@ -77,7 +75,7 @@ function crearCielo(ancho: number, a: Ambiente, c: Colores, ruta: Recorrido): HT
 }
 
 /** Haz de la Farola: dos cuñas tramadas que se ven un instante en cada vuelta. */
-function crearHaz(largo: number): HTMLCanvasElement {
+function crearHaz(largo: number): Capa {
   return crearCapa(largo * 2, 25, (x, y) => {
     const lejos = Math.abs(x - largo) / largo
     const abre = 1 + lejos * 7
@@ -91,7 +89,7 @@ function montar(ancho: number): EscenaMontada {
   const origen = origenVisible(ancho)
   const ruta = recorrido(ancho, origen)
   const barcos = crearBarcos()
-  const haz = crearHaz(70)
+  const haces = DESTELLO.map((abierto) => crearHaz(Math.round(70 * abierto)))
   const rnd = azar(9)
   const estrellas = Array.from({ length: Math.round(ancho / 5) }, () => ({
     x: Math.floor(rnd() * ancho),
@@ -106,47 +104,66 @@ function montar(ancho: number): EscenaMontada {
 
   let colores: Colores
   let ambiente: Ambiente
-  let cielo: HTMLCanvasElement
-  let tierra: HTMLCanvasElement
-  let mar: HTMLCanvasElement
-  let reflejo: HTMLCanvasElement
+  let cielo: Capa
+  let tierra: Capa
+  let mar: Capa
+  let reflejo: Capa
   let nubes: Nube[] = []
-  let lluvia: HTMLCanvasElement[] = []
-  let flota: HTMLCanvasElement[] = []
+  let lluvia: Cortina[] = []
+  let flota: Capa[] = []
+  /** El fotograma se compone aquí y se entrega de una vez: cientos de órdenes sueltas al lienzo cuestan el triple. */
+  const cuadro = new Capa(ancho, ALTO)
+  /** Cielo, nubes, mar y ciudad ya juntos: cambian despacio y no hace falta rehacerlos cada vez. */
+  const fondo = new Capa(ancho, ALTO)
   let clave = ''
   let pendiente = true
 
   /** Reflejo del sol o de la luna en el mar: ancho y encendido cuando el astro está bajo. */
-  const estela = (ctx: CanvasRenderingContext2D, tic: number) => {
+  const estela = (tic: number) => {
     const c = colores
     const sol = ambiente.astro.cual === 'sol'
     const bajo = sol ? dorado(ambiente.luz) : 0
     const cx = posicionAstro(ambiente, ruta).x
     const fuerza = sol ? 1 : fraccionIluminada(ambiente.faseLunar)
     if (fuerza < 0.04) return
-    const suave = css(mezclar(c.mar[1], c.cielo[4], 0.55))
-    const viva = css(mezclar(c.mar[2], c.astro, 0.35 + (sol ? 0.6 : 0.45) * fuerza))
+    const suave = empaquetar(mezclar(c.mar[1], c.cielo[4], 0.55))
+    const viva = empaquetar(mezclar(c.mar[2], c.astro, 0.35 + (sol ? 0.6 : 0.45) * fuerza))
     for (let y = 2; y < ALTO - ORILLA; y++) {
       const giro = Math.sin(y * 2.4 + Math.floor(tic / 2) * 0.7)
       if (bajo > 0) {
         const largo = Math.round((12 + y * 1.3) * bajo * (0.6 + 0.4 * Math.sin(y * 1.7 + tic * 0.11)))
-        ctx.fillStyle = suave
-        if (y % 2 === 0) ctx.fillRect(Math.round(cx - largo / 2 - giro * 4), ORILLA + y, largo, 1)
+        if (y % 2 === 0) cuadro.raya(Math.round(cx - largo / 2 - giro * 4), ORILLA + y, largo, suave)
       }
       if (giro < -0.2 - bajo * 0.5) continue
       const largo = Math.round((3 + y * (0.45 + bajo * 0.35)) * (0.5 + 0.5 * giro) + bajo * 5)
-      ctx.fillStyle = viva
-      ctx.fillRect(Math.round(cx - largo / 2 + giro * 3), ORILLA + y, largo, 1)
+      cuadro.raya(Math.round(cx - largo / 2 + giro * 3), ORILLA + y, largo, viva)
     }
   }
 
-  const farola = (ctx: CanvasRenderingContext2D, tic: number) => {
+  const farola = (tic: number) => {
     // Un destello de medio segundo cada ocho.
-    const fase = tic % 96
-    const abierto = DESTELLO[fase]
-    if (!abierto) return
-    const w = Math.round(haz.width * abierto)
-    ctx.drawImage(haz, (haz.width - w) / 2, 0, w, haz.height, Math.round(LINTERNA.x - origen - w / 2), LINTERNA.y - 12, w, haz.height)
+    const haz = haces[tic % 96]
+    if (haz) cuadro.poner(haz, LINTERNA.x - origen - haz.ancho / 2, LINTERNA.y - 12)
+  }
+
+  const componerFondo = (tic: number) => {
+    const c = colores
+    fondo.cubrir(cielo, 0)
+    if (ambiente.alturaSol < -6 && ambiente.tiempo !== 'lluvia') {
+      const pocas = ambiente.alturaSol > -11
+      const luna = posicionAstro(ambiente, ruta)
+      const [apagado, vivo, normal] = [c.cielo[3], c.astro, c.mar[4]].map(empaquetar) as [number, number, number]
+      for (const [i, e] of estrellas.entries()) {
+        if (Math.hypot(e.x - luna.x, e.y - luna.y) < 9) continue
+        if (pocas && i % 3) continue
+        const apagada = (Math.floor(tic / 6) + e.ritmo) % 40 === 0
+        fondo.raya(e.x, e.y, 1, apagada ? apagado : e.grande ? vivo : normal)
+      }
+    }
+    const vuelta = ancho + 160
+    for (const n of nubes) fondo.poner(n.dibujo, Math.floor((n.x + tic * n.velocidad) % vuelta) - 130, n.y)
+    fondo.cubrir(mar, HORIZONTE)
+    fondo.poner(tierra, 0, 0)
   }
 
   return {
@@ -157,7 +174,7 @@ function montar(ancho: number): EscenaMontada {
       const c = colores
       cielo = crearCielo(ancho, a, c, ruta)
       // La ciudad solo se vuelve a colorear cuando cambia algún color.
-      const nueva = c.materiales.map((m) => (m ? css(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5)
+      const nueva = c.materiales.map((m) => (m ? empaquetar(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5)
       if (nueva === clave) return
       clave = nueva
       const color = crearIluminacion(ciudad, a, c)
@@ -189,40 +206,27 @@ function montar(ancho: number): EscenaMontada {
     pintar(ctx, tic) {
       const c = colores
       const llueve = ambiente.tiempo === 'lluvia'
-      // Con buen tiempo, arriba casi nada se mueve: basta repintarlo una vez por segundo.
-      const haceFalta = pendiente || llueve || tic % 12 === 0 || (hayFocos(ambiente) && tic % 96 <= DESTELLO.length)
+      // Las nubes avanzan un píxel cada segundo o más; con lluvia van algo más deprisa.
+      const renovar = pendiente || tic % (llueve ? 3 : 12) === 0
+      if (renovar) componerFondo(tic)
       pendiente = false
-      const desde = haceFalta ? 0 : TECHO_DEL_MAR
-      ctx.drawImage(cielo, 0, desde, ancho, ORILLA - desde, 0, desde, ancho, ORILLA - desde)
-
-      if (haceFalta && ambiente.alturaSol < -6 && !llueve) {
-        const pocas = ambiente.alturaSol > -11
-        const luna = posicionAstro(ambiente, ruta)
-        for (const [i, e] of estrellas.entries()) {
-          if (Math.hypot(e.x - luna.x, e.y - luna.y) < 9) continue
-          if (pocas && i % 3) continue
-          const apagada = (Math.floor(tic / 6) + e.ritmo) % 40 === 0
-          ctx.fillStyle = css(apagada ? c.cielo[3] : e.grande ? c.astro : c.mar[4])
-          ctx.fillRect(e.x, e.y, 1, 1)
-        }
-      }
-      const vuelta = ancho + 160
-      if (haceFalta) for (const n of nubes) ctx.drawImage(n.lienzo, Math.floor((n.x + tic * n.velocidad) % vuelta) - 130, n.y)
-      ctx.drawImage(mar, 0, HORIZONTE)
-      ctx.drawImage(tierra, 0, desde, ancho, tierra.height - desde, 0, desde, ancho, tierra.height - desde)
+      // Con buen tiempo, arriba casi nada se mueve: solo se entrega el mar.
+      const desde = renovar || llueve || (hayFocos(ambiente) && tic % 96 <= DESTELLO.length) ? 0 : TECHO_DEL_MAR
+      cuadro.cubrir(fondo, 0, desde)
       // El reflejo ondula fila a fila.
       for (let y = 2; y < ALTO - ORILLA; y++) {
         const onda = Math.round(Math.sin(y * 0.9 + tic * 0.16) * (0.4 + y / 14))
-        ctx.drawImage(reflejo, 0, y, ancho, 1, onda, ORILLA + y, ancho, 1)
+        cuadro.poner(reflejo, onda, ORILLA, y, y + 1)
       }
-      ctx.fillStyle = css(mezclar(c.mar[1], c.mar[4], 0.45))
+      const brillo = empaquetar(mezclar(c.mar[1], c.mar[4], 0.45))
       for (const d of destellos) {
         const vida = (tic / 3 + d.ritmo) % 60
         if (vida > 26) continue
         const largo = Math.round(d.largo * Math.sin((vida / 26) * Math.PI))
-        if (largo > 0) ctx.fillRect(Math.round(d.x - largo / 2), d.y, largo, 1)
+        cuadro.raya(Math.round(d.x - largo / 2), d.y, largo, brillo)
       }
-      if (!llueve) estela(ctx, tic)
+      if (!llueve) estela(tic)
+      const sombra = empaquetar(mezclar(c.mar[3], c.mar[2], 0.25))
       barcos.forEach((b, i) => {
         const w = b.dibujo.ancho
         const vuelta = MUNDO + 2 * w
@@ -232,51 +236,57 @@ function montar(ancho: number): EscenaMontada {
         const vaiven = b.flotacion > ORILLA && Math.sin(tic * 0.09 + i * 2) > 0.3 ? 1 : 0
         const y = b.flotacion - b.dibujo.alto + vaiven
         // Sombra en el agua, a rayas que se mueven.
-        ctx.fillStyle = css(mezclar(c.mar[3], c.mar[2], 0.25))
         if (b.flotacion > ORILLA)
-          for (let k = 0; k < 5; k++) ctx.fillRect(x + 3 + k + Math.round(Math.sin(tic * 0.15 + k)), b.flotacion + vaiven + k, w - 6 - k * 2, k % 2 ? 0 : 1)
-        ctx.drawImage(flota[i]!, x, y)
+          for (let k = 0; k < 5; k += 2) cuadro.raya(x + 3 + k + Math.round(Math.sin(tic * 0.15 + k)), b.flotacion + vaiven + k, w - 6 - k * 2, sombra)
+        cuadro.poner(flota[i]!, x, y)
       })
-      if (hayFocos(ambiente)) farola(ctx, tic)
+      if (hayFocos(ambiente)) farola(tic)
       if (llueve) {
-        caer(ctx, lluvia[0]!, tic, 5)
-        caer(ctx, lluvia[1]!, tic, 9)
-        ctx.fillStyle = css(c.lluvia)
+        caer(cuadro, lluvia[0]!, tic, 5)
+        caer(cuadro, lluvia[1]!, tic, 9)
+        const gota = empaquetar(c.lluvia)
         // Salpicaduras: un punto y luego un anillo en el agua.
         for (const [i, d] of destellos.entries()) {
           const fase = (tic + i * 5) % 14
-          if (fase < 2) ctx.fillRect(Math.round(d.x), d.y, 1, 1)
+          const x = Math.round(d.x)
+          if (fase < 2) cuadro.raya(x, d.y, 1, gota)
           else if (fase < 4) {
-            ctx.fillRect(Math.round(d.x) - 2, d.y, 1, 1)
-            ctx.fillRect(Math.round(d.x) + 2, d.y, 1, 1)
+            cuadro.raya(x - 2, d.y, 1, gota)
+            cuadro.raya(x + 2, d.y, 1, gota)
           }
         }
       }
+      ctx.putImageData(cuadro.imagen, 0, 0, 0, desde, ancho, ALTO - desde)
     },
   }
 }
 
-/** Una cortina de gotas ya dibujada, que encaja consigo misma por los cuatro lados. */
-function crearCortina(ancho: number, gotas: number, largo: number, semilla: number, color: Rgb): HTMLCanvasElement {
+interface Cortina {
+  color: number
+  /** Columna y fila de cada píxel mojado, seguidas. */
+  gotas: Uint16Array
+}
+
+/** Una cortina de gotas ya colocada, que encaja consigo misma por los cuatro lados. */
+function crearCortina(ancho: number, gotas: number, largo: number, semilla: number, color: Rgb): Cortina {
   const rnd = azar(semilla)
-  const mojado = new Set<number>()
+  const mojado: number[] = []
   for (let i = 0; i < gotas; i++) {
     const x = Math.floor(rnd() * ancho)
     const y = Math.floor(rnd() * ALTO)
     for (let k = 0; k < largo; k++) {
       // La mitad de abajo se tuerce un píxel: el viento empuja la gota.
-      const px = (x - (k * 2 >= largo ? 1 : 0) + ancho) % ancho
-      mojado.add(((y + k) % ALTO) * ancho + px)
+      mojado.push((x - (k * 2 >= largo ? 1 : 0) + ancho) % ancho, (y + k) % ALTO)
     }
   }
-  return crearCapa(ancho, ALTO, (x, y) => (mojado.has(y * ancho + x) ? color : null))
+  return { color: empaquetar(color), gotas: Uint16Array.from(mojado) }
 }
 
-/** Desplaza la cortina en diagonal y la repite para cubrir la escena. */
-function caer(ctx: CanvasRenderingContext2D, cortina: HTMLCanvasElement, tic: number, velocidad: number): void {
+/** Desplaza la cortina en diagonal; lo que sale por un lado entra por el otro. */
+function caer({ datos, ancho }: Capa, { gotas, color }: Cortina, tic: number, velocidad: number): void {
   const y = (tic * velocidad) % ALTO
-  const x = -(Math.floor(tic * velocidad * 0.22) % cortina.width)
-  for (const px of [x, x + cortina.width]) for (const py of [y - ALTO, y]) ctx.drawImage(cortina, px, py)
+  const x = ancho - (Math.floor(tic * velocidad * 0.22) % ancho)
+  for (let i = 0; i < gotas.length; i += 2) datos[((gotas[i + 1]! + y) % ALTO) * ancho + ((gotas[i]! + x) % ancho)] = color
 }
 
 export const malaga: Escena = { id: 'malaga', nombre: 'Málaga', alto: ALTO, montar }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'rea
 import type { ModoFuego } from '../habitos/ayer'
 import { alEscalar, leerFactor } from '../paisaje/escala'
 import { alLatirALaVista } from '../paisaje/latido'
-import { crearCapa } from '../paisaje/rejilla'
+import { aLienzo, crearCapa } from '../paisaje/rejilla'
 import { ALTO, ANCHO, CUADROS, dibujarFuego } from './dibujo'
 
 /**
@@ -15,11 +15,12 @@ function tira(nivel: number, modo: ModoFuego, factor: number): string {
   let url = dibujadas.get(clave)
   if (!url) {
     const cuadros = Array.from({ length: CUADROS }, (_, c) => dibujarFuego(nivel, modo, c))
-    url = crearCapa(ANCHO * CUADROS * factor, ALTO * factor, (px, py) => {
+    const capa = crearCapa(ANCHO * CUADROS * factor, ALTO * factor, (px, py) => {
       const x = Math.floor(px / factor)
       const { rejilla, paleta } = cuadros[Math.floor(x / ANCHO)]!
       return paleta[rejilla.leer(x % ANCHO, Math.floor(py / factor))]!
-    }).toDataURL()
+    })
+    url = aLienzo(capa).toDataURL()
     dibujadas.set(clave, url)
   }
   return url

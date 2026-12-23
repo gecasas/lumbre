@@ -1,10 +1,10 @@
-import { azar, crearCapa, umbral } from '../rejilla'
+import { azar, crearCapa, umbral, type Capa } from '../rejilla'
 import type { Colores } from './paleta'
 
 export interface Nube {
   x: number
   y: number
-  lienzo: HTMLCanvasElement
+  dibujo: Capa
   /** Píxeles por fotograma. */
   velocidad: number
 }
@@ -54,7 +54,7 @@ export function crearNubes(ancho: number, c: Colores, lluvia: boolean): Nube[] {
     const plana = forma === 'jiron' ? h : h - 1 - Math.floor(rnd() * 2)
     const dentro = (x: number, y: number) =>
       y < plana && partes.some((b) => ((x - b.x) / b.rx) ** 2 + ((y - b.y) / b.ry) ** 2 < 1)
-    const lienzo = crearCapa(w, h, (x, y) => {
+    const dibujo = crearCapa(w, h, (x, y) => {
       if (!dentro(x, y)) return null
       if (forma === 'jiron') return umbral(x, y) < 0.72 ? c.nube[dentro(x, y - 1) ? 1 : 0] : c.nube[0]
       if (!dentro(x + 1, y - 2)) return c.nube[0]
@@ -62,6 +62,6 @@ export function crearNubes(ancho: number, c: Colores, lluvia: boolean): Nube[] {
       return t < 0.5 ? c.nube[0] : t < 0.78 ? c.nube[1] : c.nube[2]
     })
     const alto = lluvia ? -8 + rnd() * 34 : forma === 'jiron' ? 3 + rnd() * 20 : forma === 'banco' ? 34 + rnd() * 16 : 8 + rnd() * 30
-    return { lienzo, x: ((i + rnd() * 0.8) / n) * vuelta, y: Math.round(alto), velocidad: (lluvia ? 0.09 : 0.02) + rnd() * 0.035 }
+    return { dibujo, x: ((i + rnd() * 0.8) / n) * vuelta, y: Math.round(alto), velocidad: (lluvia ? 0.09 : 0.02) + rnd() * 0.035 }
   })
 }

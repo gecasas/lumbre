@@ -17,9 +17,22 @@ fn elegir_entorno_grafico() {
     }
 }
 
+/// Después de cada pulsación, WebKit pasa varios segundos recolectando memoria en cada fotograma, aunque
+/// no haya nada que recoger, y despierta a varios hilos para repartirlo. Con uno solo cuesta la mitad.
+#[cfg(target_os = "linux")]
+fn recolectar_con_un_hilo() {
+    use std::env;
+    if env::var_os("JSC_numberOfGCMarkers").is_none() {
+        env::set_var("JSC_numberOfGCMarkers", "1");
+    }
+}
+
 fn main() {
     #[cfg(target_os = "linux")]
-    elegir_entorno_grafico();
+    {
+        elegir_entorno_grafico();
+        recolectar_con_un_hilo();
+    }
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![

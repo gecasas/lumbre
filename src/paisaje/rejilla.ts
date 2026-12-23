@@ -67,23 +67,69 @@ export class Rejilla {
   }
 }
 
-/** Crea una capa guardada píxel a píxel. `null` deja el píxel transparente. */
-export function crearCapa(ancho: number, alto: number, color: (x: number, y: number) => Rgb | null): HTMLCanvasElement {
-  const lienzo = document.createElement('canvas')
-  lienzo.width = ancho
-  lienzo.height = alto
-  const ctx = lienzo.getContext('2d')!
-  const imagen = ctx.createImageData(ancho, alto)
+/** Una imagen ya coloreada en memoria, un número por píxel. El 0 es transparente. */
+export class Capa {
+  readonly imagen: ImageData
+  readonly datos: Uint32Array
+
+  constructor(readonly ancho: number, readonly alto: number) {
+    this.imagen = new ImageData(ancho, alto)
+    this.datos = new Uint32Array(this.imagen.data.buffer)
+  }
+
+  /** Copia filas enteras de otra capa igual de ancha y sin huecos, desde la fila `desde` de aquella. */
+  cubrir(c: Capa, y: number, desde = 0): void {
+    this.datos.set(c.datos.subarray(desde * c.ancho), (y + desde) * this.ancho)
+  }
+
+  /** Pone encima otra capa, o solo sus filas de `desde` a `hasta`. */
+  poner(c: Capa, x: number, y: number, desde = 0, hasta = c.alto): void {
+    const x0 = Math.max(0, -x)
+    const x1 = Math.min(c.ancho, this.ancho - x)
+    for (let j = Math.max(desde, -y); j < Math.min(hasta, this.alto - y); j++) {
+      const de = j * c.ancho
+      const a = (y + j) * this.ancho + x
+      for (let i = x0; i < x1; i++) {
+        const v = c.datos[de + i]!
+        if (v) this.datos[a + i] = v
+      }
+    }
+  }
+
+  /** Una fila de un solo color; se recorta a lo que quepa. */
+  raya(x: number, y: number, largo: number, color: number): void {
+    if (y < 0 || y >= this.alto) return
+    const hasta = Math.min(this.ancho, x + largo)
+    for (let i = Math.max(0, x); i < hasta; i++) this.datos[y * this.ancho + i] = color
+  }
+}
+
+const muestra = new Uint8ClampedArray(4)
+const muestraEntera = new Uint32Array(muestra.buffer)
+/** El color como lo guarda `Capa`, sea cual sea el orden de los bytes del procesador. */
+export function empaquetar(c: Rgb): number {
+  muestra[0] = c[0]
+  muestra[1] = c[1]
+  muestra[2] = c[2]
+  muestra[3] = 255
+  return muestraEntera[0]!
+}
+
+/** Crea una capa píxel a píxel. `null` deja el píxel transparente. */
+export function crearCapa(ancho: number, alto: number, color: (x: number, y: number) => Rgb | null): Capa {
+  const capa = new Capa(ancho, alto)
   for (let y = 0; y < alto; y++)
     for (let x = 0; x < ancho; x++) {
       const c = color(x, y)
-      if (!c) continue
-      const o = (y * ancho + x) * 4
-      imagen.data[o] = c[0]
-      imagen.data[o + 1] = c[1]
-      imagen.data[o + 2] = c[2]
-      imagen.data[o + 3] = 255
+      if (c) capa.datos[y * ancho + x] = empaquetar(c)
     }
-  ctx.putImageData(imagen, 0, 0)
+  return capa
+}
+
+export function aLienzo(capa: Capa): HTMLCanvasElement {
+  const lienzo = document.createElement('canvas')
+  lienzo.width = capa.ancho
+  lienzo.height = capa.alto
+  lienzo.getContext('2d')!.putImageData(capa.imagen, 0, 0)
   return lienzo
 }
