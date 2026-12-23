@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leerLinea, leerLista, ordenar, paraEditarLinea } from './pendientes'
+import { leerLinea, leerLista, ordenar, paraEditarLinea, problemaLista } from './pendientes'
 import type { Pendiente } from './tipos'
 
 // Miércoles 23 de diciembre de 2026.
@@ -54,7 +54,13 @@ it('una cosa por línea, sin viñetas ni líneas vacías', () => {
   expect(leerLista('- Pedir cita\n\n  * ITV mañana \n[ ] Trastero\r\n• Pan', HOY).map((p) => [p.texto, p.fecha])).toEqual([
     ['Pedir cita', null], ['ITV', '2026-12-24'], ['Trastero', null], ['Pan', null],
   ])
-  expect(leerLista('x'.repeat(400), HOY)[0]!.texto).toHaveLength(300)
+})
+
+it('una línea que no cabe se dice, y no se recorta', () => {
+  const lista = leerLista(`Pan\n${'x'.repeat(301)}\n${'y'.repeat(300)} mañana`, HOY)
+  expect(lista.map((p) => p.texto.length)).toEqual([3, 301, 300])
+  expect(problemaLista(lista)).toContain('301 letras')
+  expect(problemaLista(lista.filter((p) => p.texto.length <= 300))).toBeNull()
 })
 
 it('lo que lleva fecha va delante, y lo hecho desaparece al día siguiente', () => {

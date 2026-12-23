@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { SeTePaso } from '../calendario/interfaz/SeTePaso'
 import { BloqueDelante, hayPorDelante } from '../calendario/interfaz/BloqueDelante'
 import { Cifras } from '../componentes/Cifras'
 import { BloqueDinero } from '../dinero/interfaz/BloqueDinero'
@@ -76,6 +77,7 @@ function Bloques({ dia, ahora, alIr }: { dia: Fecha; ahora: string; alIr: (dia: 
   ]
   return (
     <>
+      {dia === hoy && <SeTePaso ahora={ahora} />}
       {se('habitos') && <BloqueHabitos dia={dia} />}
       {se('animo') && <BloqueAnimo dia={dia} />}
       {se('tarjetas') && <BloqueTarjetas dia={dia} />}

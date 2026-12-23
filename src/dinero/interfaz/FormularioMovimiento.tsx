@@ -5,7 +5,7 @@ import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { COLORES, colorCss } from '../../habitos/colores'
 import type { Fecha } from '../../reloj/fechas'
-import { CATEGORIAS_SUGERIDAS, problemaMovimiento } from '../cuentas'
+import { categoriaParecida, CATEGORIAS_SUGERIDAS, problemaMovimiento } from '../cuentas'
 import { leerEuros, mostrarEuros, paraEditarEuros } from '../euros'
 import type { Movimiento } from '../tipos'
 
@@ -26,8 +26,7 @@ export function FormularioMovimiento({ movimiento, dia, alCerrar }: { movimiento
   const { ocupado, error, ejecutar } = useAccion()
 
   // Si ya se apuntó algo con ese nombre, se propone la misma categoría. Se puede cambiar.
-  const parecido = elegida === null && concepto.trim() ? [...movimientos].reverse().find((m) => igual(m.concepto, concepto)) : undefined
-  const eleccion: Eleccion = elegida ?? parecido?.categoriaId ?? 'ninguna'
+  const eleccion: Eleccion = elegida ?? categoriaParecida(movimientos, categorias, concepto) ?? 'ninguna'
   const centimos = leerEuros(cantidad)
   const datos = { fecha, concepto: concepto.trim(), centimos: (centimos ?? 0) * (signo === 'gasto' ? -1 : 1) }
   const problema = problemaMovimiento({ ...datos, categoriaId: null }) ?? (eleccion === 'otra' && !otra.trim() ? 'Ponle nombre a la categoría.' : null)

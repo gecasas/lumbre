@@ -80,7 +80,14 @@ export function leerLinea(linea: string, hoy: Fecha): PendienteNuevo {
 
 /** Una cosa por línea. Las viñetas de una lista pegada no forman parte del texto. */
 export const leerLista = (texto: string, hoy: Fecha): PendienteNuevo[] =>
-  texto.split('\n').map((l) => l.replace(/^\s*(?:[-*•–]|\[[ x]?\])\s+/i, '').trim()).filter(Boolean).map((l) => leerLinea(l.slice(0, 300), hoy))
+  texto.split('\n').map((l) => l.replace(/^\s*(?:[-*•–]|\[[ x]?\])\s+/i, '').trim()).filter(Boolean).map((l) => leerLinea(l, hoy))
+
+export const LARGO = 300
+/** Se dice antes de guardar: recortarla perdería el final sin que se note. */
+export function problemaLista(lista: readonly PendienteNuevo[]): string | null {
+  const larga = lista.find((p) => p.texto.length > LARGO)
+  return larga ? `«${larga.texto.slice(0, 30).trim()}…» tiene ${larga.texto.length} letras y caben ${LARGO}. Pártela en dos líneas.` : null
+}
 
 /** Primero lo que lleva fecha, por orden; después, lo demás como se apuntó. Lo hecho hoy se queda tachado hasta mañana. */
 export function ordenar(lista: readonly Pendiente[], hoy: Fecha): Pendiente[] {

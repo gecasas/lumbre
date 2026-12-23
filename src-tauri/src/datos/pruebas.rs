@@ -184,6 +184,7 @@ fn evento(titulo: &str, fecha: &str, hora: Option<(&str, i64)>) -> Evento {
         hora: hora.map(|h| h.0.into()),
         minutos: hora.map(|h| h.1),
         nota: "".into(),
+        tarea: None,
     }
 }
 fn categoria(id: Option<i64>, nombre: &str) -> Categoria {
@@ -666,6 +667,7 @@ const CON_REHACER: &[&str] = &[
     MIGRACIONES[2],
     MIGRACIONES[3],
     MIGRACIONES[4],
+    MIGRACIONES[5],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -679,6 +681,7 @@ const CON_FALLO: &[&str] = &[
     MIGRACIONES[2],
     MIGRACIONES[3],
     MIGRACIONES[4],
+    MIGRACIONES[5],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -953,10 +956,17 @@ fn la_version_3_no_pierde_nada_y_su_json_se_importa() {
     let eventos: Vec<_> = calendario::leer(a.base().unwrap())
         .unwrap()
         .into_iter()
-        .map(|e| (e.titulo, e.clase, e.fecha, e.hora, e.minutos))
+        .map(|e| (e.titulo, e.clase, e.fecha, e.hora, e.minutos, e.tarea))
         .collect();
     let e = |t: &str, c: &str, f: &str, h: Option<&str>, m| {
-        (t.into(), c.into(), f.into(), h.map(String::from), m)
+        (
+            t.into(),
+            c.into(),
+            f.into(),
+            h.map(String::from),
+            m,
+            Some("pendiente".to_string()),
+        )
     };
     assert_eq!(
         eventos,
@@ -969,6 +979,42 @@ fn la_version_3_no_pierde_nada_y_su_json_se_importa() {
     assert!(despues.contains(r#""clave":"aviso.calendario","valor":"2""#));
     a.importar(&vieja).unwrap();
     assert_eq!(todo(&a), despues);
+}
+
+/// Con eventos propios ya no se sabe cuáles vinieron de Cuando pueda: no se marca ninguno.
+#[test]
+fn la_version_5_solo_marca_lo_que_es_seguro() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..5]);
+    a.escribir(|tx| {
+        tx.execute_batch(
+            "INSERT INTO ajuste VALUES ('aviso.calendario', '1');
+             INSERT INTO evento (titulo, clase, fecha) VALUES ('Traído', 'evento', '2026-12-01'), ('Mío', 'evento', '2026-12-02');",
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    drop(a);
+    let mut a = p.abrir();
+    let eventos = calendario::leer(a.base().unwrap()).unwrap();
+    assert_eq!(eventos.len(), 2);
+    assert!(eventos.iter().all(|e| e.tarea.is_none()));
+    // Y desde ahora se guarda, se cambia y sobrevive a exportar e importar.
+    let nuevo = Evento {
+        tarea: Some("pendiente".into()),
+        ..evento("Pilas", "2026-12-03", None)
+    };
+    let id = a.escribir(|tx| calendario::guardar(tx, &nuevo)).unwrap();
+    let hecha = Evento {
+        id: Some(id),
+        tarea: Some("hecha".into()),
+        ..nuevo
+    };
+    a.escribir(|tx| calendario::guardar(tx, &hecha)).unwrap();
+    let texto = todo(&a);
+    a.importar(&texto).unwrap();
+    let eventos = calendario::leer(a.base().unwrap()).unwrap();
+    assert_eq!(eventos[2].tarea.as_deref(), Some("hecha"));
 }
 
 // --- Calendario, Dinero y Objetivos
@@ -1025,7 +1071,7 @@ fn se_entiende_lo_que_manda_la_interfaz() {
     )
     .unwrap();
     assert_eq!((m.categoria_id, m.centimos), (Some(1), -1850));
-    serde_json::from_str::<Evento>(r#"{"id":4,"titulo":"x","clase":"cita","fecha":"2026-12-23","hora":null,"minutos":null,"nota":""}"#).unwrap();
+    serde_json::from_str::<Evento>(r#"{"id":4,"titulo":"x","clase":"cita","fecha":"2026-12-23","hora":null,"minutos":null,"nota":"","tarea":"pendiente"}"#).unwrap();
     serde_json::from_str::<Categoria>(
         r#"{"id":null,"nombre":"Ocio","color":"rosa","archivada":false}"#,
     )
@@ -1133,7 +1179,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 5"));
+    assert!(texto.contains("\"version\": 6"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -1153,9 +1199,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 5", "\"version\": 6", "versión 6"),
-        ("\"version\": 5", "\"version\": 0", "qué versión"),
-        ("\"version\": 5", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 6", "\"version\": 7", "versión 7"),
+        ("\"version\": 6", "\"version\": 0", "qué versión"),
+        ("\"version\": 6", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",

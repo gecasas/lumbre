@@ -21,4 +21,5 @@ it('dice qué falta para guardar', () => {
   expect(problemaObjetivo({ nombre: 'Aprobar', pasos: [] })).toBeNull()
   expect(problemaObjetivo({ nombre: ' ', pasos: [] })).not.toBeNull()
   expect(problemaObjetivo({ nombre: 'Aprobar', pasos: [{ texto: '' }] })).not.toBeNull()
+  expect(problemaObjetivo({ nombre: 'Aprobar', pasos: [{ texto: 'x'.repeat(201) }] })).toContain('largo')
 })

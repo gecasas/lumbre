@@ -5,7 +5,7 @@ import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import type { Fecha } from '../../reloj/fechas'
 import { cuando, fechaLarga } from '../../reloj/textos'
-import { DURACION, eventoDeLinea, fin, leerHora, minutosEntre, problemaEvento } from '../agenda'
+import { cambiarHoras, DURACION, eventoDeLinea, fin, leerHora, minutosEntre, problemaEvento } from '../agenda'
 import type { Evento, EventoNuevo } from '../tipos'
 import { claseDe, CLASES, Marca } from './clases'
 
@@ -75,23 +75,15 @@ function Completo({ inicial, evento, alCerrar }: { inicial: EventoNuevo; evento?
   const [clase, setClase] = useState(inicial.clase)
   const [fecha, setFecha] = useState(inicial.fecha)
   const [conHora, setConHora] = useState(inicial.hora !== null)
-  const [desde, setDesde] = useState(inicial.hora ?? '10:00')
-  const [hasta, setHasta] = useState(inicial.hora ? fin(inicial).hora! : '11:00')
+  const [horas, setHoras] = useState({ desde: inicial.hora ?? '10:00', hasta: fin(inicial).hora ?? '11:00', minutos: inicial.minutos ?? DURACION })
   const [nota, setNota] = useState(inicial.nota)
   const { ocupado, error, ejecutar } = useAccion()
 
-  const [de, a] = [leerHora(desde), leerHora(hasta)]
-  const datos: EventoNuevo = { titulo: titulo.trim(), clase, fecha, hora: conHora ? de : null, minutos: conHora && de && a ? minutosEntre(de, a) : null, nota: nota.trim() }
+  const [de, a] = [leerHora(horas.desde), leerHora(horas.hasta)]
+  const datos: EventoNuevo = { titulo: titulo.trim(), clase, fecha, hora: conHora ? de : null, minutos: conHora && de && a ? minutosEntre(de, a) : null, nota: nota.trim(), tarea: inicial.tarea }
   const problema = conHora && !de ? 'Escribe a qué hora empieza, como 16:30.' : conHora && !a ? 'Escribe a qué hora acaba, como 17:30.' : problemaEvento(datos)
   const otroDia = !problema && datos.hora !== null && fin(datos).fecha !== fecha
 
-  /** Al cambiar el principio, el final lo sigue: dura lo mismo. */
-  const cambiarDesde = (texto: string) => {
-    const nueva = leerHora(texto)
-    if (nueva && de && a) setHasta(fin({ fecha, hora: nueva, minutos: minutosEntre(de, a) }).hora!)
-    else if (nueva && !a) setHasta(fin({ fecha, hora: nueva, minutos: DURACION }).hora!)
-    setDesde(texto)
-  }
   return (
     <Dialogo titulo={evento ? 'Editar evento' : 'Nuevo evento'} alCerrar={alCerrar}>
       <form
@@ -111,8 +103,8 @@ function Completo({ inicial, evento, alCerrar }: { inicial: EventoNuevo; evento?
         </div>
         <label className="campo">Día<input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
         <div className="campo horas">
-          <label className="campo">Desde<input value={conHora ? desde : ''} disabled={!conHora} maxLength={6} inputMode="numeric" onChange={(e) => cambiarDesde(e.target.value)} onBlur={() => de && setDesde(de)} /></label>
-          <label className="campo">Hasta<input value={conHora ? hasta : ''} disabled={!conHora} maxLength={6} inputMode="numeric" onChange={(e) => setHasta(e.target.value)} onBlur={() => a && setHasta(a)} /></label>
+          <label className="campo">Desde<input value={conHora ? horas.desde : ''} disabled={!conHora} maxLength={6} inputMode="numeric" onChange={(e) => setHoras(cambiarHoras(horas, 'desde', e.target.value))} onBlur={() => de && setHoras({ ...horas, desde: de })} /></label>
+          <label className="campo">Hasta<input value={conHora ? horas.hasta : ''} disabled={!conHora} maxLength={6} inputMode="numeric" onChange={(e) => setHoras(cambiarHoras(horas, 'hasta', e.target.value))} onBlur={() => a && setHoras({ ...horas, hasta: a })} /></label>
         </div>
         <label className="casilla-texto campo-ancho">
           <input type="checkbox" checked={!conHora} onChange={(e) => setConHora(!e.target.checked)} />

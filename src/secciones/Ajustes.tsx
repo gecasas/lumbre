@@ -6,7 +6,7 @@ import { useApp } from '../estado/contexto'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
 export function Ajustes() {
-  const { tienda, ajustes } = useApp()
+  const { tienda, ajustes, avisar } = useApp()
   const [copias, setCopias] = useState<Copia[]>([])
   const [ruta, setRuta] = useState<string | null>(null)
   const { ocupado, error, ejecutar } = useAccion()
@@ -37,7 +37,8 @@ export function Ajustes() {
       {ruta && <p role="status">Guardado en <strong className="ruta">{ruta}</strong></p>}
       {error && <p role="alert" className="error">{error}</p>}
       <h2 className="subtitulo">Recuperar</h2>
-      <Copias tienda={tienda} copias={copias} alAcabar={releer} />
+      {/* El aviso, además, retira el «Deshacer» de lo anterior: tocaría datos que ya no son esos. */}
+      <Copias tienda={tienda} copias={copias} alAcabar={() => { avisar({ texto: 'Datos sustituidos.' }); releer() }} />
     </main>
   )
 }

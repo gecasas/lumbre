@@ -7,7 +7,7 @@ raiz=$(cd "$(dirname "$0")/.." && pwd)
 fase=${1:-4}
 case $fase in
   3) version=3 ;;
-  4) version=5 ;;
+  4) version=6 ;;
   *) echo 'Solo hay fase 3 y fase 4.'; exit 1 ;;
 esac
 app="$raiz/ejecutables/lumbre-fase-$fase"

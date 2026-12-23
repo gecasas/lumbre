@@ -11,5 +11,7 @@ export interface Evento {
   /** Solo con hora. Puede acabar pasada la medianoche. */
   minutos: number | null
   nota: string
+  /** Solo lo que viene de Cuando pueda: si se pasa de fecha sin hacer, Hoy lo recuerda. */
+  tarea: 'pendiente' | 'hecha' | null
 }
 export type EventoNuevo = Omit<Evento, 'id'>

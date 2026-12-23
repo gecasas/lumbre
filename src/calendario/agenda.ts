@@ -37,14 +37,23 @@ export function fin(e: Pick<Evento, 'fecha' | 'hora' | 'minutos'>): { fecha: Fec
   return { fecha: sumarDias(e.fecha, Math.floor(total / MINUTOS_DIA)), hora: aHora(total % MINUTOS_DIA) }
 }
 
-/** Lo que queda por delante: lo de hoy sigue saliendo hasta que acaba. `ahora` es `HH:MM`. */
-export function proximos(eventos: readonly Evento[], hoy: Fecha, ahora: string, cuantos: number): Evento[] {
-  const queda = (e: Evento) => {
-    const f = fin(e)
-    return f.fecha > hoy || (f.fecha === hoy && (f.hora === null || f.hora > ahora))
-  }
-  return eventos.filter(queda).sort(comparar).slice(0, cuantos)
+/** Todavía no ha acabado. `ahora` es `HH:MM`. */
+function queda(e: Evento, hoy: Fecha, ahora: string): boolean {
+  const f = fin(e)
+  return f.fecha > hoy || (f.fecha === hoy && (f.hora === null || f.hora > ahora))
 }
+
+/** Lo que queda por delante: lo de hoy sigue saliendo hasta que acaba. */
+export const proximos = (eventos: readonly Evento[], hoy: Fecha, ahora: string, cuantos: number): Evento[] =>
+  eventos.filter((e) => queda(e, hoy, ahora)).sort(comparar).slice(0, cuantos)
+
+/** «Se te pasó»: lo que vino de Cuando pueda, era para otro día y sigue sin hacer. Lo último, primero. */
+export const pasadas = (eventos: readonly Evento[], hoy: Fecha, ahora: string): Evento[] =>
+  eventos.filter((e) => e.tarea === 'pendiente' && e.fecha < hoy && !queda(e, hoy, ahora)).sort((a, b) => comparar(b, a))
+
+/** Darle otro día a lo que se pasó. Si es hoy y su hora ya no llega, queda para todo el día: si no, no se vería. */
+export const recolocar = (e: Evento, fecha: Fecha, hoy: Fecha, ahora: string): Evento =>
+  fecha === hoy && e.hora !== null && e.hora <= ahora ? { ...e, fecha, hora: null, minutos: null } : { ...e, fecha }
 
 /** Días que faltan. Negativo si ya empezó otro día. */
 export const faltan = (e: Pick<Evento, 'fecha'>, hoy: Fecha): number => aNumero(e.fecha) - aNumero(hoy)
@@ -74,7 +83,7 @@ export const estirarHasta = <T extends EventoNuevo>(e: T, dia: Fecha, minuto: nu
 
 /** El hueco que se marca arrastrando, en cualquiera de los dos sentidos. Un clic suelto es una hora. */
 export function hueco(dia: Fecha, desde: number, hasta: number | null): EventoNuevo {
-  const nuevo = { titulo: '', clase: 'evento' as const, fecha: dia, nota: '' }
+  const nuevo = { titulo: '', clase: 'evento' as const, fecha: dia, nota: '', tarea: null }
   if (hasta === null) return { ...nuevo, hora: aHora(Math.min(MINUTOS_DIA - 30, Math.floor(desde / 30) * 30)), minutos: DURACION }
   const [a, b] = [Math.min(desde, hasta), Math.max(desde, hasta)].map(aSalto) as [number, number]
   const inicio = Math.min(a, MINUTOS_DIA - SALTO)
@@ -89,6 +98,23 @@ export function leerHora(texto: string): string | null {
 
 /** De una hora a otra. Si la segunda no es posterior, es la del día siguiente. */
 export const minutosEntre = (desde: string, hasta: string): number => (aMinutos(hasta) - aMinutos(desde) + MINUTOS_DIA) % MINUTOS_DIA || MINUTOS_DIA
+
+/** Lo escrito en «Desde» y «Hasta», y lo que dura. */
+export interface Horas {
+  desde: string
+  hasta: string
+  minutos: number
+}
+/**
+ * Al cambiar el principio, el final lo sigue y dura lo mismo; al cambiar el final, cambia lo que dura. La duración
+ * se guarda aparte: mientras se borra y se reescribe una hora hay momentos en que no se puede calcular.
+ */
+export function cambiarHoras(h: Horas, campo: 'desde' | 'hasta', texto: string): Horas {
+  const nuevas = { ...h, [campo]: texto }
+  const [de, a] = [leerHora(nuevas.desde), leerHora(nuevas.hasta)]
+  if (campo === 'desde') return de ? { ...nuevas, hasta: aHora((aMinutos(de) + h.minutos) % MINUTOS_DIA) } : nuevas
+  return de && a ? { ...nuevas, minutos: minutosEntre(de, a) } : nuevas
+}
 
 /** La primera hora que se dibuja en la semana: las 8, o antes si hay algo más temprano. */
 export function primeraHora(eventos: readonly Evento[], dias: readonly Fecha[]): number {
@@ -168,12 +194,12 @@ export const adivinarClase = (titulo: string): ClaseEvento => CLASES.find(([r]) 
 /** «Dentista jue 16:30». Sin día escrito, es en el que se estaba. */
 export function eventoDeLinea(linea: string, hoy: Fecha, dia: Fecha): EventoNuevo {
   const { texto, fecha, hora } = leerLinea(linea, hoy)
-  return { titulo: texto, clase: adivinarClase(texto), fecha: fecha ?? dia, hora, minutos: hora ? DURACION : null, nota: '' }
+  return { titulo: texto, clase: adivinarClase(texto), fecha: fecha ?? dia, hora, minutos: hora ? DURACION : null, nota: '', tarea: null }
 }
 
 /** Lo que tenía fecha en Cuando pueda, listo para el calendario. */
 export const eventoDePendiente = (p: Pendiente): EventoNuevo | null =>
-  p.fecha === null || p.hecho !== null ? null : { titulo: p.texto, clase: adivinarClase(p.texto), fecha: p.fecha, hora: p.hora, minutos: p.hora ? DURACION : null, nota: '' }
+  p.fecha === null || p.hecho !== null ? null : { titulo: p.texto, clase: adivinarClase(p.texto), fecha: p.fecha, hora: p.hora, minutos: p.hora ? DURACION : null, nota: '', tarea: 'pendiente' }
 
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaEvento(e: EventoNuevo): string | null {

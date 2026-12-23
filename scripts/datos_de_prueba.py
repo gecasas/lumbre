@@ -57,6 +57,11 @@ if version >= 4:
     for e in [(0, 'Tutoría del proyecto', 'evento', '20:00', 45), (-1, 'Cena en casa de los abuelos', 'evento', '21:00', 180), (-3, 'Comida en familia'), (-6, 'Dentista', 'cita', '16:30'), (-8, 'Fiesta en casa de Ana', 'evento', '22:00', 300),
               (-23, 'Práctica de Redes', 'entrega'), (-26, 'Examen de Redes', 'examen', '10:00', 120), (-29, 'Examen de Sistemas', 'examen', '09:00', 180)]:
         evento(*e)
+    # Lo que se pasó de fecha sin hacer.
+    if version >= 6:
+        for hace, titulo in [(2, 'Renovar el carné de la biblioteca'), (9, 'Llamar al seguro')]:
+            evento(hace, titulo)
+            b.execute("UPDATE evento SET tarea = 'pendiente' WHERE id = last_insert_rowid()")
     for k in range(3, 365):
         if azar.random() < 0.6:
             evento(k, *azar.choice([('Tutoría', 'evento', '12:00'), ('Entrega de ejercicios', 'entrega'), ('Examen parcial', 'examen', '09:00', 90), ('Peluquería', 'cita', '17:00'), ('Cena con amigos', 'evento', '21:30', 150)]))

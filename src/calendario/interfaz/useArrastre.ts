@@ -92,8 +92,8 @@ export function useArrastre({ alCambiar, alCrear }: Hechos) {
       acabar()
       if (!final) return
       if (gesto.clase === 'crear') {
-        const { titulo, clase, fecha, hora, minutos, nota } = final
-        hechos.current.alCrear({ titulo, clase, fecha, hora, minutos, nota })
+        const { titulo, clase, fecha, hora, minutos, nota, tarea } = final
+        hechos.current.alCrear({ titulo, clase, fecha, hora, minutos, nota, tarea })
       } else if (final.fecha !== gesto.evento.fecha || final.hora !== gesto.evento.hora || final.minutos !== gesto.evento.minutos) hechos.current.alCambiar(gesto.evento, final)
     }
     const alPulsar = (e: KeyboardEvent) => {

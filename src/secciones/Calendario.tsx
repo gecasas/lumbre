@@ -134,7 +134,7 @@ function DiaMes({ dia, alto, fuera, hoy, eventos, caben, previsto, enPausa, paus
   return (
     <div
       className="dia-cal" data-zona="dia" data-dia={dia} data-fuera={fuera} data-pausa={enPausa} data-pasado={dia < hoy} data-destino={previsto !== null} style={{ height: alto }}
-      onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: dia, hora: null, minutos: null, nota: '' } })}
+      onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: dia, hora: null, minutos: null, nota: '', tarea: null } })}
     >
       <p className="dia-cal-numero">
         <b data-hoy={dia === hoy}>{Number(dia.slice(8))}</b>
@@ -197,7 +197,7 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
       {dias.map((d) => (
         <div
           key={d} className="semana-cal-todo" data-zona="todo" data-dia={d} data-pausa={pausaEn(pausas, d, hoy) !== undefined}
-          onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: d, hora: null, minutos: null, nota: '' } })}
+          onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: d, hora: null, minutos: null, nota: '', tarea: null } })}
         >
           {eventos.filter((e) => e.fecha === d && e.hora === null).sort(comparar).map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
         </div>

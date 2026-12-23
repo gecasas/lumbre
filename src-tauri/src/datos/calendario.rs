@@ -18,11 +18,13 @@ pub struct Evento {
     pub hora: Option<String>,
     pub minutos: Option<i64>,
     pub nota: String,
+    /// `pendiente` o `hecha` si viene de Cuando pueda. Vacío en los demás.
+    pub tarea: Option<String>,
 }
 
 pub fn leer(base: &Connection) -> Res<Vec<Evento>> {
     let eventos = base
-        .prepare("SELECT id, titulo, clase, fecha, hora, minutos, nota FROM evento ORDER BY fecha, hora, id")?
+        .prepare("SELECT id, titulo, clase, fecha, hora, minutos, nota, tarea FROM evento ORDER BY fecha, hora, id")?
         .query_map([], |f| {
             Ok(Evento {
                 id: f.get(0)?,
@@ -32,6 +34,7 @@ pub fn leer(base: &Connection) -> Res<Vec<Evento>> {
                 hora: f.get(4)?,
                 minutos: f.get(5)?,
                 nota: f.get(6)?,
+                tarea: f.get(7)?,
             })
         })?
         .collect::<Result<_, _>>()?;
@@ -41,14 +44,14 @@ pub fn leer(base: &Connection) -> Res<Vec<Evento>> {
 pub fn guardar(tx: &Transaction, e: &Evento) -> Res<i64> {
     let Some(id) = e.id else {
         tx.execute(
-            "INSERT INTO evento (titulo, clase, fecha, hora, minutos, nota) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![e.titulo, e.clase, e.fecha, e.hora, e.minutos, e.nota],
+            "INSERT INTO evento (titulo, clase, fecha, hora, minutos, nota, tarea) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![e.titulo, e.clase, e.fecha, e.hora, e.minutos, e.nota, e.tarea],
         )?;
         return Ok(tx.last_insert_rowid());
     };
     let filas = tx.execute(
-        "UPDATE evento SET titulo = ?2, clase = ?3, fecha = ?4, hora = ?5, minutos = ?6, nota = ?7 WHERE id = ?1",
-        params![id, e.titulo, e.clase, e.fecha, e.hora, e.minutos, e.nota],
+        "UPDATE evento SET titulo = ?2, clase = ?3, fecha = ?4, hora = ?5, minutos = ?6, nota = ?7, tarea = ?8 WHERE id = ?1",
+        params![id, e.titulo, e.clase, e.fecha, e.hora, e.minutos, e.nota, e.tarea],
     )?;
     if filas != 1 {
         return fallo("Ese evento ya no existe.");

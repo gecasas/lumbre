@@ -6,6 +6,7 @@ import { useApp } from '../../estado/contexto'
 import { COLORES } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
+import { plural } from '../../reloj/textos'
 import { moverPaso, problemaObjetivo } from '../progreso'
 import type { Objetivo } from '../tipos'
 
@@ -20,6 +21,7 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
   const crear = (texto = ''): Borrador => ({ clave: --siguiente.current, id: null, texto, hecho: null })
   const [pasos, setPasos] = useState<Borrador[]>(() => [...(objetivo?.pasos ?? []).map((p) => ({ ...p, clave: p.id })), { clave: 0, id: null, texto: '', hecho: null }])
   const [foco, setFoco] = useState<number | null>(null)
+  const [borrando, setBorrando] = useState(false)
   const { ocupado, error, ejecutar } = useAccion()
 
   const escritos = pasos.filter((p) => p.texto.trim())
@@ -29,7 +31,8 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
     if (problema) return
     void ejecutar(async () => {
       const id = await tienda.hacer((d) => d.guardarObjetivo({ ...datos, id: objetivo?.id ?? null, archivado }))
-      if (!objetivo) avisar({ texto: `Añadido: ${datos.nombre}.`, deshacer: () => tienda.hacer((d) => d.borrarObjetivo(id)) })
+      // Al editarlo también se avisa: el «Deshacer» de haberlo creado borraría lo que se acaba de escribir.
+      avisar(objetivo ? { texto: `Guardado: ${datos.nombre}.` } : { texto: `Añadido: ${datos.nombre}.`, deshacer: () => tienda.hacer((d) => d.borrarObjetivo(id)) })
       alCerrar()
     })
   }
@@ -43,6 +46,31 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
     setPasos(quedan.length ? quedan : [crear()])
     setFoco(quedan[Math.max(0, i - 1)]?.clave ?? null)
   }
+  const borrar = (o: Objetivo) => void ejecutar(async () => {
+    await tienda.hacer((d) => d.borrarObjetivo(o.id))
+    avisar({
+      texto: `Borrado: ${o.nombre}.`,
+      deshacer: () => tienda.hacer(async (d) => {
+        const id = await d.guardarObjetivo({ ...o, id: null, pasos: o.pasos.map((p) => ({ ...p, id: null })) })
+        await d.ordenarObjetivos(objetivos.map((x) => (x.id === o.id ? id : x.id)))
+      }),
+    })
+    alCerrar()
+  })
+
+  if (objetivo && borrando)
+    return (
+      <Dialogo titulo="Borrar objetivo" alCerrar={alCerrar}>
+        <p>Se borrará <strong>{objetivo.nombre}</strong> con {plural(objetivo.pasos.length, 'paso', 'pasos')}.</p>
+        <p className="suave">Si solo quieres dejar de verlo, archívalo: conserva sus pasos.</p>
+        {error && <p role="alert" className="error">{error}</p>}
+        <footer className="dialogo-pie">
+          <button className="boton boton-peligro" disabled={ocupado} onClick={() => borrar(objetivo)}>Borrar</button>
+          <button className="boton" autoFocus onClick={() => setBorrando(false)}>No borrar</button>
+        </footer>
+      </Dialogo>
+    )
+
   return (
     <Dialogo titulo={objetivo ? 'Editar objetivo' : 'Nuevo objetivo'} alCerrar={alCerrar}>
       <form
@@ -78,7 +106,7 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
                     }
                   }}
                   onPaste={(e) => {
-                    const lineas = e.clipboardData.getData('text').split('\n').map((l) => l.replace(/^\s*[-*•–]\s+/, '').trim().slice(0, 200)).filter(Boolean)
+                    const lineas = e.clipboardData.getData('text').split('\n').map((l) => l.replace(/^\s*[-*•–]\s+/, '').trim()).filter(Boolean)
                     if (lineas.length < 2) return
                     e.preventDefault()
                     insertar(p.texto ? i + 1 : i, lineas)
@@ -103,17 +131,7 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
               <button type="button" className="boton boton-suave" disabled={ocupado || problema !== null} onClick={() => guardar(!objetivo.archivado)}>{objetivo.archivado ? 'Recuperar' : 'Archivar'}</button>
               <button
                 type="button" className="boton boton-suave" disabled={ocupado}
-                onClick={() => void ejecutar(async () => {
-                  await tienda.hacer((d) => d.borrarObjetivo(objetivo.id))
-                  avisar({
-                    texto: `Borrado: ${objetivo.nombre}.`,
-                    deshacer: () => tienda.hacer(async (d) => {
-                      const id = await d.guardarObjetivo({ ...objetivo, id: null, pasos: objetivo.pasos.map((p) => ({ ...p, id: null })) })
-                      await d.ordenarObjetivos(objetivos.map((o) => (o.id === objetivo.id ? id : o.id)))
-                    }),
-                  })
-                  alCerrar()
-                })}
+                onClick={() => (objetivo.pasos.length ? setBorrando(true) : borrar(objetivo))}
               >
                 Borrar
               </button>

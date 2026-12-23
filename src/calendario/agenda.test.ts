@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { adivinarClase, agarre, colocar, cuentaAtras, comparar, estirar, estirarHasta, eventoDeLinea, eventoDePendiente, faltan, fin, hueco, leerHora, minutosEntre, mover, pausaEn, primeraHora, problemaEvento, proximos, semanasDelMes, soltar } from './agenda'
+import { adivinarClase, agarre, cambiarHoras, colocar, comparar, cuentaAtras, estirar, estirarHasta, eventoDeLinea, eventoDePendiente, faltan, fin, hueco, leerHora, minutosEntre, mover, pasadas, pausaEn, primeraHora, problemaEvento, proximos, recolocar, semanasDelMes, soltar } from './agenda'
 import type { Evento } from './tipos'
+import type { Horas } from './agenda'
 
 const HOY = '2026-12-23'
-const e = (id: number, fecha: string, hora: string | null = null, minutos: number | null = hora ? 60 : null): Evento => ({ id, titulo: `E${id}`, clase: 'evento', fecha, hora, minutos, nota: '' })
+const e = (id: number, fecha: string, hora: string | null = null, minutos: number | null = hora ? 60 : null): Evento => ({ id, titulo: `E${id}`, clase: 'evento', fecha, hora, minutos, nota: '', tarea: null })
 const ids = (l: readonly Evento[]) => l.map((x) => x.id)
 
 describe('la vista de mes', () => {
@@ -63,14 +64,14 @@ describe('la vista de semana', () => {
 
 describe('texto rápido', () => {
   it('saca día, hora y clase', () => {
-    expect(eventoDeLinea('Dentista jue 16:30', HOY, HOY)).toEqual({ titulo: 'Dentista', clase: 'cita', fecha: '2026-12-24', hora: '16:30', minutos: 60, nota: '' })
+    expect(eventoDeLinea('Dentista jue 16:30', HOY, HOY)).toEqual({ titulo: 'Dentista', clase: 'cita', fecha: '2026-12-24', hora: '16:30', minutos: 60, nota: '', tarea: null })
     expect(eventoDeLinea('Examen de Redes 18/1', HOY, HOY)).toMatchObject({ titulo: 'Examen de Redes', clase: 'examen', fecha: '2027-01-18', hora: null, minutos: null })
     expect(eventoDeLinea('Cena', HOY, '2026-12-31')).toMatchObject({ fecha: '2026-12-31', clase: 'evento' })
   })
   it('no confunde palabras parecidas', () => expect(['Citar fuentes', 'Examinar el coche', 'Entregar la práctica'].map(adivinarClase)).toEqual(['evento', 'evento', 'entrega']))
   it('un pendiente con fecha pasa entero; sin fecha o ya hecho, no', () => {
     const p = { id: 1, texto: 'Dentista', fecha: '2026-12-30', hora: '16:30', hecho: null }
-    expect(eventoDePendiente(p)).toMatchObject({ titulo: 'Dentista', fecha: '2026-12-30', hora: '16:30', minutos: 60 })
+    expect(eventoDePendiente(p)).toMatchObject({ titulo: 'Dentista', fecha: '2026-12-30', hora: '16:30', minutos: 60, tarea: 'pendiente' })
     expect([eventoDePendiente({ ...p, fecha: null, hora: null }), eventoDePendiente({ ...p, hecho: HOY })]).toEqual([null, null])
   })
 })
@@ -124,4 +125,39 @@ it('la cuenta atrás va de días a minutos', () => {
 it('una pausa sin fin se pinta hasta hoy; con fin, entera', () => {
   const p = (hasta: string | null) => [{ id: 1, desde: '2026-12-20', hasta, motivo: 'viaje' as const, nota: '' }]
   expect([pausaEn(p(null), HOY, HOY), pausaEn(p(null), '2026-12-24', HOY), pausaEn(p('2026-12-30'), '2026-12-29', HOY)].map(Boolean)).toEqual([true, false, true])
+})
+
+it('se te pasó: solo lo de Cuando pueda, de otro día, acabado y sin hacer', () => {
+  const t = (id: number, fecha: string, hora: string | null = null, tarea: Evento['tarea'] = 'pendiente', minutos = 60): Evento => ({ ...e(id, fecha, hora, hora ? minutos : null), tarea })
+  const lista = [
+    t(1, '2026-12-20'), t(2, '2026-12-22', '10:00'), // Estas dos, y primero la última.
+    t(3, '2026-12-20', null, null), t(4, '2026-12-20', null, 'hecha'), // Un evento normal y algo ya hecho.
+    t(5, HOY), t(6, HOY, '08:00'), t(7, '2026-12-24'), // Hoy todavía no se ha pasado.
+    t(8, '2026-12-22', '23:00', 'pendiente', 180), // Empezó anoche y acaba a las 2.
+  ]
+  expect(pasadas(lista, HOY, '01:00').map((x) => x.id)).toEqual([2, 1])
+  expect(pasadas(lista, HOY, '02:00').map((x) => x.id)).toEqual([8, 2, 1])
+})
+
+it('al traer a hoy algo cuya hora ya pasó, queda para todo el día y se ve', () => {
+  const viejo = e(1, '2026-12-20', '10:00')
+  expect(recolocar(viejo, HOY, HOY, '12:00')).toMatchObject({ fecha: HOY, hora: null, minutos: null })
+  expect(recolocar(viejo, HOY, HOY, '09:00')).toMatchObject({ fecha: HOY, hora: '10:00', minutos: 60 })
+  expect(recolocar(viejo, '2026-12-24', HOY, '12:00')).toMatchObject({ fecha: '2026-12-24', hora: '10:00' })
+  expect(proximos([recolocar(viejo, HOY, HOY, '12:00')], HOY, '12:00', 5)).toHaveLength(1)
+})
+
+describe('las horas del formulario', () => {
+  const escribir = (h: Horas, campo: 'desde' | 'hasta', texto: string) =>
+    ['', ...Array.from(texto, (_, i) => texto.slice(0, i + 1))].reduce((a, t) => cambiarHoras(a, campo, t), h)
+  const una = { desde: '10:00', hasta: '11:00', minutos: 60 }
+  it('borrar y reescribir el principio, letra a letra, no cambia lo que dura', () => {
+    expect(escribir(una, 'desde', '16:30')).toEqual({ desde: '16:30', hasta: '17:30', minutos: 60 })
+    expect(escribir({ desde: '22:00', hasta: '01:00', minutos: 180 }, 'desde', '9')).toEqual({ desde: '9', hasta: '12:00', minutos: 180 })
+  })
+  it('cambiar el final cambia la duración, y el principio la conserva', () => {
+    const larga = escribir(una, 'hasta', '12:15')
+    expect(larga.minutos).toBe(135)
+    expect(escribir(larga, 'desde', '08:00').hasta).toBe('10:15')
+  })
 })

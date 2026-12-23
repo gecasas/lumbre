@@ -1,4 +1,4 @@
-import { eventoDePendiente } from '../calendario/agenda'
+import { eventoDePendiente, pasadas } from '../calendario/agenda'
 import { expect, it, vi } from 'vitest'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { TODOS_LOS_DIAS, UNO, type Habito } from '../habitos/tipos'
@@ -94,4 +94,23 @@ it('un pendiente con fecha pasa al calendario, y borrar una categoría no borra 
   await tienda.hacer((d) => d.guardarMovimiento({ id: null, fecha: HOY, concepto: 'Cena', centimos: -1850, categoriaId }))
   await tienda.hacer((d) => d.borrarCategoria(categoriaId))
   expect(ver().movimientos).toMatchObject([{ centimos: -1850, categoriaId: null }])
+})
+
+it('un botón suelto que no puede guardar lo dice, y no se queda callado', async () => {
+  const { datos, tienda } = await preparar()
+  datos.ordenarObjetivos = () => Promise.reject(new Error('Disco lleno'))
+  tienda.intentar((d) => d.ordenarObjetivos([]))
+  await vi.waitFor(() => expect(tienda.leerAviso()).toBe('No se ha guardado. Disco lleno'))
+})
+
+it('lo hecho o cambiado de día en «Se te pasó» deja de salir, y el evento sigue en el calendario', async () => {
+  const { tienda } = await preparar()
+  const ver = () => (tienda.leer() as Extract<ReturnType<typeof tienda.leer>, { clase: 'lista' }>).eventos
+  const viejo = eventoDePendiente({ id: 0, texto: 'Comprar pilas', fecha: '2026-12-20', hora: null, hecho: null })!
+  await tienda.hacer((d) => d.guardarPendientes([], [viejo]))
+  const [e] = pasadas(ver(), HOY, '10:00')
+  tienda.cambiarEvento({ ...e!, tarea: 'hecha' })
+  expect([pasadas(ver(), HOY, '10:00').length, ver().length]).toEqual([0, 1])
+  tienda.cambiarEvento(e!)
+  expect(pasadas(ver(), HOY, '10:00')).toHaveLength(1)
 })

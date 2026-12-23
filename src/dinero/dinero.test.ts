@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanceDe, diasQueQuedan, evolucion, limiteDe, notaDinero, problemaMovimiento, reparto, sumarMeses } from './cuentas'
+import { balanceDe, categoriaParecida, diasQueQuedan, evolucion, leerLimite, limiteDe, notaDinero, problemaMovimiento, reparto, sumarMeses } from './cuentas'
 import { leerEuros, mostrarEuros, paraEditarEuros } from './euros'
 import type { Movimiento } from './tipos'
 
@@ -59,4 +59,20 @@ describe('el límite', () => {
 it('dice qué falta para guardar', () => {
   expect(problemaMovimiento(m('2026-12-01', -5))).toBeNull()
   for (const mal of [{ concepto: '' }, { fecha: '' }, { centimos: 0 }, { centimos: 1.5 }]) expect(problemaMovimiento({ ...m('2026-12-01', -5), ...mal }), JSON.stringify(mal)).not.toBeNull()
+})
+
+it('propone la categoría de la última vez, salvo que esté archivada', () => {
+  const m = (id: number, concepto: string, categoriaId: number | null) => ({ id, fecha: '2026-12-01', concepto, centimos: -900, categoriaId })
+  const c = (id: number, archivada: boolean) => ({ id, nombre: `C${id}`, color: 'rosa', archivada })
+  const lista = [m(1, 'Cine', 1), m(2, 'Cine', 2), m(3, 'Pan', null)]
+  expect(categoriaParecida(lista, [c(1, false), c(2, false)], ' cine ')).toBe(2)
+  expect(categoriaParecida(lista, [c(1, false), c(2, true)], 'Cine')).toBeNull()
+  expect(['Pan', 'Otra cosa', ''].map((x) => categoriaParecida(lista, [c(1, false)], x))).toEqual([null, null, null])
+})
+
+it('un mes que no ha llegado no dice que haya sobrado dinero', () => {
+  const leer = (queda: number, mes: string) => leerLimite(queda, mes, '2026-12-23').replace(/\s/g, ' ')
+  expect([leer(500, '2026-11'), leer(-500, '2026-11')]).toEqual(['Sobraron 5,00 €', 'Te pasaste 5,00 €'])
+  expect([leer(500, '2026-12'), leer(-500, '2026-12')]).toEqual(['Te quedan 5,00 € para 9 días', 'Te has pasado 5,00 €'])
+  expect([leer(500, '2027-01'), leer(-500, '2027-01')]).toEqual(['Tendrás 5,00 €', 'Te pasarás 5,00 €'])
 })

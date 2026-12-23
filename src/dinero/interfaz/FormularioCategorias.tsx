@@ -8,7 +8,7 @@ import { plural } from '../../reloj/textos'
 import type { Categoria } from '../tipos'
 
 export function FormularioCategorias({ alCerrar }: { alCerrar: () => void }) {
-  const { tienda, categorias, movimientos } = useApp()
+  const { tienda, categorias, movimientos, avisar } = useApp()
   const [editada, setEditada] = useState<Categoria | null>(null)
   const [borrando, setBorrando] = useState<number | null>(null)
   const [nombre, setNombre] = useState('')
@@ -61,7 +61,7 @@ export function FormularioCategorias({ alCerrar }: { alCerrar: () => void }) {
                 </span>
                 {borrando === c.id ? (
                   <>
-                    <button className="boton boton-peligro" disabled={ocupado} onClick={() => void ejecutar(() => tienda.hacer((d) => d.borrarCategoria(c.id))).then(() => editar(null))}>Borrar</button>
+                    <button className="boton boton-peligro" disabled={ocupado} onClick={() => void ejecutar(async () => { await tienda.hacer((d) => d.borrarCategoria(c.id)); avisar({ texto: `Borrada: ${c.nombre}.` }); editar(null) })}>Borrar</button>
                     <button className="boton boton-suave" onClick={() => setBorrando(null)}>No borrar</button>
                   </>
                 ) : (

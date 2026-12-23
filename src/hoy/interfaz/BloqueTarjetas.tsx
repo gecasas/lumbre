@@ -40,7 +40,7 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
     const destino = todas.indexOf(vecina)
     const nuevo = todas.filter((v) => v !== quien)
     nuevo.splice(destino, 0, quien)
-    void tienda.hacer((d) => d.ordenarTarjetas(nuevo.map((v) => ('habito' in v ? { habito: v.habito.id } : { suelta: v.suelta.id })))).catch(() => undefined)
+    tienda.intentar((d) => d.ordenarTarjetas(nuevo.map((v) => ('habito' in v ? { habito: v.habito.id } : { suelta: v.suelta.id }))))
   }
   return (
     <section className="bloque" aria-labelledby="t-tarjetas">
@@ -84,7 +84,7 @@ function Archivadas({ tarjetas, tienda, abrir }: { tarjetas: readonly Tarjeta[];
         {tarjetas.map(({ id, nombre, color, unidad, paso }) => (
           <li key={id}>
             <span>{nombre}</span>
-            <button className="boton boton-suave" onClick={() => void tienda.hacer((d) => d.editarTarjeta(id, { nombre, color, unidad, paso, archivada: false })).catch(() => undefined)}>Recuperar</button>
+            <button className="boton boton-suave" onClick={() => tienda.intentar((d) => d.editarTarjeta(id, { nombre, color, unidad, paso, archivada: false }))}>Recuperar</button>
             <button className="boton boton-suave" onClick={() => abrir({ cual: 'tarjeta', id })}>Editar</button>
           </li>
         ))}

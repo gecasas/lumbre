@@ -18,7 +18,7 @@ export function Objetivos() {
   const archivados = objetivos.filter((o) => o.archivado)
   const mover = (i: number, salto: number) => {
     const orden = moverPaso(visibles, i, i + salto)
-    void tienda.hacer((d) => d.ordenarObjetivos([...orden, ...archivados].map((o) => o.id))).catch(() => undefined)
+    tienda.intentar((d) => d.ordenarObjetivos([...orden, ...archivados].map((o) => o.id)))
   }
   return (
     <main className="contenido contenido-seccion">
@@ -70,7 +70,7 @@ export function Objetivos() {
             {archivados.map((o) => (
               <li key={o.id}>
                 <span>{o.nombre}</span>
-                <button className="boton boton-suave" onClick={() => void tienda.hacer((d) => d.guardarObjetivo({ ...o, archivado: false })).catch(() => undefined)}>Recuperar</button>
+                <button className="boton boton-suave" onClick={() => tienda.intentar((d) => d.guardarObjetivo({ ...o, archivado: false }))}>Recuperar</button>
                 <button className="boton boton-suave" onClick={() => abrir({ cual: 'objetivo', id: o.id })}>Editar</button>
               </li>
             ))}

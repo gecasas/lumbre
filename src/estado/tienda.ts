@@ -25,6 +25,8 @@ export interface Tienda {
   marcarPaso: (id: number, hecho: Fecha | null) => void
   /** Para lo que puede esperar: guarda, relee y rechaza la promesa si algo falla. */
   hacer: <T>(cambio: (datos: Datos) => Promise<T>) => Promise<T>
+  /** Lo mismo desde un botón sin sitio para enseñar el error: si falla, sale el aviso de siempre. */
+  intentar: (cambio: (datos: Datos) => Promise<unknown>) => void
 }
 
 /** Una copia del mapa con esa clave puesta, o quitada si no hay valor. */
@@ -65,6 +67,11 @@ export function crearTienda(datos: Datos): Tienda {
       avisar()
       await recargar()
     }).catch(() => undefined)
+  }
+  async function hacer<T>(cambio: (datos: Datos) => Promise<T>): Promise<T> {
+    const valor = await cambio(datos)
+    await recargar()
+    return valor
   }
   const enHabito = (id: number, cambio: (h: Habito) => Habito) => ({ habitos }: Contenido) => ({ habitos: habitos.map((h) => (h.id === id ? cambio(h) : h)) })
 
@@ -118,10 +125,12 @@ export function crearTienda(datos: Datos): Tienda {
         () => datos.marcarPaso(id, hecho),
       )
     },
-    async hacer(cambio) {
-      const valor = await cambio(datos)
-      await recargar()
-      return valor
+    hacer,
+    intentar(cambio) {
+      hacer(cambio).catch((e: Error) => {
+        aviso = `No se ha guardado. ${e.message}`
+        avisar()
+      })
     },
   }
 }

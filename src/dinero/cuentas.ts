@@ -1,6 +1,7 @@
 import { aNumero, sumarDias, type Fecha } from '../reloj/fechas'
-import { MAXIMO } from './euros'
-import type { Limite, Movimiento } from './tipos'
+import { plural } from '../reloj/textos'
+import { MAXIMO, mostrarEuros } from './euros'
+import type { Categoria, Limite, Movimiento } from './tipos'
 
 /** Un mes, `AAAA-MM`. */
 export type Mes = string
@@ -86,6 +87,21 @@ export const CATEGORIAS_SUGERIDAS: readonly (readonly [nombre: string, color: st
 
 /** Los días que quedan del mes, contando hoy. */
 export const diasQueQuedan = (hoy: Fecha): number => aNumero(`${sumarMeses(mesDe(hoy), 1)}-01`) - aNumero(hoy)
+
+/** La categoría de lo último que se apuntó con ese nombre. Una archivada no se propone. */
+export function categoriaParecida(movimientos: readonly Movimiento[], categorias: readonly Categoria[], concepto: string): number | null {
+  const buscado = concepto.trim().toLowerCase()
+  const id = buscado ? [...movimientos].reverse().find((m) => m.concepto.trim().toLowerCase() === buscado)?.categoriaId : null
+  return categorias.some((c) => c.id === id && !c.archivada) ? id! : null
+}
+
+/** Lo que falta para el límite de ese mes, o lo que sobra: un mes que no ha llegado aún no ha sobrado. */
+export function leerLimite(queda: number, mes: Mes, hoy: Fecha): string {
+  const [cuanto, este] = [mostrarEuros(Math.abs(queda)), mesDe(hoy)]
+  if (mes === este) return queda < 0 ? `Te has pasado ${cuanto}` : `Te quedan ${cuanto} para ${plural(diasQueQuedan(hoy), 'día', 'días')}`
+  if (mes > este) return queda < 0 ? `Te pasarás ${cuanto}` : `Tendrás ${cuanto}`
+  return queda < 0 ? `Te pasaste ${cuanto}` : `Sobraron ${cuanto}`
+}
 
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaMovimiento(m: Omit<Movimiento, 'id'>): string | null {

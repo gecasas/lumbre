@@ -55,7 +55,7 @@ export function BloquePendientes() {
           if (!leida) return
           void ejecutar(async () => {
             if (leida.fecha) {
-              const evento = eventoDeLinea(texto, hoy, hoy)
+              const evento = { ...eventoDeLinea(texto, hoy, hoy), tarea: 'pendiente' as const }
               const id = await tienda.hacer((d) => d.guardarEvento({ ...evento, id: null }))
               avisar({ texto: `${evento.titulo} está en el calendario, ${cuando(evento.fecha, evento.hora, hoy).toLowerCase()}.`, deshacer: () => tienda.hacer((d) => d.borrarEvento(id)) })
             } else await tienda.hacer((d) => d.guardarPendientes([{ ...leida, id: null }]))
@@ -82,11 +82,14 @@ export function BloquePendientes() {
 function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha }) {
   const { tienda } = useApp()
   const pasar = usePasarACalendario()
-  const cambiar = (despues: Pendiente) => {
-    if (despues.fecha && despues.hecho === null) void pasar(p, despues).catch(() => undefined)
-    else tienda.cambiarPendiente(despues)
-  }
   const [borrador, setBorrador] = useState<string | null>(null)
+  const { ocupado, error, ejecutar } = useAccion()
+  // El campo se cierra cuando ya está guardado: si falla, lo escrito sigue ahí.
+  const cambiar = (despues: Pendiente) => void ejecutar(async () => {
+    if (despues.fecha && despues.hecho === null) await pasar(p, despues)
+    else tienda.cambiarPendiente(despues)
+    setBorrador(null)
+  })
   const hecho = p.hecho !== null
   if (borrador !== null)
     return (
@@ -95,16 +98,17 @@ function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha
           className="campo pendiente-editar"
           onSubmit={(e) => {
             e.preventDefault()
-            if (borrador.trim()) cambiar({ ...p, ...leerLinea(borrador, hoy), hecho: p.hecho })
-            setBorrador(null)
+            if (borrador.trim() && borrador !== paraEditarLinea(p)) cambiar({ ...p, ...leerLinea(borrador, hoy), hecho: p.hecho })
+            else setBorrador(null)
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') setBorrador(null)
           }}
         >
           <input autoFocus value={borrador} maxLength={300} aria-label="Editar" onChange={(e) => setBorrador(e.target.value)} />
-          <button className="boton">Guardar</button>
-          <button type="button" className="boton boton-suave" onClick={() => void tienda.hacer((d) => d.borrarPendiente(p.id)).catch(() => undefined)}>Borrar</button>
+          <button className="boton" disabled={ocupado}>Guardar</button>
+          <button type="button" className="boton boton-suave" disabled={ocupado} onClick={() => void ejecutar(() => tienda.hacer((d) => d.borrarPendiente(p.id)))}>Borrar</button>
+          {error && <span role="alert" className="error">{error}</span>}
         </form>
       </li>
     )
@@ -118,6 +122,7 @@ function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha
         </span>
       </button>
       <button className="boton-icono boton-discreto" aria-label={`Editar ${p.texto}`} onClick={() => setBorrador(paraEditarLinea(p))}><Icono id="editar" /></button>
+      {error && <span role="alert" className="error">{error}</span>}
     </li>
   )
 }

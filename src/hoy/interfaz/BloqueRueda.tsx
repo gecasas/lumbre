@@ -28,7 +28,7 @@ export function BloqueRueda() {
     const habito = habitos.find((x) => `habito.${x.id}` === eje.id)
     if (!habito) return tienda.ajustar(claveEje(eje.id), dentro ? null : 'no')
     const { nombre, color, unidad, paso, enTarjeta } = habito
-    void tienda.hacer((d) => d.editarHabito(habito.id, { datos: { nombre, color, unidad, paso, enTarjeta, enRueda: dentro } })).catch(() => undefined)
+    tienda.intentar((d) => d.editarHabito(habito.id, { datos: { nombre, color, unidad, paso, enTarjeta, enRueda: dentro } }))
   }
   return (
     <section className="bloque" aria-labelledby="t-rueda">

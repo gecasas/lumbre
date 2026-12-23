@@ -132,11 +132,12 @@ function crearResto(hoy: Fecha, dias: number): Partial<Contenido> {
 /** Eventos, cuentas y objetivos: con `dias` de historia y un par de meses por delante. */
 function crearFase4(hoy: Fecha, dias: number): Pick<Contenido, 'eventos' | 'movimientos' | 'categorias' | 'limites' | 'objetivos'> {
   let id = 1000
-  const ev = (d: number, titulo: string, clase: Evento['clase'] = 'evento', hora: string | null = null, minutos = 60, nota = ''): Evento => ({ id: id++, titulo, clase, fecha: sumarDias(hoy, d), hora, minutos: hora ? minutos : null, nota })
+  const ev = (d: number, titulo: string, clase: Evento['clase'] = 'evento', hora: string | null = null, minutos = 60, nota = '', tarea: Evento['tarea'] = null): Evento => ({ id: id++, titulo, clase, fecha: sumarDias(hoy, d), hora, minutos: hora ? minutos : null, nota, tarea })
   const eventos = [
     ev(0, 'Tutoría del proyecto', 'evento', '18:00', 45), ev(1, 'Cena en casa de los abuelos', 'evento', '21:00', 180), ev(-1, 'Comprar los regalos', 'evento', '17:30', 120), ev(-2, 'Revisión de Bases de datos', 'examen', '09:00', 90),
     ev(6, 'Dentista', 'cita', '16:30', 60, 'Llevar la radiografía'), ev(8, 'Nochevieja', 'evento', '22:00', 240), ev(8, 'Recoger el traje', 'evento', '12:00', 30), ev(8, 'Llamar al casero', 'evento', '10:00', 30), ev(8, 'Compra para la cena', 'evento', '11:00'), ev(8, 'Vuelta en bici', 'evento', '08:30', 90),
     ev(-1, 'Reunión del grupo', 'evento', '18:30', 60), ev(-1, 'Llamada con Marta', 'evento', '18:45', 30), ev(2, 'Comida de Navidad'), ev(23, 'Práctica de Redes', 'entrega'), ev(26, 'Examen de Redes', 'examen', '10:00', 120), ev(29, 'Examen de Sistemas', 'examen', '09:00', 180), ev(33, 'Revisión del coche', 'cita', '08:30'),
+    ev(-2, 'Renovar el carné de la biblioteca', 'evento', null, 0, '', 'pendiente'), ev(-9, 'Llamar al seguro', 'evento', '12:00', 60, '', 'pendiente'), ev(-4, 'Comprar pilas', 'evento', null, 0, '', 'hecha'),
   ]
   const titulos: [string, Evento['clase'], string | null][] = [['Tutoría', 'evento', '12:00'], ['Entrega de ejercicios', 'entrega', null], ['Examen parcial', 'examen', '09:00'], ['Peluquería', 'cita', '17:00'], ['Cena con amigos', 'evento', '21:30']]
   for (let i = 5; i < dias; i++) if (azar(i * 17) > 0.55) eventos.push(ev(-i, ...titulos[Math.floor(azar(i * 19) * 5)]!))

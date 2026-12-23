@@ -3,8 +3,8 @@ import { Dialogo } from '../../componentes/Dialogo'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { Icono } from '../../navegacion/Icono'
-import { mesYAno, plural } from '../../reloj/textos'
-import { diasQueQuedan, limiteDe, mesDe, type Balance } from '../cuentas'
+import { mesYAno } from '../../reloj/textos'
+import { leerLimite, limiteDe, mesDe, type Balance } from '../cuentas'
 import { leerEuros, mostrarEuros, paraEditarEuros } from '../euros'
 
 /** Cuánto se lleva gastado del límite de ese mes. Sin límite, nada. */
@@ -18,8 +18,8 @@ export function MedidorLimite({ balance }: { balance: Balance }) {
       <p>Gastado {mostrarEuros(balance.gastos)} de {mostrarEuros(limite)}</p>
       <span className="eje-barra" style={{ '--color': 'var(--h-coral)', '--lleno': Math.min(1, balance.gastos / limite) } as CSSProperties}><span /></span>
       {queda < 0
-        ? <p className="fila-riesgo"><Icono id="aviso" />{balance.mes === mesDe(hoy) ? 'Te has pasado' : 'Te pasaste'} {mostrarEuros(-queda)}</p>
-        : <p className="suave">{balance.mes === mesDe(hoy) ? `Te quedan ${mostrarEuros(queda)} para ${plural(diasQueQuedan(hoy), 'día', 'días')}` : `Sobraron ${mostrarEuros(queda)}`}</p>}
+        ? <p className="fila-riesgo"><Icono id="aviso" />{leerLimite(queda, balance.mes, hoy)}</p>
+        : <p className="suave">{leerLimite(queda, balance.mes, hoy)}</p>}
     </div>
   )
 }

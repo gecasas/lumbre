@@ -97,3 +97,11 @@ html:not([data-arrastrando]) .dia-cal:hover .dia-cal-numero .icono { visibility:
 .contenido-seccion .bloque-acciones { align-items: center; }
 .bloque-acciones > .opciones { flex-wrap: nowrap; }
 .titulo-fecha { white-space: nowrap; }
+
+/* «Se te pasó»: texto normal y sin panel. Es un recordatorio, no una alarma. */
+.paso-atras { display: flex; flex-wrap: wrap; align-items: end; gap: 0 18px; margin-bottom: 27px; }
+.paso-atras ul { display: grid; min-width: 0; }
+.paso-atras li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; min-height: 48px; }
+.paso-atras p { min-width: 0; overflow-wrap: anywhere; }
+.paso-atras > .boton { min-height: 48px; }
+.paso-atras-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
