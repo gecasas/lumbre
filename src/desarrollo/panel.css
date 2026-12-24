@@ -1,4 +1,4 @@
-.panel, .panel-abrir { position: fixed; right: 12px; bottom: 12px; z-index: 5; font-size: 14px; }
+.panel, .panel-abrir { position: fixed; left: 12px; bottom: 12px; z-index: 5; font-size: 14px; }
 .panel { width: 340px; display: grid; gap: 10px; padding: 12px; background: var(--fondo-2); border: 3px solid var(--linea); }
 .panel-fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
 .panel label { display: grid; gap: 4px; }

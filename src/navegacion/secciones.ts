@@ -5,6 +5,7 @@ export const SECCIONES = [
   { id: 'habitos', nombre: 'Hábitos' },
   { id: 'dinero', nombre: 'Dinero' },
   { id: 'objetivos', nombre: 'Objetivos' },
+  { id: 'album', nombre: 'Álbum' },
   { id: 'ajustes', nombre: 'Ajustes' },
 ] as const
 

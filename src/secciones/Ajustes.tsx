@@ -3,6 +3,7 @@ import { Copias } from '../ajustes/Copias'
 import { useAccion } from '../componentes/useAccion'
 import type { Copia } from '../datos/datos'
 import { useApp } from '../estado/contexto'
+import { EnlaceOpenMeteo } from '../tiempo/Fuente'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
 export function Ajustes() {
@@ -39,6 +40,7 @@ export function Ajustes() {
       <h2 className="subtitulo">Recuperar</h2>
       {/* El aviso, además, retira el «Deshacer» de lo anterior: tocaría datos que ya no son esos. */}
       <Copias tienda={tienda} copias={copias} alAcabar={() => { avisar({ texto: 'Datos sustituidos.' }); releer() }} />
+      <p className="suave credito">El tiempo es de <EnlaceOpenMeteo />, con licencia CC BY 4.0. Lumbre calcula las medias de temperatura.</p>
     </main>
   )
 }

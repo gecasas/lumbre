@@ -27,6 +27,17 @@ fn recolectar_con_un_hilo() {
     }
 }
 
+/// El enlace a la fuente del tiempo, en el navegador de siempre. La dirección es fija: la página no puede
+/// pedir que se abra otra cosa.
+#[tauri::command(async)]
+fn abrir_open_meteo() -> Result<(), String> {
+    std::process::Command::new("xdg-open")
+        .arg("https://open-meteo.com/")
+        .status()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 fn main() {
     #[cfg(target_os = "linux")]
     {
@@ -70,6 +81,7 @@ fn main() {
             ordenes::exportar,
             ordenes::importar,
             ordenes::empezar_de_cero,
+            abrir_open_meteo,
             #[cfg(feature = "medir")]
             medir::escena,
             #[cfg(feature = "medir")]

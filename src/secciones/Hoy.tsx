@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { SeTePaso } from '../calendario/interfaz/SeTePaso'
 import { BloqueDelante, hayPorDelante } from '../calendario/interfaz/BloqueDelante'
 import { Cifras } from '../componentes/Cifras'
@@ -13,11 +13,18 @@ import { BloqueRueda } from '../hoy/interfaz/BloqueRueda'
 import { BloqueTarjetas } from '../hoy/interfaz/BloqueTarjetas'
 import { Icono } from '../navegacion/Icono'
 import { BloqueObjetivos } from '../objetivos/interfaz/BloqueObjetivos'
+import { alForzar, horaDelDibujo, leerForzado } from '../paisaje/forzado'
 import { malaga } from '../paisaje/malaga'
 import { Paisaje } from '../paisaje/Paisaje'
+import { useSorpresas } from '../paisaje/useSorpresas'
 import { sumarDias, type Fecha } from '../reloj/fechas'
 import { alSimular, leerSimulacion } from '../reloj/simulacion'
 import { fechaLarga, relativo } from '../reloj/textos'
+import { Fuente } from '../tiempo/Fuente'
+import { cieloDe, temperatura } from '../tiempo/parte'
+import { useTiempo } from '../tiempo/useTiempo'
+
+const PanelSecreto = lazy(() => import('../paisaje/PanelSecreto'))
 
 const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
 
@@ -31,14 +38,35 @@ interface Props {
 }
 
 export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
-  const { tiempo } = useSyncExternalStore(alSimular, leerSimulacion)
+  const simulado = useSyncExternalStore(alSimular, leerSimulacion)
+  const forzado = useSyncExternalStore(alForzar, leerForzado)
+  const { parte, fallo } = useTiempo(listo)
+  const cielo = simulado.tiempo ?? cieloDe(parte, ahora)
+  const actuacion = useSorpresas(listo, cielo)
+  const grados = parte && temperatura(parte, ahora)
+  const [secreto, setSecreto] = useState(false)
+  const alternar = useCallback(() => setSecreto((s) => !s), [])
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || !e.shiftKey || e.altKey || e.key.toLowerCase() !== 'f' || document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      alternar()
+    }
+    addEventListener('keydown', tecla)
+    return () => removeEventListener('keydown', tecla)
+  }, [alternar])
   return (
     <>
       <header className="cabecera">
-        <Paisaje escena={malaga} ahora={ahora} tiempo={tiempo ?? 'despejado'} />
+        <Paisaje escena={malaga} ahora={horaDelDibujo(ahora, forzado)} tiempo={forzado.tiempo ?? cielo} actuacion={actuacion} alSecreto={alternar} />
+        {listo && <Fuente parte={parte} fallo={fallo} ahora={ahora} />}
         <div className="letrero">
           <div className="letrero-dia">
-            <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
+            <div className="letrero-arriba">
+              <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
+              {/* Es la de ahora: en otro día no pinta nada. */}
+              {grados && dia === hoy && <span className="letrero-temperatura" title={grados.deNoche ? 'Media de esta noche' : 'Media de las horas de día'}>{grados.grados}°</span>}
+            </div>
             <span className="flechas">
               <button aria-label="Día anterior" onClick={() => alIr(sumarDias(dia, -1))}><Icono id="izquierda" /></button>
               <button aria-label="Día siguiente" onClick={() => alIr(sumarDias(dia, 1))}><Icono id="derecha" /></button>
@@ -50,6 +78,7 @@ export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
           </time>
         </div>
       </header>
+      {secreto && <Suspense><PanelSecreto ahora={ahora} alCerrar={alternar} /></Suspense>}
       <main className="contenido">
         {dia !== hoy && (
           <p className="otro-dia">

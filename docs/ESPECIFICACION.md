@@ -44,7 +44,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 ## 3. Navegación
 
 - Menú desplegable a la izquierda, cerrado por defecto. Se abre con el logo de Lumbre, que es también el icono de la app. Al pasar el ratón pone «Menú».
-- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos y Ajustes.
+- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum (las sorpresas del paisaje) y Ajustes.
 - El botón se aparta al bajar por la página y vuelve al subir.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
@@ -177,7 +177,8 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 
 ### Panel secreto (fase 5)
 
-- Está también en la app final. Se abre con cinco clics en la Farola o con un atajo de teclado.
+- Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú ni da pistas.
+- Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
 - Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
 - Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.
 

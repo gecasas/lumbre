@@ -7,6 +7,8 @@ Recursos externos incluidos en la app.
 | Jersey 15 | The Soft Type Project Authors | https://github.com/scfried/soft-type-jersey | SIL Open Font License 1.1 |
 | Atkinson Hyperlegible | Braille Institute of America, Inc. | https://www.brailleinstitute.org/freefont | SIL Open Font License 1.1 |
 
+El tiempo de Málaga es de [Open-Meteo](https://open-meteo.com/), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lumbre lo simplifica a siete cielos y calcula las medias de temperatura de día y de noche.
+
 Las fuentes se incluyen a través de los paquetes de [Fontsource](https://fontsource.org).
 
 La base de datos es [SQLite](https://sqlite.org), de dominio público, a través de [rusqlite](https://github.com/rusqlite/rusqlite) (MIT).

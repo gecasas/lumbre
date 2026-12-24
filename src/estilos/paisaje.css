@@ -1,0 +1,22 @@
+/* Lo que rodea al paisaje: temperatura, fuente del tiempo, álbum y panel. */
+.letrero-temperatura { font: 700 21px/1 var(--fuente-texto); }
+.letrero-dia .letrero-arriba { display: flex; align-items: center; gap: 12px; }
+.fuente { position: absolute; top: 12px; right: 12px; padding: 0 9px; background: var(--fondo); color: var(--texto-suave); font-size: 13px; line-height: 24px; clip-path: var(--contorno); }
+.fuente a, .credito a { color: inherit; text-underline-offset: 3px; }
+.fuente a:hover, .credito a:hover { color: var(--acento); }
+.fuente a:focus-visible { outline-offset: -2px; }
+
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 33px 24px; margin-top: 24px; }
+.album li { display: grid; gap: 3px; align-content: start; }
+.album li > div { display: grid; place-items: center; height: 132px; margin-bottom: 6px; background: var(--fondo-alto); border-bottom: 3px solid var(--fondo-2); }
+.album canvas { image-rendering: pixelated; }
+.album .suave { font-size: 15px; }
+
+.secreto { position: fixed; z-index: 4; right: 24px; bottom: 24px; display: grid; gap: 15px; width: min(480px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); padding: 18px 21px 21px; overflow-y: auto; background: var(--fondo-alto); border: 3px solid var(--linea); }
+.secreto-titulo { display: flex; align-items: center; justify-content: space-between; }
+.secreto-hora { display: grid; gap: 6px; }
+.secreto-hora input { width: 100%; accent-color: var(--acento); }
+.secreto-grupo { display: flex; flex-wrap: wrap; gap: 6px; }
+.secreto-grupo button { min-height: 33px; padding: 0 10px; background: var(--fondo-2); font-size: 15px; }
+.secreto-grupo button:hover { background: var(--linea); }
+.secreto-grupo button[aria-pressed='true'] { background: var(--acento); color: var(--sobre-acento); font-weight: 700; }

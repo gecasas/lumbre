@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { Tiempo } from '../paisaje/escena'
+import { NOMBRE_TIEMPO, TIEMPOS } from '../paisaje/escena'
 import { contador } from '../paisaje/motor'
 import { alSimular, leerSimulacion, simular, simularReloj } from '../reloj/simulacion'
 import './panel.css'
@@ -11,10 +11,6 @@ const MOMENTOS: readonly [string, number][] = [
   ['Crepúsculo', 18 * 60 + 35],
   ['Noche', 22 * 60],
 ]
-const TIEMPOS: readonly [string, Tiempo][] = [
-  ['Despejado', 'despejado'],
-  ['Lluvia', 'lluvia'],
-]
 
 // Se puede abrir ya preparado: ?minutos=780&tiempo=lluvia&fecha=2026-12-23&panel=no
 const parametros = new URLSearchParams(location.search)
@@ -23,7 +19,7 @@ if (parametros.size)
   simular({
     minutos: pedidos === null ? null : Number(pedidos),
     fecha: parametros.get('fecha'),
-    tiempo: TIEMPOS.find(([, t]) => t === parametros.get('tiempo'))?.[1] ?? null,
+    tiempo: TIEMPOS.find((t) => t === parametros.get('tiempo')) ?? null,
   })
 
 const reloj = parametros.get('reloj')
@@ -71,8 +67,8 @@ export default function PanelDesarrollo() {
         ))}
       </div>
       <div className="panel-fila">
-        {TIEMPOS.map(([nombre, tiempo]) => (
-          <button key={tiempo} aria-pressed={(s.tiempo ?? 'despejado') === tiempo} onClick={() => simular({ tiempo })}>{nombre}</button>
+        {TIEMPOS.map((tiempo) => (
+          <button key={tiempo} aria-pressed={s.tiempo === tiempo} onClick={() => simular({ tiempo })}>{NOMBRE_TIEMPO[tiempo]}</button>
         ))}
       </div>
       <label>

@@ -197,12 +197,58 @@ Con el ejecutable final exacto, de noche y despejado: 11,6 % a 1280, 9,6-9,8 % m
 - Comparativas: `capturas/opciones/ruedas.png`, `logos.png` y `menu-antes-y-despues.png`.
 - Comprobado: menú con ratón y teclado, y rueda a 720, 1280 y 1920. Un test coloca de 3 a 16 nombres de hasta 80 letras sin que se pisen.
 
+## Fase 5: paisaje vivo (rama `fase-5`)
+
+### Plan
+
+1. **Tiempo.** Un parte de Open-Meteo como mucho cada 30 minutos, pedido después de que Hoy se pueda usar. Se guarda resumido en los ajustes que ya existen: sin migración, la versión diaria sigue pudiendo abrir la base. Temperatura en el letrero; fuente y aviso de «sin actualizar», arriba a la derecha.
+2. **Cielo.** Siete tiempos en una tabla. Despejado y lluvia se quedan como estaban.
+3. **Vida.** Gente en el paseo según la hora y el tiempo, ventanas que cambian de noche, gaviotas de día y un pesquero más.
+4. **Sorpresas.** Un archivo por sorpresa en `src/paisaje/sorpresas/`; el motor, el álbum y el panel leen la carpeta. Cuándo sale cada una lo decide una función pura con la fecha, el historial y el azar como parámetros. Primero, los Reyes Magos.
+5. **Álbum y panel secreto.** Lo forzado vive solo en la memoria y aparte del reloj de la app.
+6. **Rendimiento**, medido con lluvia y sorpresa a la vez, y pruebas.
+
+### Hecho
+
+- Tiempo de Málaga con Open-Meteo, siete cielos, temperatura media en el letrero y fuente con enlace arriba a la derecha.
+- Gente (también con perro o paraguas), ventanas que cambian de noche, gaviotas y un pesquero más.
+- Trece sorpresas, una por archivo, con su dibujo para el álbum. Para añadir otra basta con crear su archivo en `src/paisaje/sorpresas/`: `reyes.ts` sirve de ejemplo.
+- Cuándo salen: `src/paisaje/cuando.ts`. Un test simula cuatro meses de uso.
+- Álbum en el menú, con las que faltan en silueta.
+- Panel secreto: tres clics seguidos en la Farola o Ctrl+Mayús+F.
+
+### Rendimiento de la fase 5
+
+Enchufado, 24 de diciembre de 2026, con seis meses de datos inventados, en un escritorio virtual de 1920×1080 y con la gemela `medir` del ejecutable final. Una medida de 8 segundos por caso, siempre a 12 fps.
+
+| Caso | CPU (límite 20 %) | Hasta usar Hoy (límite 2 s) |
+|---|---|---|
+| 1280, despejado / lluvia | 12,6 / 12,9 % | 1,65 / 1,50 s |
+| Maximizada, despejado / lluvia | 15,0 / 12,7 % | 1,51 / 1,56 s |
+| Maximizada, tormenta | 14,2 % | 1,63 s |
+| Maximizada, lluvia y Reyes Magos | 14,7 % | 1,52 s |
+| Maximizada, lluvia y feria | 15,5 % | 1,51 s |
+| Maximizada, lluvia y fuegos | 14,6 % | 1,51 s |
+| Maximizada, nieve y fuegos | 15,0 % | 1,62 s |
+
+Memoria: 253-265 MB. Las otras diez sorpresas no se han medido en la app: en Chrome, pintar un fotograma cuesta entre 0,11 y 0,14 ms con cualquiera de las trece, y las más caras son la feria y los fuegos.
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| 5 | El álbum es una sección más del menú, con icono propio | La especificación no decía dónde iba. Se quita borrando una línea de `secciones.ts` |
+| 5 | El atajo del panel secreto es Ctrl+Mayús+F, de Farola | Con la ventana estrecha la Farola no cabe en el dibujo |
+| 5 | La sorpresa del panel secreto puede salir con cualquier hora y tiempo, aunque sola no saldría | Es para verlas al momento |
+| 5 | Una sorpresa se da por vista a los tres segundos, y espera si bajas por la página | No desbloquear en el álbum algo que no se ha visto |
+| 5 | Entre dos sorpresas pasa al menos hora y media (un cuarto de hora si es de una fecha o un logro) | Que no canse |
+| 5 | Los Reyes salen el 5 de enero desde las 17:00 y pueden repetir a las tres horas. La feria, del 14 al 22 de agosto, de noche | La feria cambia de días cada año, alrededor de esas fechas. Son aproximadas y no están contrastadas con el calendario oficial |
+| 5 | Los fuegos salen de noche con una racha de 100, 101 o 102 días | Si el día 100 no abres la app de noche, no te los pierdes |
+| 5 | Sin conexión, el cielo guardado vale 12 horas; después sale despejado | Una lluvia de ayer engañaría |
+| 5 | La memoria de las sorpresas y el último parte van en los ajustes que ya existían | Sin cambiar la base, la versión diaria la sigue abriendo |
+| 5 | Con el movimiento reducido del sistema no salen sorpresas | Lo pide la especificación: la escena se queda quieta |
 | Diseño | Rueda puesta: «telaraña» | Es la más fina y la que más se parece a la que ya conocías. «Pétalos» da un color a cada hábito, pero llena más |
 | Diseño | Logo puesto: «llama» | Es la que mejor se lee en pequeño, sobre claro y sobre oscuro. «Letra» casi desaparece sobre un fondo claro |
 | Diseño | Los iconos de Hábitos, Dinero y Ajustes son de 24×24 al mismo tamaño que los de 12×12 | Píxeles la mitad de grandes con el mismo grosor de línea que el del Calendario |
@@ -292,6 +338,20 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 - Ventana en otro escritorio virtual o tapada del todo por otra.
 - Escalas de pantalla distintas de la que usa Germán.
+
+## Pruebas manuales de la fase 5
+
+`npm run prueba` la abre con datos inventados. `npm run prueba -- 5 nuevo` vuelve a los datos del principio.
+
+1. Abre Hoy con conexión. En unos segundos sale la temperatura junto a «Hoy» y el cielo es el que hay en Málaga. Arriba a la derecha, «Open-Meteo» abre su web en el navegador.
+2. Maximiza y haz tres clics seguidos en la Farola: se abre «Detrás del paisaje». Con dos no pasa nada, y el ratón no cambia al pasar por encima.
+3. Pulsa «Los Reyes Magos»: tres camellos cruzan el paseo con una estrella encima. Prueba las otras doce.
+4. Mueve la hora a las 22:00 y pulsa «Tormenta»: se hace de noche con rayos. El reloj, la fecha y los hábitos no cambian.
+5. «Volver a la realidad»: vuelve el cielo de verdad.
+6. Fuerza otra cosa, cierra la app y ábrela: todo es real otra vez.
+7. Menú → Álbum: lo que has lanzado desde el panel sigue en silueta.
+8. Quita el wifi y abre la app: arranca igual. Pasados 40 minutos del último parte, avisa de «Tiempo sin actualizar desde las…».
+9. Déjala abierta en Hoy un rato: la mayor parte del tiempo solo hay gente, barcos y alguna gaviota. En uno o dos días debería salir sola alguna sorpresa y quedarse en el álbum.
 
 ## Pruebas manuales de la fase 2
 

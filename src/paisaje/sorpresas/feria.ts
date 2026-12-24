@@ -18,7 +18,7 @@ const retrato: Dibujo = (() => {
 
 const feria: Sorpresa = {
   id: 'feria', nombre: 'La feria de agosto', frecuencia: 'fecha', retrato, arriba: 24,
-  // La feria de Málaga cae siempre dentro de estos días.
+  // Aproximado: la feria de Málaga cambia de días cada año, hacia mediados de agosto.
   puede: (m) => m.mes === 8 && m.dia >= 14 && m.dia <= 22 && m.noche,
   montar({ ancho, origen, tinte }) {
     const luces = TONOS.map((c) => empaquetar(hex(c)))

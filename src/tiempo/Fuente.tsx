@@ -1,0 +1,29 @@
+import type { MouseEvent } from 'react'
+import { diaYMes } from '../reloj/textos'
+import { fechaLocal } from '../reloj/fechas'
+import { sinActualizar, type Parte } from './parte'
+
+const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
+
+/** Lo abre el navegador de siempre: la ventana de la app no navega. */
+export function EnlaceOpenMeteo() {
+  const abrir = (e: MouseEvent) => {
+    if (!('__TAURI_INTERNALS__' in window)) return
+    e.preventDefault()
+    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('abrir_open_meteo')).catch(() => undefined)
+  }
+  return <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" onClick={abrir}>Open-Meteo</a>
+}
+
+/** De dónde sale el tiempo y, si hace falta, desde cuándo no se actualiza. */
+export function Fuente({ parte, fallo, ahora }: { parte: Parte | null; fallo: boolean; ahora: Date }) {
+  if (!parte) return fallo ? <p className="fuente" role="status">Sin conexión: no se sabe el tiempo</p> : null
+  const pedido = new Date(parte.pedido)
+  const cuando = `${fechaLocal(pedido) === fechaLocal(ahora) ? '' : `${diaYMes(fechaLocal(pedido))}, `}${HORA.format(pedido)}`
+  return (
+    <p className="fuente">
+      {sinActualizar(parte, ahora) && <span role="status">Tiempo sin actualizar desde las {cuando} · </span>}
+      <EnlaceOpenMeteo />
+    </p>
+  )
+}

@@ -19,6 +19,7 @@ import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
 import { alDia, irA } from './reloj/diaVisto'
 import { fechaLocal } from './reloj/fechas'
 import { useAhora } from './reloj/useAhora'
+import { Album } from './secciones/Album'
 import { Ajustes } from './secciones/Ajustes'
 import { Calendario } from './secciones/Calendario'
 import { Dinero } from './secciones/Dinero'
@@ -83,6 +84,8 @@ export function App({ tienda }: { tienda: Tienda }) {
         <Dinero />
       ) : seccion === 'objetivos' ? (
         <Objetivos />
+      ) : seccion === 'album' ? (
+        <Album />
       ) : (
         <Ajustes />
       )}
