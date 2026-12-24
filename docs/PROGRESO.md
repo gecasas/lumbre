@@ -1,17 +1,43 @@
 # Progreso
 
-**Fase actual:** 5, Paisaje vivo, en la rama `fase-5`. Germán la aprobó el 24 de diciembre de 2026, con la rueda «telaraña», el logo «llama» y los iconos nuevos, y pidió los retoques de «Retoques de la fase 5». Están hechos y a la espera de su visto bueno. No está en `main`.
+**Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
+**Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
 
 ## La app de diario
 
 - Es una copia de `main` en `~/.local/share/lumbre-app/lumbre`, fuera de `target`: compilar no la cambia. Se abre desde el menú de aplicaciones, «Lumbre», y usa los datos reales.
 - **Cómo se actualiza:** al aprobar una fase se fusiona en `main` y se ejecuta `npm run instalar`. Comprueba, compila y cambia el archivo de golpe. No se actualiza sola.
 - La versión anterior queda al lado, como `lumbre.anterior`, y `version` dice cuál está puesta.
-- Al abrir una versión que cambia la base de datos se guarda antes una copia. Las versiones anteriores ya no abren esa base: para volver atrás hay que usar `lumbre.anterior` y esa copia, `copias/antes-de-migrar-…`.
+- Al abrir una versión que cambia la base de datos se guarda antes una copia. Es `copias/antes-de-migrar-FECHA.db`, en la carpeta de los datos.
+- La fase 5 no cambia la base respecto a la 4. Si la base es de la fase 2, se actualiza al abrir cualquiera de las dos.
+
+### Volver a la versión anterior
+
+De la fase 5 a la 4, con Lumbre cerrada:
+
+```
+cd ~/.local/share/lumbre-app
+mv lumbre lumbre.fase-5
+cp lumbre.anterior lumbre
+echo fase-4 > version
+```
+
+Con eso basta: la 4 abre la base que deja la 5 y no se pierde nada de lo apuntado. Solo si los datos se ven mal, y sabiendo que se pierde lo apuntado desde la actualización, se vuelve además a la copia:
+
+```
+cd ~/.local/share/io.github.gecasas.lumbre
+mkdir base-apartada
+mv lumbre.db* base-apartada/
+cp copias/antes-de-migrar-*.db lumbre.db
+```
+
+Si hay varias copias `antes-de-migrar`, el último comando falla sin hacer nada: se escribe el nombre de la que toque.
+
+Ensayado el 24 de diciembre de 2026 con los ejecutables de las fases 4 y 5 y una base inventada de la versión 2: la copia es idéntica al original, y las dos vueltas atrás conservan los datos.
 
 ## Hecho en la fase 1
 
@@ -190,14 +216,14 @@ Enchufado, 23 de diciembre de 2026, con un año de datos y en un escritorio virt
 
 Con el ejecutable final exacto, de noche y despejado: 11,6 % a 1280, 9,6-9,8 % maximizada y 240 MB. Ahí la ventana la maximizó el escritorio y no la app. De esa forma la gemela, con lluvia, también gasta menos (10,6 %), así que la cifra prudente es la de la tabla.
 
-## Diseño (rama `fase-5`)
+## Diseño (fase 5)
 
 - Rueda de líneas finas, con relleno translúcido y nombres en varios renglones. El logo sustituye al engranaje y es el icono de la app. Iconos nuevos de Hábitos, Dinero y Ajustes.
 - **Cambiar de versión:** en `src/diseno.ts`, `rueda` puede ser `telarana`, `petalos` o `curva`, y `logo`, `llama`, `hoguera` o `letra`. Después, `npm run compilar`, que rehace también el icono.
 - Comparativas: `capturas/opciones/ruedas.png`, `logos.png` y `menu-antes-y-despues.png`.
 - Comprobado: menú con ratón y teclado, y rueda a 720, 1280 y 1920. Un test coloca de 3 a 16 nombres de hasta 80 letras sin que se pisen.
 
-## Fase 5: paisaje vivo (rama `fase-5`)
+## Fase 5: paisaje vivo
 
 ### Plan
 
@@ -237,7 +263,7 @@ Memoria: 242-265 MB. Las otras diez sorpresas no se han medido en la app: en Chr
 
 ## Segundos retoques: El Boquerón y el músico
 
-Pedidos el 24 de diciembre de 2026, tras dar por buenos la ballena, el dragón y los fuegos. Hechos y a la espera del visto bueno de Germán.
+Pedidos el 24 de diciembre de 2026, tras dar por buenos la ballena, el dragón y los fuegos. Aprobados el mismo día.
 
 - **El Boquerón** mide 7 píxeles, la gente 6: sobresale la aleta. El movimiento se calcula entero al salir, con gravedad y un péndulo, en `src/paisaje/boqueron/trayecto.ts`; el dibujo está en `figura.ts`. Los enganches se buscan en el dibujo de la ciudad, así que si la ciudad cambia, no hay que tocar nada.
 - **Formas:** una sorpresa puede tener `formas`. El motor sortea una y una semilla cada vez, y las conserva si cambia la luz o el tamaño de la ventana.

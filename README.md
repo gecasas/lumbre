@@ -4,7 +4,7 @@ Planificador personal de escritorio para un solo usuario. Funciona en local, sin
 
 ## Estado
 
-En desarrollo, **fase 4 de 6** cerrada y fase 5, paisaje vivo, en revisión. Funcionan Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum y Ajustes, con los datos en SQLite, copias diarias y exportación en JSON. Faltan los estilos y Google Calendar (fase 6).
+En desarrollo, **fase 5 de 6** cerrada. Funcionan Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum y Ajustes, con los datos en SQLite, copias diarias y exportación en JSON. Faltan los estilos y Google Calendar (fase 6).
 
 ## Datos
 
