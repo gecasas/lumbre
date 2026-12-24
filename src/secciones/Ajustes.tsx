@@ -4,10 +4,12 @@ import { useAccion } from '../componentes/useAccion'
 import type { Copia } from '../datos/datos'
 import { useApp } from '../estado/contexto'
 import { EnlaceOpenMeteo } from '../tiempo/Fuente'
+import { useCiudad } from '../tiempo/useCiudad'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
 export function Ajustes() {
-  const { tienda, ajustes, avisar } = useApp()
+  const { tienda, ajustes, abrir, avisar } = useApp()
+  const ciudad = useCiudad()
   const [copias, setCopias] = useState<Copia[]>([])
   const [ruta, setRuta] = useState<string | null>(null)
   const { ocupado, error, ejecutar } = useAccion()
@@ -29,6 +31,10 @@ export function Ajustes() {
           </label>
         ))}
       </div>
+      <h2 className="subtitulo">Tu ciudad</h2>
+      <p>{ciudad.nombre}<span className="suave">{ciudad.detalle && `, ${ciudad.detalle}`}</span></p>
+      <p className="suave">De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las de este ordenador.</p>
+      <p className="linea"><button className="boton" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar de ciudad</button></p>
       <h2 className="subtitulo">Tus datos</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">La última copia automática ha fallado. {estado.avisoCopia}</p>}
       <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas, en este mismo disco. Para estar a salvo de una avería, exporta de vez en cuando y guarda el archivo en otro sitio.</p>
@@ -40,7 +46,7 @@ export function Ajustes() {
       <h2 className="subtitulo">Recuperar</h2>
       {/* El aviso, además, retira el «Deshacer» de lo anterior: tocaría datos que ya no son esos. */}
       <Copias tienda={tienda} copias={copias} alAcabar={() => { avisar({ texto: 'Datos sustituidos.' }); releer() }} />
-      <p className="suave credito">El tiempo es de <EnlaceOpenMeteo />, con licencia CC BY 4.0. Lumbre calcula las medias de temperatura.</p>
+      <p className="suave credito">El tiempo es de <EnlaceOpenMeteo />, con licencia CC BY 4.0; Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), CC BY 4.0.</p>
     </main>
   )
 }

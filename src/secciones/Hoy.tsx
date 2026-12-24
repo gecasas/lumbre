@@ -23,6 +23,7 @@ import { alSimular, leerSimulacion } from '../reloj/simulacion'
 import { fechaLarga, relativo } from '../reloj/textos'
 import { Fuente } from '../tiempo/Fuente'
 import { cieloDe, temperatura } from '../tiempo/parte'
+import { useCiudad } from '../tiempo/useCiudad'
 import { useTiempo } from '../tiempo/useTiempo'
 
 const PanelSecreto = lazy(() => import('../paisaje/PanelSecreto'))
@@ -41,10 +42,11 @@ interface Props {
 export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
   const simulado = useSyncExternalStore(alSimular, leerSimulacion)
   const forzado = useSyncExternalStore(alForzar, leerForzado)
+  const ciudad = useCiudad()
   const { parte, fallo } = useTiempo(listo)
   const cielo = simulado.tiempo ?? cieloDe(parte, ahora)
-  const actuacion = useSorpresas(listo, cielo)
-  const grados = parte && temperatura(parte, ahora)
+  const actuacion = useSorpresas(listo, cielo, ciudad)
+  const grados = parte && temperatura(parte, ahora, ciudad)
   const [secreto, setSecreto] = useState(false)
   const alternar = useCallback(() => setSecreto((s) => !s), [])
   useEffect(() => {
@@ -59,14 +61,14 @@ export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
   return (
     <>
       <header className="cabecera">
-        <Paisaje escena={malaga} ahora={horaDelDibujo(ahora, forzado)} tiempo={forzado.tiempo ?? cielo} actuacion={actuacion} alSecreto={alternar} />
-        {listo && <Fuente parte={parte} fallo={fallo} ahora={ahora} />}
+        <Paisaje escena={malaga} ahora={horaDelDibujo(ahora, forzado)} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} actuacion={actuacion} alSecreto={alternar} />
+        {listo && <Fuente ciudad={ciudad.nombre} parte={parte} fallo={fallo} ahora={ahora} />}
         <div className="letrero">
           <div className="letrero-dia">
             <div className="letrero-arriba">
               <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
               {/* Es la de ahora: en otro día no pinta nada. */}
-              {grados && dia === hoy && <span className="letrero-temperatura" title={grados.deNoche ? 'Media de esta noche' : 'Media de las horas de día'}>{grados.grados}°</span>}
+              {grados && dia === hoy && <span className="letrero-temperatura" title={`${grados.deNoche ? 'Media de esta noche' : 'Media de las horas de día'} en ${ciudad.nombre}`}>{grados.grados}°</span>}
             </div>
             <span className="flechas">
               <button aria-label="Día anterior" onClick={() => alIr(sumarDias(dia, -1))}><Icono id="izquierda" /></button>

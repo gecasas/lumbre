@@ -178,10 +178,15 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su única torre, Farola, puerto y mar. Debe sentirse viva y detallada, nunca un fondo vacío. Más adelante, un segundo escenario de campo fantástico: la escena se diseña como módulo intercambiable.
 
 - **Dibujo:** canvas 2D a baja resolución, escalado por un factor entero y sin suavizado. Capas estáticas dibujadas una vez y guardadas. Paleta limitada y común.
-- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. Los dos cruzan de izquierda a derecha, por preferencia y no por geografía. La luna va de la puesta al amanecer, para que siempre se vea de noche, con su fase real y como se ve desde Málaga: la creciente iluminada por la derecha y la menguante, por la izquierda. El letrero de la fecha no tapa el reflejo del sol. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
-- **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de Málaga.
+- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. Los dos cruzan de izquierda a derecha, por preferencia y no por geografía. La luna va de la puesta al amanecer, para que siempre se vea de noche, con su fase real y como se ve desde la ciudad elegida: en el norte, la creciente iluminada por la derecha y la menguante, por la izquierda; en el sur, al revés. El letrero de la fecha no tapa el reflejo del sol. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
+- **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de la ciudad elegida.
 - **Temperatura:** media de las horas de día y, tras la puesta, media de la noche.
 - **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.
+- **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
+  - De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las del ordenador.
+  - Se guardan el nombre y las coordenadas con dos decimales, en un ajuste: entra en las copias y en el JSON.
+  - Al cambiarla se tira el tiempo de la anterior, también si llega tarde. Sin conexión se mantiene la actual y se explica.
+  - Hay que citar también a GeoNames, de donde salen los nombres.
 - **Modo de prueba:** en desarrollo, un panel permite forzar hora, tiempo y evento.
 
 ### Vida y sorpresas

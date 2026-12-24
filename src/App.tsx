@@ -22,6 +22,7 @@ import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
 import { alDia, irA } from './reloj/diaVisto'
 import { fechaLocal } from './reloj/fechas'
 import { useAhora } from './reloj/useAhora'
+import { ElegirCiudad } from './tiempo/ElegirCiudad'
 import { Album } from './secciones/Album'
 import { Ajustes } from './secciones/Ajustes'
 import { Calendario } from './secciones/Calendario'
@@ -95,6 +96,7 @@ export function App({ tienda }: { tienda: Tienda }) {
       ) : (
         <Ajustes />
       )}
+      {dialogo?.cual === 'ciudad' && <ElegirCiudad alCerrar={cerrar} />}
       {dialogo?.cual === 'plantilla' && <Plantilla primeraVez={bienvenida} alCerrar={cerrar} />}
       {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} comoTarjeta={dialogo.tarjeta === true} alCerrar={cerrar} />}
       {dialogo?.cual === 'tarjeta' && <FormularioTarjeta {...(tarjeta && { tarjeta })} alCerrar={cerrar} />}

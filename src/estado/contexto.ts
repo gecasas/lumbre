@@ -11,6 +11,7 @@ export type Dialogo =
   | { cual: 'habito'; id?: number; tarjeta?: boolean }
   | { cual: 'tarjeta'; id?: number }
   | { cual: 'plantilla' }
+  | { cual: 'ciudad' }
   | { cual: 'vaciar' }
   | { cual: 'pausas' }
   | { cual: 'valor'; id: number; dia: Fecha }

@@ -5,8 +5,6 @@ export interface Lugar {
   longitud: number
 }
 
-export const MALAGA: Lugar = { latitud: 36.7213, longitud: -4.4214 }
-
 const RAD = Math.PI / 180
 const DIA_MS = 86_400_000
 /** Altura del centro del sol al salir o ponerse, con refracción y radio del disco. */
@@ -42,7 +40,7 @@ function posicionSolar(instante: number): { declinacion: number; ecuacion: numbe
 }
 
 /** Altura del sol sobre el horizonte, en grados. */
-export function alturaSol(fecha: Date, lugar: Lugar = MALAGA): number {
+export function alturaSol(fecha: Date, lugar: Lugar): number {
   const instante = fecha.getTime()
   const { declinacion, ecuacion } = posicionSolar(instante)
   const minutosUtc = (((instante % DIA_MS) + DIA_MS) % DIA_MS) / 60_000
@@ -58,9 +56,12 @@ export interface DiaSolar {
   puesta: Date
 }
 
-/** Amanecer, mediodía solar y puesta del día natural (hora local) de `fecha`. */
-export function diaSolar(fecha: Date, lugar: Lugar = MALAGA): DiaSolar {
-  const base = Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate())
+/** El día que va por el sol de ese lugar, contado desde 1970. No depende del reloj del ordenador: la ciudad puede estar lejos. */
+export const diaDelSol = (fecha: Date, lugar: Lugar): number => Math.floor((fecha.getTime() / 60_000 + 4 * lugar.longitud) / 1440)
+
+/** Amanecer, mediodía solar y puesta de ese día. Donde no sale el sol, los tres coinciden; donde no se pone, van 24 horas. */
+export function diaSolar(dia: number, lugar: Lugar): DiaSolar {
+  const base = dia * DIA_MS
   const evento = (lado: -1 | 0 | 1): Date => {
     let instante = base + DIA_MS / 2
     // Dos vueltas bastan para que la posición corresponda al instante del propio evento.
@@ -84,17 +85,17 @@ export interface Astro {
 }
 
 /** Qué astro cruza el cielo. La luna va de la puesta al amanecer para que siempre se vea de noche. */
-export function astroVisible(fecha: Date, lugar: Lugar = MALAGA): Astro {
+export function astroVisible(fecha: Date, lugar: Lugar): Astro {
   const t = fecha.getTime()
-  const hoy = diaSolar(fecha, lugar)
+  const dia = diaDelSol(fecha, lugar)
+  const hoy = diaSolar(dia, lugar)
   const sale = hoy.amanecer.getTime()
   const pone = hoy.puesta.getTime()
   if (t >= sale && t < pone) return { cual: 'sol', avance: (t - sale) / (pone - sale) }
-  const vecino = (dias: number) =>
-    diaSolar(new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() + dias, 12), lugar)
-  const inicio = t < sale ? vecino(-1).puesta.getTime() : pone
-  const fin = t < sale ? sale : vecino(1).amanecer.getTime()
-  return { cual: 'luna', avance: (t - inicio) / (fin - inicio) }
+  const inicio = t < sale ? diaSolar(dia - 1, lugar).puesta.getTime() : pone
+  const fin = t < sale ? sale : diaSolar(dia + 1, lugar).amanecer.getTime()
+  // Con sol de medianoche, entre una puesta y el amanecer siguiente solo quedan unos segundos, o menos.
+  return fin - inicio < 60_000 ? { cual: 'sol', avance: t < sale ? 0 : 1 } : { cual: 'luna', avance: Math.min(1, Math.max(0, (t - inicio) / (fin - inicio))) }
 }
 
 /** Fase lunar media: 0 nueva, 0,25 creciente, 0,5 llena, 0,75 menguante. Error de menos de un día. */
@@ -104,14 +105,17 @@ export function faseLunar(fecha: Date): number {
 }
 
 /**
- * Si se ve encendido un punto del disco lunar, con `dx` y `dy` desde su centro. Como en Málaga y en
- * todo el hemisferio norte: la creciente se ilumina por la derecha y la menguante, por la izquierda.
+ * Si se ve encendido un punto del disco lunar, con `dx` y `dy` desde su centro. Como en el
+ * hemisferio norte: la creciente se ilumina por la derecha y la menguante, por la izquierda.
  */
 export function lunaIluminada(dx: number, dy: number, radio: number, fase: number): boolean {
   const borde = Math.sqrt(Math.max(0, radio * radio - dy * dy))
   const terminador = Math.cos(2 * Math.PI * fase) * borde
   return fase < 0.5 ? dx > terminador : dx < -terminador
 }
+
+/** En el sur la luna se ve del revés: es la misma cuenta con la fase contada hacia atrás. */
+export const faseVista = (fase: number, lugar: Lugar): number => (lugar.latitud < 0 ? 1 - fase : fase)
 
 /** Parte del disco que se ve encendida: 0 en luna nueva, 1 en llena. */
 export const fraccionIluminada = (fase: number): number => (1 - Math.cos(2 * Math.PI * fase)) / 2

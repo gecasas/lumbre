@@ -1,12 +1,22 @@
 # Progreso
 
 **Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
-**Bienvenida:** hecha en la rama `bienvenida`, sin fusionar, a la espera del visto bueno. El instalador de Windows no está empezado.
+**Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
+**Ciudad, tour e instaladores:** en marcha en la rama `instaladores`, sin fusionar.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Ciudad, tour e instaladores
+
+### Ciudad
+
+- Se busca al pulsar «Buscar», no con cada letra. Las reglas están en `src/tiempo/ciudad.ts`; lo elegido es el ajuste `ciudad`, sin migración.
+- El sol y la luna ya no miran la fecha del ordenador, sino el día que va por el sol de la ciudad: si no, con una ciudad lejana salía la luna a mediodía. Para Málaga da lo mismo que antes en 50.058 instantes de dos años.
+- El letrero de Open-Meteo dice de qué ciudad es el tiempo.
+- Comprobado: tests con Tokio, Lima, Fiyi y Tromsø; en Chrome, con la red de verdad y con una falsa, sin conexión, sin resultados, y con el tiempo de la anterior llegando tarde.
 
 ## Bienvenida
 
@@ -344,6 +354,8 @@ Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Ciudad | El letrero de Open-Meteo dice siempre la ciudad, también con Málaga | El dibujo es Málaga: sin decirlo, con otra ciudad parecería un error |
+| Ciudad | Al importar en la bienvenida una copia antigua, sin ciudad, vale la que se acaba de elegir | Una copia antigua no sabe cuál era |
 | Bienvenida | En «Añadir desde plantilla» no hay nada marcado de entrada | Quien quitó «Leer» en la bienvenida lo crearía sin querer |
 | Bienvenida | Con una copia importada no sale el aviso de primeros pasos | Quien tiene una copia ya conoce la app |
 | Bienvenida | Lo archivado cuenta como existente | Se recupera con su historial, no se crea otro igual |
