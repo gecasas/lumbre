@@ -4,14 +4,7 @@ Planificador personal de escritorio para un solo usuario. Funciona en local, sin
 
 ## Estado
 
-En desarrollo, **fase 2 de 6**: datos, hábitos y rachas. Las reglas y la base de datos están hechas; falta la interfaz, así que todavía no se pueden crear hábitos.
-
-Ya existe:
-
-- Menú lateral con las seis secciones, vacías por ahora.
-- Hoy, con fecha, hora y un paisaje de Málaga en pixel art. El cielo, el sol, la luna con su fase y las luces de la ciudad siguen la hora real. La lluvia solo aparece desde el panel de desarrollo.
-- Panel de desarrollo para forzar hora, fecha y lluvia.
-- Base de datos SQLite con copia diaria, restauración y exportación en JSON.
+En desarrollo, **fase 4 de 6** cerrada. Funcionan Hoy, Calendario, Hábitos, Dinero, Objetivos y Ajustes, con los datos en SQLite, copias diarias y exportación en JSON. Falta el paisaje vivo (fase 5) y los estilos y Google Calendar (fase 6).
 
 ## Datos
 
@@ -41,6 +34,8 @@ Eso activa también el hook que pasa las comprobaciones antes de cada commit.
 npm run app        # la app, en modo desarrollo
 npm run dev        # solo la web, en http://localhost:1420
 npm run compilar   # versión de producción: src-tauri/target/release/lumbre
+npm run instalar   # la pone como app de diario, desde main (menú de aplicaciones → Lumbre)
+npm run prueba     # la última fase, con datos inventados
 ```
 
 ## Probar

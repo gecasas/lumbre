@@ -1,20 +1,17 @@
 # Progreso
 
-**Fase actual:** 4, Calendario, Dinero y Objetivos, terminada y a la espera del visto bueno de Germán. Lo último está en la rama `ajustes-4`: menos coste del paisaje, «Se te pasó» y la revisión del código. Sale de `fase-4b`, que se apoya en `fase-4a` (datos y reglas) y esta en `fase-3` (resto de Hoy), que tampoco ha visto todavía. Nada de esto está en `main`.
+**Fase actual:** 5, Paisaje vivo, en la rama `fase-5`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
+**Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 
-## Dónde seguimos (24 de diciembre de 2026)
+## La app de diario
 
-- **Rama:** `ajustes-4`. Contiene todo lo de `fase-3`, `fase-4a` y `fase-4b`. Nada de eso está en `main`, y no se fusiona hasta que Germán lo vea.
-- **A medias:** nada.
-- **Pendiente de Germán:** ver las fases 3 y 4 con `npm run prueba`, hacer sus pruebas manuales (también las de la fase 2), repasar «Decisiones para revisar» y decidir el diseño.
-- **Falta después:** aplicar el diseño que decida, fusionar con su visto bueno, y las fases 5 y 6. Lo que no se ha podido comprobar está en «Sin verificar».
-
-### Diseño: cambio pedido, sin empezar
-
-Germán quiere una interfaz más discreta, no todo en pixel art. El paisaje y los fuegos de las rachas se quedan como están. El resto lo decidirá él: **no cambiar nada hasta entonces**. Cuando lo decida, habrá que ajustar la sección 10 de la especificación y el apartado «Aspecto» de `CLAUDE.md`, que hoy piden pixel art en toda la interfaz.
+- Es una copia de `main` en `~/.local/share/lumbre-app/lumbre`, fuera de `target`: compilar no la cambia. Se abre desde el menú de aplicaciones, «Lumbre», y usa los datos reales.
+- **Cómo se actualiza:** al aprobar una fase se fusiona en `main` y se ejecuta `npm run instalar`. Comprueba, compila y cambia el archivo de golpe. No se actualiza sola.
+- La versión anterior queda al lado, como `lumbre.anterior`, y `version` dice cuál está puesta.
+- Al abrir una versión que cambia la base de datos se guarda antes una copia. Las versiones anteriores ya no abren esa base: para volver atrás hay que usar `lumbre.anterior` y esa copia, `copias/antes-de-migrar-…`.
 
 ## Hecho en la fase 1
 
@@ -76,7 +73,7 @@ Con batería y ahorro de energía, el mismo trabajo ocupa más porcentaje de un 
 
 Comprobado en la app compilada: medianoche con reloj simulado, también con un formulario a medias; importar por la interfaz un JSON de la versión 1; exportar; un JSON roto no cambia nada; todo sigue tras matar el proceso.
 
-## Hecho en la fase 3 (rama `fase-3`, sin fusionar)
+## Hecho en la fase 3
 
 - Ánimo y energía: escalas de 5 con caras y pilas de píxel, gráfica de 14 días y nota.
 - Seguimiento: hábitos de contador o cantidad y tarjetas sueltas. Crear, editar, ordenar, archivar, recuperar y borrar.
@@ -105,7 +102,7 @@ App compilada, enchufado, 23 de diciembre de 2026, con un año de datos en SQLit
 | Marcar, mediana / peor (con pantalla) | 100 ms | 16 / 21 ms |
 | Ánimo, tarjeta, mes, cambiar de día, peor caso (con pantalla) | 100 ms | 33 ms |
 
-## Hecho en la fase 4, parte A (rama `fase-4a`, sin fusionar)
+## Hecho en la fase 4, parte A
 
 Solo datos y reglas: la app se ve igual que en la fase 3.
 
@@ -118,7 +115,7 @@ Comprobado: 34 tests de Rust y 201 de TypeScript. En la app compilada, una base 
 
 Falta para la parte B: la interfaz, que lo de Cuando pueda con fecha pase al calendario, conectar el eje de Dinero y los bloques Por delante, Dinero y Objetivos de Hoy.
 
-## Hecho en la fase 4, parte B (rama `fase-4b`, sin fusionar)
+## Hecho en la fase 4, parte B
 
 - Calendario: mes y semana. Crear con + o en un hueco, arrastrar, estirar, editar, borrar y deshacer (botón o Ctrl+Z). Texto rápido solo desde +. Pausas en su color.
 - Cuando pueda: lo que lleva fecha va al calendario. La migración 5 mueve lo que ya estaba escrito y lo avisa una vez.
@@ -148,7 +145,7 @@ App compilada (sin la optimización final de enlazado, para ir más rápido), en
 
 Maximizada y con lluvia queda muy poco margen: 19,4 %, y dos medidas iguales pueden diferir en uno o dos puntos.
 
-## Hecho en los ajustes de la fase 4 (rama `ajustes-4`, sin fusionar)
+## Hecho en los ajustes de la fase 4
 
 - Paisaje más barato, con el mismo tamaño, detalle y fotogramas (tabla de abajo).
 - «Se te pasó» en Hoy. La migración 6 anota qué eventos vienen de Cuando pueda.
@@ -199,6 +196,8 @@ Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Versión diaria | Se instala en `~/.local/share/lumbre-app`, con la versión anterior al lado | Es solo de tu usuario, no hace falta `sudo` y se puede volver atrás |
+| Versión diaria | Las ramas `fase-3`, `fase-4a`, `fase-4b` y `ajustes-4` no se han borrado | Ya están en `main`, pero borrar algo es cosa tuya |
 | Ajustes 4 | «Hecho» en «Se te pasó» deja el evento en su día del calendario y lo anota como hecho. No vuelve a «Ver hechas» | No se pierden la nota ni el día, y se deshace sin más |
 | Ajustes 4 | «Se te pasó» enseña solo lo último, con «y 2 cosas más» para ver el resto. Sale el día siguiente, no al pasar la hora | Que sea una línea y no agobie |
 | Ajustes 4 | Al traer algo a hoy, si su hora ya pasó, queda para todo el día | Con la hora vieja desaparecería de Hoy |
@@ -299,7 +298,7 @@ Con la app normal: `npm run compilar` y `src-tauri/target/release/lumbre`.
 
 ## Pruebas manuales de la fase 3
 
-Desde la rama `fase-3`: `git switch fase-3`, `npm run compilar` y `src-tauri/target/release/lumbre`. Guarda antes una copia con Ajustes → Exportar: esta versión actualiza la base de datos y la de `main` ya no podría abrirla.
+Germán dio por buena la fase. `npm run prueba -- 3` la abre con datos inventados.
 
 1. Al abrir, tus contadores y cantidades están en Seguimiento, con la misma racha, y ya no salen en la lista.
 2. Marca ánimo y energía, escribe una nota y cambia de día sin pulsar Intro. Al volver, todo sigue ahí.
@@ -314,7 +313,7 @@ Desde la rama `fase-3`: `git switch fase-3`, `npm run compilar` y `src-tauri/tar
 
 ## Pruebas manuales de la fase 4
 
-`npm run prueba` la abre con datos inventados. `npm run prueba -- 4 nuevo` vuelve a los datos del principio.
+Germán dio por buena la fase. `npm run prueba` la abre con datos inventados. `npm run prueba -- 4 nuevo` vuelve a los datos del principio.
 
 1. Calendario → arrastra un evento a otro día. Cambia de día, conserva la hora y sale «Deshacer». Ctrl+Z lo devuelve.
 2. Pasa a Semana. Tira del borde de abajo de un evento: se alarga de cuarto en cuarto de hora. Pulsa Escape a medias: no cambia.

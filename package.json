@@ -11,6 +11,7 @@
     "compilar": "tauri build --no-bundle",
     "compilar:medir": "tauri build --no-bundle --features medir --config src-tauri/tauri.medir.conf.json",
     "prueba": "sh scripts/prueba.sh",
+    "instalar": "sh scripts/instalar.sh",
     "test": "vitest run",
     "tipos": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
