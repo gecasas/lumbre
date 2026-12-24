@@ -915,6 +915,35 @@ fn vaciar_la_cabeza_guarda_todo_o_nada() {
     assert_eq!(todo(&a), antes);
 }
 
+/// Con el texto tal como lo manda la interfaz.
+#[test]
+fn la_plantilla_entra_entera_o_no_entra() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    let antes = todo(&a);
+    let varios = |unidad: &str, paso: i64| -> ordenes::Varios {
+        serde_json::from_str(&format!(
+            r#"{{"habitos":[
+                {{"tipo":"si_no","datos":{{"nombre":"Hacer ejercicio","color":"coral","unidad":"","paso":100,"enRueda":true,"enTarjeta":false}},"config":{{"desde":"2026-12-23","activo":true,"dias":31,"margen":2,"meta":100}},"registros":[]}},
+                {{"tipo":"cantidad","datos":{{"nombre":"Dormir","color":"azul","unidad":"horas","paso":50,"enRueda":true,"enTarjeta":true}},"config":{{"desde":"2026-12-23","activo":true,"dias":127,"margen":1,"meta":750}},"registros":[]}}],
+              "tarjetas":[{{"nombre":"Cafés","color":"arena","unidad":"{unidad}","paso":{paso},"archivada":false}}]}}"#
+        ))
+        .unwrap()
+    };
+    let respuesta = ("bienvenida".to_string(), "aviso".to_string());
+
+    // Falla lo último: los dos hábitos que iban delante tampoco se quedan.
+    assert!(ordenes::guardar_varios(&mut a, &varios("", 0), Some(&respuesta)).is_err());
+    assert_eq!(todo(&a), antes);
+    let larga = ("bienvenida".to_string(), "x".repeat(500));
+    assert!(ordenes::guardar_varios(&mut a, &varios("", 100), Some(&larga)).is_err());
+    assert_eq!(todo(&a), antes);
+
+    ordenes::guardar_varios(&mut a, &varios("tazas", 100), Some(&respuesta)).unwrap();
+    assert_eq!((contar(&a, "habito"), contar(&a, "tarjeta")), (2, 1));
+    assert!(todo(&a).contains(r#""clave":"bienvenida","valor":"aviso""#));
+}
+
 /// Lo de antes no cambia ni una letra, salvo lo que tenía fecha en Cuando pueda, que pasa al calendario.
 #[test]
 fn la_version_3_no_pierde_nada_y_su_json_se_importa() {

@@ -1,11 +1,33 @@
 # Progreso
 
 **Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
+**Bienvenida:** hecha en la rama `bienvenida`, sin fusionar, a la espera del visto bueno. El instalador de Windows no está empezado.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Bienvenida
+
+Rama `bienvenida`. Se prueba con `npm run prueba -- bienvenida`: abre la app sin nada guardado, cada vez como si fuera la primera. Lo de la vez anterior se aparta en `.prueba/`.
+
+- La pantalla, la lista de la plantilla, el aviso de primeros pasos y «Añadir desde plantilla» en Hábitos. Las reglas están en `src/bienvenida/` y no tocan ni React ni la base.
+- Una orden nueva, `crear_varios`, guarda los hábitos, las tarjetas y la respuesta en una sola transacción. No hay migración: la respuesta es un ajuste, `bienvenida`.
+- **Arreglado de paso:** al cerrar cualquier diálogo se perdía el foco del teclado. Ahora vuelve al botón que lo abrió.
+
+Comprobado: tests de cuándo sale, de la creación, de que no duplica y de que un fallo a medias no deja nada; 47 comprobaciones en Chrome, también solo con teclado y a 720, 1280 y 1920. En la app compilada: crear, matar el proceso y reabrir, cerrar el aviso y reabrir, un archivo malo, uno bueno, y una base inventada con hábitos y sin respuesta, donde no sale. Capturas en `capturas/bienvenida/`.
+
+### Pruebas manuales de la bienvenida
+
+1. `npm run prueba -- bienvenida`. Sale la bienvenida, sin menú y con «Usar una plantilla» destacada.
+2. Pulsa Intro. Se abre la lista con cinco marcados y el botón «Crear 5 hábitos». Quita uno: «Crear 4 hábitos».
+3. Toca un día de uno sin marcar. Se marca solo y el botón sube.
+4. Pon 0 en la meta de Beber agua. Dice qué falla y no deja crear. Pon 6 y crea.
+5. En Hoy sale el aviso. Pulsa «Entendido», cambia de sección y vuelve: no está.
+6. Hábitos → «Añadir desde plantilla». No están los que ya tienes y no hay nada marcado.
+7. Cierra y repite el comando. Vuelve a salir la bienvenida. Elige «Ya tengo una copia» y abre `capturas/bienvenida/copia-de-ejemplo.json`: entra un año de datos inventados.
+8. Repite el comando y elige «Empezar de cero». Entra sin hábitos y con el aviso de crear el primero.
 
 ## La app de diario
 
@@ -322,6 +344,15 @@ Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Bienvenida | En «Añadir desde plantilla» no hay nada marcado de entrada | Quien quitó «Leer» en la bienvenida lo crearía sin querer |
+| Bienvenida | Con una copia importada no sale el aviso de primeros pasos | Quien tiene una copia ya conoce la app |
+| Bienvenida | Lo archivado cuenta como existente | Se recupera con su historial, no se crea otro igual |
+| Bienvenida | Tocar los días o la meta de uno sin marcar lo marca | Si se cambia es porque se quiere |
+| Bienvenida | El margen no se ve en cada fila: una frase dice que se puede fallar un día, o dos en algunos | Pediste días y meta. Se cambia después, al editar el hábito |
+| Bienvenida | Lo de «Solo apuntar» se cuenta aparte: «Crear 5 hábitos y 1 tarjeta» | No son hábitos: no tienen meta ni racha |
+| Bienvenida | «Pasos» va de 1000 en 1000 y «Horas de pantalla», de media en media | No lo decías. El número también se puede escribir |
+| Bienvenida | Los días se recorren con las flechas, también en el formulario de un hábito. Con el tabulador se entra una vez | Con la lista entera serían más de 70 paradas |
+| Bienvenida | En una ventana baja se recorta el paisaje de la bienvenida | Que las tres opciones se vean sin bajar |
 | Retoques 2 | El Boquerón también se engancha en la muralla de Gibralfaro y en las grúas del puerto | Son puntos reales del dibujo, y sin ellos hay tramos sin nada alto |
 | Retoques 2 | Entre tejados puede caer al paseo y correr entre la gente | Hay huecos sin tejado cerca; así se compara además su tamaño |
 | Retoques 2 | En una ventana tan estrecha que no se vea la Farola, vigila desde la torre más alta a la vista | Si no, no se le vería |
@@ -423,6 +454,8 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
+- Bienvenida: el cuadro de elegir archivo del sistema, con la app compilada. El archivo se le pasó sin abrir ese cuadro.
+- Bienvenida: con alguien que no conozca la app. Es la prueba que más dice.
 - Las animaciones de los fuegos con un ratón de verdad y en la pantalla de Germán: en Chrome, con ratón simulado; en la app, con clics generados por programa y en un escritorio virtual.
 - El Boquerón acudiendo solo a su señal: está comprobado con un test que simula 200 noches, no esperando delante.
 - La forma nueva de «dejar algo» con la app abierta a medianoche: solo en los tests.

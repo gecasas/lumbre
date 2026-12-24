@@ -10,6 +10,7 @@ export type Dialogo =
   /** Uno nuevo puede empezar como contador, si se pide desde las tarjetas. */
   | { cual: 'habito'; id?: number; tarjeta?: boolean }
   | { cual: 'tarjeta'; id?: number }
+  | { cual: 'plantilla' }
   | { cual: 'vaciar' }
   | { cual: 'pausas' }
   | { cual: 'valor'; id: number; dia: Fecha }

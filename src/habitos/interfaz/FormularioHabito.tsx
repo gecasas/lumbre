@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Dialogo } from '../../componentes/Dialogo'
 import { ElegirColor } from '../../componentes/ElegirColor'
+import { ElegirDias } from '../../componentes/ElegirDias'
 import { Opciones } from '../../componentes/Opciones'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
-import { DIAS, diaYMes, INICIALES, plural } from '../../reloj/textos'
+import { diaYMes, plural } from '../../reloj/textos'
 import { leerCantidad, paraEditar } from '../cantidades'
 import { cambiarConfig, inicioMaximo, rachaPrevia, type RachaPrevia } from '../cambios'
 import { COLORES } from '../colores'
@@ -168,20 +169,7 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
           <>
             <div className="campo">
               Días que tocan
-              <div className="opciones iguales">
-                {INICIALES.map((letra, i) => (
-                  <label key={i} className="opcion" title={DIAS[i]}>
-                    <input
-                      type="checkbox"
-                      aria-label={DIAS[i]}
-                      checked={((dias >> i) & 1) === 1}
-                      // Quitar el último no hace nada: un hábito sin días no tendría sentido.
-                      onChange={() => setDias((dias ^ (1 << i)) || dias)}
-                    />
-                    <span>{letra}</span>
-                  </label>
-                ))}
-              </div>
+              <ElegirDias etiqueta="Días que tocan" dias={dias} alCambiar={setDias} />
             </div>
             <div className="campo">
               Margen de descanso

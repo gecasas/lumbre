@@ -1,4 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { tocaBienvenida } from './bienvenida/bienvenida'
+import { Bienvenida } from './bienvenida/interfaz/Bienvenida'
+import { Plantilla } from './bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from './calendario/interfaz/FormularioEvento'
 import { Aviso } from './componentes/Aviso'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
@@ -59,6 +62,7 @@ export function App({ tienda }: { tienda: Tienda }) {
 
   const listo = estado.clase === 'lista'
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
+  const bienvenida = listo && tocaBienvenida(contenido)
   const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion }), [contenido, tienda, hoy, avisar, irASeccion])
   const cerrar = useCallback(() => setDialogo(null), [])
   const quitarHecho = useCallback(() => setHecho(null), [])
@@ -73,8 +77,10 @@ export function App({ tienda }: { tienda: Tienda }) {
   return (
     <ContextoApp value={contexto}>
       <BarraDesplazamiento />
-      <MenuLateral actual={seccion} alElegir={setSeccion} />
-      {seccion === 'hoy' ? (
+      {!bienvenida && <MenuLateral actual={seccion} alElegir={setSeccion} />}
+      {bienvenida ? (
+        <Bienvenida ahora={ahora} />
+      ) : seccion === 'hoy' ? (
         <Hoy ahora={ahora} hoy={hoy} dia={corregido.dia} listo={listo} alIr={(dia) => setVisto(irA(dia, hoy))} />
       ) : seccion === 'habitos' ? (
         <Habitos />
@@ -89,6 +95,7 @@ export function App({ tienda }: { tienda: Tienda }) {
       ) : (
         <Ajustes />
       )}
+      {dialogo?.cual === 'plantilla' && <Plantilla primeraVez={bienvenida} alCerrar={cerrar} />}
       {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} comoTarjeta={dialogo.tarjeta === true} alCerrar={cerrar} />}
       {dialogo?.cual === 'tarjeta' && <FormularioTarjeta {...(tarjeta && { tarjeta })} alCerrar={cerrar} />}
       {dialogo?.cual === 'vaciar' && <VaciarCabeza alCerrar={cerrar} />}
