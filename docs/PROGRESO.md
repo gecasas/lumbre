@@ -11,7 +11,9 @@
 
 - Es una copia de `main` en `~/.local/share/lumbre-app/lumbre`, fuera de `target`: compilar no la cambia. Se abre desde el menú de aplicaciones, «Lumbre», y usa los datos reales.
 - **Cómo se actualiza:** al aprobar una fase se fusiona en `main` y se ejecuta `npm run instalar`. Comprueba, compila y cambia el archivo de golpe. No se actualiza sola.
-- La versión anterior queda al lado, como `lumbre.anterior`, y `version` dice cuál está puesta.
+- La versión de la fase anterior queda al lado, como `lumbre.anterior`, y `version` dice cuál está puesta. Reinstalar la misma fase con un arreglo no la pisa.
+- `npm run instalar` pone también el icono, en diez tamaños, el acceso del menú y el del escritorio. Este se crea una sola vez: si lo borras, lo mueves o lo cambias, no se vuelve a tocar. Para que lo haga de nuevo, se borra `escritorio-hecho` de esa carpeta y se instala otra vez.
+- **La hoja en blanco del menú (24 de diciembre de 2026):** KDE anota qué carpetas de iconos hay al arrancar la sesión, y la primera instalación creó dos nuevas con la sesión ya abierta. Ahora el instalador avisa a KDE de que hay iconos nuevos. Reproducido y comprobado en un Plasma aparte, con otra carpeta personal y datos de prueba: menú, buscador, escritorio, barra de tareas, ventana y doble clic.
 - Al abrir una versión que cambia la base de datos se guarda antes una copia. Es `copias/antes-de-migrar-FECHA.db`, en la carpeta de los datos.
 - La fase 5 no cambia la base respecto a la 4. Si la base es de la fase 2, se actualiza al abrir cualquiera de las dos.
 

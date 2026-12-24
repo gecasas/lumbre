@@ -12,11 +12,14 @@ const DIBUJO = LOGOS[DISENO.logo].trim().split('\n')
 const COLOR = { '.': [0, 0, 0, 0] }
 for (const [letra, c] of Object.entries(COLORES_LOGO)) COLOR[letra] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(255)
 
+/** El dibujo es de 16×16. En los tamaños que no son múltiplo va centrado, con aire alrededor: así ningún píxel sale borroso. */
 function png(lado) {
+  const escala = Math.floor(lado / 16)
+  const margen = (lado - escala * 16) / 2
   const filas = Buffer.alloc(lado * (lado * 4 + 1))
   for (let y = 0; y < lado; y++)
     for (let x = 0; x < lado; x++) {
-      const p = DIBUJO[Math.floor((y * 16) / lado)][Math.floor((x * 16) / lado)]
+      const p = DIBUJO[Math.floor((y - margen) / escala)]?.[Math.floor((x - margen) / escala)] ?? '.'
       filas.set(COLOR[p], y * (lado * 4 + 1) + 1 + x * 4)
     }
   const trozo = (tipo, datos) => {
@@ -36,8 +39,9 @@ function png(lado) {
 
 const carpeta = new URL('../src-tauri/icons/', import.meta.url)
 mkdirSync(carpeta, { recursive: true })
-for (const [nombre, lado] of [['32x32.png', 32], ['128x128.png', 128], ['icon.png', 512]]) {
-  const [ruta, nuevo] = [new URL(nombre, carpeta), png(lado)]
+// Los tamaños que pide KDE. `scripts/instalar.sh` pone todos los que haya aquí.
+for (const lado of [16, 22, 24, 32, 48, 64, 96, 128, 256, 512]) {
+  const [ruta, nuevo] = [new URL(`${lado}x${lado}.png`, carpeta), png(lado)]
   // Si no cambia, no se toca: si no, Rust recompilaría cada vez.
   let viejo
   try { viejo = readFileSync(ruta) } catch { /* Aún no existe. */ }

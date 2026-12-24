@@ -34,7 +34,7 @@ Eso activa también el hook que pasa las comprobaciones antes de cada commit.
 npm run app        # la app, en modo desarrollo
 npm run dev        # solo la web, en http://localhost:1420
 npm run compilar   # versión de producción: src-tauri/target/release/lumbre
-npm run instalar   # la pone como app de diario, desde main (menú de aplicaciones → Lumbre)
+npm run instalar   # la pone como app de diario, desde main, con acceso en el menú y en el escritorio
 npm run prueba     # la última fase, con datos inventados (-- fuegos: a un día de cada fuego nuevo)
 ```
 
