@@ -25,7 +25,10 @@ export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerra
         {TIEMPOS.map((t) => <button key={t} aria-pressed={f.tiempo === t} onClick={() => forzar({ tiempo: t })}>{NOMBRE_TIEMPO[t]}</button>)}
       </div>
       <div className="secreto-grupo" role="group" aria-label="Sorpresas">
-        {CATALOGO.map((s) => <button key={s.id} aria-pressed={f.sorpresa?.id === s.id} onClick={() => lanzar(s.id)}>{s.nombre}</button>)}
+        {CATALOGO.flatMap((s) => (s.formas ?? [undefined]).map((forma, i) => {
+          const cual = forma === undefined ? undefined : i
+          return <button key={`${s.id}${i}`} aria-pressed={f.sorpresa?.id === s.id && f.sorpresa.forma === cual} onClick={() => lanzar(s.id, cual)}>{s.nombre}{forma && `: ${forma}`}</button>
+        }))}
       </div>
       <button className="boton boton-principal" disabled={!hayForzado(f)} onClick={volverALaRealidad}>Volver a la realidad</button>
       <FuegosDePrueba />

@@ -1,11 +1,12 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { pintarFigura } from '../boqueron/figura'
+import { recorrido, vigia } from '../boqueron/trayecto'
+import { conBorde, dibujo } from '../dibujos'
 import { empaquetar, hex, mezclar } from '../rejilla'
 import { buenTiempo, type Sorpresa } from '../sorpresa'
 
 /** Héroe malagueño propio: escamas, máscara con aleta y capa de cola de pez. Vuela con una caña de pescar. */
 const COLORES = { a: '#1d4f94', p: '#e8f0f4', s: '#b4c6d2', z: '#2f7fd6', w: '#ffffff', k: '#141a2c', c: '#ff7f50', q: '#2a5fae', e: '#9fc4e8' }
-const POSES = [
-  `
+const POSE = `
 ..........aa............
 .........aaaa...........
 .......aaazaaa..........
@@ -30,75 +31,24 @@ eq....zzzzzzzzz.........
 .....zzzz...zzz.........
 .....zzz....zzzz........
 ....ppp......ppp........
-...pppp......pppp.......`,
-  `
-..........aa............
-.........aaaa...........
-.......aaazaaa..........
-......aazzzzzza...pp....
-.....azzzzzzzzz...ppp...
-.....zzzzzzzzzz...zz....
-.....zwwwzzwwwz..zzz....
-.....zwkkzzwkkz..zz.....
-.....pwwwppwwwp.zzz.....
-eq....pppppppp..zz......
-eqq....pppkkp..zzz......
-.qqq..q.ccccccczz.......
-..qqqqqqpzppzpzzz.......
-...qqqqspspspspz........
-...qqqqpzppzpzp.........
-..qqqqspspspsp..........
-.qqqqqpzppzpzp..........
-qqq..qccccccc...........
-eq..zzzzzzzzz...........
-...zzzzzzzzz............
-.pzzzz.zzzz.............
-.ppz..zzzz..............
-......ppz...............
-.....ppp................`,
-].map((a) => conBorde(dibujo(a, COLORES)))
-/** De torre en torre: catedral, Alcazaba, castillo y Farola. */
-const TORRES = [[384, 24], [430, 62], [504, 55], [550, 45], [600, 46], [644, 58], [690, 40]] as const
-/** La mano, desde la esquina del dibujo. */
-const [MANO_X, MANO_Y] = [20, 5]
+...pppp......pppp.......`
+/** Su retrato del álbum. En el paisaje sale a la escala de la gente. */
+const RETRATO = conBorde(dibujo(POSE, COLORES))
 
 // El nombre interno es el de antes: quien ya lo había descubierto lo conserva.
 const enmascarado: Sorpresa = {
-  id: 'enmascarado', nombre: 'El Boquerón', frecuencia: 'semanal', retrato: POSES[0]!, arriba: 0, puede: buenTiempo, trasDe: 'foco',
-  montar({ ancho, origen, tinte }) {
-    // Las escamas brillan: de noche se oscurece menos que la ciudad.
-    const poses = POSES.map((d) => colorear(d, (c) => mezclar(tinte(c), c, 0.4)))
-    const sedal = empaquetar(mezclar(tinte(hex('#ffffff')), [255, 255, 255], 0.5))
-    const [cana, puno] = ['#6b3f24', '#d99a55'].map((c) => empaquetar(tinte(hex(c)))) as [number, number]
-    const visibles = TORRES.filter(([x]) => x - origen > -30 && x - origen < ancho + 30)
-    const VUELO = 30
-    const PAUSA = 8
-    const tramos = visibles.length - 1
-    const dura = tramos * (VUELO + PAUSA) + 16
+  id: 'enmascarado', nombre: 'El Boquerón', frecuencia: 'semanal', formas: ['recorrido', 'vigía'], retrato: RETRATO, arriba: 0, puede: buenTiempo, trasDe: 'foco',
+  montar({ ancho, origen, tinte, noche, cima, farola, semilla, forma }) {
+    const luz = new Map<string, number>()
+    // Las escamas y el sedal brillan: de noche se oscurecen menos que la ciudad.
+    const color = (c: string) => luz.get(c) ?? (luz.set(c, empaquetar(mezclar(tinte(hex(c)), hex(c), noche ? 0.85 : 0.4))), luz.get(c)!)
+    const terreno = { desde: origen, hasta: origen + ancho - 1, cima }
+    const cuadros = forma === 1 ? vigia(terreno, semilla, farola) : recorrido(terreno, semilla)
     return {
-      dura,
+      dura: cuadros.length,
       pintar(p, t) {
-        const i = Math.min(tramos - 1, Math.floor(t / (VUELO + PAUSA)))
-        const k = Math.min(1, (t - i * (VUELO + PAUSA)) / VUELO)
-        const [[x0, y0], [x1, y1]] = [visibles[i]!, visibles[i + 1]!]
-        // Un péndulo: rápido abajo y lento en las puntas.
-        const avance = (1 - Math.cos(k * Math.PI)) / 2
-        const x = Math.round(x0 + (x1 - x0) * avance - origen - 12)
-        const y = Math.round(y0 + (y1 - y0) * avance + Math.sin(k * Math.PI) * (x1 - x0) * 0.26 - 26)
-        const presencia = Math.min(1, (t + 1) / 6, (dura - t) / 10)
-        const vuela = k > 0.03 && k < 1
-        // La caña apunta a donde va, y el sedal acaba enganchado en el siguiente tejado.
-        const [mx, my] = [x + MANO_X, y + MANO_Y]
-        const [px, py] = vuela ? [mx + 7, my - 8] : [mx + 4, my - 10]
-        if (vuela) {
-          p.linea(px, py, x1 - origen, y1 - 4, sedal)
-          p.linea(x1 - origen, y1 - 4, x1 - origen + 1, y1 - 2, sedal)
-        } else if (presencia > 0.5) p.linea(px, py, px + 1, py + 7 + Math.sin(t * 0.5) * 2, sedal)
-        if (presencia > 0.5) {
-          p.linea(mx - 2, my + 3, px, py, cana)
-          p.linea(mx - 2, my + 2, mx, my, puno)
-        }
-        p.poner(poses[vuela && k > 0.25 && k < 0.8 ? 1 : 0]!, x, y, { presencia })
+        const c = cuadros[Math.min(t, cuadros.length - 1)]!
+        pintarFigura((x, y, tono) => p.punto(Math.round(x) - origen, y, color(tono), c.detras), c)
       },
     }
   },

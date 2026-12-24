@@ -29,7 +29,7 @@ async function prepararEscena(): Promise<void> {
   })
   // Una sorpresa sin parar, para medir: `sorpresa=reyes`.
   const sorpresa = p.get('sorpresa')
-  if (sorpresa) setInterval(() => leerForzado().sorpresa || lanzar(sorpresa), 250)
+  if (sorpresa) setInterval(() => leerForzado().sorpresa || lanzar(sorpresa, p.has('forma') ? Number(p.get('forma')) : undefined), 250)
   const guion = p.get('guion')
   if (guion) setTimeout(() => void ejecutarGuion(guion, anotar), 1200)
 }

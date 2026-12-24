@@ -22,6 +22,8 @@ export function calcularAmbiente(ahora: Date, tiempo: Tiempo): Ambiente {
 /** Una sorpresa en marcha. Cada lanzamiento es un objeto nuevo, aunque sea la misma. */
 export interface Actuacion {
   sorpresa: Sorpresa
+  /** Una de sus formas. Sin esto, al azar. */
+  forma?: number | undefined
   alVer?: () => void
   alAcabar: () => void
 }
@@ -54,7 +56,7 @@ export function Paisaje({ escena, ahora, tiempo, actuacion = null, alSecreto }: 
   }, [escena, instante, tiempo])
 
   useEffect(() => {
-    motor.current?.lanzar(actuacion?.sorpresa ?? null, actuacion?.alVer, actuacion?.alAcabar)
+    motor.current?.lanzar(actuacion?.sorpresa ?? null, actuacion?.alVer, actuacion?.alAcabar, actuacion?.forma)
   }, [escena, actuacion])
 
   const alPulsar = (e: MouseEvent) => {

@@ -19,13 +19,19 @@ export interface Ambiente {
   tiempo: Tiempo
 }
 
+/** Lo que cambia de una vez a otra en la misma sorpresa. */
+export interface Aparicion {
+  semilla: number
+  forma: number
+}
+
 export interface EscenaMontada {
   /** Rehace las capas guardadas. Es lo caro; solo se llama si cambia el ambiente. */
   preparar(ambiente: Ambiente): void
   /** Pinta un fotograma a partir de las capas. `tic` avanza unas 12 veces por segundo; `t`, desde que salió la sorpresa. */
   pintar(ctx: CanvasRenderingContext2D, tic: number, t?: number): void
   /** Pone o quita la sorpresa. Devuelve cuántos fotogramas dura. */
-  actuar(sorpresa: Sorpresa | null): number
+  actuar(sorpresa: Sorpresa | null, como?: Aparicion): number
 }
 
 /** Un escenario intercambiable: Málaga hoy, un campo fantástico más adelante. */

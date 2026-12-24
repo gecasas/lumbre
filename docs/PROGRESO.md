@@ -235,6 +235,37 @@ Sin red arranca igual: 1,58 s sin ningún dato guardado y 1,48 s con el último 
 
 Memoria: 242-265 MB. Las otras diez sorpresas no se han medido en la app: en Chrome, pintar un fotograma cuesta entre 0,11 y 0,14 ms con cualquiera de las trece, y las más caras son la feria y los fuegos.
 
+## Segundos retoques: El Boquerón y el músico
+
+Pedidos el 24 de diciembre de 2026, tras dar por buenos la ballena, el dragón y los fuegos. Hechos y a la espera del visto bueno de Germán.
+
+- **El Boquerón** mide 7 píxeles, la gente 6: sobresale la aleta. El movimiento se calcula entero al salir, con gravedad y un péndulo, en `src/paisaje/boqueron/trayecto.ts`; el dibujo está en `figura.ts`. Los enganches se buscan en el dibujo de la ciudad, así que si la ciudad cambia, no hay que tocar nada.
+- **Formas:** una sorpresa puede tener `formas`. El motor sortea una y una semilla cada vez, y las conserva si cambia la luz o el tamaño de la ventana.
+- **Músico:** a escala de la gente, con notas de borde claro.
+- **Panel secreto:** «El Boquerón: recorrido» y «El Boquerón: vigía». Los tres clics funcionan con él encima.
+- Capturas en `capturas/para-revisar-5c/`.
+
+Medidas del 24 de diciembre, en un escritorio virtual de 1920×1080 y con la gemela `medir`. Una medida por caso, siempre a 12 fps:
+
+| Caso | CPU |
+|---|---|
+| Recorrido, lluvia, maximizada | 16,0 % |
+| Vigía, lluvia, maximizada | 16,0 % |
+| Vigía, noche despejada, maximizada | 15,1 % |
+| Recorrido, despejado, a 1280 | 14,5 % |
+| Músico, maximizada | 15,7 % |
+
+Hasta usar Hoy: 1,05-1,63 s.
+
+### Pruebas manuales
+
+`npm run prueba`, y Ctrl+Mayús+F para el panel secreto.
+
+1. Pulsa «El Boquerón: recorrido» varias veces: cruza de lado a lado, cada vez por un camino distinto y a veces en el otro sentido.
+2. Pulsa «El Boquerón: vigía»: trepa a la Farola, vigila, pesca y se va balanceándose.
+3. Con él en la Farola, cierra el panel y haz tres clics en ella: el panel se abre.
+4. Pulsa «Músico callejero»: tiene la talla de la gente y se le encuentra por las notas.
+
 ## Retoques de la fase 5
 
 - **Sorpresas:** la ballena tiene alas con plumas que baten despacio. El dragón es una serpiente de 140 píxeles con cuernos, crin y bigotes, que avanza ondulando. El enmascarado es ahora El Boquerón y a veces acude al foco. El músico elige un sitio del paseo donde no pase ningún barco con mástil.
@@ -263,6 +294,11 @@ Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Retoques 2 | El Boquerón también se engancha en la muralla de Gibralfaro y en las grúas del puerto | Son puntos reales del dibujo, y sin ellos hay tramos sin nada alto |
+| Retoques 2 | Entre tejados puede caer al paseo y correr entre la gente | Hay huecos sin tejado cerca; así se compara además su tamaño |
+| Retoques 2 | En una ventana tan estrecha que no se vea la Farola, vigila desde la torre más alta a la vista | Si no, no se le vería |
+| Retoques 2 | Si cambias el tamaño de la ventana mientras sale, sigue por otro recorrido | El camino depende de lo que se ve. Es raro y dura poco |
+| Retoques 2 | En el álbum, El Boquerón y el músico conservan su retrato grande | A 7 píxeles no se distinguiría quién es |
 | Retoques | El fuego de 1 día no tiene «forma nueva»: el primer día sale la chispa que lo enciende | No hay un fuego anterior que transformar. En el panel, ese botón sale desactivado |
 | Retoques | «Nuevo fuego:» se lee encima del número de días, que completa la frase | No tapa el nombre ni los botones, y no mueve nada |
 | Retoques | Las animaciones salen también en la sección Hábitos al marcar hoy | Es el mismo fuego; sin ellas parecería roto |

@@ -1,6 +1,7 @@
 import { fraccionIluminada, lunaIluminada } from '../astros'
-import type { Ambiente, Escena, EscenaMontada } from '../escena'
+import type { Ambiente, Escena, EscenaMontada, Aparicion } from '../escena'
 import { crearPincel, crearTinte } from '../dibujos'
+import type { Cima } from '../boqueron/trayecto'
 import type { Lugar, Sorpresa } from '../sorpresa'
 import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rejilla, type Rgb } from '../rejilla'
 import { ALTO, COLLADOS, crearBarcos, type Barco, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
@@ -159,6 +160,7 @@ function montar(ancho: number): EscenaMontada {
   let sucio = Infinity
   /** Cuándo salió la sorpresa: si se vuelve a montar a medias, los barcos cuentan igual. */
   let salida = 0
+  let como: Aparicion = { semilla: 1, forma: 0 }
   let ultimo = 0
   const dondeVa = (b: Barco, tic: number) => {
     const vuelta = MUNDO + 2 * b.dibujo.ancho
@@ -169,7 +171,7 @@ function montar(ancho: number): EscenaMontada {
       const suyo = dondeVa(b, salida + k)
       return suyo < x + mide + 4 && suyo + b.dibujo.ancho > x - 4
     }))
-  const lugar = (): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x), hayBarco })
+  const lugar = (): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x), hayBarco, cima: (x) => cimaEn(ciudad, x), farola: LINTERNA.x, ...como })
 
   /** Un rayo de un cuarto de segundo cada catorce, detrás de la ciudad. Sin fogonazos de pantalla entera, que molestan. */
   const relampago = (tic: number) => {
@@ -245,8 +247,9 @@ function montar(ancho: number): EscenaMontada {
       rayos = a.tiempo === 'tormenta' ? [3, 8, 21].map((semilla) => crearRayo(semilla)) : []
     },
 
-    actuar(nueva) {
+    actuar(nueva, nuevoComo) {
       sorpresa = nueva
+      como = nuevoComo ?? como
       salida = ultimo
       numero = nueva?.montar(lugar())
       return numero?.dura ?? 0
@@ -384,6 +387,20 @@ const TEJADO = new Set<number>([M.teja, M.tejaSombra, M.cal, M.calSombra, M.crem
 function tejadoEn(ciudad: Rejilla, x: number): number {
   for (let y = 58; y < 95; y++) if (TEJADO.has(ciudad.leer(x, y))) return y
   return 84
+}
+
+const GRUA = new Set<number>([M.grua, M.hierro, M.farola])
+const ROCA = new Set<number>([M.roca, M.rocaLuz, M.rocaSombra])
+const EDIFICIO = new Set<number>([...TEJADO, M.piedra, M.piedraSombra, M.piedraLuz, M.ladrillo, M.ladrilloSombra, M.ladrilloLuz, M.muroAlto, M.muroAltoSombra, M.muroAltoLuz])
+/** Lo construido más alto de esa columna: la gente no trepa a los árboles, y El Boquerón tampoco. */
+export function cimaEn(ciudad: Rejilla, x: number): Cima | null {
+  for (let y = 10; y < 92; y++) {
+    const c = ciudad.leer(x, y)
+    // El hierro de una farola de la calle no aguanta a nadie: solo el de la Farola y las vigas de las grúas.
+    if (EDIFICIO.has(c) || c === M.grua || (GRUA.has(c) && Math.abs(x - LINTERNA.x) < 8 && y > 43)) return { y, gancho: true }
+    if (ROCA.has(c)) return { y, gancho: false }
+  }
+  return null
 }
 
 export const malaga: Escena = {

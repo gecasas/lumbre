@@ -50,7 +50,7 @@ export function useSorpresas(listo: boolean, tiempo: Tiempo): Actuacion | null {
   return useMemo((): Actuacion | null => {
     if (pedida) {
       const sorpresa = CATALOGO.find((s) => s.id === pedida.id)
-      return sorpresa ? { sorpresa, alAcabar: () => forzar({ sorpresa: null }) } : null
+      return sorpresa ? { sorpresa, forma: pedida.forma, alAcabar: () => forzar({ sorpresa: null }) } : null
     }
     if (!natural) return null
     return {

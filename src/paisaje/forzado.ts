@@ -9,7 +9,7 @@ export interface Forzado {
   minutos: number | null
   tiempo: Tiempo | null
   /** `vez` cambia para poder lanzar la misma dos veces seguidas. */
-  sorpresa: { id: string; vez: number } | null
+  sorpresa: { id: string; vez: number; forma?: number | undefined } | null
 }
 const NADA: Forzado = { minutos: null, tiempo: null, sorpresa: null }
 
@@ -22,7 +22,7 @@ export function forzar(cambio: Partial<Forzado>): void {
   oyentes.forEach((f) => f())
 }
 export const volverALaRealidad = (): void => forzar(NADA)
-export const lanzar = (id: string): void => forzar({ sorpresa: { id, vez: (valor.sorpresa?.vez ?? 0) + 1 } })
+export const lanzar = (id: string, forma?: number): void => forzar({ sorpresa: { id, forma, vez: (valor.sorpresa?.vez ?? 0) + 1 } })
 export const hayForzado = (f: Forzado): boolean => f.minutos !== null || f.tiempo !== null || f.sorpresa !== null
 export function alForzar(f: () => void): () => void {
   oyentes.add(f)

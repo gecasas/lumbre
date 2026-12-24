@@ -186,7 +186,12 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 | Mensual | Ovni, dragón de las nubes, al estilo de Asia oriental, ballena con alas, barco fantasma |
 | Fechas y logros | Reyes Magos, feria de agosto, fuegos artificiales a los 100 días de racha |
 
-- Algunas veces, un rato después de verse el foco, aparece El Boquerón. Nunca los dos a la vez.
+- Algunas veces, un rato después de verse el foco, aparece El Boquerón, en cualquiera de sus dos formas. Nunca los dos a la vez.
+- El Boquerón y el músico tienen la escala de la gente del paseo. Al músico se le encuentra por las notas; a El Boquerón, por la capa en forma de cola de pez, el azul y plata y el sedal.
+- El Boquerón aparece de dos formas, al azar:
+  - **Recorrido:** entra por un lado y cruza la ciudad hasta salir por el otro, balanceándose. A ratos corre por un tejado, salta o se para.
+  - **Vigía:** asoma en lo alto de la Farola, mira a los lados, se agacha, se sienta a pescar y al rato se va balanceándose.
+  - Se mueve con peso: acelera al bajar, frena al subir y se suelta arriba. El sedal sale de la caña y se engancha en un punto real del dibujo. No repite recorrido ni pausas.
 - Nunca más de una sorpresa a la vez. Cada una tarda en repetirse y se recuerda cuándo salió.
 - Un álbum guarda las descubiertas. Las que faltan se ven como siluetas.
 - Añadir una sorpresa es añadir un archivo, sin tocar el motor.
@@ -198,6 +203,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 - Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú ni da pistas.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
 - Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
+- Tiene un botón para cada forma de las sorpresas que salen de varias maneras.
 - Enseña encender, apagar y forma nueva de cada nivel en un fuego de prueba.
 - Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.
 

@@ -1,3 +1,4 @@
+import type { Cima } from './boqueron/trayecto'
 import type { Dibujo, Pincel } from './dibujos'
 import type { Tiempo } from './escena'
 import type { Rejilla, Rgb } from './rejilla'
@@ -27,6 +28,14 @@ export interface Lugar {
   /** Fila del tejado en una columna del mundo. */
   tejado: (x: number) => number
   ciudad: Rejilla
+  /** Lo más alto que se ha construido en una columna del mundo, si hay algo. */
+  cima: (x: number) => Cima | null
+  /** La columna de la Farola. */
+  farola: number
+  /** Distinta cada vez que sale; la misma si hay que volver a montarla a medias. */
+  semilla: number
+  /** Cuál de sus `formas` toca. */
+  forma: number
   /** Si algún barco con mástil va a pasar por delante de ese tramo del paseo mientras dura la sorpresa. */
   hayBarco: (x: number, ancho: number) => boolean
 }
@@ -40,6 +49,8 @@ export interface Sorpresa {
   id: string
   nombre: string
   frecuencia: Frecuencia
+  /** Si puede salir de varias maneras, sus nombres. Cada vez toca una al azar. */
+  formas?: readonly string[]
   /** Para el álbum: a color si ya ha salido y en silueta si no. */
   retrato: Dibujo
   /** Cuándo puede salir. Sin esto, siempre. */

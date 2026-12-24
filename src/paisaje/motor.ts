@@ -1,11 +1,11 @@
-import type { Ambiente, Escena, EscenaMontada } from './escena'
+import type { Ambiente, Aparicion, Escena, EscenaMontada } from './escena'
 import { alLatirALaVista } from './latido'
 import type { Sorpresa } from './sorpresa'
 
 export interface Motor {
   ambiente(a: Ambiente): void
   /** Saca una sorpresa, o quita la que haya. `alVer` avisa cuando ya se ha visto un momento. */
-  lanzar(sorpresa: Sorpresa | null, alVer?: () => void, alAcabar?: () => void): void
+  lanzar(sorpresa: Sorpresa | null, alVer?: () => void, alAcabar?: () => void, forma?: number): void
   destruir(): void
 }
 
@@ -24,7 +24,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
   let montada: EscenaMontada | undefined
   let actual: Ambiente | undefined
   let tic = 0
-  let actuacion: { sorpresa: Sorpresa; t: number; dura: number; alVer?: (() => void) | undefined; alAcabar?: (() => void) | undefined } | undefined
+  let actuacion: { sorpresa: Sorpresa; como: Aparicion; t: number; dura: number; alVer?: (() => void) | undefined; alAcabar?: (() => void) | undefined } | undefined
   let dejarDeLatir: (() => void) | undefined
 
   const pintar = () => {
@@ -58,7 +58,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
     montada = escena.montar(ancho)
     if (actual) montada.preparar(actual)
     // Con otro ancho el recorrido es otro: la sorpresa sigue por donde le toque.
-    if (actual && actuacion) actuacion.dura = montada.actuar(actuacion.sorpresa)
+    if (actual && actuacion) actuacion.dura = montada.actuar(actuacion.sorpresa, actuacion.como)
     pintar()
   }
 
@@ -78,9 +78,10 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
           pintar()
         })
     },
-    lanzar(sorpresa, alVer, alAcabar) {
-      const dura = (actual && montada?.actuar(sorpresa)) ?? 0
-      actuacion = sorpresa && dura ? { sorpresa, t: 0, dura, alVer, alAcabar } : undefined
+    lanzar(sorpresa, alVer, alAcabar, forma) {
+      const como = { semilla: Math.floor(Math.random() * 2 ** 31), forma: forma ?? Math.floor(Math.random() * (sorpresa?.formas?.length ?? 1)) }
+      const dura = (actual && montada?.actuar(sorpresa, como)) ?? 0
+      actuacion = sorpresa && dura ? { sorpresa, como, t: 0, dura, alVer, alAcabar } : undefined
     },
     destruir() {
       dejarDeLatir?.()
