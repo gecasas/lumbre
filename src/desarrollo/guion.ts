@@ -13,6 +13,10 @@ type Paso =
   /** Milisegundos desde el clic hasta que el cambio está en pantalla, varias veces. */
   | ['medir', string, number, string?]
   | ['bajar', number]
+  /** Clics en un punto, contado desde la esquina de un elemento: `[selector, x, y, veces]`. */
+  | ['pulsar', string, number, number, number]
+  /** Con Ctrl y Mayús. */
+  | ['atajo', string]
   /** De un elemento a otro con el puntero, y si hace falta agarrado de otro punto: `[desde, hasta, dx, dy]` desde su esquina. */
   | ['arrastrar', string, string, number?, number?]
 
@@ -34,6 +38,16 @@ export async function ejecutarGuion(texto: string, anotar: (datos: object) => vo
       switch (paso[0]) {
         case 'clic': buscar(paso[1], paso[2]).click(); await pausa(120); break
         case 'espera': await pausa(paso[1]); break
+        case 'pulsar': {
+          const e = document.querySelector<HTMLElement>(paso[1])!
+          const { left, top } = e.getBoundingClientRect()
+          for (let i = 0; i < paso[4]; i++) {
+            e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: left + paso[2], clientY: top + paso[3] }))
+            await pausa(120)
+          }
+          break
+        }
+        case 'atajo': dispatchEvent(new KeyboardEvent('keydown', { key: paso[1], ctrlKey: true, shiftKey: true, cancelable: true })); await pausa(200); break
         case 'bajar': scrollTo(0, paso[1]); await pausa(200); break
         case 'leer': anotar({ leer: paso[1], hay: [...document.querySelectorAll(paso[1])].map((e) => `${e.getAttribute('aria-label') ?? ''} ${e instanceof HTMLInputElement ? e.value : e.textContent}`.trim()) }); break
         case 'arrastrar': {

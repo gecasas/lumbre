@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 5, Paisaje vivo, en la rama `fase-5`.
+**Fase actual:** 5, Paisaje vivo, en la rama `fase-5`. Terminada y a la espera de que Germán la pruebe. No está en `main`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -231,7 +231,9 @@ Enchufado, 24 de diciembre de 2026, con seis meses de datos inventados, en un es
 | Maximizada, lluvia y fuegos | 14,6 % | 1,51 s |
 | Maximizada, nieve y fuegos | 15,0 % | 1,62 s |
 
-Memoria: 253-265 MB. Las otras diez sorpresas no se han medido en la app: en Chrome, pintar un fotograma cuesta entre 0,11 y 0,14 ms con cualquiera de las trece, y las más caras son la feria y los fuegos.
+Sin red arranca igual: 1,58 s sin ningún dato guardado y 1,48 s con el último parte.
+
+Memoria: 242-265 MB. Las otras diez sorpresas no se han medido en la app: en Chrome, pintar un fotograma cuesta entre 0,11 y 0,14 ms con cualquiera de las trece, y las más caras son la feria y los fuegos.
 
 ## Decisiones para revisar
 
@@ -326,6 +328,12 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
+- La fase 5 con un ratón de verdad: en Chrome se probó con ratón y teclado simulados; en la app, con eventos generados por programa.
+- CPU de la fase 5 en la pantalla de Germán (1920×1200): se midió en un escritorio virtual de 1920×1080.
+- Los siete cielos con tiempo real: con Open-Meteo de verdad solo se ha visto «despejado». Los demás se han forzado.
+- Las sorpresas saliendo solas durante días de uso: está simulado en un test, y en Chrome con el reloj adelantado al 5 de enero.
+- Abrir la web de Open-Meteo en el navegador de Germán: se comprobó que la app llama a `xdg-open` con la dirección buena, con uno falso.
+- Los días exactos de la feria de cada año.
 - CPU y arranque de las fases 3 y 4, también de `ajustes-4`, con la pantalla encendida: la sesión estaba bloqueada y se midieron en un escritorio virtual.
 - Arrastrar y estirar con un ratón de verdad en la app: en Chrome se probó con ratón simulado; en la app, solo mover en el mes y con eventos generados por programa.
 - Usar la fase 4 con la base real de Germán. No se ha abierto.
