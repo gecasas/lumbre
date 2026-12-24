@@ -25,6 +25,11 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
       c.habitos = [...c.habitos, colocar({ id, tipo, orden: id, sitio: null, ...datos, configs: [config], registros: new Map(registros), noHechos: new Set() })]
       return Promise.resolve(id)
     },
+    async crearVarios({ habitos, tarjetas }, ajuste) {
+      for (const h of habitos) await this.crearHabito(h)
+      for (const t of tarjetas) await this.crearTarjeta(t)
+      if (ajuste) await this.ajustar(...ajuste)
+    },
     editarHabito: (id, { datos, inicio, config }) =>
       cambiar(id, (h) => {
         let configs = [...h.configs]

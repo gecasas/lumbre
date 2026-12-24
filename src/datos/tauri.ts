@@ -45,6 +45,7 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
       }
     },
     crearHabito: (nuevo) => pedir('crear_habito', { nuevo }),
+    crearVarios: (varios, ajuste) => pedir('crear_varios', { varios, ajuste: ajuste ?? null }),
     editarHabito: (id, cambios) => pedir('editar_habito', { id, cambios }),
     borrarHabito: (id) => pedir('borrar_habito', { id }),
     marcar: (id, fecha, valor) => pedir('marcar', { id, fecha, valor }),

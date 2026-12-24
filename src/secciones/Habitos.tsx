@@ -50,6 +50,7 @@ export function Habitos() {
         <h1>Hábitos</h1>
         <span className="bloque-acciones">
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'pausas' })}><Icono id="pausa" />Pausas</button>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'plantilla' })}><Icono id="habitos" />Añadir desde plantilla</button>
           <button className="boton boton-principal" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />Nuevo hábito</button>
         </span>
       </header>

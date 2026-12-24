@@ -1,16 +1,19 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icono } from '../navegacion/Icono'
 
 interface Props {
   titulo: string
+  /** Para una lista con varias columnas. */
+  ancho?: boolean
   alCerrar: () => void
   children: ReactNode
 }
 
 /** El `dialog` nativo ya da Escape, foco atrapado y vuelta del foco. Un clic fuera no cierra: se perdería lo escrito. */
-export function Dialogo({ titulo, alCerrar, children }: Props) {
+export function Dialogo({ titulo, ancho = false, alCerrar, children }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // De maquetación, y no `useEffect`: al cerrar, el diálogo tiene que seguir en la página para devolver el foco.
+  useLayoutEffect(() => {
     const d = dialogo.current!
     d.showModal()
     // `showModal` lleva el foco a la X, y ahí un espacio al empezar a escribir cerraría el formulario.
@@ -21,7 +24,7 @@ export function Dialogo({ titulo, alCerrar, children }: Props) {
   return (
     <dialog
       ref={dialogo}
-      className="dialogo"
+      className={ancho ? 'dialogo dialogo-ancho' : 'dialogo'}
       aria-label={titulo}
       onCancel={(e) => {
         e.preventDefault()

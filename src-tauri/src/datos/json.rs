@@ -54,8 +54,13 @@ pub fn escribir(base: &Connection, exportado: &str) -> Res<String> {
 
 /// Construye en memoria una base con lo que dice el JSON. Si algo no encaja, falla sin haber tocado nada.
 pub fn leer(texto: &str, migraciones: &[&str]) -> Res<Connection> {
-    let raiz: Value =
-        serde_json::from_str(texto).map_err(|e| Fallo(format!("No es un JSON válido: {e}")))?;
+    let raiz: Value = serde_json::from_str(texto).map_err(|e| {
+        Fallo(format!(
+            "No es un JSON válido (línea {}, columna {}).",
+            e.line(),
+            e.column()
+        ))
+    })?;
     if raiz["formato"] != FORMATO {
         return fallo("El archivo no es una exportación de Lumbre.");
     }

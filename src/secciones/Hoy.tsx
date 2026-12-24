@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { PrimerosPasos } from '../bienvenida/interfaz/PrimerosPasos'
 import { SeTePaso } from '../calendario/interfaz/SeTePaso'
 import { BloqueDelante, hayPorDelante } from '../calendario/interfaz/BloqueDelante'
 import { Cifras } from '../componentes/Cifras'
@@ -106,6 +107,7 @@ function Bloques({ dia, ahora, alIr }: { dia: Fecha; ahora: string; alIr: (dia: 
   ]
   return (
     <>
+      {dia === hoy && <PrimerosPasos />}
       {dia === hoy && <SeTePaso ahora={ahora} />}
       {se('habitos') && <BloqueHabitos dia={dia} />}
       {se('animo') && <BloqueAnimo dia={dia} />}

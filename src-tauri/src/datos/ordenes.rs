@@ -9,7 +9,7 @@ use super::{
     objetivos::{self, Objetivo},
     Almacen, Copia,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     env,
     path::{Path, PathBuf},
@@ -108,6 +108,42 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
 #[tauri::command(async)]
 pub fn crear_habito(almacen: Compartido, nuevo: Nuevo) -> Res<i64> {
     tomar(&almacen)?.escribir(|tx| habitos::crear(tx, &nuevo))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Varios {
+    pub habitos: Vec<Nuevo>,
+    pub tarjetas: Vec<DatosTarjeta>,
+}
+
+/// Lo de la plantilla: entra todo o nada, también la respuesta a la bienvenida.
+pub fn guardar_varios(
+    almacen: &mut Almacen,
+    varios: &Varios,
+    ajuste: Option<&(String, String)>,
+) -> Res<()> {
+    almacen.escribir(|tx| {
+        for nuevo in &varios.habitos {
+            habitos::crear(tx, nuevo)?;
+        }
+        for datos in &varios.tarjetas {
+            hoy::crear_tarjeta(tx, datos)?;
+        }
+        match ajuste {
+            Some((clave, valor)) => hoy::ajustar(tx, clave, Some(valor)),
+            None => Ok(()),
+        }
+    })
+}
+
+#[tauri::command(async)]
+pub fn crear_varios(
+    almacen: Compartido,
+    varios: Varios,
+    ajuste: Option<(String, String)>,
+) -> Res<()> {
+    guardar_varios(&mut *tomar(&almacen)?, &varios, ajuste.as_ref())
 }
 
 #[tauri::command(async)]

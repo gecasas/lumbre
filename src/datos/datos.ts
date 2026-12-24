@@ -50,6 +50,12 @@ export interface HabitoNuevo {
   registros: [Fecha, number][]
 }
 
+/** Lo de la plantilla. */
+export interface Varios {
+  habitos: HabitoNuevo[]
+  tarjetas: DatosTarjeta[]
+}
+
 /** Lo que cambie se guarda junto: o todo o nada. */
 export interface CambiosHabito {
   datos?: DatosHabito
@@ -74,6 +80,8 @@ export type PausaNueva = Omit<Pausa, 'id'> & { id: number | null }
 export interface Datos {
   cargar(): Promise<Apertura>
   crearHabito(nuevo: HabitoNuevo): Promise<number>
+  /** Todos o ninguno. El ajuste, si va, entra con ellos. */
+  crearVarios(varios: Varios, ajuste?: readonly [clave: string, valor: string]): Promise<void>
   editarHabito(id: number, cambios: CambiosHabito): Promise<void>
   /** Con todo su historial. Archivar es un cambio de configuración. */
   borrarHabito(id: number): Promise<void>

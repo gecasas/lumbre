@@ -49,6 +49,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             ordenes::cargar,
             ordenes::crear_habito,
+            ordenes::crear_varios,
             ordenes::editar_habito,
             ordenes::borrar_habito,
             ordenes::marcar,

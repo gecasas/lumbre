@@ -48,6 +48,14 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - El botón se aparta al bajar por la página y vuelve al subir.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
+### La primera vez
+
+- La bienvenida sale solo si no hay nada guardado y nunca se ha respondido. Los ajustes que la app anota sola no cuentan. Es una pantalla, sin menú, con el paisaje arriba, una frase y tres opciones: «Usar una plantilla» (la destacada), «Empezar de cero» y «Ya tengo una copia», que importa un JSON.
+- La plantilla es una lista con casillas. Los días y la meta de cada hábito se cambian ahí mismo. Lo marcado se crea en una sola transacción, todo o nada, desde hoy y con colores distintos mientras queden.
+- Después, en Hoy, un aviso explica cómo marcar un hábito y dónde está el menú. Al cerrarlo no vuelve. Con una copia importada no sale.
+- En Hábitos, «Añadir desde plantilla» abre la misma lista sin lo que ya exista, archivado incluido, y sin nada marcado. Los nombres se comparan sin mayúsculas, tildes ni espacios de más.
+- Los textos son genéricos y sin nada personal.
+
 ## 4. Hoy
 
 Todo lo importante y lo que se toca a diario está aquí. De arriba abajo:
