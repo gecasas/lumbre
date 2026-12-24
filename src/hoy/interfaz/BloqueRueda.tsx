@@ -2,18 +2,12 @@ import { useDeferredValue, useMemo, type CSSProperties } from 'react'
 import { notaDinero } from '../../dinero/cuentas'
 import { mostrarEuros } from '../../dinero/euros'
 import { useApp } from '../../estado/contexto'
-import { mostrar } from '../../habitos/cantidades'
 import { colorCss } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
 import { plural } from '../../reloj/textos'
 import { claveEje } from '../bloques'
-import { dibujarRadar } from '../radar'
 import { calcularRueda, EJES_MINIMOS, type Eje } from '../rueda'
-
-const [RADIO, MARGEN, ESCALA] = [48, 14, 3]
-const LADO = 2 * (RADIO + MARGEN)
-const recortar = (t: string) => (t.length > 18 ? `${t.slice(0, 17).trim()}…` : t)
-const porciento = (v: number) => `${mostrar(Math.round(v * 100) * 100)} %`
+import { porciento, Rueda } from './Rueda'
 
 export function BloqueRueda() {
   const { tienda, habitos, pausas, animos, ajustes, movimientos, limites, hoy, abrir } = useApp()
@@ -40,7 +34,7 @@ export function BloqueRueda() {
         <p className="suave">Todavía hay pocos datos para comparar. Hace falta al menos una semana.</p>
       )}
       <div className={conDatos.length >= EJES_MINIMOS ? 'rueda' : undefined}>
-        {conDatos.length >= EJES_MINIMOS && <Figura ejes={figura} />}
+        {conDatos.length >= EJES_MINIMOS && <Rueda ejes={figura} />}
         <div>
           <ol className="ejes">
             {conDatos.map((e) => (
@@ -74,23 +68,5 @@ export function BloqueRueda() {
         </div>
       </div>
     </section>
-  )
-}
-
-function Figura({ ejes }: { ejes: readonly (Eje & { valor: number })[] }) {
-  const { rejilla, relleno, contorno, vertices, nombres } = useMemo(() => dibujarRadar(ejes.map((e) => e.valor), RADIO, MARGEN), [ejes])
-  const centro = RADIO + MARGEN
-  return (
-    <div className="rueda-figura">
-      <svg viewBox={`0 0 ${LADO} ${LADO}`} width={LADO * ESCALA} height={LADO * ESCALA} shapeRendering="crispEdges" role="img" aria-label={`Rueda: ${ejes.map((e) => `${e.nombre}, ${porciento(e.valor)}`).join('; ')}`}>
-        <path d={rejilla} fill="var(--linea)" fillOpacity="0.6" />
-        <path d={relleno} fill="var(--acento)" fillOpacity="0.28" />
-        <path d={contorno} fill="var(--acento)" />
-        {vertices.map(([x, y], i) => <rect key={i} x={x - 1} y={y - 1} width="3" height="3" fill={colorCss(ejes[i]!.color)} />)}
-      </svg>
-      {nombres.map(([x, y], i) => (
-        <span key={ejes[i]!.id} aria-hidden="true" data-lado={Math.abs(x - centro) < 6 ? 'centro' : x < centro ? 'izquierda' : 'derecha'} data-alto={y < centro ? 'arriba' : 'abajo'} style={{ left: x * ESCALA, top: y * ESCALA }}>{recortar(ejes[i]!.nombre)}</span>
-      ))}
-    </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icono } from './Icono'
+import { Logo } from './Logo'
 import { SECCIONES, type IdSeccion } from './secciones'
 
 interface Props {
@@ -7,7 +8,6 @@ interface Props {
   alElegir: (id: IdSeccion) => void
 }
 
-/** El `dialog` nativo ya da Escape, foco atrapado y vuelta del foco al engranaje. */
 /** Al bajar por la página se aparta, porque taparía lo que pasa por debajo; al subir un poco, vuelve. */
 function useApartado(): boolean {
   const [apartado, setApartado] = useState(false)
@@ -24,14 +24,16 @@ function useApartado(): boolean {
   return apartado
 }
 
+/** El `dialog` nativo ya da Escape, foco atrapado y vuelta del foco al botón. */
 export function MenuLateral({ actual, alElegir }: Props) {
   const menu = useRef<HTMLDialogElement>(null)
   const apartado = useApartado()
   return (
     <>
-      <button className="engranaje" data-apartado={apartado} aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
-        <Icono id="engranaje" />
+      <button className="boton-menu" data-apartado={apartado} aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+        <Logo />
       </button>
+      <span className="boton-menu-nombre" aria-hidden="true">Menú</span>
       <dialog
         ref={menu}
         className="menu"

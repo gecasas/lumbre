@@ -1,66 +1,95 @@
-/** Dibujo de la rueda en píxeles: líneas rectas a saltos, como el resto de la app, y nada de bordes suavizados. */
-type Punto = readonly [number, number]
-export interface Radar {
-  rejilla: string
-  relleno: string
-  contorno: string
-  vertices: Punto[]
-  /** Dónde va el nombre de cada eje. */
-  nombres: Punto[]
+/** Geometría de la rueda, sin nada de dibujo: puntos, trazos de SVG y dónde cabe cada nombre. */
+export type Punto = readonly [number, number]
+
+const dos = (n: number) => Math.round(n * 100) / 100
+/** El primer eje, arriba, y los demás como las agujas del reloj. */
+export const enEje = (i: number, n: number, radio: number, vuelta = 0): Punto => {
+  const angulo = ((i + vuelta) / n) * 2 * Math.PI - Math.PI / 2
+  return [dos(Math.cos(angulo) * radio), dos(Math.sin(angulo) * radio)]
+}
+/** Un cero se separa apenas del centro, para que se vea en qué eje está. */
+const MINIMO = 0.04
+export const vertices = (valores: readonly number[], radio: number): Punto[] => valores.map((v, i) => enEje(i, valores.length, radio * Math.max(v, MINIMO)))
+
+export const recto = (p: readonly Punto[]): string => `M${p.map(([x, y]) => `${x} ${y}`).join('L')}Z`
+
+/** Una curva cerrada que pasa por todos los puntos, sin picos. */
+export function curvo(p: readonly Punto[]): string {
+  const n = p.length
+  const en = (i: number) => p[(i + n) % n]!
+  const tramos = p.map((_, i) => {
+    const [a, b, c, d] = [en(i - 1), en(i), en(i + 1), en(i + 2)]
+    const k = 0.16
+    return `C${dos(b[0] + (c[0] - a[0]) * k)} ${dos(b[1] + (c[1] - a[1]) * k)} ${dos(c[0] - (d[0] - b[0]) * k)} ${dos(c[1] - (d[1] - b[1]) * k)} ${c[0]} ${c[1]}`
+  })
+  return `M${en(0)[0]} ${en(0)[1]}${tramos.join('')}Z`
 }
 
-const punto = (i: number, n: number, radio: number, centro: number): Punto => {
-  const angulo = (i / n) * 2 * Math.PI - Math.PI / 2
-  return [Math.round(centro + Math.cos(angulo) * radio), Math.round(centro + Math.sin(angulo) * radio)]
+/** Un pétalo: la porción de su eje, hasta donde llega su valor. */
+export function petalo(i: number, n: number, radio: number): string {
+  const [a, b] = [enEje(i, n, radio, -0.44), enEje(i, n, radio, 0.44)]
+  return `M0 0L${a[0]} ${a[1]}A${dos(radio)} ${dos(radio)} 0 0 1 ${b[0]} ${b[1]}Z`
 }
 
-/** Bresenham: los píxeles que toca la recta entre dos puntos. */
-export function recta([x0, y0]: Punto, [x1, y1]: Punto): Punto[] {
-  const [dx, dy] = [Math.abs(x1 - x0), -Math.abs(y1 - y0)]
-  const [px, py] = [Math.sign(x1 - x0), Math.sign(y1 - y0)]
-  const salida: Punto[] = []
-  let [x, y, error] = [x0, y0, dx + dy]
-  for (;;) {
-    salida.push([x, y])
-    if (x === x1 && y === y1) return salida
-    const doble = 2 * error
-    if (doble >= dy) { error += dy; x += px }
-    if (doble <= dx) { error += dx; y += py }
-  }
-}
-
-const poligono = (p: readonly Punto[]): Punto[] => p.flatMap((a, i) => recta(a, p[(i + 1) % p.length]!))
-const trazo = (celdas: readonly Punto[]): string => [...new Set(celdas.map(([x, y]) => `M${x} ${y}h1v1h-1z`))].join('')
-
-/** Lo de dentro, por filas: entre cada par de cruces. */
-function rellenar(p: readonly Punto[]): string {
-  let salida = ''
-  const ys = p.map(([, y]) => y)
-  for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
-    const cruces = p.flatMap(([ax, ay], i) => {
-      const [bx, by] = p[(i + 1) % p.length]!
-      const m = y + 0.5
-      return ay <= m !== by <= m ? [ax + ((m - ay) / (by - ay)) * (bx - ax)] : []
-    }).sort((a, b) => a - b)
-    for (let i = 0; i + 1 < cruces.length; i += 2) {
-      const [a, b] = [Math.round(cruces[i]!), Math.round(cruces[i + 1]!)]
-      if (b > a) salida += `M${a} ${y}h${b - a}v1h${a - b}z`
+/** Parte un texto en renglones que quepan. Una palabra más larga que el renglón también se parte: nada se corta. */
+export function partir(texto: string, ancho: number, medir: (t: string) => number): string[] {
+  const renglones: string[] = []
+  let actual = ''
+  for (let palabra of texto.split(/\s+/).filter(Boolean)) {
+    if (actual && medir(`${actual} ${palabra}`) <= ancho) {
+      actual += ` ${palabra}`
+      continue
     }
+    if (actual) renglones.push(actual)
+    while (medir(palabra) > ancho && palabra.length > 1) {
+      let k = palabra.length - 1
+      while (k > 1 && medir(palabra.slice(0, k)) > ancho) k--
+      renglones.push(palabra.slice(0, k))
+      palabra = palabra.slice(k)
+    }
+    actual = palabra
+  }
+  return actual ? [...renglones, actual] : renglones
+}
+
+export interface Nombre {
+  renglones: string[]
+  ancla: 'start' | 'middle' | 'end'
+  x: number
+  /** Borde de arriba. */
+  y: number
+}
+
+/**
+ * Coloca los nombres alrededor sin que se pisen. Los de los lados parten del ecuador y, si no caben,
+ * se apartan hacia arriba o hacia abajo, nunca hacia la rueda.
+ */
+export function colocarNombres(nombres: readonly string[], radio: number, anchoLado: number, alto: number, medir: (t: string) => number): Nombre[] {
+  const n = nombres.length
+  const HUECO = 8
+  const salida = nombres.map((texto, i): Nombre => {
+    const [x, y] = enEje(i, n, radio + 14)
+    const centro = Math.abs(x) < 1
+    const renglones = partir(texto, centro ? anchoLado * 1.4 : Math.min(anchoLado, anchoLado + radio + 14 - Math.abs(x)), medir)
+    const h = renglones.length * alto
+    // Cuanto más alto o más bajo queda, más cerca pasa la rueda por debajo de su esquina.
+    const libre = Math.sqrt(Math.max(0, (radio + 10) ** 2 - x * x))
+    const arriba = centro ? (y < 0 ? y - h : y) : y < 0 ? Math.min(y - h / 2, -libre - h) : Math.max(y - h / 2, libre)
+    return { renglones, ancla: centro ? 'middle' : x < 0 ? 'end' : 'start', x, y: Math.abs(x) > radio + 10 ? y - h / 2 : arriba }
+  })
+  const h = (e: Nombre) => e.renglones.length * alto
+  for (const lado of ['start', 'end']) {
+    const suyos = salida.filter((e) => e.ancla === lado).sort((a, b) => a.y + h(a) / 2 - b.y - h(b) / 2)
+    // Se reparte desde el que está más cerca del ecuador.
+    const medio = suyos.reduce((k, e, i) => (Math.abs(e.y + h(e) / 2) < Math.abs(suyos[k]!.y + h(suyos[k]!) / 2) ? i : k), 0)
+    for (let i = medio + 1; i < suyos.length; i++) suyos[i]!.y = Math.max(suyos[i]!.y, suyos[i - 1]!.y + h(suyos[i - 1]!) + HUECO)
+    for (let i = medio - 1; i >= 0; i--) suyos[i]!.y = Math.min(suyos[i]!.y, suyos[i + 1]!.y - h(suyos[i]!) - HUECO)
+  }
+  for (const e of salida) {
+    if (e.ancla !== 'middle') continue
+    const mitad = Math.max(...e.renglones.map(medir)) / 2 + HUECO
+    const cerca = salida.filter((o) => o.ancla !== 'middle' && Math.abs(o.x) < mitad && Math.sign(o.y + h(o) / 2) === Math.sign(e.y + h(e) / 2))
+    for (const o of cerca) e.y = e.y < 0 ? Math.min(e.y, o.y - h(e) - HUECO / 2) : Math.max(e.y, o.y + h(o) + HUECO / 2)
   }
   return salida
-}
-
-/** `valores`, de 0 a 1, en el orden de los ejes: el primero arriba y los demás como las agujas del reloj. */
-export function dibujarRadar(valores: readonly number[], radio: number, margen: number): Radar {
-  const n = valores.length
-  const centro = radio + margen
-  const anillo = (parte: number) => Array.from({ length: n }, (_, i) => punto(i, n, radio * parte, centro))
-  const vertices = valores.map((v, i) => punto(i, n, radio * Math.max(v, 0.04), centro))
-  return {
-    rejilla: trazo([...[0.25, 0.5, 0.75, 1].flatMap((parte) => poligono(anillo(parte))), ...anillo(1).flatMap((p) => recta([centro, centro], p))]),
-    relleno: rellenar(vertices),
-    contorno: trazo(poligono(vertices)),
-    vertices,
-    nombres: Array.from({ length: n }, (_, i) => punto(i, n, radio + 5, centro)),
-  }
 }

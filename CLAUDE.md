@@ -32,7 +32,8 @@
 - Prohibido `backdrop-filter`, `filter: blur` y sombras animadas. Solo se animan `transform` y `opacity`.
 
 ## Aspecto
-- Pixel art: colores planos, bordes nítidos, iconos de píxel propios. Sin degradados, cristal, brillos, morados de serie, emojis ni tarjetas redondeadas idénticas.
+- Pixel art: colores planos, bordes nítidos, iconos de píxel propios. Sin degradados, cristal, brillos, morados de serie, emojis ni tarjetas redondeadas idénticas. Excepción: la rueda de hábitos, de líneas finas y suaves.
+- La versión de la rueda y del logo se elige en `src/diseno.ts`. `npm run build` rehace el icono de la app.
 - Fuente de píxel (Jersey 15, a 30, 45 o 60 px) solo en títulos. Números grandes con `Cifras`. El texto normal, en Atkinson Hyperlegible.
 - Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables.
 - Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.

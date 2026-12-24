@@ -7,7 +7,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "dev": "vite",
     "app": "tauri dev",
-    "build": "vite build",
+    "build": "node scripts/generar-icono.mjs && vite build",
     "compilar": "tauri build --no-bundle",
     "compilar:medir": "tauri build --no-bundle --features medir --config src-tauri/tauri.medir.conf.json",
     "prueba": "sh scripts/prueba.sh",

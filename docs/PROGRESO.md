@@ -190,12 +190,22 @@ Enchufado, 23 de diciembre de 2026, con un año de datos y en un escritorio virt
 
 Con el ejecutable final exacto, de noche y despejado: 11,6 % a 1280, 9,6-9,8 % maximizada y 240 MB. Ahí la ventana la maximizó el escritorio y no la app. De esa forma la gemela, con lluvia, también gasta menos (10,6 %), así que la cifra prudente es la de la tabla.
 
+## Diseño (rama `fase-5`)
+
+- Rueda de líneas finas, con relleno translúcido y nombres en varios renglones. El logo sustituye al engranaje y es el icono de la app. Iconos nuevos de Hábitos, Dinero y Ajustes.
+- **Cambiar de versión:** en `src/diseno.ts`, `rueda` puede ser `telarana`, `petalos` o `curva`, y `logo`, `llama`, `hoguera` o `letra`. Después, `npm run compilar`, que rehace también el icono.
+- Comparativas: `capturas/opciones/ruedas.png`, `logos.png` y `menu-antes-y-despues.png`.
+- Comprobado: menú con ratón y teclado, y rueda a 720, 1280 y 1920. Un test coloca de 3 a 16 nombres de hasta 80 letras sin que se pisen.
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Diseño | Rueda puesta: «telaraña» | Es la más fina y la que más se parece a la que ya conocías. «Pétalos» da un color a cada hábito, pero llena más |
+| Diseño | Logo puesto: «llama» | Es la que mejor se lee en pequeño, sobre claro y sobre oscuro. «Letra» casi desaparece sobre un fondo claro |
+| Diseño | Los iconos de Hábitos, Dinero y Ajustes son de 24×24 al mismo tamaño que los de 12×12 | Píxeles la mitad de grandes con el mismo grosor de línea que el del Calendario |
 | Versión diaria | Se instala en `~/.local/share/lumbre-app`, con la versión anterior al lado | Es solo de tu usuario, no hace falta `sudo` y se puede volver atrás |
 | Versión diaria | Las ramas `fase-3`, `fase-4a`, `fase-4b` y `ajustes-4` no se han borrado | Ya están en `main`, pero borrar algo es cosa tuya |
 | Ajustes 4 | «Hecho» en «Se te pasó» deja el evento en su día del calendario y lo anota como hecho. No vuelve a «Ver hechas» | No se pierden la nota ni el día, y se deshace sin más |

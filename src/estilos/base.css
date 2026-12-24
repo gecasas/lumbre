@@ -1,4 +1,4 @@
-/* Todo cuelga de la misma línea izquierda: engranaje, letrero y contenido. */
+/* Todo cuelga de la misma línea izquierda: botón del menú, letrero y contenido. */
 :root { --margen: 24px; }
 *, *::before, *::after { box-sizing: border-box; }
 /* La barra de la página es `BarraDesplazamiento`, superpuesta. La de WebKitGTK se desvanece a 60 cuadros por
@@ -48,14 +48,19 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .error { color: var(--peligro); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.engranaje {
+.boton-menu {
   position: fixed; z-index: 3; top: var(--margen); left: var(--margen); width: 48px; height: 48px; display: grid; place-items: center;
   background: var(--fondo); clip-path: var(--contorno);
 }
-.engranaje[data-apartado='true']:not(:focus-visible) { transform: translateY(-80px); }
-.engranaje:hover { color: var(--acento); }
+.boton-menu[data-apartado='true']:not(:focus-visible) { transform: translateY(-80px); }
+.boton-menu:hover { background: var(--fondo-2); }
 /* El recorte se come el contorno exterior: el foco va por dentro. */
-.engranaje:focus-visible { outline-offset: -6px; }
+.boton-menu:focus-visible { outline-offset: -6px; }
+.boton-menu-nombre {
+  position: fixed; z-index: 3; top: calc(var(--margen) + 6px); left: calc(var(--margen) + 57px); padding: 0 12px; line-height: 36px;
+  background: var(--fondo); clip-path: var(--contorno); opacity: 0; pointer-events: none;
+}
+.boton-menu:is(:hover, :focus-visible) + .boton-menu-nombre { opacity: 1; }
 
 .menu {
   width: 264px; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;

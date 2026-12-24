@@ -43,9 +43,9 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 ## 3. Navegación
 
-- Menú desplegable a la izquierda, cerrado por defecto. Se abre con un engranaje.
+- Menú desplegable a la izquierda, cerrado por defecto. Se abre con el logo de Lumbre, que es también el icono de la app. Al pasar el ratón pone «Menú».
 - Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos y Ajustes.
-- El engranaje se aparta al bajar por la página y vuelve al subir.
+- El botón se aparta al bajar por la página y vuelve al subir.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
 ## 4. Hoy
@@ -184,6 +184,8 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 ## 10. Aspecto
 
 - Coherente con el pixel art: colores planos, bordes nítidos, iconos de píxel propios.
+- La rueda de hábitos es la excepción: líneas finas y suaves, relleno plano translúcido y letra normal, sin degradados, brillos ni sombras. Los nombres largos se parten en renglones, nunca se cortan.
+- Lo que tiene varias versiones hechas (rueda y logo) se elige en `src/diseno.ts`.
 - Fuente de píxel solo en títulos y números grandes. El texto normal, en una fuente legible. Fuentes incluidas en la app.
 - Nada de aspecto genérico de IA: sin degradados, cristal, brillos, morados de serie ni todo en tarjetas redondeadas idénticas. Tampoco emojis como iconos.
 - **Colores** y **estilo** son dos ajustes separados. El estilo cambia bordes, botones, fuentes y texturas mediante variables, sobre los mismos componentes.
