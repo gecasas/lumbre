@@ -5,6 +5,17 @@
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 
+## Dónde seguimos (24 de diciembre de 2026)
+
+- **Rama:** `ajustes-4`. Contiene todo lo de `fase-3`, `fase-4a` y `fase-4b`. Nada de eso está en `main`, y no se fusiona hasta que Germán lo vea.
+- **A medias:** nada.
+- **Pendiente de Germán:** ver las fases 3 y 4 con `npm run prueba`, hacer sus pruebas manuales (también las de la fase 2), repasar «Decisiones para revisar» y decidir el diseño.
+- **Falta después:** aplicar el diseño que decida, fusionar con su visto bueno, y las fases 5 y 6. Lo que no se ha podido comprobar está en «Sin verificar».
+
+### Diseño: cambio pedido, sin empezar
+
+Germán quiere una interfaz más discreta, no todo en pixel art. El paisaje y los fuegos de las rachas se quedan como están. El resto lo decidirá él: **no cambiar nada hasta entonces**. Cuando lo decida, habrá que ajustar la sección 10 de la especificación y el apartado «Aspecto» de `CLAUDE.md`, que hoy piden pixel art en toda la interfaz.
+
 ## Hecho en la fase 1
 
 - Base del proyecto: Tauri 2, React, TypeScript estricto y Vite, con `npm run check` y hook pre-commit.
