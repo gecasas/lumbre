@@ -1,4 +1,6 @@
-"""Crea una base de datos inventada, con un año de historia: datos_de_prueba.py carpeta [versión].
+"""Crea una base de datos inventada, con un año de historia: datos_de_prueba.py carpeta [versión] [niveles].
+
+Con `niveles`, los hábitos están a un día de cada fuego nuevo.
 
 No abre ninguna base que ya exista. La carpeta la elige `scripts/prueba.sh`, nunca la de los datos de verdad.
 """
@@ -32,14 +34,25 @@ HABITOS = [  # nombre, tipo, color, unidad, paso, días, margen, meta
     ('Beber agua', 'contador', 'cielo', 'vasos', 100, 127, 0, 800), ('Dormir', 'cantidad', 'azul', 'h', 50, 127, 1, 750), ('Leer', 'cantidad', 'arena', 'páginas', 500, 127, 0, 2000),
     ('Bollería', 'dejar', 'ambar', '', 100, 127, 0, 100), ('Móvil en la cama', 'dejar', 'rosa', '', 100, 127, 0, 100),
 ]
+RACHAS = None
+if sys.argv[3:] == ['niveles']:
+    RACHAS = [0, 2, 6, 13, 29, 99, 364, 6, 13, 6]
+    colores = ['coral', 'menta', 'lima', 'cielo', 'azul', 'arena', 'ambar']
+    HABITOS = [(f'Hoy hará {n + 1} días' if n else 'Primer día', 'si_no', c, '', 100, 127, 0, 100) for n, c in zip(RACHAS, colores)]
+    HABITOS += [
+        ('Beber agua', 'contador', 'cielo', 'vasos', 100, 127, 0, 800), ('Dormir', 'cantidad', 'azul', 'h', 50, 127, 0, 750), ('Bollería', 'dejar', 'ambar', '', 100, 127, 0, 100)]
 for i, (nombre, tipo, color, unidad, paso, dias, margen, meta) in enumerate(HABITOS, 1):
     b.execute('INSERT INTO habito (id, nombre, tipo, color, unidad, paso, en_rueda, orden, tarjeta) VALUES (?,?,?,?,?,?,1,?,?)', (i, nombre, tipo, color, unidad, paso, i, i if unidad else None))
-    b.execute('INSERT INTO habito_config VALUES (?,?,1,?,?,?)', (i, f(364), dias, margen, meta))
+    b.execute('INSERT INTO habito_config VALUES (?,?,1,?,?,?)', (i, f(400), dias, margen, meta))
+    if RACHAS:
+        for k in [RACHAS[i - 1] + 1] if tipo == 'dejar' else range(1, RACHAS[i - 1] + 1):
+            b.execute('INSERT INTO registro VALUES (?,?,?)', (i, f(k), meta))
+        continue
     for k in range(1, 365):
         suerte = azar.random()
         if suerte < (0.02 if tipo == 'dejar' else 0.97 if k < 20 else 0.8):
             b.execute('INSERT INTO registro VALUES (?,?,?)', (i, f(k), meta if not unidad or suerte < 0.65 else max(paso, meta // 2 // paso * paso)))
-b.execute("INSERT INTO pausa (desde, hasta, motivo) VALUES (?, ?, 'vacaciones')", (f(140), f(127)))
+if not RACHAS: b.execute("INSERT INTO pausa (desde, hasta, motivo) VALUES (?, ?, 'vacaciones')", (f(140), f(127)))
 
 b.execute("INSERT INTO tarjeta (nombre, color, unidad, paso, orden) VALUES ('Café', 'coral', 'tazas', 100, 20)")
 for k in range(1, 365):

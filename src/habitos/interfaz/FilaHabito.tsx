@@ -68,7 +68,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
       {h.tipo === 'dejar' && libre && (
         <button className={valor ? 'boton' : 'boton boton-suave'} onClick={() => poner(valor ? 0 : UNO)}>{valor ? <><Icono id="deshacer" />Deshacer</> : 'He caído'}</button>
       )}
-      <RachaConFuego fuego={fuego} fase={h.id} />
+      <RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
     </li>
   )
 })

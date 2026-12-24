@@ -2,7 +2,7 @@
  * Solo en desarrollo y en la compilación `medir`. Los ejemplos viven en la memoria de la página: no
  * hay ningún camino que los lleve a una base de datos.
  *
- * `?ejemplo=normal|ano|riesgo|ayer|pausa|fuegos|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
+ * `?ejemplo=normal|ano|riesgo|ayer|pausa|fuegos|niveles|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
  */
 import type { Evento } from '../calendario/tipos'
 import type { Contenido, Datos } from '../datos/datos'
@@ -86,6 +86,10 @@ function crearEjemplo(ejemplo: string, hoy: Fecha): [Habito[], Pausa[]] {
   switch (ejemplo) {
     case 'riesgo':
       return [crear([{ ...gimnasio, hoy: 0, fallos: 2, dias: TODOS_LOS_DIAS, racha: 48, contestado: true }, { ...estudiar, dias: TODOS_LOS_DIAS, hoy: 0, fallos: 1, contestado: true }, estirar, agua, sueno, lectura, bolleria]), []]
+    // A un día de cada fuego nuevo, y uno de «dejar algo» que lo estrena hoy.
+    case 'niveles':
+      return [crear([...[0, 2, 6, 13, 29, 99, 364].map((racha, i): Receta => ({ nombre: `Hábito de ${racha} días`, color: ['coral', 'menta', 'lima', 'cielo', 'azul', 'arena', 'ambar'][i]!, racha })),
+        { ...agua, racha: 6, hoy: 700 }, { ...lectura, racha: 40, hoy: 1500 }, { ...bolleria, racha: 6 }]), []]
     case 'ayer':
       return [crear([{ ...gimnasio, dias: TODOS_LOS_DIAS, margen: 0, racha: 32, fallos: 1, hoy: 0 }, estudiar, estirar, { ...agua, racha: 15, fallos: 1 }, sueno, lectura, bolleria]), []]
     case 'pausa':

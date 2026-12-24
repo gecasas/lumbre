@@ -170,14 +170,45 @@ function congelar([r, g, b]: Rgb): Rgb {
   return mezclar([38, 44, 66], [186, 199, 219], claro)
 }
 
+/** Un lienzo mayor, para las animaciones: `x`, `y` es la esquina del fuego de siempre. */
+export interface Marco {
+  ancho: number
+  alto: number
+  x: number
+  y: number
+}
+const JUSTO: Marco = { ancho: ANCHO, alto: ALTO, x: 0, y: 0 }
+
+interface Como {
+  /** Lo crecida que está la llama: 0 es apagada y 1, la de siempre. */
+  fuerza?: number
+  /** Cuánto humo sale, de 0 a 1. */
+  humo?: number
+  marco?: Marco
+}
+
+/** La misma llama, más baja o más alta. Con fuerza 1 no cambia nada. */
+const crecida = (n: Nivel, f: number): Nivel =>
+  f === 1 ? n : { ...n, lenguas: n.lenguas.map(([dx, alto, radio, fase]) => [dx * Math.min(1, 0.4 + 0.6 * f), alto * f, radio * (f < 1 ? 0.45 + 0.55 * f : 1 + (f - 1) * 0.25), fase] as const) }
+
+/** Fila del suelo de la llama y colores de cada nivel, de fuera adentro. */
+export const pieDeLlama = (nivel: number): number => ALTO - (NIVELES[nivel - 1]?.pie ?? 2)
+export const coloresDe = (nivel: number): Nivel['colores'] => NIVELES[Math.max(1, nivel) - 1]!.colores
+
 /**
  * Un fotograma, en índices de color, y su paleta. `nivel` va de 0 (sin racha) a 7.
  * Apagado se quedan la base, las ascuas y el humo: se reconoce el nivel que espera.
  */
-export function dibujarFuego(nivel: number, modo: ModoFuego, cuadro: number): { rejilla: Rejilla; paleta: (Rgb | null)[] } {
-  const encendido = modo !== 'apagado'
-  const r = new Rejilla(ANCHO, ALTO)
-  const n = NIVELES[nivel - 1]
+export function dibujarFuego(
+  nivel: number, modo: ModoFuego, cuadro: number,
+  { fuerza = modo === 'apagado' ? 0 : 1, humo = modo === 'apagado' ? 1 : 0, marco = JUSTO }: Como = {},
+): { rejilla: Rejilla; paleta: (Rgb | null)[] } {
+  const encendido = fuerza > 0.12
+  const r = new Rejilla(marco.ancho, marco.alto)
+  const punto = (x: number, y: number, c: number) => r.punto(x + marco.x, y + marco.y, c)
+  const leer = (x: number, y: number) => r.leer(x + marco.x, y + marco.y)
+  const base = NIVELES[nivel - 1]
+  const n = base && crecida(base, fuerza)
   const extra = n ? [...n.colores, ...HUMO, ...ASCUAS] : []
   const paleta = [null, ...[...TINTAS.map((t) => BASE[t]), ...extra].map(hex)]
   const [C1, C2, C3, C4, H] = [1, 2, 3, 4, 5].map((i) => TINTAS.length + i) as [number, number, number, number, number]
@@ -192,23 +223,23 @@ export function dibujarFuego(nivel: number, modo: ModoFuego, cuadro: number): { 
 
   if (n && encendido) {
     const suelo = ALTO - n.pie
-    for (let y = 0; y <= suelo; y++)
+    for (let y = -marco.y; y <= suelo; y++)
       for (let x = 0; x < ANCHO; x++) {
         const c = calor(n, x - cx, suelo - y, t)
-        if (c > 0) r.punto(x, y, c > 0.76 ? C4 : c > 0.52 ? C3 : c > 0.24 ? C2 : C1)
+        if (c > 0) punto(x, y, c > 0.76 ? C4 : c > 0.52 ? C3 : c > 0.24 ? C2 : C1)
       }
-    for (let i = 0; i < n.chispas; i++) {
+    if (fuerza > 0.7) for (let i = 0; i < n.chispas; i++) {
       const s = chispa(n, i, t)
       const [x, y] = [Math.round(cx + s.x), Math.round(suelo - s.y)]
-      if (s.viva > 0.12 && r.leer(x, y) !== C2 && r.leer(x, y) !== C1) r.punto(x, y, s.viva > 0.6 ? C3 : s.viva > 0.35 ? C2 : C1)
+      if (s.viva > 0.12 && leer(x, y) !== C2 && leer(x, y) !== C1) punto(x, y, s.viva > 0.6 ? C3 : s.viva > 0.35 ? C2 : C1)
     }
   }
 
   filas.forEach((fila, j) => {
     for (let i = 0; i < fila.length; i++) {
       const c = fila[i]!
-      const hueco = !n || !encendido ? A + 2 : (i + j + cuadro) % 5 < 2 ? C3 : C2
-      if (c !== '.') r.punto(x0 + i, y0 + j, c === 'q' ? hueco : TINTAS.indexOf(c as Tinta) + 1)
+      const hueco = !n || fuerza < 0.3 ? A + 2 : (i + j + cuadro) % 5 < 2 ? C3 : C2
+      if (c !== '.') punto(x0 + i, y0 + j, c === 'q' ? hueco : TINTAS.indexOf(c as Tinta) + 1)
     }
   })
 
@@ -218,22 +249,22 @@ export function dibujarFuego(nivel: number, modo: ModoFuego, cuadro: number): { 
     for (let y = suelo - 1; y < Math.min(ALTO - 1, suelo + 2); y++)
       for (let x = 0; x < ANCHO; x++) {
         const c = calor({ ...n, lenguas: n.lenguas.map(([dx, alto, radio, f]) => [dx, alto, radio * 0.62, f] as const) }, x - cx, suelo + 2 - y, t)
-        if (c > 0.3 && umbral(x + cuadro, y) > 0.35) r.punto(x, y, c > 0.7 ? C4 : c > 0.5 ? C3 : C2)
+        if (c > 0.3 && umbral(x + cuadro, y) > 0.35) punto(x, y, c > 0.7 ? C4 : c > 0.5 ? C3 : C2)
       }
   }
-  if (n && !encendido) {
-    const suelo = ALTO - n.pie
-    const medio = Math.max(2, Math.round(n.lenguas[0]![2]))
+  if (base && !encendido) {
+    const suelo = ALTO - base.pie
+    const medio = Math.max(2, Math.round(base.lenguas[0]![2]))
     for (let x = -medio; x <= medio; x++) {
       const brillo = 0.5 + 0.5 * Math.sin(DOS_PI * (t + x * 0.37))
-      if ((x + medio) % 2 === 0) r.punto(cx + x + 0.5, suelo, A + (brillo > 0.75 ? 0 : brillo > 0.35 ? 1 : 2))
+      if ((x + medio) % 2 === 0) punto(cx + x + 0.5, suelo, A + (brillo > 0.75 ? 0 : brillo > 0.35 ? 1 : 2))
     }
     const alto = 6 + nivel
-    for (let i = 0; i < alto; i++) {
+    for (let i = 0; i < alto * humo; i++) {
       const u = i / alto
       if (umbral(i, (cuadro >> 1) + 1) < u * 0.75) continue
       const x = Math.sin(DOS_PI * (t - u * 1.1)) * (0.6 + u * 1.8)
-      r.punto(cx + x + 0.5, suelo - 2 - i, H + Math.min(2, Math.floor(u * 3)))
+      punto(cx + x + 0.5, suelo - 2 - i, H + Math.min(2, Math.floor(u * 3)))
     }
   }
   return { rejilla: r, paleta: modo === 'pausa' ? paleta.map((c) => c && congelar(c)) : paleta }

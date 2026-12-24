@@ -129,7 +129,7 @@ const FilaSemana = memo(function FilaSemana({ habito: h, pausas, desde, hasta, h
         <span className="fila-nota">{fuego.pendienteDeAyer ? 'Pendiente de ayer' : resumen(h, hoy)}</span>
       </th>
       {dias.map((s) => <td key={s.dia}><Celda habito={h} s={s} hoy={hoy} tienda={tienda} abrir={abrir} /></td>)}
-      <td><RachaConFuego fuego={fuego} fase={h.id} /></td>
+      <td><RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={hoy} hoy={hoy} tienda={tienda} /></td>
       <td className="mejor">{situacion.mejor}</td>
       <td>
         <button className="boton-icono" aria-label={`Editar ${h.nombre}`} onClick={() => abrir({ cual: 'habito', id: h.id })}><Icono id="editar" /></button>

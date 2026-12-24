@@ -129,6 +129,23 @@ Hábito diario, margen 0: fallar un día la pierde. Añadir también casos de pa
 
 Pixel art, con niveles a los 1, 3, 7, 14, 30, 100 y 365 días. Cada nivel es mayor, más detallado y de otro color. Si hoy toca y falta por marcar, se ve apagado. En pausa se queda quieto y en azul grisáceo.
 
+Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada nivel:
+
+| Nivel | Encender |
+|---|---|
+| 1 día | Una chispa prende la llama |
+| 3 días | Varias chispas y un fogonazo |
+| 7 días | La llama sube de golpe y se asienta |
+| 14 días | Estallido de brasas |
+| 30 días | Remolino de fuego que se cierra sobre la hoguera |
+| 100 días | Un fénix verde sale, abre las alas y se deshace en brasas |
+| 365 días | Un fénix azul da una vuelta alrededor del pebetero y se funde con el fuego |
+
+- **Encender:** al marcar hoy, o al llegar a la meta en contadores y cantidades. **Apagar:** al desmarcar, la llama se encoge y queda humo.
+- **Forma nueva:** el día en que la racha llega a otro nivel, el fuego anterior se transforma en el nuevo, con «Nuevo fuego: 7 días». Sustituye a la de encender. Una vez por nivel y racha. En «dejar algo» sale la primera vez que se ve ese día.
+- La marca se guarda y se ve al instante. Duran de medio segundo a dos. No mueven el contenido ni bloquean clics, y la última sustituye a la anterior sin saltos.
+- No salen al abrir la app, al cambiar de día, en pausa ni al editar días pasados, salvo la forma nueva de «dejar algo». Con el movimiento reducido, el cambio es directo.
+
 ## 6. Calendario
 
 - Para eventos, exámenes, entregas y citas. No para la rutina diaria.
@@ -165,10 +182,11 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 |---|---|
 | Siempre, discreto | Gente paseando, ventanas que se encienden, gaviotas, barcos |
 | Casi a diario | Gato por los tejados, alguien tendiendo ropa, músico callejero |
-| Semanal | Enmascarado balanceándose entre edificios, foco con un símbolo en las nubes, delfines |
-| Mensual | Ovni, dragón lejano, ballena voladora, barco fantasma |
+| Semanal | El Boquerón, héroe malagueño que se balancea entre edificios con una caña de pescar, foco con un símbolo en las nubes, delfines |
+| Mensual | Ovni, dragón de las nubes, al estilo de Asia oriental, ballena con alas, barco fantasma |
 | Fechas y logros | Reyes Magos, feria de agosto, fuegos artificiales a los 100 días de racha |
 
+- Algunas veces, un rato después de verse el foco, aparece El Boquerón. Nunca los dos a la vez.
 - Nunca más de una sorpresa a la vez. Cada una tarda en repetirse y se recuerda cuándo salió.
 - Un álbum guarda las descubiertas. Las que faltan se ven como siluetas.
 - Añadir una sorpresa es añadir un archivo, sin tocar el motor.
@@ -180,6 +198,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 - Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú ni da pistas.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
 - Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
+- Enseña encender, apagar y forma nueva de cada nivel en un fuego de prueba.
 - Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.
 
 ## 10. Aspecto

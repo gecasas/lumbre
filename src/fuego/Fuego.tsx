@@ -34,25 +34,29 @@ interface Props {
   fase?: number
   /** Veces más grande de lo normal. */
   aumento?: number
+  /** Hay una animación pintada encima: sigue en marcha, pero no se ve. */
+  tapado?: boolean
 }
+
+/** Qué fotograma del bucle toca. */
+export const cuadroDe = (tic: number, fase: number): number => ((tic >> 1) + fase * 5) % CUADROS
 
 /**
  * La tira se desplaza detrás de una ventana de un cuadro. Así WebKit solo mueve una capa ya pintada:
  * con un lienzo por fuego, o cambiando el fondo, había que repintarlos y la CPU pasaba del 20 %.
  */
-export function Fuego({ nivel, modo, fase = 0, aumento = 1 }: Props) {
+export function Fuego({ nivel, modo, fase = 0, aumento = 1, tapado = false }: Props) {
   const cinta = useRef<HTMLSpanElement>(null)
   const factor = useSyncExternalStore(alEscalar, leerFactor) * aumento
   useEffect(() => {
     // Sin racha no hay nada que se mueva, y en pausa se queda quieto.
     if (!nivel || modo === 'pausa') return void (cinta.current!.style.transform = '')
     return alLatirALaVista(cinta.current!.parentElement!, (tic) => {
-      const cuadro = ((tic >> 1) + fase * 5) % CUADROS
-      cinta.current!.style.transform = `translateX(${(-100 * cuadro) / CUADROS}%)`
+      cinta.current!.style.transform = `translateX(${(-100 * cuadroDe(tic, fase)) / CUADROS}%)`
     }, 2)
   }, [nivel, modo, fase])
   return (
-    <span className="fuego" aria-hidden="true" style={{ '--aumento': aumento } as CSSProperties}>
+    <span className="fuego" aria-hidden="true" data-tapado={tapado || undefined} style={{ '--aumento': aumento } as CSSProperties}>
       <span ref={cinta} style={{ width: `${CUADROS * 100}%`, backgroundImage: `url(${tira(nivel, modo, factor)})` }} />
     </span>
   )

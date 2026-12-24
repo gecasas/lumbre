@@ -16,6 +16,9 @@ let cuadro = 0
 let siguiente = 0
 let quieto: MediaQueryList | undefined
 
+/** El fotograma de ahora, para lo que se pinta con otro ritmo y tiene que encajar con el resto. */
+export const leerTic = (): number => tic
+
 function parar(): void {
   clearTimeout(espera)
   cancelAnimationFrame(cuadro)

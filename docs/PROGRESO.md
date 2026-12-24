@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 5, Paisaje vivo, en la rama `fase-5`. Terminada y a la espera de que Germán la pruebe. No está en `main`.
+**Fase actual:** 5, Paisaje vivo, en la rama `fase-5`. Germán la aprobó el 24 de diciembre de 2026, con la rueda «telaraña», el logo «llama» y los iconos nuevos, y pidió los retoques de «Retoques de la fase 5». Están hechos y a la espera de su visto bueno. No está en `main`.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -235,12 +235,43 @@ Sin red arranca igual: 1,58 s sin ningún dato guardado y 1,48 s con el último 
 
 Memoria: 242-265 MB. Las otras diez sorpresas no se han medido en la app: en Chrome, pintar un fotograma cuesta entre 0,11 y 0,14 ms con cualquiera de las trece, y las más caras son la feria y los fuegos.
 
+## Retoques de la fase 5
+
+- **Sorpresas:** la ballena tiene alas con plumas que baten despacio. El dragón es una serpiente de 140 píxeles con cuernos, crin y bigotes, que avanza ondulando. El enmascarado es ahora El Boquerón y a veces acude al foco. El músico elige un sitio del paseo donde no pase ningún barco con mástil.
+- **Fuegos:** el dibujo de siempre no ha cambiado, y un test con su huella lo vigila. Qué animación sale lo decide `src/fuego/cuando.ts`, con funciones puras; cómo se ve, `src/fuego/animacion.ts`. Van en un lienzo encima del fuego que solo existe mientras dura la animación.
+- **Panel secreto:** apartado «Fuegos», con las veinte animaciones.
+- **De paso:** el mercante del horizonte acababa cruzando por delante del paseo al cabo de un rato. Ahora pasa por detrás.
+- Capturas en `capturas/para-revisar-5b/`.
+
+### Rendimiento de los retoques
+
+24 de diciembre de 2026, en un escritorio virtual de 1920×1080, maximizada y con la gemela `medir`. Una medida por caso.
+
+| Caso | Resultado |
+|---|---|
+| CPU, despejado | 12,9 % |
+| CPU, lluvia y dragón / ballena / El Boquerón | 17,6 / 17,0 / 15,1 % |
+| Pico al encender el de 365 días, con lluvia | 41-59 % durante dos segundos |
+| Pico con siete marcas seguidas, con lluvia | 45-68 % durante cuatro segundos y medio |
+| Vuelta a lo normal (10-26 %, media de medio segundo) | medio segundo después de la última |
+| Marcar hasta verlo, con animación, mediana / peor de 12 | 17 / 19 ms |
+| Hasta usar Hoy | 1,03-1,59 s |
+
 ## Decisiones para revisar
 
 Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Retoques | El fuego de 1 día no tiene «forma nueva»: el primer día sale la chispa que lo enciende | No hay un fuego anterior que transformar. En el panel, ese botón sale desactivado |
+| Retoques | «Nuevo fuego:» se lee encima del número de días, que completa la frase | No tapa el nombre ni los botones, y no mueve nada |
+| Retoques | Las animaciones salen también en la sección Hábitos al marcar hoy | Es el mismo fuego; sin ellas parecería roto |
+| Retoques | En «dejar algo», la forma nueva espera a que el fuego esté a la vista. Si ese día no abres la app, no sale | Que no se pierda por estar más abajo |
+| Retoques | «He caído» apaga el fuego con humo, y «Deshacer» lo enciende | Es lo mismo que desmarcar |
+| Retoques | Marcar ayer desde «Ayer te quedó sin marcar» no anima el fuego de hoy | Pediste que editar días pasados no anime |
+| Retoques | Tras el foco, El Boquerón acude más o menos la mitad de las veces, entre 3 y 20 minutos después, si no ha salido en los dos últimos días | «Algunas veces, un rato después» |
+| Retoques | El Boquerón conserva el nombre interno del enmascarado | Quien ya lo había descubierto lo mantiene en el álbum |
+| Retoques | Las animaciones van a 24 fotogramas por segundo; el resto, a 12 | Duran poco y a 12 se veían a saltos |
 | 5 | El álbum es una sección más del menú, con icono propio | La especificación no decía dónde iba. Se quita borrando una línea de `secciones.ts` |
 | 5 | El atajo del panel secreto es Ctrl+Mayús+F, de Farola | Con la ventana estrecha la Farola no cabe en el dibujo |
 | 5 | La sorpresa del panel secreto puede salir con cualquier hora y tiempo, aunque sola no saldría | Es para verlas al momento |
@@ -328,6 +359,9 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 ## Sin verificar
 
+- Las animaciones de los fuegos con un ratón de verdad y en la pantalla de Germán: en Chrome, con ratón simulado; en la app, con clics generados por programa y en un escritorio virtual.
+- El Boquerón acudiendo solo a su señal: está comprobado con un test que simula 200 noches, no esperando delante.
+- La forma nueva de «dejar algo» con la app abierta a medianoche: solo en los tests.
 - La fase 5 con un ratón de verdad: en Chrome se probó con ratón y teclado simulados; en la app, con eventos generados por programa.
 - CPU de la fase 5 en la pantalla de Germán (1920×1200): se midió en un escritorio virtual de 1920×1080.
 - Los siete cielos con tiempo real: con Open-Meteo de verdad solo se ha visto «despejado». Los demás se han forzado.
@@ -346,6 +380,19 @@ También dio por buenas las capturas y los cambios de encuadre, brillo de la lun
 
 - Ventana en otro escritorio virtual o tapada del todo por otra.
 - Escalas de pantalla distintas de la que usa Germán.
+
+## Pruebas manuales de los retoques de la fase 5
+
+`npm run prueba -- fuegos` abre siete hábitos a un día de cada fuego nuevo, y empieza de cero cada vez.
+
+1. Marca «Hoy hará 3 días»: el fuego se transforma y se lee «Nuevo fuego:» encima del número. Desmárcalo: se encoge y queda humo. Márcalo otra vez: se enciende, sin repetir la forma nueva.
+2. Marca los demás, hasta el de 365. Cada uno es más espectacular y ninguno pasa de dos segundos.
+3. Marca y desmarca muy rápido: la marca responde siempre y el fuego no da saltos.
+4. En Seguimiento, sube Beber agua hasta 8: el fuego cambia al llegar a la meta, no antes.
+5. Baja hasta «Bollería»: su forma nueva sale al verla, sin tocar nada, y una sola vez.
+6. Cambia de día y vuelve: no se anima nada.
+7. Panel secreto (Ctrl+Mayús+F), abajo, en Fuegos: elige un nivel y prueba los tres botones. Tus hábitos no cambian.
+8. En el mismo panel, lanza la ballena, el dragón, El Boquerón y el músico.
 
 ## Pruebas manuales de la fase 5
 

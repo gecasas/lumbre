@@ -1,6 +1,13 @@
 .fuego { display: block; width: calc(28 * var(--px) * var(--aumento)); height: calc(28 * var(--px) * var(--aumento)); overflow: hidden; }
 .fuego > span { display: block; height: 100%; background-size: 100% 100%; will-change: transform; }
 
+.fuego[data-tapado] { opacity: 0; }
+/* El lienzo de las animaciones se sale de la fila sin moverla ni tapar los clics. Sus medidas son las de MARCO. */
+.fuego-sitio { position: relative; flex: none; display: block; }
+.fuego-lienzo { position: absolute; z-index: 2; top: calc(-54 * var(--px)); left: calc(-32 * var(--px)); width: calc(92 * var(--px)); height: calc(82 * var(--px)); max-width: none; pointer-events: none; }
+.racha-nuevo { position: absolute; z-index: 3; right: 0; bottom: 54px; width: 66px; color: var(--texto); font-size: 14px; font-weight: 700; line-height: 1.1; pointer-events: none; animation: racha-nuevo 2s linear both; }
+@keyframes racha-nuevo { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+
 .bloque-titulo { display: flex; align-items: center; gap: 15px; min-height: 44px; margin-bottom: 9px; }
 .bloque-titulo > .suave { padding-top: 3px; }
 .bloque-acciones { display: flex; gap: 6px; margin-left: auto; }
@@ -34,7 +41,7 @@ button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: 0 -3px var(--borde-casilla), 0 3px var(--borde-casilla), -3px 0 var(--borde-casilla), 3px 0 var(--borde-casilla); --borde-casilla: var(--linea); }
 button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(--fondo-2); }
 
-.racha { flex: none; display: flex; align-items: flex-end; gap: 9px; align-self: flex-end; }
+.racha { position: relative; flex: none; display: flex; align-items: flex-end; gap: 9px; align-self: flex-end; }
 .racha-numero { display: grid; justify-items: start; gap: 3px; width: 66px; padding-bottom: 9px; font-size: 14px; line-height: 1; color: var(--texto-suave); }
 .racha-numero svg { color: var(--texto); }
 .racha-apagada .racha-numero svg { color: var(--texto-suave); }

@@ -122,7 +122,7 @@ const TarjetaHabito = memo(function TarjetaHabito({ habito: h, pausas, dia, hoy,
           {mirada ? mirada : s.aviso ? <><Icono id="aviso" />Hoy toca o pierdes la racha</> : fuego.pendienteDeAyer ? 'Pendiente de ayer' : s.estado === 'libre' ? `Hoy no toca. Meta: ${mostrar(meta)} ${h.unidad}` : `Meta: ${mostrar(meta)} ${h.unidad}`}
         </p>
       </div>
-      <RachaConFuego fuego={fuego} fase={h.id} />
+      <RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
       <Barras14 barras={barras} etiqueta={h.nombre} alMirar={setMirada} />
       {acciones || <EntradaCantidad etiqueta={h.nombre} valor={h.registros.get(dia) ?? 0} paso={h.paso} deshabilitado={!sePuedeMarcar(s)} alCambiar={(v) => tienda.marcar(h.id, dia, v)} />}
     </li>

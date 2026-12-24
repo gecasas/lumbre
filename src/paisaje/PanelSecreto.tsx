@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { Icono } from '../navegacion/Icono'
 import { CATALOGO } from './catalogo'
 import { NOMBRE_TIEMPO, TIEMPOS } from './escena'
+import { FuegosDePrueba } from '../fuego/FuegosDePrueba'
 import { alForzar, forzar, hayForzado, lanzar, leerForzado, volverALaRealidad } from './forzado'
 
 const texto = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
@@ -26,8 +27,9 @@ export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerra
       <div className="secreto-grupo" role="group" aria-label="Sorpresas">
         {CATALOGO.map((s) => <button key={s.id} aria-pressed={f.sorpresa?.id === s.id} onClick={() => lanzar(s.id)}>{s.nombre}</button>)}
       </div>
-      {quieto && <p className="suave">Tu sistema pide menos movimiento: las sorpresas no se mueven.</p>}
       <button className="boton boton-principal" disabled={!hayForzado(f)} onClick={volverALaRealidad}>Volver a la realidad</button>
+      <FuegosDePrueba />
+      {quieto && <p className="suave">Tu sistema pide menos movimiento: ni las sorpresas ni los fuegos se animan fuera de aquí.</p>}
     </aside>
   )
 }
