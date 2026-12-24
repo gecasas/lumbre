@@ -1,11 +1,14 @@
 import { fraccionIluminada, lunaIluminada } from '../astros'
 import type { Ambiente, Escena, EscenaMontada } from '../escena'
-import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rgb } from '../rejilla'
+import { crearPincel, crearTinte } from '../dibujos'
+import type { Lugar, Sorpresa } from '../sorpresa'
+import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rejilla, type Rgb } from '../rejilla'
 import { ALTO, COLLADOS, crearBarcos, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
 import { crearIluminacion, hayFocos } from './iluminacion'
 import { crearNubes, type Nube } from './nubes'
 import { dorado } from '../luz'
-import { calcularColores, M, type Colores } from './paleta'
+import { calcularColores, CLIMA, M, type Colores } from './paleta'
+import { crearVida } from './vida'
 
 /** Por encima de esta fila no llega ningún barco ni nada que se mueva con el mar. */
 const TECHO_DEL_MAR = 84
@@ -54,10 +57,10 @@ function crearCielo(ancho: number, a: Ambiente, c: Colores, ruta: Recorrido): Ca
   const { x: cx, y: cy } = posicionAstro(a, ruta)
   // La luna brilla tanto como tenga encendido: la nueva no tiene halo.
   const brillo = sol ? 1 : fraccionIluminada(a.faseLunar)
-  const cubierto = a.tiempo === 'lluvia'
+  const { tapado } = CLIMA[a.tiempo]
   return crearCapa(ancho, ORILLA, (x, y) => {
     const fondo = banda(bandas, (y / HORIZONTE) * 4, x, y)
-    if (cubierto) return fondo
+    if (tapado) return fondo
     const dx = x - cx
     const dy = y - cy
     const d = Math.sqrt(dx * dx + dy * dy)
@@ -89,6 +92,7 @@ function montar(ancho: number): EscenaMontada {
   const origen = origenVisible(ancho)
   const ruta = recorrido(ancho, origen)
   const barcos = crearBarcos()
+  const vida = crearVida(ancho, origen, ciudad)
   const haces = DESTELLO.map((abierto) => crearHaz(Math.round(70 * abierto)))
   const rnd = azar(9)
   const estrellas = Array.from({ length: Math.round(ancho / 5) }, () => ({
@@ -109,12 +113,15 @@ function montar(ancho: number): EscenaMontada {
   let mar: Capa
   let reflejo: Capa
   let nubes: Nube[] = []
-  let lluvia: Cortina[] = []
+  let cortinas: Cortina[] = []
+  let niebla: Capa | undefined
+  let rayos: Capa[] = []
   let flota: Capa[] = []
   /** El fotograma se compone aquí y se entrega de una vez: cientos de órdenes sueltas al lienzo cuestan el triple. */
   const cuadro = new Capa(ancho, ALTO)
   /** Cielo, nubes, mar y ciudad ya juntos: cambian despacio y no hace falta rehacerlos cada vez. */
   const fondo = new Capa(ancho, ALTO)
+  const pincel = crearPincel(cuadro, () => tierra)
   let clave = ''
   let pendiente = true
 
@@ -146,10 +153,25 @@ function montar(ancho: number): EscenaMontada {
     if (haz) cuadro.poner(haz, LINTERNA.x - origen - haz.ancho / 2, LINTERNA.y - 12)
   }
 
+  let sorpresa: Sorpresa | null = null
+  let numero: ReturnType<Sorpresa['montar']> | undefined
+  /** Hasta dónde llegó lo pintado por encima en el fotograma anterior: hay que limpiarlo. */
+  let sucio = Infinity
+  const lugar = (): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x) })
+
+  /** Un rayo de un cuarto de segundo cada catorce, detrás de la ciudad. Sin fogonazos de pantalla entera, que molestan. */
+  const relampago = (tic: number) => {
+    const fase = tic % 168
+    if (!rayos.length || fase > 3 || fase === 2) return
+    const vez = Math.floor(tic / 168)
+    const rayo = rayos[vez % rayos.length]!
+    pincel.poner(rayo, Math.round(ancho * (0.3 + ((vez * 0.37) % 0.65))), 14, { detras: true })
+  }
+
   const componerFondo = (tic: number) => {
     const c = colores
     fondo.cubrir(cielo, 0)
-    if (ambiente.alturaSol < -6 && ambiente.tiempo !== 'lluvia') {
+    if (ambiente.alturaSol < -6 && !CLIMA[ambiente.tiempo].tapado) {
       const pocas = ambiente.alturaSol > -11
       const luna = posicionAstro(ambiente, ruta)
       const [apagado, vivo, normal] = [c.cielo[3], c.astro, c.mar[4]].map(empaquetar) as [number, number, number]
@@ -164,6 +186,9 @@ function montar(ancho: number): EscenaMontada {
     for (const n of nubes) fondo.poner(n.dibujo, Math.floor((n.x + tic * n.velocidad) % vuelta) - 130, n.y)
     fondo.cubrir(mar, HORIZONTE)
     fondo.poner(tierra, 0, 0)
+    vida.ventanas(fondo, tic)
+    // Bancos de niebla que cruzan despacio por delante de la ciudad.
+    if (niebla) for (const x of [0, -ancho]) fondo.poner(niebla, (Math.floor(tic / 24) % ancho) + x, NIEBLA)
   }
 
   return {
@@ -173,6 +198,8 @@ function montar(ancho: number): EscenaMontada {
       colores = calcularColores(a)
       const c = colores
       cielo = crearCielo(ancho, a, c, ruta)
+      vida.preparar(a, c)
+      numero = sorpresa?.montar(lugar())
       // La ciudad solo se vuelve a colorear cuando cambia algún color.
       const nueva = c.materiales.map((m) => (m ? empaquetar(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5)
       if (nueva === clave) return
@@ -193,25 +220,37 @@ function montar(ancho: number): EscenaMontada {
         const encendido = reflejado[0] > 235 && reflejado[2] < 190
         return mezclar(reflejado, c.mar[Math.min(3, Math.floor(y / 9))]!, encendido ? 0.25 : 0.6)
       })
-      lluvia =
-        a.tiempo === 'lluvia'
-          ? [
-              crearCortina(ancho, Math.round(ancho / 4), 3, 5, mezclar(c.lluvia, c.cielo[1], 0.45)),
-              crearCortina(ancho, Math.round(ancho / 6), 5, 8, c.lluvia),
-            ]
-          : []
-      nubes = crearNubes(ancho, c, a.tiempo === 'lluvia')
+      const { cae } = CLIMA[a.tiempo]
+      const lejos = mezclar(c.lluvia, c.cielo[1], 0.45)
+      cortinas =
+        cae === 'agua'
+          ? [crearCortina(ancho, Math.round(ancho / 4), 3, 5, lejos), crearCortina(ancho, Math.round(ancho / 6), 5, 8, c.lluvia)]
+          : cae === 'nieve'
+            ? [crearCortina(ancho, Math.round(ancho / 3), 1, 5, mezclar(c.lluvia, c.nube[0], 0.5)), crearCortina(ancho, Math.round(ancho / 6), 2, 8, mezclar(c.lluvia, [255, 255, 255], 0.5))]
+            : []
+      nubes = crearNubes(ancho, c, a.tiempo)
+      niebla = a.tiempo === 'niebla' ? crearNiebla(ancho, c.cielo[4]) : undefined
+      rayos = a.tiempo === 'tormenta' ? [3, 8, 21].map((semilla) => crearRayo(semilla)) : []
     },
 
-    pintar(ctx, tic) {
+    actuar(nueva) {
+      sorpresa = nueva
+      numero = nueva?.montar(lugar())
+      return numero?.dura ?? 0
+    },
+
+    pintar(ctx, tic, t) {
       const c = colores
-      const llueve = ambiente.tiempo === 'lluvia'
+      const { cae, tapado } = CLIMA[ambiente.tiempo]
       // Las nubes avanzan un píxel cada segundo o más; con lluvia van algo más deprisa.
-      const renovar = pendiente || tic % (llueve ? 3 : 12) === 0
+      const renovar = pendiente || tic % (cae ? 3 : 12) === 0
       if (renovar) componerFondo(tic)
       pendiente = false
       // Con buen tiempo, arriba casi nada se mueve: solo se entrega el mar.
-      const desde = renovar || llueve || (hayFocos(ambiente) && tic % 96 <= DESTELLO.length) ? 0 : TECHO_DEL_MAR
+      const actua = numero && t !== undefined
+      const arriba = Math.max(0, Math.min(vida.arriba(tic), actua ? sorpresa!.arriba : Infinity))
+      const desde = renovar || cae || rayos.length || (hayFocos(ambiente) && tic % 96 <= DESTELLO.length) ? 0 : Math.min(TECHO_DEL_MAR, arriba, sucio)
+      sucio = arriba
       cuadro.cubrir(fondo, 0, desde)
       // El reflejo ondula fila a fila.
       for (let y = 2; y < ALTO - ORILLA; y++) {
@@ -225,7 +264,7 @@ function montar(ancho: number): EscenaMontada {
         const largo = Math.round(d.largo * Math.sin((vida / 26) * Math.PI))
         cuadro.raya(Math.round(d.x - largo / 2), d.y, largo, brillo)
       }
-      if (!llueve) estela(tic)
+      if (!tapado) estela(tic)
       const sombra = empaquetar(mezclar(c.mar[3], c.mar[2], 0.25))
       barcos.forEach((b, i) => {
         const w = b.dibujo.ancho
@@ -241,9 +280,15 @@ function montar(ancho: number): EscenaMontada {
         cuadro.poner(flota[i]!, x, y)
       })
       if (hayFocos(ambiente)) farola(tic)
-      if (llueve) {
-        caer(cuadro, lluvia[0]!, tic, 5)
-        caer(cuadro, lluvia[1]!, tic, 9)
+      vida.pintar(pincel, tic)
+      if (actua) numero!.pintar(pincel, t)
+      relampago(tic)
+      if (cae === 'nieve') {
+        caer(cuadro, cortinas[0]!, Math.floor(tic / 2), 1)
+        caer(cuadro, cortinas[1]!, tic, 1)
+      } else if (cae) {
+        caer(cuadro, cortinas[0]!, tic, 5)
+        caer(cuadro, cortinas[1]!, tic, 9)
         const gota = empaquetar(c.lluvia)
         // Salpicaduras: un punto y luego un anillo en el agua.
         for (const [i, d] of destellos.entries()) {
@@ -259,6 +304,37 @@ function montar(ancho: number): EscenaMontada {
       ctx.putImageData(cuadro.imagen, 0, 0, 0, desde, ancho, ALTO - desde)
     },
   }
+}
+
+const NIEBLA = 58
+/** Franjas de puntos, más espesas cerca del suelo, que encajan consigo mismas por los lados. */
+function crearNiebla(ancho: number, color: Rgb): Capa {
+  const vuelta = (2 * Math.PI) / ancho
+  return crearCapa(ancho, 44, (x, y) => {
+    const onda = Math.sin(x * vuelta * 3 + y * 0.35) * 0.5 + Math.sin(x * vuelta * 7 - y * 0.22 + 2) * 0.5
+    const espesor = Math.sin((y / 44) * Math.PI) * (0.36 + 0.34 * onda)
+    return espesor > umbral(x, y) ? color : null
+  })
+}
+
+/** Un quiebro que baja de las nubes, con una rama. */
+function crearRayo(semilla: number): Capa {
+  const rnd = azar(semilla)
+  const capa = new Capa(40, 72)
+  const color = empaquetar([255, 250, 214])
+  const bajar = (x: number, y: number, hasta: number, inclina: number, grueso: number) => {
+    while (y < hasta) {
+      const giro = Math.round((rnd() - 0.5 + inclina) * 5)
+      const tramo = 3 + Math.floor(rnd() * 5)
+      for (let k = 0; k < tramo && y < hasta; k++, y++) capa.raya(Math.round(x + (giro * k) / tramo), y, grueso, color)
+      x += giro
+    }
+    return x
+  }
+  const x = bajar(16, 0, 34, 0.05, 2)
+  bajar(x, 34, 58, 0.45, 1)
+  bajar(x, 34, 72, -0.1, 1)
+  return capa
 }
 
 interface Cortina {
@@ -289,4 +365,17 @@ function caer({ datos, ancho }: Capa, { gotas, color }: Cortina, tic: number, ve
   for (let i = 0; i < gotas.length; i += 2) datos[((gotas[i + 1]! + y) % ALTO) * ancho + ((gotas[i]! + x) % ancho)] = color
 }
 
-export const malaga: Escena = { id: 'malaga', nombre: 'Málaga', alto: ALTO, montar }
+const TEJADO = new Set<number>([M.teja, M.tejaSombra, M.cal, M.calSombra, M.crema, M.ocre, M.salmon])
+/** La primera fila de casa en esa columna, sin contar las palmeras de delante. */
+function tejadoEn(ciudad: Rejilla, x: number): number {
+  for (let y = 58; y < 95; y++) if (TEJADO.has(ciudad.leer(x, y))) return y
+  return 84
+}
+
+export const malaga: Escena = {
+  id: 'malaga',
+  nombre: 'Málaga',
+  alto: ALTO,
+  montar,
+  esSecreto: (x, y, ancho) => Math.abs(x + origenVisible(ancho) - LINTERNA.x) <= 13 && y > LINTERNA.y - 10 && y < ORILLA,
+}

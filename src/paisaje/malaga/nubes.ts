@@ -1,5 +1,6 @@
 import { azar, crearCapa, umbral, type Capa } from '../rejilla'
-import type { Colores } from './paleta'
+import type { Tiempo } from '../escena'
+import { CLIMA, type Colores } from './paleta'
 
 export interface Nube {
   x: number
@@ -41,9 +42,10 @@ function bolas(forma: Forma, w: number, h: number, rnd: () => number): Bola[] {
   })
 }
 
-export function crearNubes(ancho: number, c: Colores, lluvia: boolean): Nube[] {
+export function crearNubes(ancho: number, c: Colores, tiempo: Tiempo): Nube[] {
+  const lluvia = CLIMA[tiempo].tapado
   const rnd = azar(lluvia ? 77 : 52)
-  const n = lluvia ? 24 : Math.max(5, Math.round(ancho / 66))
+  const n = lluvia ? 24 : Math.max(5, Math.round(ancho / (tiempo === 'nuboso' ? 30 : 66)))
   const formas: Forma[] = lluvia ? ['banco'] : ['cumulo', 'cumulo', 'jiron', 'cumulo', 'banco']
   const vuelta = ancho + 160
   return Array.from({ length: n }, (_, i): Nube => {

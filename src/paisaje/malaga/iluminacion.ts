@@ -1,7 +1,7 @@
 import type { Ambiente } from '../escena'
 import { dorado } from '../luz'
 import { mezclar, umbral, type Rejilla, type Rgb } from '../rejilla'
-import { aPlenoSol, M, type Colores } from './paleta'
+import { aPlenoSol, CLIMA, M, type Colores } from './paleta'
 
 const conjunto = (...i: number[]) => new Set(i)
 const PIEDRA = conjunto(M.piedra, M.piedraSombra, M.piedraLuz, M.piedraHonda)
@@ -31,7 +31,7 @@ function foco(indice: number, x: number, y: number): number {
  */
 export function crearIluminacion(ciudad: Rejilla, a: Ambiente, c: Colores) {
   const deNoche = hayFocos(a)
-  const calor = a.tiempo === 'lluvia' ? 0 : dorado(a.luz)
+  const calor = CLIMA[a.tiempo].tapado ? 0 : dorado(a.luz)
   // Sale por la izquierda y se pone por la derecha.
   const lado = a.astro.avance < 0.5 ? -1 : 1
   return (x: number, y: number): Rgb | null => {

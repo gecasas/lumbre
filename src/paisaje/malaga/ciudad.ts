@@ -466,7 +466,7 @@ export interface Barco {
   velocidad: number
 }
 
-/** Pocos y discretos: un velero que pasa, una jábega fondeada y un mercante en el horizonte. */
+/** Pocos y discretos: un velero y un pesquero que pasan, una jábega fondeada y un mercante en el horizonte. */
 export function crearBarcos(): Barco[] {
   const velero = new Rejilla(20, 26)
   for (let i = 0; i < 17; i++) {
@@ -498,7 +498,18 @@ export function crearBarcos(): Barco[] {
   for (let x = 8; x < 19; x += 4) mercante.caja(x, 3, 3, 1, M.lejosOscuro)
   mercante.punto(4, 2, M.ventanaPronto)
 
+  const pesquero = new Rejilla(16, 11)
+  pesquero.caja(5, 0, 1, 7, M.tronco)
+  pesquero.linea(5, 1, 12, 6, M.hierro)
+  pesquero.caja(8, 3, 4, 4, M.cal)
+  pesquero.caja(9, 4, 2, 1, M.ventanaPronto)
+  pesquero.caja(0, 7, 16, 1, M.cal)
+  pesquero.caja(1, 8, 14, 2, M.azulejo)
+  pesquero.caja(2, 10, 12, 1, M.casco)
+  pesquero.punto(5, 0, M.farola)
+
   return [
+    { dibujo: pesquero, x: 300, flotacion: 110, velocidad: 0.6 },
     { dibujo: mercante, x: 862, flotacion: 95, velocidad: -0.12 },
     { dibujo: jabega, x: 548, flotacion: 108, velocidad: 0 },
     { dibujo: velero, x: 596, flotacion: 118, velocidad: 0.35 },

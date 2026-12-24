@@ -1,4 +1,4 @@
-import type { Ambiente } from '../escena'
+import type { Ambiente, Tiempo } from '../escena'
 import type { Momento } from '../luz'
 import { hex, mezclar, type Rgb } from '../rejilla'
 
@@ -136,7 +136,40 @@ const TONOS: Record<Momento, Tono> = {
 }
 
 const GRIS: Rgb = [0.93, 1, 1.08]
-/** La lluvia apaga el color sin cambiar cuánta luz hay. */
+interface Clima {
+  /** Un techo de nubes: ni sol, ni luna, ni estrellas. */
+  tapado: boolean
+  /** Cuánto se apagan los colores, de 0 a 1. */
+  cielo: number
+  tierra: number
+  /** Cuánta luz queda. */
+  brillo: { cielo: number; mar: number; nube: number; tierra: number }
+  /** Grados de sol que se adelantan las luces de la ciudad. */
+  luces: number
+  /** Cuánto se funde la ciudad con el horizonte. */
+  velo?: number
+  nevado?: true
+  cae?: 'agua' | 'nieve'
+}
+
+/** Todo lo que distingue un tiempo de otro. */
+export const CLIMA: Record<Tiempo, Clima> = {
+  despejado: { tapado: false, cielo: 0, tierra: 0, brillo: { cielo: 1, mar: 1, nube: 1, tierra: 1 }, luces: 0 },
+  nuboso: { tapado: false, cielo: 0.15, tierra: 0.1, brillo: { cielo: 0.98, mar: 0.98, nube: 0.97, tierra: 0.96 }, luces: 0 },
+  cubierto: { tapado: true, cielo: 0.66, tierra: 0.32, brillo: { cielo: 0.98, mar: 0.97, nube: 0.88, tierra: 0.92 }, luces: 4 },
+  niebla: { tapado: true, cielo: 0.8, tierra: 0.45, brillo: { cielo: 1.03, mar: 1.03, nube: 0.98, tierra: 1 }, luces: 12, velo: 0.42 },
+  lluvia: { tapado: true, cielo: 0.82, tierra: 0.5, brillo: { cielo: 0.86, mar: 0.9, nube: 0.72, tierra: 0.82 }, luces: 12, cae: 'agua' },
+  tormenta: { tapado: true, cielo: 0.88, tierra: 0.6, brillo: { cielo: 0.6, mar: 0.68, nube: 0.5, tierra: 0.64 }, luces: 25, cae: 'agua' },
+  nieve: { tapado: true, cielo: 0.78, tierra: 0.36, brillo: { cielo: 1, mar: 0.98, nube: 0.95, tierra: 0.98 }, luces: 10, nevado: true, cae: 'nieve' },
+}
+
+/** Cuánta nieve cuaja en cada cosa. */
+const NIEVE: Partial<Record<NombreMaterial, number>> = {
+  teja: 0.8, tejaSombra: 0.35, copaLuz: 0.75, copa: 0.25, pinarLuz: 0.8, pinar: 0.3, sierraLejos: 0.5, sierra: 0.45, rocaLuz: 0.8, roca: 0.2, muroAltoLuz: 0.7, ladrilloLuz: 0.6, piedraLuz: 0.35, paseo: 0.45,
+}
+const BLANCO: Rgb = [246, 250, 255]
+
+/** Apaga el color sin cambiar cuánta luz hay. */
 function nublar(c: Rgb, cuanto: number, brillo: number): Rgb {
   const gris = (c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15) * brillo
   return mezclar(c, [gris * GRIS[0], gris * GRIS[1], gris * GRIS[2]], cuanto)
@@ -148,6 +181,8 @@ export interface Colores {
   nube: readonly [Rgb, Rgb, Rgb]
   astro: Rgb
   lluvia: Rgb
+  /** Por cuánto se multiplica un color de día para que encaje con la hora. */
+  filtro: Rgb
   /** Color de cada índice de la rejilla. */
   materiales: readonly (Rgb | null)[]
 }
@@ -156,31 +191,34 @@ export function calcularColores(a: Ambiente): Colores {
   const desde = TONOS[a.luz.desde]
   const hasta = TONOS[a.luz.hasta]
   const t = a.luz.mezcla
-  const llueve = a.tiempo === 'lluvia'
+  const clima = CLIMA[a.tiempo]
   const paso = <T extends readonly Rgb[]>(x: T, y: T, brillo: number): T =>
     x.map((c, i) => {
       const color = mezclar(c, y[i]!, t)
-      return llueve ? nublar(color, 0.82, brillo) : color
+      return clima.cielo ? nublar(color, clima.cielo, brillo) : color
     }) as unknown as T
-  const cielo = paso(desde.cielo, hasta.cielo, 0.86)
+  const cielo = paso(desde.cielo, hasta.cielo, clima.brillo.cielo)
   const filtro = mezclar(desde.filtro, hasta.filtro, t)
 
   const materiales = NOMBRES.map((nombre): Rgb => {
     const mat: Material = MATERIALES[nombre]
-    if (mat.luz && a.alturaSol < (llueve ? mat.luz.bajo + 12 : mat.luz.bajo)) {
+    if (mat.luz && a.alturaSol < mat.luz.bajo + clima.luces) {
       const apaga = mat.luz.apaga
       if (!apaga || a.hora < apaga[0] || a.hora >= apaga[1]) return mat.luz.color
     }
     let c: Rgb = [mat.dia[0] * filtro[0], mat.dia[1] * filtro[1], mat.dia[2] * filtro[2]]
-    if (llueve) c = nublar(c, 0.5, 0.82)
-    return mezclar(c, cielo[3], mat.lejania)
+    const nieve = clima.nevado && NIEVE[nombre]
+    if (nieve) c = mezclar(c, [BLANCO[0] * filtro[0], BLANCO[1] * filtro[1], BLANCO[2] * filtro[2]], nieve)
+    if (clima.tierra) c = nublar(c, clima.tierra, clima.brillo.tierra)
+    return mezclar(c, cielo[3], clima.velo ? Math.max(clima.velo, Math.min(0.9, mat.lejania * 2)) : mat.lejania)
   })
   return {
     cielo,
-    mar: paso(desde.mar, hasta.mar, 0.9),
-    nube: paso(desde.nube, hasta.nube, 0.72),
+    mar: paso(desde.mar, hasta.mar, clima.brillo.mar),
+    nube: paso(desde.nube, hasta.nube, clima.brillo.nube),
     astro: mezclar(desde.astro, hasta.astro, t),
     lluvia: mezclar(cielo[4], [235, 245, 255], 0.45),
+    filtro,
     materiales: [null, ...materiales],
   }
 }
