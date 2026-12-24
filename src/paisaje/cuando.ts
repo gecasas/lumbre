@@ -45,6 +45,8 @@ const CALMA = 90 * 60_000
 const CALMA_CORTA = 15 * 60_000
 /** Se pregunta una vez por minuto: así no sale nada más abrir la app ni siempre en el mismo momento. */
 const OPORTUNIDAD = 1 / 6
+/** El Boquerón acude a su señal: entre 3 y 20 minutos después del foco, y no siempre. */
+const ACUDE = [3 * 60_000, 20 * 60_000] as const
 /** Primero lo que no puede esperar y después lo más raro. */
 const TURNO: Frecuencia[] = ['logro', 'fecha', 'mensual', 'semanal', 'diaria']
 
@@ -62,6 +64,14 @@ export function elegir(catalogo: readonly Sorpresa[], historial: Historial, desd
   // Si se atrasa el reloj del equipo, lo del «futuro» cuenta como recién visto.
   const pasado = (s: Sorpresa) => Math.max(0, t - ultima(s))
   const calma = Math.min(...catalogo.map(pasado))
+  for (const s of catalogo) {
+    const senal = s.trasDe ? historial.get(s.trasDe) : undefined
+    if (!senal) continue
+    const hace = Math.max(0, t - ms(senal.ultima))
+    // Si acude o no se decide con la señal, y no con cada minuto que pasa.
+    if (hace < ACUDE[0] || hace > ACUDE[1] || calma < hace || pasado(s) < DESCANSO.diaria || variacion(s.id + senal.ultima) > 1) continue
+    if ((s.puede?.(m) ?? true) && azar() < 0.3) return s
+  }
   for (const clase of TURNO) {
     const puntual = CADA[clase] === 0
     if (calma < (puntual ? CALMA_CORTA : CALMA)) continue

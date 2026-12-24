@@ -27,6 +27,8 @@ export interface Lugar {
   /** Fila del tejado en una columna del mundo. */
   tejado: (x: number) => number
   ciudad: Rejilla
+  /** Si algún barco con mástil va a pasar por delante de ese tramo del paseo mientras dura la sorpresa. */
+  hayBarco: (x: number, ancho: number) => boolean
 }
 
 /**
@@ -42,6 +44,8 @@ export interface Sorpresa {
   retrato: Dibujo
   /** Cuándo puede salir. Sin esto, siempre. */
   puede?: (m: Momento) => boolean
+  /** Algunas veces sale también un rato después de esta otra, sin esperar a su turno. */
+  trasDe?: string
   /** Fila más alta que toca: lo de arriba no se vuelve a pintar. */
   arriba: number
   /** `t` avanza 12 veces por segundo desde que sale. Todo depende solo de `t`. */

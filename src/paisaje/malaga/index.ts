@@ -3,7 +3,7 @@ import type { Ambiente, Escena, EscenaMontada } from '../escena'
 import { crearPincel, crearTinte } from '../dibujos'
 import type { Lugar, Sorpresa } from '../sorpresa'
 import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rejilla, type Rgb } from '../rejilla'
-import { ALTO, COLLADOS, crearBarcos, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
+import { ALTO, COLLADOS, crearBarcos, type Barco, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
 import { crearIluminacion, hayFocos } from './iluminacion'
 import { crearNubes, type Nube } from './nubes'
 import { dorado } from '../luz'
@@ -157,7 +157,19 @@ function montar(ancho: number): EscenaMontada {
   let numero: ReturnType<Sorpresa['montar']> | undefined
   /** Hasta dónde llegó lo pintado por encima en el fotograma anterior: hay que limpiarlo. */
   let sucio = Infinity
-  const lugar = (): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x) })
+  /** Cuándo salió la sorpresa: si se vuelve a montar a medias, los barcos cuentan igual. */
+  let salida = 0
+  let ultimo = 0
+  const dondeVa = (b: Barco, tic: number) => {
+    const vuelta = MUNDO + 2 * b.dibujo.ancho
+    return ((((b.x + (tic / 12) * b.velocidad + b.dibujo.ancho) % vuelta) + vuelta) % vuelta) - b.dibujo.ancho
+  }
+  const hayBarco = (x: number, mide: number) =>
+    barcos.some((b) => b.flotacion > ORILLA && b.flotacion - b.dibujo.alto < ORILLA + 1 && [0, 200, 400].some((k) => {
+      const suyo = dondeVa(b, salida + k)
+      return suyo < x + mide + 4 && suyo + b.dibujo.ancho > x - 4
+    }))
+  const lugar = (): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x), hayBarco })
 
   /** Un rayo de un cuarto de segundo cada catorce, detrás de la ciudad. Sin fogonazos de pantalla entera, que molestan. */
   const relampago = (tic: number) => {
@@ -235,11 +247,13 @@ function montar(ancho: number): EscenaMontada {
 
     actuar(nueva) {
       sorpresa = nueva
+      salida = ultimo
       numero = nueva?.montar(lugar())
       return numero?.dura ?? 0
     },
 
     pintar(ctx, tic, t) {
+      ultimo = tic
       const c = colores
       const { cae, tapado } = CLIMA[ambiente.tiempo]
       // Las nubes avanzan un píxel cada segundo o más; con lluvia van algo más deprisa.
@@ -268,16 +282,16 @@ function montar(ancho: number): EscenaMontada {
       const sombra = empaquetar(mezclar(c.mar[3], c.mar[2], 0.25))
       barcos.forEach((b, i) => {
         const w = b.dibujo.ancho
-        const vuelta = MUNDO + 2 * w
-        const enMundo = (((b.x + (tic / 12) * b.velocidad + w) % vuelta) + vuelta) % vuelta - w
-        const x = Math.round(enMundo) - origen
+        const x = Math.round(dondeVa(b, tic)) - origen
         if (x < -w || x > ancho) return
         const vaiven = b.flotacion > ORILLA && Math.sin(tic * 0.09 + i * 2) > 0.3 ? 1 : 0
         const y = b.flotacion - b.dibujo.alto + vaiven
         // Sombra en el agua, a rayas que se mueven.
         if (b.flotacion > ORILLA)
           for (let k = 0; k < 5; k += 2) cuadro.raya(x + 3 + k + Math.round(Math.sin(tic * 0.15 + k)), b.flotacion + vaiven + k, w - 6 - k * 2, sombra)
-        cuadro.poner(flota[i]!, x, y)
+        // El del horizonte pasa por detrás de la ciudad y de la Farola.
+        if (b.flotacion > ORILLA) cuadro.poner(flota[i]!, x, y)
+        else pincel.poner(flota[i]!, x, y, { detras: true })
       })
       if (hayFocos(ambiente)) farola(tic)
       vida.pintar(pincel, tic)

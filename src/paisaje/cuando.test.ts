@@ -41,7 +41,10 @@ it('en cuatro meses, cada clase sale con su frecuencia y el paisaje está casi s
     expect(cuantas('mensual')).toBeLessThanOrEqual(6)
     // Nunca dos en el mismo rato, ni la misma dos veces seguidas en menos de día y medio.
     vistas.forEach((v, i) => {
-      if (i) expect(v.cuando - vistas[i - 1]!.cuando).toBeGreaterThanOrEqual(90 * 60_000)
+      // El Boquerón puede acudir a su señal un rato después.
+      const acude = v.id === 'enmascarado' && vistas[i - 1]?.id === 'foco'
+      if (acude) expect(v.cuando - vistas[i - 1]!.cuando).toBeGreaterThanOrEqual(3 * 60_000)
+      else if (i) expect(v.cuando - vistas[i - 1]!.cuando).toBeGreaterThanOrEqual(90 * 60_000)
       const otra = vistas.slice(i + 1).find((o) => o.id === v.id)
       if (otra) expect(otra.cuando - v.cuando).toBeGreaterThanOrEqual(40 * 3_600_000)
     })
@@ -57,6 +60,24 @@ it('los Reyes llegan el 5 de enero, y solo ese día', () => {
 it('los fuegos celebran los 100 días una vez, de noche', () => {
   const fuegos = vivir(new Date(2026, 8, 1), 60, 5, 30).filter((v) => v.id === 'fuegos')
   expect(fuegos.map((v) => instante(new Date(v.cuando)).slice(0, 13))).toEqual(['2026-10-01T22'])
+})
+
+it('El Boquerón acude a su señal algunas veces, un rato después y nunca a la vez', () => {
+  let acude = 0
+  for (let i = 0; i < 200; i++) {
+    const foco = new Date(2026, 2, 1 + (i % 28), 22, i % 60)
+    const historial = new Map([['foco', { veces: 1, primera: instante(foco), ultima: instante(foco) }]])
+    const rnd = azar(i)
+    for (let min = 0; min <= 40; min++) {
+      const s = elegir(CATALOGO, historial, instante(foco), { ...CALMA, hora: 22, noche: true }, new Date(foco.getTime() + min * 60_000), rnd)
+      if (!s) continue
+      expect([s.id, min >= 3 && min <= 20]).toEqual(['enmascarado', true])
+      acude++
+      break
+    }
+  }
+  expect(acude).toBeGreaterThan(50)
+  expect(acude).toBeLessThan(150)
 })
 
 it('las raras no salen el primer día, y si se atrasa el reloj no sale nada de golpe', () => {

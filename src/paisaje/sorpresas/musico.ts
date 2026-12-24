@@ -6,11 +6,14 @@ const TOCA = ['...ssss....\n..ssssss...\n...cccc....\n....cc.....\n..tttttt..h\n
 const NOTAS = ['.nn\n.n.\n.n.\nnn.', 'nnnn\nn..n\nn..n\nn..n'].map((a) => dibujo(a, { n: '#22273f' }))
 const NOTAS_NOCHE = NOTAS.map((d) => ({ ...d, colores: { n: [255, 236, 170] as const } }))
 
+/** Huecos del paseo, por orden de preferencia: se pone en el primero que no tape un barco. */
+const SITIOS = [604, 566, 634, 528, 660, 492] as const
+
 const musico: Sorpresa = {
   id: 'musico', nombre: 'Músico callejero', frecuencia: 'diaria', retrato: TOCA[0]!, arriba: 58,
   puede: (m) => buenTiempo(m) && m.hora >= 11 && m.hora < 23,
-  montar({ origen, noche, tinte }) {
-    const x = 604 - origen
+  montar({ ancho, origen, noche, tinte, hayBarco }) {
+    const x = (SITIOS.find((s) => s - origen > 4 && s - origen < ancho - 24 && !hayBarco(s, 13)) ?? SITIOS[0]) - origen
     const toca = TOCA.map((d) => colorear(d, tinte))
     const notas = (noche ? NOTAS_NOCHE : NOTAS).map((d) => colorear(d))
     const dura = 12 * 32

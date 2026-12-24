@@ -1,57 +1,101 @@
-import { colorear, dibujo } from '../dibujos'
+import { estampar, pluma, retratar, type Punto, type Tonos } from '../plumas'
 import { empaquetar, hex, mezclar } from '../rejilla'
 import type { Sorpresa } from '../sorpresa'
 
-const COLORES = { w: '#7a3f7e', d: '#2f6350', h: '#2f6350', b: '#c9b98a', Y: '#ffd84a' }
-const VUELA = [
-  `
-.......ww.................
-......www......ww.........
-......wwww....www.........
-.....wwwwww..wwww.....h...
-.....wwwwwwwwwww....hhhh..
-......wwwwwwwww...hhhhYhh.
-........ddddddd..dddhhhhhh
-d......dddddddddddd...hh..
-dd...dddddddddddd.........
-.dddddddbbbbbbb...........
-...ddd...d...d............`,
-  `
-......................h...
-....................hhhh..
-..................hhhhYhh.
-........ddddddd..dddhhhhhh
-d......dddddddddddd...hh..
-dd...ddwwwwwwwddd.........
-.dddddddwwwwwbbb..........
-...ddd..wwww..............
-.........www..............
-..........w...............`,
-].map((a) => dibujo(a, COLORES))
+const [BORDE, LOMO, ESCAMA, PANZA, RAYA] = ['#5a1f2e', '#d8503f', '#f0784f', '#ffd98a', '#d9a04e']
+const CRIN: Tonos = ['#1c5a66', '#37b3a4', '#8fe6cc']
+const ORO: Tonos = ['#7a4a1e', '#f2c04e', '#fff0b0']
+const COLORES = { c: LOMO, e: ESCAMA, d: BORDE, g: ORO[1], h: ORO[0], w: '#fffbe8', k: '#1b1626', b: PANZA, m: CRIN[1], n: CRIN[2] }
+/** Mira a la derecha. El cuello entra por la columna 3. */
+const CABEZA = `
+..hh....hh..............
+.hggh..hggh..hh.........
+..hggh.hggh.hggh........
+...hgghhgghhggh.........
+....hgggghgggh..........
+.....hhgggggdddd........
+....ddcchgghcccedd..ddd.
+...dcccccccccccceeddceed
+..dcccwwwcccccccceeeccdd
+..dcccwkkdccccceeeecccd.
+.dccccwwwcccccccccccccd.
+.dcccccccccccdddddddddd.
+.dbccccccccddwdwd.wdwd..
+..dbbccccdd.d.d.........
+...dbbbbbbbdddddddd.....
+....ddbbbbbbbbbbbbbd....
+......ddddddddddddd.....`.trim().split('\n').map((f, i) => (i ? f : '..' + f))
+
+const LARGO = 124
+/** Dónde está el cuerpo a `s` píxeles de la nuca. La onda nace en la cabeza y corre hacia la cola. */
+const cuerpo = (s: number, t: number) => ({ x: -s * 0.88, y: Math.sin(s * 0.095 - t * 0.17) * (2.5 + 8.5 * Math.min(1, s / 60)) })
+const grueso = (s: number) => 4.6 * Math.min(1, 0.72 + s / 40) * (s < 62 ? 1 : Math.max(0.2, 1 - ((s - 62) / (LARGO - 58)) ** 1.35))
+
+function pintar(p: Punto, x: number, y: number, t: number): void {
+  const en = (s: number) => {
+    const [a, b] = [cuerpo(s, t), cuerpo(s + 1, t)]
+    return { x: x + a.x, y: y + a.y, angulo: Math.atan2(a.y - b.y, a.x - b.x) }
+  }
+  const pata = (s: number, lejos: boolean, fase: number) => {
+    const c = en(s)
+    const paso = Math.sin(t * 0.17 + fase) * 0.45
+    const [rx, ry] = [c.x + (lejos ? 4 : 0), c.y + grueso(s) * 0.5]
+    const [kx, ky] = [rx - 2.5 + paso * 2, ry + 5]
+    const [fx, fy] = [kx + 4 + paso * 3, ky + 3.5]
+    for (const [ancho, color] of [[2.1, BORDE], [1.1, lejos ? '#a83a38' : LOMO]] as const)
+      for (let k = 0; k <= 1; k += 0.08) for (const [ax, ay, bx, by] of [[rx, ry, kx, ky], [kx, ky, fx, fy]] as const)
+        for (let j = -ancho; j <= ancho; j += 0.5) for (let i = -ancho; i <= ancho; i += 0.5) if (i * i + j * j <= ancho * ancho) p(ax + (bx - ax) * k + i, ay + (by - ay) * k + j, color)
+    for (const g of [-1.6, 0.2, 2]) for (let k = 0; k < 3; k++) p(fx + 1.5 + k, fy + g + k * 0.4, ORO[k ? 1 : 0])
+  }
+  pata(36, true, 2.4)
+  pata(80, true, 0.6)
+  // La cola acaba en un penacho.
+  const cola = en(LARGO - 4)
+  for (const [giro, mide] of [[0.75, 10], [-0.7, 10], [0.35, 14], [-0.3, 13], [0, 17]] as const) pluma(p, cola.x, cola.y, cola.angulo + Math.PI + giro, mide, 1.5, CRIN, -giro * 0.8)
+  // Cresta: va detrás del lomo.
+  for (let s = 100; s > 6; s -= 6) {
+    const c = en(s)
+    const r = grueso(s)
+    pluma(p, c.x + Math.sin(c.angulo) * r * 0.6, c.y - Math.cos(c.angulo) * r * 0.6, c.angulo - Math.PI * 0.72, r * 0.8 + 3, 1.2, CRIN)
+  }
+  for (const pasada of [1, 0])
+    for (let s = LARGO; s >= 0; s -= 0.5) {
+      const c = en(s)
+      const r = grueso(s) + pasada
+      for (let j = -r; j <= r; j += 0.5) {
+        const v = j / r
+        const color = pasada ? BORDE : v > 0.42 ? (Math.floor(s) % 4 === 0 ? RAYA : PANZA) : (Math.floor(s / 2) + Math.round(j / 1.6)) % 3 === 0 ? ESCAMA : LOMO
+        p(c.x - Math.sin(c.angulo) * j, c.y + Math.cos(c.angulo) * j, color)
+      }
+    }
+  pata(30, false, 0)
+  pata(74, false, 3.1)
+  // Crin al viento, detrás de la cabeza.
+  const [hx, hy] = [x - 3, y - 11]
+  for (const [i, [a, b, giro, mide]] of ([[5, 5, 3.75, 13], [3, 8, 3.45, 15], [3, 12, 3.15, 16], [4, 15, 2.8, 13], [8, 16, 2.45, 10]] as const).entries())
+    pluma(p, hx + a, hy + b, giro + Math.sin(t * 0.2 + i) * 0.12, mide, 1.7, CRIN, Math.sin(t * 0.17 + i * 0.8) * 0.5)
+  estampar(p, { filas: CABEZA }, COLORES, Math.round(hx), Math.round(hy))
+  // Bigotes largos, que ondulan hacia atrás.
+  for (const [lado, mide] of [[-1, 24], [1, 27]] as const)
+    for (let k = 0; k < mide; k += 0.5) {
+      const u = k / mide
+      p(hx + 21 + Math.sin(u * 3) * 5 - u * 17, hy + 9 + lado * (1 + u * 9) + Math.sin(u * 7 - t * 0.22 + lado) * 2.4 * u, u < 0.7 ? ORO[1] : ORO[2])
+    }
+}
 
 const dragon: Sorpresa = {
-  id: 'dragon', nombre: 'Un dragón a lo lejos', frecuencia: 'mensual', retrato: VUELA[0]!, arriba: 0,
+  id: 'dragon', nombre: 'El dragón de las nubes', frecuencia: 'mensual', arriba: 0,
+  retrato: retratar(150, 48, (p) => pintar(p, 125, 24, 8)),
   puede: (m) => m.tiempo !== 'niebla',
   montar({ ancho, tinte }) {
-    // La distancia le quita color, como a la sierra.
-    const lejos = VUELA.map((d) => colorear(d, (c) => mezclar(tinte(c), tinte([150, 170, 190]), 0.08)))
-    const fuego = ['#fff2b0', '#ffb454', '#e8603c'].map((c) => empaquetar(hex(c)))
-    const VELOCIDAD = 1.1
-    const dura = Math.ceil((ancho + 60) / VELOCIDAD)
+    const luz = new Map<string, number>()
+    const color = (c: string) => luz.get(c) ?? (luz.set(c, empaquetar(mezclar(tinte(hex(c)), hex(c), 0.25))), luz.get(c)!)
+    const VELOCIDAD = 1.15
+    const dura = Math.ceil((ancho + LARGO + 60) / VELOCIDAD)
     return {
       dura,
-      pintar(p, t) {
-        const x = t * VELOCIDAD - 28
-        const y = 30 + Math.sin(t * 0.035) * 11
-        const bate = Math.floor(t / 6) % 2
-        // Va por detrás de la sierra, las torres y todo lo demás.
-        p.poner(lejos[bate]!, x, y + bate * 3, { detras: true })
-        const sopla = (t - 50) % 150
-        if (t > 50 && sopla < 26) for (let n = 0; n < 16; n++) {
-          const lejania = (n * 7 + sopla * 3) % 22
-          if (lejania < sopla * 2) p.punto(x + 26 + lejania, y + 7 + ((n % 5) - 2) * lejania * 0.13 + lejania * 0.12, fuego[Math.min(2, Math.floor(lejania / 8))]!, true)
-        }
-      },
+      // Va por detrás de la sierra, las torres y todo lo demás.
+      pintar: (p, t) => pintar((a, b, c) => p.punto(a, b, color(c), true), Math.round(t * VELOCIDAD - 30), Math.round(29 + Math.sin(t * 0.03) * 6), t),
     }
   },
 }
