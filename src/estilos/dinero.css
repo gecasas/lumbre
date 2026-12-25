@@ -9,7 +9,7 @@ i.gastos { background: var(--h-coral); }
 .balance-total span { display: block; margin-bottom: 6px; color: var(--texto-suave); line-height: 1.2; }
 .balance-total svg { display: block; max-width: 100%; height: auto; }
 .balance dl { max-width: 390px; margin: 18px 0 0; }
-.balance dl > div { display: flex; justify-content: space-between; min-height: 33px; border-bottom: 3px solid var(--fondo-2); line-height: 30px; }
+.balance dl > div { display: flex; justify-content: space-between; min-height: 33px; border-bottom: var(--separador); border-image: var(--separador-imagen); line-height: 30px; }
 .balance dt { display: flex; align-items: center; gap: 9px; color: var(--texto-suave); }
 .balance dt i { width: 12px; height: 12px; }
 .balance dd, .movimientos button > :last-child, .reparto strong { margin: 0; font-variant-numeric: tabular-nums; }
@@ -33,7 +33,7 @@ i.gastos { background: var(--h-coral); }
 
 .reparto li { display: grid; grid-template-columns: minmax(0, 120px) minmax(40px, 1fr) 96px 48px; gap: 12px; align-items: center; min-height: 39px; }
 .reparto li > :nth-child(n + 3) { text-align: right; }
-.movimientos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 6px; border-bottom: 3px solid var(--fondo-2); text-align: left; }
+.movimientos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 6px; border-bottom: var(--separador); border-image: var(--separador-imagen); text-align: left; }
 .movimientos button:hover { background: var(--fondo-2); }
 .movimientos button:focus-visible { outline-offset: -3px; }
 .movimiento-dia { flex: none; width: 96px; font-size: 16px; }
@@ -51,7 +51,7 @@ i.gastos { background: var(--h-coral); }
 .dinero-hoy .barras6-par i { width: 15px; }
 .dinero-hoy .barras6-meses > :hover { background: none; }
 
-.delante button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 60px; padding: 3px 6px; border-bottom: 3px solid var(--fondo-2); text-align: left; }
+.delante button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 60px; padding: 3px 6px; border-bottom: var(--separador); border-image: var(--separador-imagen); text-align: left; }
 .delante button:hover { background: var(--fondo-2); }
 .delante button:focus-visible { outline-offset: -3px; }
 .delante-falta { display: flex; flex: none; align-items: flex-end; gap: 6px; width: 84px; color: var(--texto-suave); font-size: 16px; line-height: 1; }

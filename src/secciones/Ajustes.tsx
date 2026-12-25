@@ -4,6 +4,7 @@ import { useAccion } from '../componentes/useAccion'
 import type { Copia } from '../datos/datos'
 import { useApp } from '../estado/contexto'
 import { EnlaceOpenMeteo } from '../tiempo/Fuente'
+import { ElegirTema } from '../tema/ElegirTema'
 import { useCiudad } from '../tiempo/useCiudad'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
@@ -19,6 +20,7 @@ export function Ajustes() {
   return (
     <main className="contenido contenido-seccion contenido-estrecho">
       <h1>Ajustes</h1>
+      <ElegirTema />
       <h2 className="subtitulo">Qué se ve en Hoy</h2>
       <div className="elegir-bloques">
         {BLOQUES.map(([id, nombre]) => (

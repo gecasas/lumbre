@@ -28,7 +28,7 @@ Decisiones de partida:
 ### Estado
 
 - [x] Bloque 1. Letrero con icono, temperatura y nombre del tiempo (nuevo «viento»: 39 km/h o más); si no se sabe, no se dice nada. Tramos en `src/tiempo/tramos.ts`; en otras ciudades salen de cinco años de Open-Meteo, una vez por ciudad (ajuste `tramos.LAT,LON`). Tachado y casilla que se dibujan (`Tachable.tsx`), placa del logo, microanimaciones en `src/estilos/movimiento.css` y `src/componentes/movimiento.ts` (lo que se cierra es una copia que se desvanece: nada espera) y aspa en el mes con los hábitos fallados. Una recaída en «dejar algo» cuenta como fallo; el margen de descanso, no.
-- [ ] Bloque 2
+- [x] Bloque 2. Nueve paletas en `src/estilos/colores.css` y seis estilos, cada uno en `src/estilos/estilo-<id>.css`; la lista está en `src/tema/temas.ts`. `temas.test.ts` lee las paletas y comprueba el contraste de cada pareja que se usa. Las miniaturas del selector (`Miniatura.tsx`) son un trozo de la app con los estilos de verdad, aislado en una sombra del documento. Ajustes `colores` y `estilo`; `public/tema.js` los adelanta al arrancar para que no parpadee. Los tonos 2 y 3 del año pasan del 50 y 74 % al 46 y 80 %, para que el número se lea en todas las paletas.
 - [ ] Bloque 3
 - [ ] Bloque 4
 

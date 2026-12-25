@@ -1,0 +1,54 @@
+/* Ventanas: un escritorio de los noventa. Todo tiene relieve: lo que se pulsa sobresale y lo que se rellena se hunde. */
+[data-estilo='ventanas'] {
+  --fuente-titulo: 'Atkinson Hyperlegible', sans-serif;
+  --fuente-texto: 'Atkinson Hyperlegible', sans-serif;
+  --borde: 3px;
+  --radio: 0;
+  --contorno: none;
+  --luz: color-mix(in srgb, var(--fondo-2) 62%, white);
+  --sombra: color-mix(in srgb, var(--fondo-2) 45%, black);
+  --sale: inset 2px 2px 0 var(--luz), inset -2px -2px 0 var(--sombra);
+  --entra: inset 2px 2px 0 var(--sombra), inset -2px -2px 0 var(--luz);
+  --separador: 3px groove var(--fondo-2);
+  --separador-imagen: none;
+  /* El tramado del fondo del escritorio: dos cuadros planos. */
+  --textura: conic-gradient(var(--fondo-alto) 25%, transparent 0 50%, var(--fondo-alto) 0 75%, transparent 0);
+  --textura-medida: 6px 6px;
+}
+[data-estilo='ventanas'] :is(h1, h2, .menu-marca) { font-weight: 700; }
+[data-estilo='ventanas'] h1:not(.marca-hoy) { font-size: 30px; }
+[data-estilo='ventanas'] h2 { font-size: 20px; }
+[data-estilo='ventanas'] .marca-hoy { font-size: 22px; }
+[data-estilo='ventanas'] .bloque { padding: 6px 18px 18px; background: var(--fondo-alto); box-shadow: var(--sale), 0 0 0 1px var(--sombra); }
+[data-estilo='ventanas'] .bloque-animo > h2 { margin: 0 -12px; padding: 9px 12px; background: var(--acento); color: var(--sobre-acento); }
+[data-estilo='ventanas'] .bloque.empezar { padding-top: 15px; }
+[data-estilo='ventanas'] .bloque > .bloque-titulo { min-height: 42px; margin: 0 -12px 15px; padding: 0 3px 0 12px; background: var(--acento); color: var(--sobre-acento); }
+[data-estilo='ventanas'] .bloque > .bloque-titulo :is(.boton-icono, .boton:not(.boton-principal)) { color: var(--texto); }
+[data-estilo='ventanas'] .bloque > .bloque-titulo > .suave { padding: 0; color: inherit; }
+[data-estilo='ventanas'] .dialogo { padding-top: 9px; background: var(--fondo-alto); box-shadow: var(--sale), 0 0 0 1px var(--sombra), 9px 9px 0 0 var(--velo); }
+[data-estilo='ventanas'] .formulario .dialogo-pie { background: var(--fondo-alto); box-shadow: inset 2px 0 0 var(--luz), inset -2px -2px 0 var(--sombra); }
+[data-estilo='ventanas'] .dialogo-titulo, [data-estilo='ventanas'] .secreto-titulo { margin-inline: -20px; padding: 0 3px 0 12px; background: var(--acento); color: var(--sobre-acento); }
+[data-estilo='ventanas'] .secreto-titulo { margin: -12px -15px 0; }
+[data-estilo='ventanas'] :is(.dialogo-titulo, .secreto-titulo) .boton-icono { background: var(--fondo-2); color: var(--texto); box-shadow: var(--sale); }
+[data-estilo='ventanas'] :is(.secreto, .franja, .boton-menu-nombre) { border: 0; box-shadow: var(--sale), 0 0 0 1px var(--sombra); }
+[data-estilo='ventanas'] .letrero { background: var(--fondo); box-shadow: var(--sale); }
+[data-estilo='ventanas'] :is(.boton, .boton-icono, .opcion > span) { box-shadow: var(--sale), 0 0 0 1px var(--sombra); }
+[data-estilo='ventanas'] :is(.boton, .boton-icono):active:enabled, [data-estilo='ventanas'] .opcion input:checked + span, [data-estilo='ventanas'] .boton[aria-pressed='true'] { box-shadow: var(--entra), 0 0 0 1px var(--sombra); }
+[data-estilo='ventanas'] :is(.boton-suave, .boton-discreto):not(:active) { background: var(--fondo-2); }
+[data-estilo='ventanas'] .boton-suave { color: var(--texto); }
+[data-estilo='ventanas'] .boton-discreto { color: var(--texto-suave); }
+[data-estilo='ventanas'] .colores .opcion input:checked + span { box-shadow: var(--entra), 0 0 0 3px var(--texto); }
+[data-estilo='ventanas'] :is(.campo input, .campo textarea, .cantidad input, .casilla-texto input) { background: var(--fondo); box-shadow: var(--entra), 0 0 0 1px var(--sombra); }
+[data-estilo='ventanas'] .casilla-texto input:checked { background: var(--acento); }
+[data-estilo='ventanas'] .casilla { box-shadow: var(--entra), 0 0 0 2px var(--color); }
+[data-estilo='ventanas'] :is(.fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica) { box-shadow: var(--entra), 0 0 0 1px var(--borde-casilla); }
+[data-estilo='ventanas'] .celda[data-estado]:is([data-estado='libre'], [data-estado='futuro'], [data-estado='sin_empezar']):not(:hover) .casilla-chica { box-shadow: none; }
+[data-estilo='ventanas'] .menu { border-right: 0; background: var(--fondo-alto); box-shadow: var(--sale); }
+[data-estilo='ventanas'] .boton-menu { background: var(--fondo-2); box-shadow: var(--sale), 0 0 0 1px var(--sombra); }
+[data-estilo='ventanas'] .boton-menu::before { inset: 5px; }
+[data-estilo='ventanas'] .placa-logo { box-shadow: var(--entra); }
+[data-estilo='ventanas'] :is(.dia-cal, .etiqueta, .mapa-paso) { box-shadow: inset 1px 1px 0 var(--luz), inset -1px -1px 0 var(--sombra); }
+[data-estilo='ventanas'] .eje-barra { box-shadow: 0 0 0 1px var(--sombra); }
+/* Las barras avanzan a bloques, como al copiar archivos. */
+[data-estilo='ventanas'] .eje-barra span { background: repeating-linear-gradient(90deg, var(--color) 0 9px, var(--fondo) 9px 11px); }
+[data-estilo='ventanas'] .aviso-hecho { box-shadow: 0 0 0 1px var(--sombra); }

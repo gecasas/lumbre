@@ -31,6 +31,7 @@ import { Habitos } from './secciones/Habitos'
 import { Hoy } from './secciones/Hoy'
 import { Objetivos } from './secciones/Objetivos'
 import { Problema } from './secciones/Problema'
+import { useTema } from './tema/aplicar'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
 const Panel =
@@ -72,6 +73,7 @@ export function App({ tienda }: { tienda: Tienda }) {
   const listo = estado.clase === 'lista'
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
   const bienvenida = listo && tocaBienvenida(contenido)
+  useTema(listo, contenido.ajustes)
   const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, verTour }), [contenido, tienda, hoy, avisar, irASeccion, verTour])
   const cerrar = useCallback(() => setDialogo(null), [])
   const quitarHecho = useCallback(() => setHecho(null), [])

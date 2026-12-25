@@ -78,7 +78,7 @@
 }
 .casilla-texto small { display: block; color: var(--texto-suave); font-size: 16px; }
 
-.lista li { display: flex; align-items: center; gap: 6px; min-height: 51px; border-top: 3px solid var(--fondo-2); }
+.lista li { display: flex; align-items: center; gap: 6px; min-height: 51px; border-top: var(--separador); border-image: var(--separador-imagen); }
 .lista li:first-child { border-top: 0; }
 .lista li > :first-child { flex: 1; }
 .lista li[data-actual='true'] { background: var(--fondo-2); }

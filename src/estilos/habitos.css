@@ -17,7 +17,7 @@ h3.subtitulo { margin: 27px 0 0; color: var(--texto-suave); font-weight: 400; }
 
 /* Cada hábito se apoya en su línea, como los fuegos en el suelo. */
 .filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); gap: 0 48px; }
-.fila { display: flex; align-items: center; gap: 12px; min-height: 96px; border-bottom: 3px solid var(--fondo-2); }
+.fila { display: flex; align-items: center; gap: 12px; min-height: 96px; border-bottom: var(--separador); border-image: var(--separador-imagen); }
 .fila-marca { display: flex; flex: 1; align-items: center; gap: 15px; min-width: 0; align-self: stretch; padding: 0; text-align: left; }
 button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-marca:disabled { cursor: default; }
@@ -26,7 +26,7 @@ button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-nota { color: var(--texto-suave); font-size: 16px; font-weight: 400; line-height: 1.35; }
 .fila-riesgo { display: flex; align-items: center; gap: 6px; color: var(--peligro); font-weight: 700; }
 .fila-riesgo .icono { width: 18px; height: 18px; flex: none; }
-.fila-en-riesgo { border-bottom-color: var(--peligro); }
+.fila-en-riesgo { border-bottom: 3px solid var(--peligro); border-image: none; }
 
 .casilla {
   position: relative; flex: none; display: grid; place-items: center; width: 39px; height: 39px; margin: 3px; background: var(--fondo); color: var(--fondo);
@@ -70,7 +70,7 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
 .semana thead span { display: block; font-size: 14px; line-height: 1.2; }
 .semana thead .es-hoy { color: var(--acento); font-weight: 700; }
 .semana .semana-nav { display: flex; align-items: center; gap: 3px; min-height: 51px; }
-.semana tbody tr { border-bottom: 3px solid var(--fondo-2); }
+.semana tbody tr { border-bottom: var(--separador); border-image: var(--separador-imagen); }
 .semana tbody th { padding: 0 18px 0 0; text-align: left; }
 .semana tbody th span { display: block; }
 .semana td { width: 54px; padding: 0; text-align: center; vertical-align: bottom; }

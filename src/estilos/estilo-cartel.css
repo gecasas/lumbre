@@ -1,0 +1,58 @@
+/* Cartel: feria de pueblo. Tinta gorda, sombras macizas, toldo a rayas y lunares. */
+[data-estilo='cartel'] {
+  --fuente-titulo: 'Jersey 15', sans-serif;
+  --fuente-texto: 'Atkinson Hyperlegible', sans-serif;
+  --borde: 6px;
+  --radio: 0;
+  --contorno: none;
+  --separador: 3px solid var(--linea);
+  --separador-imagen: none;
+  /* Lunares planos, de borde nítido. */
+  --textura: radial-gradient(circle at 12px 12px, var(--fondo-alto) 8px, transparent 8.5px), radial-gradient(circle at 36px 36px, var(--fondo-alto) 8px, transparent 8.5px);
+  --textura-medida: 48px 48px;
+}
+[data-estilo='cartel'] :is(h1:not(.marca-hoy), .menu-marca) { text-transform: uppercase; }
+/* Los títulos, en una banda cortada al bies. */
+[data-estilo='cartel'] :is(.bloque-titulo, .dialogo-titulo, .secreto-titulo) > h2, [data-estilo='cartel'] :is(h2.subtitulo, .bloque-animo > h2) {
+  width: fit-content; padding: 4px 24px 5px 15px; background: var(--texto); color: var(--fondo); text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+/* El toldo cuelga del paisaje sin ocupar sitio. */
+[data-estilo='cartel'] .cabecera::after {
+  content: ''; position: absolute; z-index: 1; top: 100%; left: 0; right: 0; height: 18px; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 6px, var(--acento) 11.5px, transparent 12px) 0 0 / 48px 18px repeat-x,
+    radial-gradient(circle at 36px 6px, var(--texto) 11.5px, transparent 12px) 0 0 / 48px 18px repeat-x;
+}
+[data-estilo='cartel'] .cabecera + .contenido, [data-estilo='cartel'] .secreto + .contenido { padding-top: 39px; }
+[data-estilo='cartel'] :is(.boton, .boton-icono, .opcion > span) { box-shadow: 0 0 0 3px var(--texto), 3px 3px 0 3px var(--linea); background: var(--fondo); font-weight: 700; }
+[data-estilo='cartel'] .boton.boton-principal { background: var(--acento); }
+[data-estilo='cartel'] .boton.boton-peligro { background: var(--peligro); }
+[data-estilo='cartel'] .opcion input:checked + span { background: var(--acento); }
+[data-estilo='cartel'] .colores .opcion > span, [data-estilo='cartel'] .colores .opcion input:checked + span { background: var(--color); }
+[data-estilo='cartel'] .colores .opcion input:not(:checked) + span { box-shadow: 0 0 0 3px var(--linea); }
+[data-estilo='cartel'] :is(.boton, .boton-icono):hover:enabled { background: var(--texto); color: var(--fondo); }
+[data-estilo='cartel'] :is(.boton, .boton-icono):active:enabled, [data-estilo='cartel'] .opcion:active > span { transform: translate(3px, 3px); box-shadow: 0 0 0 3px var(--texto); }
+[data-estilo='cartel'] :is(.boton-suave, .boton-discreto, .dialogo-titulo .boton-icono, .madrugada) { background: none; box-shadow: inset 0 -3px var(--linea); }
+[data-estilo='cartel'] .boton-suave { min-height: 33px; }
+[data-estilo='cartel'] :is(.campo input, .campo textarea, .cantidad input, .casilla-texto input) { box-shadow: 0 0 0 3px var(--texto); background: var(--fondo); }
+[data-estilo='cartel'] .casilla-texto input:checked { background: var(--acento); }
+[data-estilo='cartel'] .casilla { border-radius: 50%; box-shadow: 0 0 0 5px var(--color); }
+[data-estilo='cartel'] .casilla:has(.casilla-nivel) { overflow: hidden; }
+[data-estilo='cartel'] :is(.fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica) { box-shadow: 0 0 0 3px var(--borde-casilla); }
+[data-estilo='cartel'] .dialogo { box-shadow: 0 0 0 6px var(--texto), 9px 9px 0 6px var(--acento); }
+[data-estilo='cartel'] .secreto { border: 6px solid var(--texto); }
+[data-estilo='cartel'] :is(.franja, .bloque-animo) { background: var(--fondo-alto); box-shadow: inset 0 0 0 3px var(--texto); }
+[data-estilo='cartel'] .franja-pausa { background: var(--fondo-pausa); }
+[data-estilo='cartel'] .bloque-animo { border-left: 15px solid var(--acento); }
+[data-estilo='cartel'] .menu { border-right-color: var(--texto); }
+[data-estilo='cartel'] .menu::before {
+  content: ''; display: block; height: 18px;
+  background: repeating-linear-gradient(90deg, var(--acento) 0 24px, var(--texto) 24px 48px);
+}
+[data-estilo='cartel'] :is(.boton-menu, .placa-logo) { border-radius: 50%; }
+[data-estilo='cartel'] .boton-menu::before { border-radius: 50%; }
+[data-estilo='cartel'] .placa-logo { width: 54px; height: 54px; }
+[data-estilo='cartel'] .fila { border-bottom-width: 3px; }
+[data-estilo='cartel'] .eje-barra { height: 18px; background: var(--fondo-2); }
+[data-estilo='cartel'] .eje-barra span { background: repeating-linear-gradient(115deg, var(--color) 0 12px, color-mix(in srgb, var(--color) 72%, var(--fondo)) 12px 24px); }
+[data-estilo='cartel'] :is(.etiqueta, .evento-cal) { font-weight: 700; }
