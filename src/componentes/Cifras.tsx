@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react'
+import { useEstilo } from '../tema/estilo'
+
 /** Números grandes en píxel propio, 5×7: se distinguen de un vistazo y escalan por enteros. */
 export const CIFRAS: Record<string, string> = {
   '0': '.###. ##.## ##.## ##.## ##.## ##.## .###.',
@@ -24,7 +27,14 @@ interface Props {
   escala: number
 }
 
+/** En los estilos sin píxeles, el mismo número en la fuente del título y con la misma altura. */
 export function Cifras({ texto, escala }: Props) {
+  const estilo = useEstilo()
+  if (estilo !== 'pixel') return <span className="cifras" style={{ '--alto-cifra': `${7 * escala}px` } as CSSProperties}>{texto}</span>
+  return <DePixel texto={texto} escala={escala} />
+}
+
+function DePixel({ texto, escala }: Props) {
   let x = 0
   let trazo = ''
   for (const letra of texto) {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useApp } from '../../estado/contexto'
 import type { Tienda } from '../../estado/tienda'
 import { diaSemana, aNumero, ultimosDias, type Fecha } from '../../reloj/fechas'
@@ -46,7 +46,7 @@ function Escala({ etiqueta, nombres, clase, valor, deshabilitado, alCambiar }: P
     <div className={`escala ${clase}`} role="group" aria-label={etiqueta}>
       <span className="escala-titulo">{etiqueta}</span>
       {NIVELES.map((n, i) => (
-        <button key={n} data-nivel={n} data-gesto={antes === undefined ? undefined : valor === n ? 'si' : antes === n ? 'no' : undefined} data-lleno={n <= (valor ?? 0)} aria-pressed={valor === n} aria-label={`${etiqueta}: ${nombres[i]}`} disabled={deshabilitado} onClick={() => alCambiar(valor === n ? null : n)}>
+        <button key={n} data-nivel={n} data-gesto={antes === undefined ? undefined : valor === n ? 'si' : antes === n ? 'no' : undefined} data-lleno={n <= (valor ?? 0)} style={{ '--espera': `${Math.max(0, n > (antes ?? 0) ? n - (antes ?? 0) - 1 : (antes ?? 0) - n) * 45}ms` } as CSSProperties} aria-pressed={valor === n} aria-label={`${etiqueta}: ${nombres[i]}`} disabled={deshabilitado} onClick={() => alCambiar(valor === n ? null : n)}>
           {clase === 'escala-animo' ? <Cara nivel={n} /> : <Pila nivel={n} antes={valor === n && antes !== undefined ? (antes ?? 0) : n} />}
           {nombres[i]}
         </button>

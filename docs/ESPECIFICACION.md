@@ -260,15 +260,20 @@ Además de lo que hay siempre (gente, ventanas, barcos), un planificador reparte
 
 ## 10. Aspecto
 
-- Coherente con el pixel art: colores planos, bordes nítidos, iconos de píxel propios.
+- El paisaje y los fuegos son siempre pixel art. La interfaz lo es en el estilo Píxel, el predeterminado: colores planos, bordes nítidos, iconos de píxel propios. Los otros tres estilos son modernos, sin píxeles en la interfaz.
 - La rueda de hábitos es la excepción: líneas finas y suaves, relleno plano translúcido y letra normal, sin degradados, brillos ni sombras. Los nombres largos se parten en renglones, nunca se cortan.
 - Lo que tiene varias versiones hechas (rueda y logo) se elige en `src/diseno.ts`.
-- Fuente de píxel solo en títulos y números grandes. El texto normal, en una fuente legible. Fuentes incluidas en la app.
+- En Píxel, la fuente de píxel va solo en títulos y números grandes, y el texto normal en una fuente legible. Los demás estilos tienen la suya. Todas incluidas en la app, con licencia libre.
 - Nada de aspecto genérico de IA: sin degradados, cristal, brillos, morados de serie ni todo en tarjetas redondeadas idénticas. Tampoco emojis como iconos.
 - **Colores** y **estilo** son dos ajustes separados, y cualquiera combina con cualquiera. Se eligen en Ajustes con miniaturas, cambian al instante y se guardan. Ni el paisaje ni los fuegos cambian con ellos.
-- **Colores**, solo la paleta: Brasa (el de siempre), Vino dulce, Biznaga, Carbón y Fósforo, oscuros; Cal, Azulejo, Albero y Gazpacho, claros. Un test comprueba el contraste de todos.
-- **Estilos**, solo la forma de cuadros, bordes, sombras, texturas, separadores, botones y casillas: Píxel (el de siempre), Cuaderno, Ventanas, Cartel, Mosaico y Terminal. Hechos aquí, sin dependencias.
-- **Microanimaciones:** todo lo que cambia algo o abre un panel responde al pasar por encima, al pulsar, al abrir y al cerrar, con las mismas duraciones (120 a 250 ms). Nunca retrasan la acción ni bloquean clics, y se apagan con el movimiento reducido.
+- **Colores**, solo la paleta: Brasa (el de siempre), Vino dulce, Biznaga, Carbón y Fósforo, oscuros; Cal, Azulejo, Albero y Gazpacho, claros. Un test comprueba el contraste de todas las combinaciones de color y estilo en todos los estados: 4,5:1 en textos y 3:1 en iconos y en los bordes que hacen falta para reconocer un control.
+- **Estilos:** cambian la tipografía, la composición, los espacios, la forma de los controles, los iconos y la manera de moverse. En blanco y negro se distinguen de un vistazo.
+  - **Píxel**, el de siempre.
+  - **Limpio:** letra sans, una columna con mucho aire, líneas finas y movimiento elástico.
+  - **Editorial:** titulares grandes con el contenido al lado, casi sin cajas, y marcas como trazos de tinta.
+  - **Táctil:** controles con cuerpo, teclas que se hunden y piezas que encajan.
+  - Quien tuviera un estilo retirado pasa a Píxel.
+- **Microanimaciones:** todo lo que cambia algo o abre un panel responde al pasar por encima, al pulsar, al abrir y al cerrar, con las duraciones y el carácter de cada estilo (inventario en `docs/ANIMACIONES.md`). Nunca retrasan la acción ni bloquean clics, y se apagan con el movimiento reducido.
 - Todo recurso externo se anota en `CREDITOS.md` con autor, enlace y licencia. Solo licencias que permitan redistribuir.
 - Contraste suficiente, foco visible y zonas de clic cómodas.
 

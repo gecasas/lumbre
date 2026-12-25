@@ -1,3 +1,4 @@
+import { useEstilo, type IdEstilo } from '../tema/estilo'
 import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Opciones } from '../componentes/Opciones'
 import { aHora, colocar, comparar, fin, hueco, pausaEn, primeraHora, semanasDelMes, type Colocado } from '../calendario/agenda'
@@ -13,8 +14,10 @@ import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/
 import { cuando, diaYMes, DIAS, fechaLarga, INICIALES, mesYAno } from '../reloj/textos'
 
 /** Lo que ocupa la pantalla fuera de la rejilla, para que el mes entero quepa sin desplazarse. */
-const FUERA = 246
-const [ALTO_NUMERO, ALTO_ETIQUETA, ALTO_MINIMO] = [33, 27, 96]
+const FUERA: Record<IdEstilo, number> = { pixel: 246, limpio: 282, editorial: 336, tactil: 306 }
+/** Lo que ocupa el número del día. */
+const ALTO_NUMERO: Record<IdEstilo, number> = { pixel: 33, limpio: 39, editorial: 44, tactil: 36 }
+const [ALTO_ETIQUETA, ALTO_MINIMO] = [27, 96]
 const alRedimensionar = (f: () => void) => {
   addEventListener('resize', f)
   return () => removeEventListener('resize', f)
@@ -85,9 +88,10 @@ interface Comun {
 
 function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }: Comun & { mes: Fecha; alVerDia: (d: Fecha) => void }) {
   const dias = useMemo(() => semanasDelMes(mes), [mes])
+  const estilo = useEstilo()
   const alto = useSyncExternalStore(alRedimensionar, () => innerHeight)
-  const fila = Math.max(ALTO_MINIMO, Math.floor((alto - FUERA) / (dias.length / 7)))
-  const caben = Math.floor((fila - ALTO_NUMERO) / ALTO_ETIQUETA)
+  const fila = Math.max(ALTO_MINIMO, Math.floor((alto - FUERA[estilo]) / (dias.length / 7)))
+  const caben = Math.floor((fila - ALTO_NUMERO[estilo]) / ALTO_ETIQUETA)
   const porDia = useMemo(() => {
     const m = new Map<Fecha, Evento[]>()
     for (const e of eventos) if (e.fecha >= dias[0]! && e.fecha <= dias.at(-1)!) m.set(e.fecha, [...(m.get(e.fecha) ?? []), e])

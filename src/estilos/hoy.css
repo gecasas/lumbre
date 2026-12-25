@@ -121,12 +121,16 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
 .elegir-bloques { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px 24px; margin-top: 12px; }
 
 @media (min-width: 1500px) {
-  /* La gráfica, al doble justo: así cada bloque sigue siendo de píxeles enteros. */
+  .escala { grid-template-columns: 90px repeat(5, 96px); }
+  .animo-escalas { gap: 33px; padding-bottom: 27px; }
+  .ano { --lado: 21px; }
+  .leyenda { --lado: 21px; }
+}
+@media (min-width: 1740px) {
+  /* La gráfica, al doble justo: así cada bloque sigue siendo de píxeles enteros. Antes no cabe. */
   .animo-grafica svg { width: 1008px; height: auto; }
   .animo-grafica text { font-size: 8px; }
   .animo-grafica figcaption { max-width: 1008px; }
-  .escala { grid-template-columns: 90px repeat(5, 96px); }
-  .animo-escalas { gap: 33px; padding-bottom: 27px; }
   .ano { --lado: 27px; }
   .leyenda { --lado: 27px; }
 }

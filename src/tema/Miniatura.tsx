@@ -3,7 +3,10 @@ import { createPortal } from 'react-dom'
 import base from '../estilos/base.css?inline'
 import colores from '../estilos/colores.css?inline'
 import controles from '../estilos/controles.css?inline'
+import editorial from '../estilos/estilo-editorial.css?inline'
+import limpio from '../estilos/estilo-limpio.css?inline'
 import pixel from '../estilos/estilo-pixel.css?inline'
+import tactil from '../estilos/estilo-tactil.css?inline'
 import habitos from '../estilos/habitos.css?inline'
 import hoy from '../estilos/hoy.css?inline'
 import { Casilla } from '../componentes/Casilla'
@@ -23,7 +26,7 @@ let hoja: CSSStyleSheet | null = null
 function estilos(): CSSStyleSheet {
   if (!hoja) {
     hoja = new CSSStyleSheet()
-    hoja.replaceSync([colores, pixel, base, controles, habitos, hoy, PROPIO].join('\n'))
+    hoja.replaceSync([colores, pixel, base, controles, habitos, hoy, limpio, editorial, tactil, PROPIO].join('\n'))
   }
   return hoja
 }

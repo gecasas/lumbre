@@ -1,8 +1,10 @@
+import { useEstilo } from '../tema/estilo'
+import { JUEGOS } from './iconosModernos'
 import type { IdSeccion } from './secciones'
 import { trazar } from './trazar'
 
 /** Iconos propios: cada # es un píxel. Los de 24×24 miden lo mismo que los de 12×12, con píxeles la mitad de grandes. */
-type IdIcono = IdSeccion | 'izquierda' | 'derecha' | 'mas' | 'menos' | 'hecho' | 'cerrar' | 'pausa' | 'aviso' | 'editar' | 'deshacer' | 'arriba' | 'abajo'
+export type IdIcono = IdSeccion | 'izquierda' | 'derecha' | 'mas' | 'menos' | 'hecho' | 'cerrar' | 'pausa' | 'aviso' | 'editar' | 'deshacer' | 'arriba' | 'abajo'
 const DIBUJOS: Record<IdIcono, string> = {
   izquierda: `
 ............
@@ -322,6 +324,17 @@ const TRAZOS = Object.fromEntries(
 
 /** `pieza-0` es la fija; las demás se mueven en `estilos/movimiento.css`, cada icono a su manera. */
 export function Icono({ id }: { id: IdIcono }) {
+  const estilo = useEstilo()
+  if (estilo !== 'pixel')
+    return (
+      <svg className="icono" data-icono={id} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        {JUEGOS[estilo][id].map((pieza, i) => (
+          <g key={i} className={`pieza-${i}`}>
+            {pieza.map(({ d, w }, k) => (w ? <path key={k} d={d} fill="none" stroke="currentColor" strokeWidth={w} /> : <path key={k} d={d} fill="currentColor" fillRule="evenodd" />))}
+          </g>
+        ))}
+      </svg>
+    )
   const { lado, trazos } = TRAZOS[id]
   return (
     <svg className="icono" data-icono={id} viewBox={`0 0 ${lado} ${lado}`} width="24" height="24" shapeRendering="crispEdges" aria-hidden="true">

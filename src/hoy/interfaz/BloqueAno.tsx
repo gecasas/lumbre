@@ -1,3 +1,4 @@
+import { useEstilo } from '../../tema/estilo'
 import { memo, useDeferredValue, useMemo, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { Opciones } from '../../componentes/Opciones'
 import { useApp } from '../../estado/contexto'
@@ -54,7 +55,11 @@ export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => voi
 }
 
 /** Un aspa del color del número del día: se distingue por la forma, sobre cualquier intensidad. */
-const Recaida = () => (
+const Recaida = () => useEstilo() !== 'pixel' ? (
+  <svg className="marca-recaida" viewBox="0 0 15 15" width="15" height="15" aria-hidden="true">
+    <path d="M2.9 1l4.6 4.6L12.1 1 14 2.9 9.4 7.5l4.6 4.6-1.9 1.9-4.6-4.6L2.9 14 1 12.1l4.6-4.6L1 2.9z" />
+  </svg>
+) : (
   <svg className="marca-recaida" viewBox="0 0 5 5" width="15" height="15" shapeRendering="crispEdges" aria-hidden="true">
     <path d="M0 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z" />
   </svg>

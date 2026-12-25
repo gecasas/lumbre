@@ -194,13 +194,29 @@ const seCumple = (consulta: string, v: Ventana): boolean => {
   })
 }
 
+/** Lo que es de la regla y las reglas que lleva dentro. */
+function separar(cuerpo: string): [string, string] {
+  let [propio, dentro, i] = ['', '', 0]
+  for (let abre = cuerpo.indexOf('{'); abre >= 0; abre = cuerpo.indexOf('{', i)) {
+    const empieza = cuerpo.lastIndexOf(';', abre) + 1 || 0
+    const desde = Math.max(i, empieza)
+    propio += cuerpo.slice(i, desde)
+    let [fin, hondo] = [abre + 1, 1]
+    for (; hondo; fin++) { if (cuerpo[fin] === '{') hondo++; if (cuerpo[fin] === '}') hondo-- }
+    dentro += cuerpo.slice(desde, fin)
+    i = fin
+  }
+  return [propio + cuerpo.slice(i), dentro]
+}
+
 export class Hoja {
   private porClase = new Map<string, Regla[]>()
   private resto: Regla[] = []
   private orden = 0
   constructor(css: string, private ventana: Ventana = { ancho: 1280, alto: 800 }) { this.leer(css.replace(/\/\*[\s\S]*?\*\//g, '')) }
 
-  private leer(css: string): void {
+  /** `padre`: el selector de la regla que las envuelve, si van anidadas. */
+  private leer(css: string, padre = ''): void {
     let i = 0
     while (i < css.length) {
       const abre = css.indexOf('{', i)
@@ -209,16 +225,19 @@ export class Hoja {
       for (; hondo; fin++) { if (css[fin] === '{') hondo++; if (css[fin] === '}') hondo-- }
       const [cabeza, cuerpo] = [css.slice(i, abre).trim(), css.slice(abre + 1, fin - 1)]
       i = fin
-      if (cabeza.startsWith('@media')) { if (seCumple(cabeza.slice(6).trim(), this.ventana)) this.leer(cuerpo) }
+      if (cabeza.startsWith('@media')) { if (seCumple(cabeza.slice(6).trim(), this.ventana)) this.leer(cuerpo, padre) }
       else if (/^@(keyframes|font-face)/.test(cabeza)) continue
       else if (cabeza.startsWith('@')) throw new Error(`Regla sin entender: ${cabeza}`)
       else {
-        const declaraciones = sinFuera(cuerpo, ';').map((d): [string, string, boolean] => {
+        const suyos = sinFuera(cabeza, ',').flatMap((s) => (padre ? sinFuera(padre, ',') : ['']).map((p) => (s.includes('&') ? s.replaceAll('&', p) : `${p} ${s}`).trim()))
+        const [propio, dentro] = separar(cuerpo)
+        if (dentro) this.leer(dentro, suyos.join(', '))
+        const declaraciones = sinFuera(propio, ';').map((d): [string, string, boolean] => {
           const dos = d.indexOf(':')
           const valor = d.slice(dos + 1).trim()
           return [d.slice(0, dos).trim(), valor.replace(/\s*!important$/, ''), valor.endsWith('!important')]
         })
-        for (const s of sinFuera(cabeza, ',')) {
+        for (const s of suyos) {
           // Lo que es del navegador y no de un elemento.
           if (/::(-webkit|selection|backdrop)/.test(s)) continue
           const leido = selector(s)

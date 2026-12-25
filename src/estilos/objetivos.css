@@ -11,7 +11,7 @@
 .pasos .fila-marca > :last-child { overflow-wrap: anywhere; }
 
 .objetivos-hoy { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 510px), 1fr)); gap: 27px 48px; margin-top: 9px; }
-.objetivos-hoy li { display: grid; grid-template-columns: minmax(0, 1fr) 144px; gap: 0 18px; align-items: end; border-bottom: var(--separador); border-image: var(--separador-imagen); }
+.objetivos-hoy li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; align-items: end; border-bottom: var(--separador); border-image: var(--separador-imagen); }
 .objetivos-hoy h3 { align-self: end; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
 .objetivos-hoy h3 span { margin-left: 6px; font-size: 16px; font-weight: 400; white-space: nowrap; }
 .objetivos-hoy .escalera { grid-column: 2; grid-row: 1 / 3; justify-self: end; }

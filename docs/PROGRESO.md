@@ -37,7 +37,10 @@ Decisiones de partida:
   - **Mapa mental.** Casilla y tachado animados, los mismos que en la lista.
 - [x] Bloque 2. La marca sale solo por recaídas, también hoy, y no depende del color. En pausa no sale: ahí no se apunta nada.
 - [x] Bloque 3. Inventario en `docs/ANIMACIONES.md`. Casillas, caras, pilas, escalones e iconos del menú son ahora piezas con partes que se mueven (`Casilla.tsx`, `Nivel.tsx`, `Escalera.tsx`, `Icono.tsx`). Revisado con tiras de fotogramas.
-- [ ] Bloque 4
+- [x] Bloque 4. Limpio, Editorial y Táctil, cada uno en su archivo (`src/estilos/estilo-<id>.css`), con su fuente, sus iconos (`iconosModernos.ts`), sus escalones y sus gestos. Quien tuviera uno de los retirados pasa a Píxel.
+  - Comparados en Hoy, Calendario, Objetivos y Ajustes con el mismo color, también en blanco y negro.
+  - El contraste pasa en las 36 combinaciones. A 900, 1180, 1280, 1500 y 1920 px no se sale nada; de paso, el año de Hoy ya cabe entero a 1500.
+  - El logo y el icono del tiempo del letrero siguen en pixel art en todos los estilos.
 - [ ] Bloque 5
 - [ ] Bloque 6
 

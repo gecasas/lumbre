@@ -4,10 +4,25 @@ Todo lo que se puede pulsar en la app y cómo responde. Los valores están en `s
 
 ## Reglas
 
-- Solo se animan `transform` y `opacity`. Nada pasa de 750 ms, y la acción se guarda en el mismo clic: ninguna espera a su animación.
+- Solo se animan `transform` y `opacity`. Ningún gesto pasa de 750 ms, y la acción se guarda en el mismo clic: ninguna espera a su animación. Aparte va la señal del escalón siguiente, que al aparecer se repite dos o tres veces y se para.
 - Lo que se marca y se desmarca (casillas, escalones, interruptores, tachado) son transiciones: con clics rápidos, dan la vuelta desde donde vayan.
 - Los gestos (caras, pila, iconos) son animaciones que vuelven a empezar con cada clic. `useCambio` hace que salgan al pulsar y no al abrir la pantalla.
 - Con «reducir movimiento» en el sistema, se apagan todas en una sola regla, y queda el estado final.
+
+## Cómo se mueve cada estilo
+
+La tabla de más abajo describe Píxel. Los demás responden en los mismos sitios, con su propia manera:
+
+| | Píxel | Limpio | Editorial | Táctil |
+|---|---|---|---|---|
+| Carácter | A saltos, con chispas | Suave y elástico | Trazos de pluma, sin rebote | Teclas que bajan y piezas que encajan |
+| Casilla | Se rellena y saltan chispas | Crece desde el centro y suelta una onda | Se traza el visto, que se sale del cuadro | La pieza cae en su hueco y encaja |
+| «He caído» | La cruz cae y la casilla tiembla | La casilla baja y la cruz se abre | Un tachón de tinta | La cruz entra de golpe |
+| Caras | Cada ánimo, su gesto | Los mismos gestos, con curva elástica | Se redibuja el aro y la boca hace el gesto | La tecla se queda hundida y la cara hace el gesto |
+| Batería | Carga a carga | Una sola, que se estira; baja, respira; alta, hace la ola | Raya a raya; baja, se ladea; alta, crece | Las piezas caen dentro; baja, la pieza baila; alta, encajan en cadena |
+| Escalones | El color sube desde el suelo | La línea se enciende y los puntos crecen | Cada peldaño se traza de izquierda a derecha | Cada bloque cae en su sitio |
+| Panel izquierdo | Entran por pasos | Entran con curva elástica | Entran como un índice | Salen como teclas |
+| Interruptores | Casilla | Corredera | Casilla con trazo | Corredera con cuerpo |
 
 ## Lo que se pulsa
 

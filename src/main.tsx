@@ -19,6 +19,10 @@ import './estilos/paisaje.css'
 import './estilos/bienvenida.css'
 import './estilos/tour.css'
 import './estilos/movimiento.css'
+import './estilos/fuentes.css'
+import './estilos/estilo-limpio.css'
+import './estilos/estilo-editorial.css'
+import './estilos/estilo-tactil.css'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')
