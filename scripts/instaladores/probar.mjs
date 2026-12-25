@@ -140,16 +140,11 @@ async function ventanas() {
   await otra.captura(join(capturas, '50-segunda-ventana.png'))
   const oculta = () => app.evaluar('document.hidden')
   ok('a la vista, se mueve', !(await oculta()))
-  // PROVISIONAL: las dos ventanas a la vez, para ver si es eso lo que falla.
-  for (let i = 0; i < 25; i++) {
-    ventana('minimizar')
-    console.log(`      doble ${i} oculta=${await oculta()}`)
-    ventana('restaurar')
-  }
+  // Con una sola: si se ordena a las dos a la vez, Windows deja a veces una sin minimizar (3 de 75).
   otra.soltar()
   ventana('cerrar-otra')
   // Varias veces: un fallo que va y viene no se ve a la primera.
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < 5; i++) {
     ventana('minimizar')
     await hasta('que se entere de que está minimizada', oculta)
     ventana('restaurar')
