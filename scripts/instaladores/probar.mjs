@@ -17,6 +17,8 @@ mkdirSync(capturas, { recursive: true })
 const DATOS = process.env.LUMBRE_DATOS ?? (WINDOWS ? join(process.env.LOCALAPPDATA, 'io.github.gecasas.lumbre') : join(homedir(), '.local/share/io.github.gecasas.lumbre'))
 /** Lo que había en la versión anterior: sus tablas y lo que se leía en pantalla. */
 const REFERENCIA = join(capturas, 'referencia.json')
+/** Lo que se leía al acabar `primera`. Los hábitos que salen dependen del día de la semana. */
+const ESTRENO = join(capturas, 'estreno.txt')
 
 let fallos = 0
 const ok = (que, bien, detalle = '') => {
@@ -118,6 +120,7 @@ async function primera() {
   await espera(1500)
   await captura('21-marcado')
   const fuera = await app.evaluar(`[...new Set(performance.getEntriesByType('resource').map((e) => new URL(e.name).host))].filter((h) => !h.endsWith('localhost'))`)
+  writeFileSync(ESTRENO, await pantalla())
   ok('la única conexión es con Open-Meteo', fuera.every((h) => h.endsWith('open-meteo.com')), fuera.join())
 }
 
@@ -126,7 +129,8 @@ async function segunda() {
   await espera(2000)
   ok('no vuelven a salir la bienvenida ni el tour', !(await cuantos('.bienvenida')) && !(await cuantos('.tour')))
   ok('no pregunta el cumpleaños a quien ya lo vio en la bienvenida', !(await hayPregunta()))
-  ok('sigue todo', (await cuantos('.fila-marca')) === 2 && (await cuantos('.fila-marca[aria-pressed=true]')) === 1)
+  const visto = await pantalla()
+  ok('sigue todo', visto === readFileSync(ESTRENO, 'utf8') && (await cuantos('.fila-marca[aria-pressed=true]')) === 1, visto)
   await captura(`30-${fase}`)
 }
 

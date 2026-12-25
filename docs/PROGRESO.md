@@ -1,6 +1,7 @@
 # Progreso
 
 **Fase actual:** ninguna en marcha. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
+**Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
 
@@ -8,6 +9,36 @@
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Instaladores 0.6.0
+
+Llevan la 6A a quien tiene la 0.5.1. Actualizar es instalar encima.
+
+- **Fallo grave que había en Windows:** al instalar encima, la opción marcada era desinstalar antes la 0.5.1, y ese desinstalador trae la casilla de borrar los datos. Ahora se salta esa página (`src-tauri/instalador/preguntas.nsh`): bienvenida, instalar y fin. Dice de qué versión a cuál se pasa y que los datos se conservan.
+- **Con Lumbre abierta:** en Windows pregunta y la cierra. En Linux la cierra el paquete (`cerrar.sh`), solo si es `/usr/bin/lumbre`: la app de diario no la toca.
+- **Si falla la migración o su copia previa:** aviso propio, «No he podido actualizar tus datos», y la base igual byte a byte. Antes decía que había copia aunque fuese la copia lo que había fallado.
+- **Tour:** cuenta mantener pulsado, estilos y colores, y fechas especiales, en los mismos ocho pasos. La bienvenida vuelve a caber entera: desde lo del cumpleaños sobraban unos píxeles.
+- **Estilos retirados:** la 0.5.1 no tenía estilos. Se prueba igual, con el ajuste puesto a mano: pasa a Píxel.
+
+### Comprobado
+
+- Con el `.exe` y el `.deb` de la 0.5.1 que se entregaron, y datos inventados metidos por ella en todas sus tablas: tras actualizar, todas las filas iguales (188 en Linux y 189 en Windows), y las rachas se leen igual en Hoy. La copia previa es idéntica. El cumpleaños se pregunta una vez.
+- También: migración que falla, desinstalar y volver a instalar, y desde cero con bienvenida y tour.
+- **Windows** Server 2022, 2025 y 2025 sin WebView2, en GitHub: todo bien.
+- **Linux:** Ubuntu 22.04, 24.04 y 26.04, y Debian 12 y 13. Con el `.deb` final, todo bien en sistemas limpios montados en el portátil. En GitHub no hay ninguna ejecución de Linux en verde: la primera falló por los permisos del contenedor y la segunda en una comprobación que no contaba con que fuera sábado. Las dos cosas eran de la prueba y están corregidas; la corrección de la segunda solo se ha pasado en local.
+- `revisar.py` sobre los dos archivos finales: nada personal.
+
+### Archivos
+
+- Compilados por la ejecución 51860270055, del commit `a2f6ffb`. Lo que cambió después son solo pruebas y documentos.
+- Dos ejecuciones: 64 minutos (38 de Linux y 26 de Windows), que cuentan como unos 90, porque los de Windows valen el doble.
+- El flujo ya no se lanza con etiquetas, sino con `gh workflow run`. `ANTERIOR` apunta a la ejecución de la 0.5.1, que caduca el 1 de enero de 2027: para la próxima versión hay que dar a las pruebas los archivos entregados de otra forma.
+
+### Sin verificar
+
+- Windows 10 y 11 de verdad, SmartScreen y el escalado de pantalla.
+- El doble clic en el `.deb` en la tienda de cada sistema (se instaló con `apt`) y Linux Mint.
+- Los nombres de los menús de animaciones que dan los LEEME.
 
 ## Arreglos de la fase 6A
 
