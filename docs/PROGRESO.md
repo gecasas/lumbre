@@ -42,7 +42,12 @@ Decisiones de partida:
   - El contraste pasa en las 36 combinaciones. A 900, 1180, 1280, 1500 y 1920 px no se sale nada; de paso, el año de Hoy ya cabe entero a 1500.
   - El logo y el icono del tiempo del letrero siguen en pixel art en todos los estilos.
 - [x] Bloque 5. `escalera.ts` calcula el recorrido y cada estilo lo pinta en `Escalera.tsx`. El siguiente se señala siempre, también si es un descansillo o la meta. Probado de 3 a 40 pasos, con textos de más de cien letras y a 900 y 1280 px. Los datos de prueba llevan ahora un objetivo de doce pasos.
-- [ ] Bloque 6
+- [x] Bloque 6. Todo en `src/fechas/`: las reglas (`fiestas.ts`, `especiales.ts`) son funciones puras y los veinte dibujos están en `dibujos.ts`, en píxeles y en trazo.
+  - **Migración 7:** solo añade la tabla `vacaciones`, con copia previa. Un test comprueba que las filas de la versión 6 quedan idénticas y que su exportación sigue entrando.
+  - **Pascua** comprobada con 17 años conocidos y, de 1900 a 2200, que cae en domingo y dentro de sus límites.
+  - **Feria:** la regla acierta en 2024, 2025 y 2026, comprobados con lo publicado. En los demás años el nombre dice «fechas aproximadas». El dibujo del paisaje sigue con sus fechas fijas, del 14 al 22 de agosto.
+  - **Punto ciego del test de contraste, corregido:** en cada grupo de opciones solo medía la primera. Al distinguir elegidas y sin elegir apareció un fallo de Táctil, de 2,51:1 en el contorno de las teclas, ya arreglado.
+  - Una base de la versión 7 ya no la abre la versión de diario actual, que solo conoce hasta la 6.
 
 ## Fase 6A
 

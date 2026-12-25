@@ -4,7 +4,7 @@ import { CONTENIDO_VACIO, type Contenido, type Datos } from './datos'
 /** Datos que viven en la página y se pierden al cerrarla: para `npm run dev`, las capturas y los tests. */
 export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
   const c: Contenido = { ...CONTENIDO_VACIO, ...inicial }
-  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos)].flatMap((l) => l.map((x) => x.id)))
+  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.vacaciones, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos)].flatMap((l) => l.map((x) => x.id)))
   const hecho = () => Promise.resolve()
   const cambiar = (id: number, f: (h: Habito) => Habito) => {
     c.habitos = c.habitos.map((h) => (h.id === id ? f(h) : h))
@@ -120,6 +120,15 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
     },
     borrarEvento(id) {
       c.eventos = c.eventos.filter((e) => e.id !== id)
+      return hecho()
+    },
+    guardarVacaciones(v) {
+      const [lista, id] = poner(c.vacaciones, v)
+      c.vacaciones = lista.sort((a, b) => (a.desde < b.desde ? -1 : 1))
+      return Promise.resolve(id)
+    },
+    borrarVacaciones(id) {
+      c.vacaciones = c.vacaciones.filter((v) => v.id !== id)
       return hecho()
     },
     pasarACalendario(pendiente, evento) {

@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from 'react'
 import { Dialogo } from '../../componentes/Dialogo'
 import { Opciones } from '../../componentes/Opciones'
 import { useAccion } from '../../componentes/useAccion'
+import { nombresDe } from '../../fechas/especiales'
+import { useEspeciales } from '../../fechas/useEspeciales'
 import { useApp } from '../../estado/contexto'
 import type { Fecha } from '../../reloj/fechas'
 import { cuando, fechaLarga } from '../../reloj/textos'
@@ -74,6 +76,7 @@ function Completo({ inicial, evento, alCerrar }: { inicial: EventoNuevo; evento?
   const [titulo, setTitulo] = useState(inicial.titulo)
   const [clase, setClase] = useState(inicial.clase)
   const [fecha, setFecha] = useState(inicial.fecha)
+  const fechas = nombresDe(useEspeciales(fecha, fecha).get(fecha))
   const [conHora, setConHora] = useState(inicial.hora !== null)
   const [horas, setHoras] = useState({ desde: inicial.hora ?? '10:00', hasta: fin(inicial).hora ?? '11:00', minutos: inicial.minutos ?? DURACION })
   const [nota, setNota] = useState(inicial.nota)
@@ -106,6 +109,7 @@ function Completo({ inicial, evento, alCerrar }: { inicial: EventoNuevo; evento?
           <label className="campo">Desde<input value={conHora ? horas.desde : ''} disabled={!conHora} maxLength={6} inputMode="numeric" onChange={(e) => setHoras(cambiarHoras(horas, 'desde', e.target.value))} onBlur={() => de && setHoras({ ...horas, desde: de })} /></label>
           <label className="campo">Hasta<input value={conHora ? horas.hasta : ''} disabled={!conHora} maxLength={6} inputMode="numeric" onChange={(e) => setHoras(cambiarHoras(horas, 'hasta', e.target.value))} onBlur={() => a && setHoras({ ...horas, hasta: a })} /></label>
         </div>
+        {fechas.length > 0 && <p className="suave campo-ancho">Ese día: {fechas.join('. ')}.</p>}
         <label className="casilla-texto campo-ancho">
           <input type="checkbox" checked={!conHora} onChange={(e) => setConHora(!e.target.checked)} />
           <span>Todo el día</span>

@@ -12,6 +12,8 @@ import { FormularioMovimiento } from '../dinero/interfaz/FormularioMovimiento'
 import { FormularioLimite } from '../dinero/interfaz/Limite'
 import { ContextoApp, type Contexto } from '../estado/contexto'
 import { crearTienda } from '../estado/tienda'
+import { FormularioCumple } from '../fechas/interfaz/FormularioCumple'
+import { FormularioVacaciones } from '../fechas/interfaz/FormularioVacaciones'
 import { FormularioHabito } from '../habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from '../habitos/interfaz/FormularioPausas'
 import { FormularioValor } from '../habitos/interfaz/FormularioValor'
@@ -81,6 +83,10 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['categorías', ano, <FormularioCategorias {...cerrar} />],
     ['límite', ano, <FormularioLimite {...cerrar} />],
     ['objetivo', ano, <FormularioObjetivo objetivo={ano.objetivos[0]} {...cerrar} />],
+    ['cumpleaños', ano, <FormularioCumple {...cerrar} />],
+    ['cumpleaños, la primera vez', ano, <FormularioCumple primeraVez {...cerrar} />],
+    ['vacaciones nuevas', ano, <FormularioVacaciones {...cerrar} />],
+    ['vacaciones', ano, <FormularioVacaciones vacaciones={ano.vacaciones[0]} {...cerrar} />],
     ['tour', ano, <Tour alAcabar={nada} />],
     ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /></>],
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],

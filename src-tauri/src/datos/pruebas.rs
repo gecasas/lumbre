@@ -2,7 +2,7 @@
 
 use super::{base::ClaseProblema::*, habitos::*, hoy::*, *};
 use super::{
-    calendario::Evento,
+    calendario::{Evento, Vacaciones},
     dinero::*,
     objetivos::{Objetivo, Paso},
 };
@@ -327,6 +327,10 @@ fn el_esquema_rechaza_lo_invalido() {
         "INSERT INTO evento (titulo, clase, fecha, minutos) VALUES ('x', 'cita', '2026-12-09', 60)".into(),
         "INSERT INTO evento (titulo, clase, fecha, hora, minutos) VALUES ('x', 'cita', '2026-12-09', '24:00', 60)".into(),
         "INSERT INTO evento (titulo, clase, fecha, hora, minutos) VALUES ('x', 'cita', '2026-12-09', '10:00', 0)".into(),
+        "INSERT INTO vacaciones (nombre, desde, hasta) VALUES (' ', '2026-12-09', '2026-12-10')".into(),
+        "INSERT INTO vacaciones (nombre, desde, hasta) VALUES ('x', '2026-12-09', '2026-12-08')".into(),
+        "INSERT INTO vacaciones (nombre, desde, hasta) VALUES ('x', '2026-02-30', '2026-12-08')".into(),
+        "INSERT INTO vacaciones (nombre, desde) VALUES ('x', '2026-12-09')".into(),
         "INSERT INTO movimiento (fecha, concepto, centimos) VALUES ('2026-12-09', 'x', 0)".into(),
         "INSERT INTO movimiento (fecha, concepto, centimos) VALUES ('2026-12-09', 'x', 1.5)".into(),
         "INSERT INTO movimiento (fecha, concepto, centimos, categoria_id) VALUES ('2026-12-09', 'x', 5, 99)".into(),
@@ -724,6 +728,7 @@ const CON_REHACER: &[&str] = &[
     MIGRACIONES[3],
     MIGRACIONES[4],
     MIGRACIONES[5],
+    MIGRACIONES[6],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -738,6 +743,7 @@ const CON_FALLO: &[&str] = &[
     MIGRACIONES[3],
     MIGRACIONES[4],
     MIGRACIONES[5],
+    MIGRACIONES[6],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -1102,6 +1108,95 @@ fn la_version_5_solo_marca_lo_que_es_seguro() {
     assert_eq!(eventos[2].tarea.as_deref(), Some("hecha"));
 }
 
+/// La 7 solo añade la tabla de vacaciones, y antes deja una copia de como estaba todo.
+#[test]
+fn la_version_6_gana_las_vacaciones_sin_que_cambie_nada_mas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..6]);
+    llenar(&mut a);
+    let vieja = todo(&a);
+    drop(a);
+
+    let mut a = p.abrir();
+    assert_eq!(version(&a), 7);
+    let copia = p
+        .carpeta
+        .join("copias/antes-de-migrar-2026-12-23T10-00-00.db");
+    let copia = base::abrir_existente(&copia, 6).unwrap();
+    assert_eq!(json::escribir(&copia, "").unwrap(), vieja);
+
+    // Ni una fila menos ni distinta: solo está la tabla nueva, vacía.
+    let filas = |t: &str| -> Vec<String> {
+        let sin_coma = |l: &str| l.trim_end_matches([',', ']']).to_string();
+        t.lines()
+            .filter(|l| l.starts_with('{') && l.len() > 1)
+            .map(sin_coma)
+            .collect()
+    };
+    let nueva = todo(&a);
+    assert_eq!(filas(&nueva), filas(&vieja));
+    assert!(nueva.contains("\"vacaciones\": []"));
+
+    // Una exportación de la versión 6 entra igual, y una de la 7 trae las vacaciones.
+    a.importar(&vieja).unwrap();
+    assert_eq!(todo(&a), nueva);
+    let v = Vacaciones {
+        id: None,
+        nombre: "Pueblo".into(),
+        desde: "2026-08-01".into(),
+        hasta: "2026-08-15".into(),
+    };
+    a.escribir(|tx| calendario::guardar_vacaciones(tx, &v))
+        .unwrap();
+    let texto = todo(&a);
+    a.escribir(|tx| calendario::borrar_vacaciones(tx, 1))
+        .unwrap();
+    a.importar(&texto).unwrap();
+    let leidas = calendario::leer_vacaciones(a.base().unwrap()).unwrap();
+    assert_eq!(leidas, vec![Vacaciones { id: Some(1), ..v }]);
+}
+
+#[test]
+fn las_vacaciones_se_guardan_se_cambian_y_se_borran_sin_tocar_las_pausas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let pausas = habitos::leer(a.base().unwrap()).unwrap().1.len();
+    let de = |id, nombre: &str, desde: &str, hasta: &str| Vacaciones {
+        id,
+        nombre: nombre.into(),
+        desde: desde.into(),
+        hasta: hasta.into(),
+    };
+    a.escribir(|tx| {
+        calendario::guardar_vacaciones(tx, &de(None, "Verano", "2027-08-01", "2027-08-15"))?;
+        calendario::guardar_vacaciones(tx, &de(None, "Puente", "2026-12-05", "2026-12-08"))
+    })
+    .unwrap();
+    a.escribir(|tx| {
+        calendario::guardar_vacaciones(tx, &de(Some(1), "Playa", "2027-08-02", "2027-08-02"))
+    })
+    .unwrap();
+    let guardadas = |a: &Almacen| calendario::leer_vacaciones(a.base().unwrap()).unwrap();
+    assert_eq!(
+        guardadas(&a),
+        [
+            de(Some(2), "Puente", "2026-12-05", "2026-12-08"),
+            de(Some(1), "Playa", "2027-08-02", "2027-08-02")
+        ]
+    );
+    let antes = todo(&a);
+    let no_esta = de(Some(9), "x", "2027-08-02", "2027-08-02");
+    assert!(a
+        .escribir(|tx| calendario::guardar_vacaciones(tx, &no_esta))
+        .is_err());
+    assert_eq!(todo(&a), antes);
+    a.escribir(|tx| calendario::borrar_vacaciones(tx, 2))
+        .unwrap();
+    assert_eq!(guardadas(&a).len(), 1);
+    assert_eq!(habitos::leer(a.base().unwrap()).unwrap().1.len(), pausas);
+}
+
 // --- Calendario, Dinero y Objetivos
 
 fn contar(a: &Almacen, tabla: &str) -> i64 {
@@ -1264,7 +1359,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 6"));
+    assert!(texto.contains("\"version\": 7"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -1284,9 +1379,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 6", "\"version\": 7", "versión 7"),
-        ("\"version\": 6", "\"version\": 0", "qué versión"),
-        ("\"version\": 6", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 7", "\"version\": 8", "versión 8"),
+        ("\"version\": 7", "\"version\": 0", "qué versión"),
+        ("\"version\": 7", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",

@@ -21,6 +21,8 @@ export type Dialogo =
   | { cual: 'categorias' }
   | { cual: 'limite' }
   | { cual: 'objetivo'; id?: number }
+  | { cual: 'vacaciones'; id?: number }
+  | { cual: 'cumple' }
 
 /** Lo que se acaba de hacer, con la forma de volver atrás. */
 export interface Aviso {

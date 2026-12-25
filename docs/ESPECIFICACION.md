@@ -55,7 +55,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - La bienvenida sale solo si no hay nada guardado y nunca se ha respondido. Los ajustes que la app anota sola no cuentan. Es una pantalla, sin menú, con el paisaje arriba, una frase y tres opciones: «Usar una plantilla» (la destacada), «Empezar de cero» y «Ya tengo una copia», que importa un JSON.
 - La plantilla es una lista con casillas. Los días y la meta de cada hábito se cambian ahí mismo. Lo marcado se crea en una sola transacción, todo o nada, desde hoy y con colores distintos mientras queden.
-- Debajo de las opciones está la ciudad, con «Cambiar».
+- Debajo de las opciones están la ciudad, con «Cambiar», y el cumpleaños, que es opcional.
 - Al terminar, elija lo que elija, empieza el tour.
 - En Hábitos, «Añadir desde plantilla» abre la misma lista sin lo que ya exista, archivado incluido, y sin nada marcado. Los nombres se comparan sin mayúsculas, tildes ni espacios de más.
 - Los textos son genéricos y sin nada personal.
@@ -175,6 +175,16 @@ Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada 
 - Vistas de mes y semana. Crear con + o en un hueco vacío, arrastrar para mover, estirar para cambiar la duración y pulsar para editar.
 - El campo de texto rápido («Dentista jue 16:30») solo aparece al pulsar +.
 - Google Calendar en solo lectura, eligiendo qué calendarios se ven. La credencial se guarda en el llavero del sistema, nunca en el repositorio ni en la base de datos.
+
+### Fechas especiales
+
+- Cumpleaños, vacaciones y fiestas tienen su propio dibujo en el calendario y en el mes de hábitos de Hoy. El nombre sale al pasar por encima y al abrir el día. Son solo visuales: no tocan hábitos, pausas ni rachas.
+- **Cumpleaños:** solo día y mes, opcional. Se ofrece en la bienvenida y, a quien ya usaba la app, se pregunta una sola vez al abrirla; cerrar sin contestar cuenta como respuesta. Se cambia o se borra en Ajustes. El 29 de febrero se marca el 28 los años que no lo tienen.
+- **Vacaciones:** periodos con nombre, primer y último día, en su propia tabla. Se ven como una franja continua, que se pulsa para editarla. Si dos se pisan, cada día enseña la que empezó antes.
+- **Fiestas:** Año Nuevo, Reyes, Semana Santa (de Ramos a Resurrección), Día del Trabajo, San Juan, Asunción, Fiesta Nacional, Todos los Santos, Constitución, Inmaculada, Nochebuena, Navidad y Nochevieja. En Andalucía, el 28 de febrero. En Málaga, el 19 de agosto, el 8 de septiembre y la feria. Dependen de la ciudad elegida y se pueden ocultar.
+- Se calculan sin internet y cada una va en su fecha propia: no se dice si un día es laborable ni a cuál se traslada.
+- La feria va de sábado a sábado con el 19 de agosto dentro. La fecha la fija el Ayuntamiento cada año: fuera de los años comprobados se dice que es aproximada.
+- El dibujo convive con el color de los hábitos, la marca de recaída, hoy y el día elegido. Si coinciden varias fechas, se dibuja el cumpleaños; si no lo hay, la fiesta de un día antes que la de una semana. Las demás se leen en el detalle.
 
 ## 7. Dinero
 

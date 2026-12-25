@@ -1,6 +1,7 @@
 /* Ajuste «Colores»: solo color. Otra paleta es otro bloque con los mismos nombres. */
 [data-colores='brasa'] {
   color-scheme: dark;
+  --papel: var(--texto);
   --fondo: #171a2e;
   --fondo-2: #22273f;
   /* Apenas más claro que el fondo: para distinguir zonas, no para llamar la atención. */
@@ -33,6 +34,7 @@
 /* Vino dulce: moscatel sobre granate. */
 [data-colores='vino'] {
   color-scheme: dark;
+  --papel: var(--texto);
   --fondo: #2a1018;
   --fondo-2: #401c28;
   --fondo-alto: #331520;
@@ -61,6 +63,7 @@
 /* Biznaga: jazmín rosado en la noche verde. */
 [data-colores='biznaga'] {
   color-scheme: dark;
+  --papel: var(--texto);
   --fondo: #0e231c;
   --fondo-2: #1b392f;
   --fondo-alto: #142c24;
@@ -89,6 +92,7 @@
 /* Carbón: casi negro y una brasa. */
 [data-colores='carbon'] {
   color-scheme: dark;
+  --papel: var(--texto);
   --fondo: #161615;
   --fondo-2: #2a2a28;
   --fondo-alto: #1e1e1c;
@@ -117,6 +121,7 @@
 /* Fósforo: una pantalla de las antiguas. */
 [data-colores='fosforo'] {
   color-scheme: dark;
+  --papel: var(--texto);
   --fondo: #07130a;
   --fondo-2: #12291a;
   --fondo-alto: #0c1d11;
@@ -145,6 +150,7 @@
 /* Cal: pared blanca y tejas. */
 [data-colores='cal'] {
   color-scheme: light;
+  --papel: var(--fondo);
   --fondo: #f5f2ea;
   --fondo-2: #e5e0d3;
   --fondo-alto: #ece8dd;
@@ -173,6 +179,7 @@
 /* Azulejo: cobalto sobre blanco esmaltado. */
 [data-colores='azulejo'] {
   color-scheme: light;
+  --papel: var(--fondo);
   --fondo: #e3edf6;
   --fondo-2: #c8dae9;
   --fondo-alto: #d6e4f0;
@@ -201,6 +208,7 @@
 /* Albero: arena de plaza y burladero rojo. */
 [data-colores='albero'] {
   color-scheme: light;
+  --papel: var(--fondo);
   --fondo: #f0cf82;
   --fondo-2: #dfb75f;
   --fondo-alto: #e8c471;
@@ -229,6 +237,7 @@
 /* Gazpacho: tomate, pepino y pimiento. */
 [data-colores='gazpacho'] {
   color-scheme: light;
+  --papel: var(--fondo);
   --fondo: #fbe3d4;
   --fondo-2: #f2c9b3;
   --fondo-alto: #f7d6c4;

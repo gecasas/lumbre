@@ -37,7 +37,10 @@ const MARCAS = /^(data-|aria-(pressed|current|selected|checked|expanded)|disable
 
 const firma = (n: Nodo): string => {
   const suyo = `${n.etiqueta}.${[...n.clases].join('.')}${Object.entries(n.atributos).filter(([a]) => MARCAS.test(a) && a !== 'data-dia' && a !== 'data-i').map(([a, v]) => `[${a}=${v}]`).join('')}${/--color:[^;]+/.exec(n.atributos.style ?? '')?.[0] ?? ''}`
-  return n.padre ? `${firma(n.padre)} > ${suyo}` : ''
+  // Lo que va detrás de un control cambia según esté marcado o no: sin esto solo se mediría la primera opción de cada grupo.
+  const anterior = n.padre?.hijos[n.padre.hijos.indexOf(n) - 1]
+  const tras = anterior?.etiqueta === 'input' ? `{tras ${'checked' in anterior.atributos ? 'marcado' : 'sin marcar'}}` : ''
+  return n.padre ? `${firma(n.padre)} > ${suyo}${tras}` : ''
 }
 const nombre = (n: Nodo): string => { const partes = firma(n).split(' > ').map((p) => p.replace(/--color:.*$/, '')); return partes.slice(-3).join(' > ') }
 

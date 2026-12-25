@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { CATALOGO } from './catalogo'
 import { alEmpezar, alSalir, anotarSalida, claveSorpresa, elegirForma, elegirGrande, elegirPequeno, instante, leerHistorial, type Rato } from './cuando'
 import { TIEMPOS, type Tiempo } from './escena'
@@ -6,6 +6,9 @@ import { epocaDe } from './estacion'
 import { CALMA, COTIDIANO, GRANDES, PESO, PESO_FORMA } from './frecuencias'
 import { azar } from './rejilla'
 import { esGrande, NIVELES, type Momento, type Nivel, type Sorpresa } from './sorpresa'
+
+// Simulan meses enteros: solas tardan menos de dos segundos, pero con toda la batería a la vez pasaban de cinco.
+vi.setConfig({ testTimeout: 30_000 })
 
 const MINUTO = 60_000
 const epocas = new Map<string, ReturnType<typeof epocaDe>>()

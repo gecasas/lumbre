@@ -18,6 +18,7 @@ pub const MIGRACIONES: &[&str] = &[
     include_str!("004_calendario_dinero_objetivos.sql"),
     include_str!("005_pendientes_al_calendario.sql"),
     include_str!("006_se_te_paso.sql"),
+    include_str!("007_vacaciones.sql"),
 ];
 /// «LUMB»: distingue nuestros archivos de cualquier otro SQLite.
 const ID_APP: u32 = 0x4C55_4D42;

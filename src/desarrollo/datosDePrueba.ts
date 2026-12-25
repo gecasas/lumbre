@@ -29,7 +29,9 @@ export async function elegirDatos(): Promise<Datos> {
   if (ejemplo === 'vacio') return crearDatosEnMemoria()
   const hoy = p.get('fecha') ?? p.get('reloj')?.slice(0, 10) ?? fechaLocal(new Date())
   // `&estilo=limpio&colores=cal` abre ya con ese aspecto, para las capturas y las medidas.
-  const ajustes = new Map(['estilo', 'colores'].flatMap((c) => { const v = p.get(c); return v ? [[c, v] as const] : [] }))
+  // `&preguntar=si` deja sin contestar la pregunta del cumpleaños.
+  const ajustes = new Map([['cumpleanos', '12-17'], ...['estilo', 'colores'].flatMap((c) => { const v = p.get(c); return v ? [[c, v] as [string, string]] : [] })] as [string, string][])
+  if (p.get('preguntar')) ajustes.delete('cumpleanos')
   return crearDatosEnMemoria({ ...contenidoDeEjemplo(ejemplo ?? 'normal', hoy), ajustes })
 }
 export function contenidoDeEjemplo(ejemplo: string, hoy: Fecha): Partial<Contenido> {
@@ -139,7 +141,7 @@ function crearResto(hoy: Fecha, dias: number): Partial<Contenido> {
 }
 
 /** Eventos, cuentas y objetivos: con `dias` de historia y un par de meses por delante. */
-function crearFase4(hoy: Fecha, dias: number): Pick<Contenido, 'eventos' | 'movimientos' | 'categorias' | 'limites' | 'objetivos'> {
+function crearFase4(hoy: Fecha, dias: number): Pick<Contenido, 'eventos' | 'vacaciones' | 'movimientos' | 'categorias' | 'limites' | 'objetivos'> {
   let id = 1000
   const ev = (d: number, titulo: string, clase: Evento['clase'] = 'evento', hora: string | null = null, minutos = 60, nota = '', tarea: Evento['tarea'] = null): Evento => ({ id: id++, titulo, clase, fecha: sumarDias(hoy, d), hora, minutos: hora ? minutos : null, nota, tarea })
   const eventos = [
@@ -175,7 +177,11 @@ function crearFase4(hoy: Fecha, dias: number): Pick<Contenido, 'eventos' | 'movi
     ob('Montar el ordenador', 'arena', 3, ['Elegir piezas', 'Comprarlas', 'Montarlo']),
     ob('Hacer el Camino', 'ambar', 6, ['Elegir la ruta', 'Mirar los trenes', 'Reservar los albergues', 'Comprar la mochila', 'Estrenar las botas', 'Andar 10 km', 'Andar 15 km', 'Andar 20 km con peso', 'Sacar la credencial', 'Hacer la lista', 'Preparar el botiquín', 'Llegar a Santiago']),
   ]
-  return { eventos, movimientos, categorias, limites: [{ desde: `${sumarDias(hoy, -dias).slice(0, 7)}-01`, centimos: 75000 }], objetivos }
+  const vacaciones = [
+    { id: id++, nombre: 'Playa', desde: sumarDias(hoy, -127), hasta: sumarDias(hoy, -114) },
+    { id: id++, nombre: 'Pueblo', desde: sumarDias(hoy, 3), hasta: sumarDias(hoy, 14) },
+  ]
+  return { eventos, vacaciones, movimientos, categorias, limites: [{ desde: `${sumarDias(hoy, -dias).slice(0, 7)}-01`, centimos: 75000 }], objetivos }
 }
 
 /** Los mismos hábitos con un año entero de registros, con días buenos y malos. */

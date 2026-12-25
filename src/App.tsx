@@ -11,6 +11,9 @@ import { FormularioCategorias } from './dinero/interfaz/FormularioCategorias'
 import { FormularioMovimiento } from './dinero/interfaz/FormularioMovimiento'
 import { FormularioLimite } from './dinero/interfaz/Limite'
 import type { Tienda } from './estado/tienda'
+import { CLAVE_PREGUNTADO, tocaPreguntar } from './fechas/especiales'
+import { FormularioCumple } from './fechas/interfaz/FormularioCumple'
+import { FormularioVacaciones } from './fechas/interfaz/FormularioVacaciones'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
 import { FormularioValor } from './habitos/interfaz/FormularioValor'
@@ -92,6 +95,9 @@ export function App({ tienda }: { tienda: Tienda }) {
   const evento = contenido.eventos.find((e) => e.id === id)
   const movimiento = contenido.movimientos.find((m) => m.id === id)
   const objetivo = contenido.objetivos.find((o) => o.id === id)
+  const vacaciones = contenido.vacaciones.find((v) => v.id === id)
+  // A quien ya usaba Lumbre se le pregunta una vez, al abrirla. A quien empieza, en la bienvenida.
+  const preguntar = listo && !bienvenida && !tour && dialogo === null && tocaPreguntar(contenido.ajustes)
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
@@ -130,6 +136,9 @@ export function App({ tienda }: { tienda: Tienda }) {
       {dialogo?.cual === 'categorias' && <FormularioCategorias alCerrar={cerrar} />}
       {dialogo?.cual === 'limite' && <FormularioLimite alCerrar={cerrar} />}
       {dialogo?.cual === 'objetivo' && <FormularioObjetivo {...(objetivo && { objetivo })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'vacaciones' && <FormularioVacaciones {...(vacaciones && { vacaciones })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'cumple' && <FormularioCumple alCerrar={cerrar} />}
+      {preguntar && <FormularioCumple primeraVez alCerrar={() => tienda.ajustar(CLAVE_PREGUNTADO, 'si')} />}
       {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}
       {aviso && (
         <AvisoGuardar texto={aviso} alQuitar={() => tienda.quitarAviso()} />

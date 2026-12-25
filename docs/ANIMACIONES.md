@@ -56,6 +56,8 @@ La tabla de más abajo describe Píxel. Los demás responden en los mismos sitio
 | | Ajustes | Los tres mandos se corren | | |
 | Panel izquierdo | Paso de una sección a otra | | | La nueva entra desde el lado hacia el que se ha ido: abajo si está más abajo en el menú, arriba si está más arriba |
 | Ajustes | Miniaturas de color y estilo | Se levanta | Se hunde | |
+| Calendario | Franja de vacaciones | Se aclara; sale su nombre | | |
+| Calendario | Día con fecha especial | Sale su nombre en un globo | | |
 | Álbum | Paisajes | No se pulsan | | |
 
 La rueda de hábitos, las gráficas y los campos de texto no tienen gesto propio: no son botones, o moverse mientras se escribe estorba.

@@ -1,0 +1,79 @@
+/* Fechas especiales: el dibujo de cada día y la franja de las vacaciones. */
+.fecha-dibujo { flex: none; overflow: visible; pointer-events: none; }
+.dia-cal[data-fecha] { box-shadow: inset 0 3px 0 var(--color); }
+.dia-cal[data-fecha][data-destino='true'] { box-shadow: inset 0 0 0 3px var(--texto-suave); }
+/* Si hay dibujo, el + va a su izquierda. */
+.dia-cal-numero .icono ~ .fecha-dibujo { margin: 0 3px 0 -3px; }
+.dia-cal[data-fuera='true'] .fecha-dibujo { opacity: 0.55; }
+
+.tramo-vacaciones {
+  --color: var(--h-arena); --detalle: var(--color); z-index: 1; display: flex; align-items: center; align-self: end; gap: 6px; min-width: 0; height: 24px; padding: 0 9px; overflow: hidden;
+  background: var(--color); color: var(--sobre-acento); font-size: 15px; font-weight: 700; line-height: 24px; text-align: left; white-space: nowrap;
+}
+.tramo-vacaciones span { overflow: hidden; text-overflow: ellipsis; }
+.tramo-vacaciones .fecha-dibujo { width: 18px; height: 18px; }
+/* Donde sigue la semana que viene, llega hasta el borde. */
+.mes-cal .tramo-vacaciones { margin: 0 3px 3px; }
+.mes-cal .tramo-vacaciones[data-empieza='false'] { margin-left: 0; }
+.mes-cal .tramo-vacaciones[data-acaba='false'] { margin-right: 0; }
+.tramo-vacaciones:hover { background: color-mix(in srgb, var(--color) 88%, var(--texto)); }
+.tramo-vacaciones:focus-visible { z-index: 2; outline-offset: 0; }
+[data-arrastrando] .tramo-vacaciones { pointer-events: none; }
+
+.semana-cal-franjas { display: grid; grid-column: 2 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.semana-cal-fecha { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; line-height: 1.2; }
+.semana-cal-fecha span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* En el mes de hábitos, la franja va en el hueco entre semanas: no pisa ni el color ni el contorno de hoy. */
+.mes-rejilla[data-franjas='true'] { row-gap: 18px; padding-bottom: 12px; }
+.mes-rejilla .tramo-vacaciones { height: 6px; margin: 0; padding: 0; transform: translateY(12px); pointer-events: none; }
+.mes-rejilla .fecha-dibujo { position: absolute; bottom: 6px; left: 9px; width: 24px; height: 24px; }
+.leyenda i.franja-muestra { width: 27px; height: 6px; background: var(--h-arena); }
+
+.globo { position: fixed; z-index: 3; max-width: 330px; padding: 9px 15px; background: var(--texto); color: var(--fondo); font-size: 16px; pointer-events: none; animation: globo-entra 140ms ease-out; }
+.globo p { display: flex; align-items: center; gap: 9px; line-height: 1.3; }
+.globo p + p { margin-top: 6px; }
+@keyframes globo-entra { from { opacity: 0; transform: translateY(4px); } }
+.campo-dia input { max-width: 96px; }
+
+/* Los dibujos sin píxeles: las mismas piezas, pintadas a la manera de cada estilo. */
+.fecha-cuerpo, .fecha-detalle, .fecha-aparte, .fecha-linea { stroke-linecap: round; stroke-linejoin: round; }
+.fecha-aparte { fill: var(--detalle); stroke: none; }
+[data-tinta='true'] { --color: currentColor; --detalle: currentColor; }
+[data-estilo='limpio'] {
+  .fecha-cuerpo, .fecha-detalle, .fecha-aparte, .fecha-linea { fill: none; stroke: var(--color); stroke-width: 1.4; }
+  .fecha-detalle, .fecha-aparte { stroke: var(--detalle); }
+  .dia-cal[data-fecha] { box-shadow: none; }
+  .tramo-vacaciones { border-radius: 0; }
+  .tramo-vacaciones[data-empieza='true'] { border-top-left-radius: 99px; border-bottom-left-radius: 99px; }
+  .tramo-vacaciones[data-acaba='true'] { border-top-right-radius: 99px; border-bottom-right-radius: 99px; }
+  .globo { border-radius: 15px; }
+}
+[data-estilo='editorial'] {
+  .fecha-cuerpo { fill: var(--color); stroke: none; }
+  .fecha-detalle { fill: var(--fondo); stroke: none; }
+  .fecha-linea { fill: none; stroke: var(--color); stroke-width: 1.2; }
+  [data-tinta='true'] .fecha-detalle { fill: none; stroke: currentColor; stroke-width: 1; }
+  [data-tinta='true'] :is(.fecha-cuerpo, .fecha-aparte) { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .dia-cal[data-fecha] { box-shadow: none; }
+  .dia-cal[data-fecha]:not([data-fuera='true']) .dia-cal-numero b:not([data-hoy='true']) { color: var(--color); font-style: italic; }
+  .dia-cal-numero .fecha-dibujo { width: 27px; height: 27px; }
+  /* Una pincelada larga, no una caja. */
+  .mes-cal .tramo-vacaciones, .semana-cal-franjas .tramo-vacaciones { height: 27px; padding: 0 6px 3px; background: none; box-shadow: inset 0 -5px 0 var(--color); color: var(--texto); font-style: italic; font-weight: 400; }
+}
+[data-estilo='tactil'] {
+  .fecha-cuerpo { fill: var(--color); stroke: var(--color); stroke-width: 1.2; }
+  .fecha-detalle { fill: var(--detalle); stroke: none; }
+  .fecha-linea { fill: none; stroke: var(--color); stroke-width: 2.4; }
+  [data-tinta='true'] .fecha-detalle { fill: none; stroke: none; }
+  .dia-cal[data-fecha] { box-shadow: inset 0 4px 0 var(--color); }
+  .tramo-vacaciones { border-radius: 0; }
+  .mes-cal .tramo-vacaciones, .semana-cal-franjas .tramo-vacaciones { box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--color) 70%, black); }
+  .tramo-vacaciones[data-empieza='true'] { border-top-left-radius: 9px; border-bottom-left-radius: 9px; }
+  .tramo-vacaciones[data-acaba='true'] { border-top-right-radius: 9px; border-bottom-right-radius: 9px; }
+  .globo { border-radius: 12px; }
+}
+/* Los doce meses, en dos filas de seis: sin ninguno suelto. */
+.meses .opciones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.meses .opcion > span { justify-content: center; width: auto; text-align: center; }
+.fechas-fiestas { margin-top: 15px; }

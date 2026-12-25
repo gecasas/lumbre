@@ -1,6 +1,8 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
+import { CLAVE_CUMPLE, CLAVE_PREGUNTADO, leerCumple } from '../../fechas/especiales'
+import { cumpleEscrito } from '../../fechas/interfaz/textos'
 import { horaDelDibujo, leerForzado } from '../../paisaje/forzado'
 import { malaga } from '../../paisaje/malaga'
 import { Paisaje } from '../../paisaje/Paisaje'
@@ -13,6 +15,9 @@ import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida'
 export function Bienvenida({ ahora }: { ahora: Date }) {
   const { tienda, ajustes, abrir, verTour } = useApp()
   const ciudad = useCiudad()
+  const cumple = leerCumple(ajustes.get(CLAVE_CUMPLE))
+  // Aquí ya se le ofrece ponerlo: después no se le vuelve a preguntar.
+  useEffect(() => { if (!ajustes.has(CLAVE_PREGUNTADO)) tienda.ajustar(CLAVE_PREGUNTADO, 'si') }, [tienda, ajustes])
   const archivo = useRef<HTMLInputElement>(null)
   const { ocupado, error, ejecutar } = useAccion()
   const importar = (copia: File) =>
@@ -26,7 +31,9 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
           await d.ajustar(CLAVE_PARTE, null)
           await d.ajustar(CLAVE_CIUDAD, escribirCiudad(ciudad))
         }
+        if (cumple && traida.clase === 'lista' && !traida.ajustes.has(CLAVE_CUMPLE)) await d.ajustar(CLAVE_CUMPLE, cumple)
         // La copia trae sus propios ajustes.
+        await d.ajustar(CLAVE_PREGUNTADO, 'si')
         await d.ajustar(CLAVE_BIENVENIDA, HECHA)
       })
       verTour()
@@ -65,6 +72,10 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
         <p className="bienvenida-ciudad">
           <span>Tu ciudad: <strong>{ciudad.nombre}</strong></span>
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar</button>
+        </p>
+        <p className="bienvenida-ciudad">
+          <span>Tu cumpleaños, si quieres verlo en el calendario{cumple && <>: <strong>{cumpleEscrito(cumple)}</strong></>}</span>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'cumple' })}>{cumple ? 'Cambiar' : 'Añadir'}</button>
         </p>
         {error && <p role="alert" className="error">Ese archivo no sirve y no se ha guardado nada. Elige el que guardaste con «Exportar». <small>{error}</small></p>}
       </main>
