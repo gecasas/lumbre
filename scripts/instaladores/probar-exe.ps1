@@ -81,8 +81,13 @@ $secreta = ConvertTo-SecureString $clave -AsPlainText -Force
 New-LocalUser normal -Password $secreta | Out-Null
 Add-LocalGroupMember -SID S-1-5-32-545 -Member normal -ErrorAction SilentlyContinue
 $sitio = "$env:PUBLIC\lumbre-instalador.exe"; Copy-Item $Nueva $sitio
+# Hereda las variables de este usuario, y su carpeta temporal no la puede usar.
+$suya = "$env:PUBLIC\temporal"; New-Item -ItemType Directory -Force $suya | Out-Null
+icacls $suya /grant 'normal:(OI)(CI)F' | Out-Null
+$env:TEMP = $suya; $env:TMP = $suya
 $p = Start-Process $sitio '/S' -Credential (New-Object PSCredential 'normal', $secreta) -LoadUserProfile -WorkingDirectory $env:PUBLIC -PassThru -Wait
-Bien 'se instala sin ser administrador' ((Get-ChildItem C:\Users\normal*\AppData\Local\Lumbre\lumbre.exe -Force -ErrorAction SilentlyContinue).Count -eq 1)
+Bien 'se instala sin ser administrador' ((Get-ChildItem C:\Users\normal*\AppData\Local\Lumbre\lumbre.exe -Force -ErrorAction SilentlyContinue).Count -eq 1) "(acaba con $($p.ExitCode))"
+Get-ChildItem C:\Users -Force | Select-Object -ExpandProperty Name | Join-String -Separator ' '
 
 if ($malas) { throw "$malas fallos" }
 'Todo bien.'

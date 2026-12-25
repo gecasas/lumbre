@@ -16,8 +16,9 @@ pulsar() { xdotool mousemove "$1" "$2"; sleep 0.2; xdotool click 1; sleep 2; }
 foto() { import -window root "$1.png"; }
 foto 0; pulsar 390 580; foto 1
 xdotool key Return; sleep 2; foto 2
-xdotool search --name Lumbre windowfocus 2> /dev/null || true
-for i in 3 4 5 6 7 8 9; do xdotool key Return; sleep 2; foto $i; done
+# Siempre con el ratón, en el centro de «Siguiente».
+i=3
+for y in 569 578 657 704 554 281 267; do pulsar 385 $y; foto $i; i=$((i + 1)); done
 ps -eo pcpu,etimes,comm --sort=-pcpu | head -5
 F
 runuser -u amano -- env HOME=/home/amano TZ=Europe/Madrid dbus-run-session -- xvfb-run -a -s '-screen 0 1280x820x24' bash /tmp/a-mano "$(realpath "$2")"

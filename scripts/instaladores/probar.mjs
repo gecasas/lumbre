@@ -1,10 +1,9 @@
 // Prueba la app instalada como la usaría alguien. Solo en una máquina de usar y tirar: escribe en la carpeta de datos de verdad.
 //   node probar.mjs primera|segunda|actualizada|ventanas carpeta-de-capturas
-import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { abrir, espera, hasta, WINDOWS } from './conducir.mjs'
+import { abrir, espera, hasta, ventana, WINDOWS } from './conducir.mjs'
 
 if (process.env.GITHUB_ACTIONS !== 'true') {
   console.error('Esto borra y crea datos de Lumbre: solo se ejecuta en GitHub Actions.')
@@ -83,7 +82,9 @@ async function primera() {
     await espera(900)
     titulos.push(await texto('.tour h2'))
     await captura(`1${i}-tour`)
-    if (i < 8) await pulsar('.tour .boton-principal', 'Siguiente')
+    if (i === 8) break
+    if (process.env.TOUR === 'teclado') await app.tecla('Enter')
+    else await pulsar('.tour .boton-principal', 'Siguiente')
   }
   ok('los ocho pasos del tour', titulos.join() === 'Tu día,Tus hábitos,Cómo estás,Seguimiento,Cuando pueda,Cómo vas,El menú,Un secreto', titulos.join())
   if (await cuantos('.tour-faro')) {
@@ -138,14 +139,12 @@ async function ventanas() {
   await hasta('el aviso', async () => (await otra.evaluar('document.body.textContent')).includes('ya está abierta'))
   ok('la segunda ventana avisa y no toca nada', !(await otra.evaluar(`document.querySelectorAll('.fila').length`)))
   await otra.captura(join(capturas, '50-segunda-ventana.png'))
-  // 6 es minimizar y 9 restaurar. Son todas las ventanas de Lumbre.
-  const poner = (como) => spawnSync('powershell', ['-NoProfile', '-Command', `$w = Add-Type -PassThru -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'; Get-Process lumbre | ForEach-Object { $w::ShowWindow($_.MainWindowHandle, ${como}) }`], { encoding: 'utf8' })
   const oculta = () => app.evaluar('document.hidden')
   ok('a la vista, se mueve', !(await oculta()))
-  poner(6)
+  ventana('minimizar')
   await hasta('que se entere de que está minimizada', oculta)
   ok('minimizada, se para', true)
-  poner(9)
+  ventana('restaurar')
   await hasta('que se entere de que ha vuelto', async () => !(await oculta()))
   await espera(500)
   ok('al volver, sigue', await cuantos('.fila'))

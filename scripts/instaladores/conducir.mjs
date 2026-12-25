@@ -2,6 +2,7 @@
 // cada uno con su protocolo, sin añadir ninguna dependencia.
 import { spawn, spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 export const WINDOWS = process.platform === 'win32'
 export const APP = WINDOWS ? `${process.env.LOCALAPPDATA}\\Lumbre\\lumbre.exe` : '/usr/bin/lumbre'
@@ -24,6 +25,12 @@ const PUERTO = 9222
 const paginas = async () => (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).filter((p) => p.type === 'page' && p.url.includes('tauri.localhost'))
 const lanzar = () => spawn(APP, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }, stdio: 'ignore', detached: true }).unref()
 
+/** Lo mismo que los botones de la ventana y la barra de tareas: `minimizar`, `restaurar` o `cerrar`. */
+export function ventana(que) {
+  const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('ventana.ps1', import.meta.url)), que], { encoding: 'utf8', timeout: 30000 })
+  if (r.status || que !== 'cerrar') console.log(`      ${que}: ${(r.stdout + r.stderr).trim().replaceAll(/\s+/g, ' ')}`)
+}
+
 async function conectar(pagina) {
   const ws = new WebSocket(pagina.webSocketDebuggerUrl)
   await new Promise((bien, mal) => { ws.onopen = bien; ws.onerror = () => mal(new Error('No se puede hablar con WebView2')) })
@@ -35,6 +42,8 @@ async function conectar(pagina) {
   }
   let n = 0
   const pedir = (method, params = {}) => new Promise((bien, mal) => {
+    // Una ventana escondida nunca contesta a la captura.
+    setTimeout(() => mal(new Error(`${method} no contesta`)), 30000).unref()
     pendientes.set(++n, (m) => (m.error ? mal(new Error(m.error.message)) : bien(m.result)))
     ws.send(JSON.stringify({ id: n, method, params }))
   })
@@ -70,8 +79,7 @@ async function abrirEnWindows() {
     },
     async cerrar() {
       pagina.soltar()
-      // Sin forzar: es lo mismo que pulsar la X.
-      spawnSync('taskkill', ['/IM', 'lumbre.exe'])
+      ventana('cerrar')
       await hasta('que se cierre', () => !spawnSync('tasklist', ['/FI', 'IMAGENAME eq lumbre.exe'], { encoding: 'utf8' }).stdout.includes('lumbre.exe'))
       await espera(1000)
     },
