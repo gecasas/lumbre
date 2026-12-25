@@ -10,7 +10,8 @@ ARCHIVOS_NO = re.compile(r"\.(db|sqlite3?|json|bak|pem|key|p12|env|log|map|ts|ts
 # El identificador de la app lleva el usuario de GitHub: es el nombre de la carpeta de los datos y no sale en pantalla.
 PERMITIDO = re.compile(rb"io\.github\.gecasas\.lumbre")
 DENTRO_NO = {
-    "nombre": rb"germ[a\xc3\xa1]{1,2}n(?!i|e)|gecasas|casas gil",
+    # «German» a secas no vale: el diccionario de Brotli, que va dentro del programa, trae «Germany» y «German law».
+    "nombre": rb"germ\xc3\xa1n|german(?=cg|[/\\\\@])|gecasas|casas gil",
     "correo": rb"[\w.]+@gmail",
     "ruta de un portátil": rb"/home/(?!runner)[a-z]\w+/|proyectos/lumbre",
     "clave": rb"-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|AKIA[0-9A-Z]{16}",

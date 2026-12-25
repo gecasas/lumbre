@@ -8,7 +8,7 @@ En desarrollo, **fase 5 de 6** cerrada. Funcionan Hoy, Calendario, Hábitos, Din
 
 ## Datos
 
-La app guarda todo en `~/.local/share/io.github.gecasas.lumbre/`. El desarrollo y la medición usan carpetas aparte, acabadas en `.desarrollo` y `.medicion`. Las 14 últimas copias diarias están en `copias/`, en el mismo disco: para protegerse de una avería hay que exportar a otro sitio.
+La app guarda todo en `~/.local/share/io.github.gecasas.lumbre/`; en Windows, en `%LOCALAPPDATA%\io.github.gecasas.lumbre`. El desarrollo y la medición usan carpetas aparte, acabadas en `.desarrollo` y `.medicion`. Las 14 últimas copias diarias están en `copias/`, en el mismo disco: para protegerse de una avería hay que exportar a otro sitio.
 
 El detalle está en [docs/PROGRESO.md](docs/PROGRESO.md) y lo decidido, en [docs/ESPECIFICACION.md](docs/ESPECIFICACION.md).
 
@@ -45,5 +45,17 @@ npm run prueba     # la última fase, con datos inventados (-- fuegos: a un día
 npm run check      # tipos, lint, tests y Rust
 npm test           # solo los tests
 ```
+
+## Instaladores
+
+Un `.exe` para Windows 10 y 11 y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Los hace y los prueba GitHub Actions, solo cuando se le pide, y no publica nada:
+
+```
+git tag instaladores-N && git push origin instaladores-N   # los dos; con -windows o -linux al final, solo uno
+gh run watch                                               # unos 15 minutos
+gh run download -n windows -n linux                        # se guardan 7 días
+```
+
+La versión está en `package.json` y en `src-tauri/Cargo.toml`, y tiene que ser la misma. Los LEEME que los acompañan están en `docs/instaladores/`.
 
 Recursos externos y licencias en [CREDITOS.md](CREDITOS.md).
