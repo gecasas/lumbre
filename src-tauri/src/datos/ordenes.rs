@@ -35,7 +35,12 @@ fn elegir_carpeta(datos: &Path, identificador: &str, forzada: Option<PathBuf>) -
 
 pub fn preparar(app: &App) -> tauri::Result<()> {
     let forzada = env::var_os("LUMBRE_DATOS").map(PathBuf::from);
-    let carpeta = elegir_carpeta(&app.path().data_dir()?, &app.config().identifier, forzada);
+    // La local: en Windows, la otra puede viajar a los demás ordenadores de una empresa. En Linux son la misma.
+    let carpeta = elegir_carpeta(
+        &app.path().local_data_dir()?,
+        &app.config().identifier,
+        forzada,
+    );
     app.manage(Mutex::new(Almacen::abrir(&carpeta)));
     Ok(())
 }

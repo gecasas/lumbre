@@ -39,6 +39,7 @@ export function Ajustes() {
       <p className="linea"><button className="boton" onClick={verTour}>Ver el tour otra vez</button></p>
       <h2 className="subtitulo">Tus datos</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">La última copia automática ha fallado. {estado.avisoCopia}</p>}
+      <p className="suave">Todo lo que apuntas se guarda solo en este ordenador, en una carpeta de tu usuario: no hay cuentas y nadie recibe lo que haces. Lumbre solo se conecta a Open-Meteo para saber el tiempo, y le envía el nombre de la ciudad que buscas o dónde está, más o menos.</p>
       <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas, en este mismo disco. Para estar a salvo de una avería, exporta de vez en cuando y guarda el archivo en otro sitio.</p>
       <p className="linea">
         <button className="boton boton-principal" disabled={ocupado} onClick={() => void ejecutar(async () => setRuta(await tienda.hacer((d) => d.exportar())))}>Exportar en JSON</button>

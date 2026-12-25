@@ -185,6 +185,18 @@ pub fn volcar(origen: &Connection, destino: &mut Connection) -> Res<()> {
     Ok(())
 }
 
+/// Crea la carpeta, si falta, y la cierra a los demás usuarios del ordenador. En Windows ya lo está: hereda
+/// los permisos de la del usuario. Si el disco no sabe de permisos, se usa igual: no es motivo para no abrir.
+pub fn carpeta_privada(ruta: &Path) -> io::Result<()> {
+    fs::create_dir_all(ruta)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(ruta, fs::Permissions::from_mode(0o700));
+    }
+    Ok(())
+}
+
 /// Copia a un archivo. Solo aparece con su nombre definitivo cuando está completa, sana y en el disco.
 pub fn copiar(origen: &Connection, destino: &Path) -> Res<()> {
     let provisional = destino.with_extension("tmp");

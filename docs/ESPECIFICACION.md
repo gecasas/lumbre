@@ -27,7 +27,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
-- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración. Exportar e importar en JSON.
+- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
 
@@ -36,6 +36,8 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Claves foráneas activadas en cada conexión, borrado en cascada y restricciones que rechazan tipos, márgenes, días y fechas inválidos.
 - El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
+- Los datos están en una carpeta del usuario que los demás usuarios normales no pueden leer. Desinstalar no los borra sin preguntar.
+- La única conexión es con Open-Meteo: envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. Ajustes lo explica.
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
 - Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.

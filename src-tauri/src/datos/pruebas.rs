@@ -35,9 +35,12 @@ impl Prueba {
         self.abrir_con(MIGRACIONES)
     }
     fn abrir_con(&self, migraciones: &'static [&'static str]) -> Almacen {
+        self.abrir_version(migraciones, "1.0.0")
+    }
+    fn abrir_version(&self, migraciones: &'static [&'static str], version: &str) -> Almacen {
         let ahora = self.ahora.clone();
         let reloj = Box::new(move || Ok(ahora.lock().unwrap().clone()));
-        Almacen::abrir_con(&self.carpeta, reloj, migraciones)
+        Almacen::abrir_con(&self.carpeta, reloj, migraciones, version)
     }
     fn db(&self) -> PathBuf {
         self.carpeta.join("lumbre.db")
@@ -656,6 +659,59 @@ fn una_segunda_ventana_no_puede_escribir() {
     assert_eq!(todo(&primera), antes);
     drop((primera, segunda));
     assert_eq!(clase(&p.abrir()), None);
+}
+
+// --- Actualizar la app
+
+#[test]
+fn una_version_nueva_guarda_una_copia_y_conserva_todo() {
+    let p = Prueba::nueva();
+    let de_actualizar = |p: &Prueba| {
+        let copias = p.copias().into_iter();
+        copias
+            .filter(|c| c.starts_with("antes-de-actualizar"))
+            .count()
+    };
+    let mut a = p.abrir();
+    llenar(&mut a);
+    let antes = todo(&a);
+    drop(a);
+    drop(p.abrir());
+    assert_eq!(de_actualizar(&p), 0, "la misma versión no copia");
+    for _ in 0..2 {
+        assert_eq!(todo(&p.abrir_version(MIGRACIONES, "1.1.0")), antes);
+        assert_eq!(de_actualizar(&p), 1);
+    }
+    // La copia sale en la lista y se puede restaurar.
+    let mut a = p.abrir_version(MIGRACIONES, "1.1.0");
+    a.escribir(|tx| borrar(tx, 1)).unwrap();
+    a.restaurar("antes-de-actualizar-2026-12-23T10-00-00.db")
+        .unwrap();
+    assert_eq!(todo(&a), antes);
+    drop(a);
+    // Quien viene de antes de que se anotara la versión también tiene su copia.
+    fs::remove_file(p.carpeta.join("version")).unwrap();
+    drop(p.abrir());
+    assert_eq!(de_actualizar(&p), 2);
+    // Si además cambia la base de datos, basta con la copia de antes de migrar.
+    drop(p.abrir_version(CON_REHACER, "2.0.0"));
+    assert_eq!(de_actualizar(&p), 2);
+    assert!(p.copias().iter().any(|c| c.starts_with("antes-de-migrar")));
+}
+
+#[cfg(unix)]
+#[test]
+fn los_demas_usuarios_no_pueden_leer_los_datos() {
+    use std::os::unix::fs::PermissionsExt;
+    let p = Prueba::nueva();
+    let modo = |ruta: &Path| fs::metadata(ruta).unwrap().permissions().mode() & 0o777;
+    // Una carpeta de antes, abierta a todos, se cierra al abrir la app.
+    fs::set_permissions(&p.carpeta, fs::Permissions::from_mode(0o775)).unwrap();
+    let a = p.abrir();
+    assert_eq!(modo(&p.carpeta), 0o700);
+    let exportaciones = p.carpeta.join("exportaciones");
+    a.exportar(&exportaciones).unwrap();
+    assert_eq!(modo(&exportaciones), 0o700);
 }
 
 // --- Migraciones

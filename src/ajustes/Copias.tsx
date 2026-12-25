@@ -6,6 +6,7 @@ import { fechaLarga } from '../reloj/textos'
 
 const TIPOS: Record<Copia['tipo'], string> = {
   diaria: 'Copia diaria',
+  'antes-de-actualizar': 'Antes de actualizar la app',
   'antes-de-migrar': 'Antes de actualizar la app',
   'antes-de-restaurar': 'Antes de restaurar',
   'antes-de-importar': 'Antes de importar',

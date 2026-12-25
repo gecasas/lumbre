@@ -24,6 +24,12 @@
 - Para saber dónde está el faro, la escena dice su zona: es la misma que abre el panel.
 - Comprobado: tests de los pasos, de la colocación y del faro; 29 comprobaciones en Chrome, a 1280, maximizada y en la ventana mínima, con teclado y con movimiento reducido. Capturas en `capturas/tour/`.
 
+### Datos seguros
+
+- Al abrir, la app cierra su carpeta a los demás usuarios (modo 700 en Linux), aunque ya existiera abierta: la de Germán está ahora en 775 y se cerrará al actualizar. Al exportar, `Documentos/Lumbre` se crea también cerrada; si ya existía, no se toca.
+- La app anota su versión en el archivo `version` de la carpeta de los datos. Si al abrir es otra, guarda antes `copias/antes-de-actualizar-FECHA.db`. Estas copias no se borran solas.
+- Comprobado con tests: la copia sale una vez por versión, se puede restaurar y no se repite si ya hay una de antes de migrar; la carpeta abierta se cierra.
+
 ## Bienvenida
 
 Rama `bienvenida`. Se prueba con `npm run prueba -- bienvenida`: abre la app sin nada guardado, cada vez como si fuera la primera. Lo de la vez anterior se aparta en `.prueba/`.
@@ -363,6 +369,7 @@ Tomadas sin Germán. Todas se pueden deshacer.
 | Ciudad | El letrero de Open-Meteo dice siempre la ciudad, también con Málaga | El dibujo es Málaga: sin decirlo, con otra ciudad parecería un error |
 | Ciudad | Al importar en la bienvenida una copia antigua, sin ciudad, vale la que se acaba de elegir | Una copia antigua no sabe cuál era |
 | Bienvenida | En «Añadir desde plantilla» no hay nada marcado de entrada | Quien quitó «Leer» en la bienvenida lo crearía sin querer |
+| Datos | En Windows los datos van a la carpeta local del usuario, no a la que puede viajar por la red de una empresa | «Solo en su ordenador» |
 | Tour | Se da por visto al empezar, no al acabar | «Una sola vez», aunque se cierre la app a mitad |
 | Tour | En el faro hacen falta los tres clics, también dentro del tour | Es el gesto que se está enseñando |
 | Tour | La rueda y el año se iluminan juntos. Si no caben, se ve el final: el año entero y lo que quepa de la rueda | Un paso cada uno pasaría de ocho |
