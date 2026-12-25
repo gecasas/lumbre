@@ -10,6 +10,9 @@
   --linea: #474c6b;
   --acento: #f08a3c;
   --sobre-acento: #1d1420;
+  /* La placa del logo: ni el fondo de la app ni el del paisaje. */
+  --logo-fondo: #f4ead6;
+  --logo-borde: #171a2e;
   --velo: rgb(10 11 24 / 0.6);
   /* Más oscuro: lo que no se explica no tiene que distraer. */
   --velo-tour: rgb(10 11 24 / 0.76);

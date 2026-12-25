@@ -27,7 +27,7 @@ Decisiones de partida:
 
 ### Estado
 
-- [ ] Bloque 1
+- [x] Bloque 1. Letrero con icono, temperatura y nombre del tiempo (nuevo «viento»: 39 km/h o más); si no se sabe, no se dice nada. Tramos en `src/tiempo/tramos.ts`; en otras ciudades salen de cinco años de Open-Meteo, una vez por ciudad (ajuste `tramos.LAT,LON`). Tachado y casilla que se dibujan (`Tachable.tsx`), placa del logo, microanimaciones en `src/estilos/movimiento.css` y `src/componentes/movimiento.ts` (lo que se cierra es una copia que se desvanece: nada espera) y aspa en el mes con los hábitos fallados. Una recaída en «dejar algo» cuenta como fallo; el margen de descanso, no.
 - [ ] Bloque 2
 - [ ] Bloque 3
 - [ ] Bloque 4

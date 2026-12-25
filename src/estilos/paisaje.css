@@ -1,6 +1,4 @@
-/* Lo que rodea al paisaje: temperatura, fuente del tiempo, álbum y panel. */
-.letrero-temperatura { font: 700 21px/1 var(--fuente-texto); }
-.letrero-dia .letrero-arriba { display: flex; align-items: center; gap: 12px; }
+/* Lo que rodea al paisaje: fuente del tiempo, álbum y panel. */
 .fuente { position: absolute; top: 12px; right: 12px; padding: 0 9px; background: var(--fondo); color: var(--texto-suave); font-size: 13px; line-height: 24px; clip-path: var(--contorno); }
 .fuente a, .credito a { color: inherit; text-underline-offset: 3px; }
 .fuente a:hover, .credito a:hover { color: var(--acento); }

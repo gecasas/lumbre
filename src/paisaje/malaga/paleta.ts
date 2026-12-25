@@ -149,6 +149,7 @@ interface Clima {
   /** Cuánto se funde la ciudad con el horizonte. */
   velo?: number
   nevado?: true
+  ventoso?: true
   cae?: 'agua' | 'nieve'
 }
 
@@ -157,6 +158,7 @@ export const CLIMA: Record<Tiempo, Clima> = {
   despejado: { tapado: false, cielo: 0, tierra: 0, brillo: { cielo: 1, mar: 1, nube: 1, tierra: 1 }, luces: 0 },
   nuboso: { tapado: false, cielo: 0.15, tierra: 0.1, brillo: { cielo: 0.98, mar: 0.98, nube: 0.97, tierra: 0.96 }, luces: 0 },
   cubierto: { tapado: true, cielo: 0.66, tierra: 0.32, brillo: { cielo: 0.98, mar: 0.97, nube: 0.88, tierra: 0.92 }, luces: 4 },
+  viento: { tapado: false, cielo: 0.1, tierra: 0.06, brillo: { cielo: 0.99, mar: 0.96, nube: 0.98, tierra: 0.98 }, luces: 0, ventoso: true },
   niebla: { tapado: true, cielo: 0.8, tierra: 0.45, brillo: { cielo: 1.03, mar: 1.03, nube: 0.98, tierra: 1 }, luces: 12, velo: 0.42 },
   lluvia: { tapado: true, cielo: 0.82, tierra: 0.5, brillo: { cielo: 0.86, mar: 0.9, nube: 0.72, tierra: 0.82 }, luces: 12, cae: 'agua' },
   tormenta: { tapado: true, cielo: 0.88, tierra: 0.6, brillo: { cielo: 0.6, mar: 0.68, nube: 0.5, tierra: 0.64 }, luces: 25, cae: 'agua' },

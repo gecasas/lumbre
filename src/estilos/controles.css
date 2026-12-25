@@ -5,7 +5,6 @@
 }
 .boton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; margin: 3px; padding: 0 14px; background: var(--fondo-2); white-space: nowrap; }
 .boton:hover:enabled, label.boton:hover { --linea-borde: var(--texto-suave); }
-.boton:active:enabled, .boton-icono:active:enabled { transform: translateY(2px); }
 .boton:disabled, .boton-icono:disabled { cursor: default; opacity: 0.45; }
 .boton .icono { width: 18px; height: 18px; }
 .boton-suave { --linea-borde: transparent !important; background: none; color: var(--texto-suave); }

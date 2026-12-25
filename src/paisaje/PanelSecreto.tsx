@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
+import { useDespedida } from '../componentes/movimiento'
 import { Icono } from '../navegacion/Icono'
 import { CATALOGO } from './catalogo'
 import { NOMBRE_TIEMPO, TIEMPOS } from './escena'
@@ -10,9 +11,11 @@ const texto = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${S
 /** Todo lo que hace es de mentira y solo en el dibujo. La lista sale del catálogo: una sorpresa nueva aparece sola. */
 export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerrar: () => void }) {
   const f = useSyncExternalStore(alForzar, leerForzado)
+  const caja = useRef<HTMLElement>(null)
+  useDespedida(caja)
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
-    <aside className="secreto" aria-label="Panel del paisaje" onKeyDown={(e) => e.key === 'Escape' && alCerrar()}>
+    <aside ref={caja} className="secreto" aria-label="Panel del paisaje" onKeyDown={(e) => e.key === 'Escape' && alCerrar()}>
       <div className="secreto-titulo">
         <h2>Detrás del paisaje</h2>
         <button className="boton-icono boton-discreto" autoFocus aria-label="Cerrar" onClick={alCerrar}><Icono id="cerrar" /></button>

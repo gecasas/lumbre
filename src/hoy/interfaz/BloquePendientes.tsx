@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Plegable } from '../../componentes/Plegable'
+import { CasillaDibujada, Tachable } from '../../componentes/Tachable'
 import { useAccion } from '../../componentes/useAccion'
 import { eventoDeLinea, eventoDePendiente } from '../../calendario/agenda'
 import { useApp } from '../../estado/contexto'
@@ -70,10 +72,10 @@ export function BloquePendientes() {
       </form>
       {lista.length > 0 && <ul className="pendientes">{lista.map((p) => <FilaPendiente key={p.id} pendiente={p} hoy={hoy} />)}</ul>}
       {verHechas && hechas.length > 0 && (
-        <>
+        <Plegable>
           <h3 className="subtitulo">Hechas antes de hoy</h3>
           <ul className="pendientes">{hechas.slice(0, 30).map((p) => <FilaPendiente key={p.id} pendiente={p} hoy={hoy} />)}</ul>
-        </>
+        </Plegable>
       )}
     </section>
   )
@@ -115,11 +117,11 @@ function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha
   return (
     <li>
       <button className="fila-marca" aria-pressed={hecho} onClick={() => cambiar({ ...p, hecho: hecho ? null : hoy })}>
-        <span className="casilla casilla-chica" data-hecho={hecho}>{hecho && <Icono id="hecho" />}</span>
-        <span className={hecho ? 'pendiente-hecho' : undefined}>
+        <CasillaDibujada hecho={hecho} />
+        <Tachable hecho={hecho}>
           {p.texto}
           {p.fecha && <strong className={p.fecha < hoy && !hecho ? 'pendiente-fecha error' : 'pendiente-fecha'}>{cuando(p.fecha, p.hora, hoy)}</strong>}
-        </span>
+        </Tachable>
       </button>
       <button className="boton-icono boton-discreto" aria-label={`Editar ${p.texto}`} onClick={() => setBorrador(paraEditarLinea(p))}><Icono id="editar" /></button>
       {error && <span role="alert" className="error">{error}</span>}

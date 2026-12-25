@@ -50,8 +50,6 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
 .pendientes .fila-marca { min-height: 51px; }
 .pendientes .fila-marca > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .pendiente-fecha { margin-left: 12px; white-space: nowrap; }
-.pendiente-hecho { color: var(--texto-suave); text-decoration: line-through; text-decoration-thickness: 3px; }
-.pendiente-hecho strong { font-weight: 400; }
 .pendiente-editar { display: flex; flex: 1; align-items: center; }
 .con-fecha { margin-top: 15px; }
 .con-fecha strong { margin-right: 9px; }
@@ -73,8 +71,10 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
 .ejes strong { text-align: right; }
 .eje-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eje-barra { height: 12px; background: var(--fondo-2); }
-.eje-barra span { display: block; width: calc(var(--lleno) * 100%); height: 100%; background: var(--color); }
+.eje-barra span { display: block; height: 100%; background: var(--color); transform: scaleX(var(--lleno)); transform-origin: left; }
 .ejes-pie { margin-top: 12px; }
+.ejes-como { margin: 9px 0 0 -14px; }
+.ejes-calculo { display: grid; gap: 9px; max-width: 640px; margin-top: 9px; }
 .ejes-quitados { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 
 .titulo-ano::first-letter { text-transform: uppercase; }
@@ -111,6 +111,8 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
 .mes-rejilla button { position: relative; display: flex; justify-content: space-between; align-items: flex-end; min-height: 66px; padding: 6px 9px; line-height: 1; }
 .mes-rejilla b { align-self: flex-start; }
 .mes-rejilla small { font-size: 15px; }
+.marca-falta { flex: none; fill: currentColor; }
+.mes-rejilla .marca-falta { position: absolute; top: 9px; right: 9px; }
 .mes-rejilla [data-tono='3'], .mes-rejilla [data-tono='4'] { color: var(--sobre-acento); }
 .mes-rejilla [data-clase='futuro'], .mes-rejilla [data-clase='vacio'] { color: var(--texto-suave); }
 .mes-rejilla .icono { width: 18px; height: 18px; }

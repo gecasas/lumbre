@@ -98,4 +98,3 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
   .semana td:has(.racha) { width: 170px; padding-left: 9px; }
   .semana td { width: 45px; }
 }
-@media (prefers-reduced-motion: reduce) { .casilla .icono { animation: none !important; } }

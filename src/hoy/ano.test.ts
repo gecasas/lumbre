@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { TODOS_LOS_DIAS, UNO, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
 import type { Fecha } from '../reloj/fechas'
-import { casillas, tono } from './ano'
+import { casillas, enumerar, falladosEl, tono } from './ano'
 
 const HOY = '2026-12-23'
 function habito(id: number, desde: Fecha, registros: Record<Fecha, number>, tipo: TipoHabito = 'si_no', dias = TODOS_LOS_DIAS): Habito {
@@ -58,4 +58,27 @@ it('al cambiar un hábito, su casilla cambia aunque los demás salgan de lo ya c
 
 it('el tono más alto es solo para los días completos', () => {
   expect([0, 0.01, 0.33, 0.34, 0.66, 0.67, 0.99, 1].map(tono)).toEqual([0, 1, 1, 2, 2, 3, 3, 4])
+})
+
+it('la marca de fallo dice cuáles, y no cuenta lo que no es un fallo', () => {
+  const con = (h: Habito, cambios: Partial<Habito['configs'][number]>, nombre = h.nombre): Habito => ({ ...h, nombre, configs: [{ ...h.configs[0]!, ...cambios }] })
+  const leer = habito(1, '2026-12-05', { '2026-12-20': UNO })
+  const gimnasio = con(habito(2, '2026-12-01', { '2026-12-20': UNO }), {}, 'Gimnasio')
+  expect(ver([leer, gimnasio], '2026-12-21').fallados).toEqual(['Leer', 'Gimnasio'])
+  expect(ver([leer, gimnasio], '2026-12-20').fallados).toEqual([])
+  expect(ver([leer, gimnasio], '2026-12-03').fallados, 'Leer aún no existía').toEqual(['Gimnasio'])
+  expect(ver([leer], HOY).fallados, 'hoy no ha terminado').toEqual([])
+  expect(ver([leer], '2026-12-24').fallados).toEqual([])
+  expect(ver([leer], '2026-12-10', [pausa]).fallados, 'en pausa').toEqual([])
+  expect(ver([habito(3, '2026-12-01', {}, 'si_no', 1)], '2026-12-15').fallados, 'no tocaba').toEqual([])
+  // Con un día de margen, el primero es descanso y el segundo ya es fallo.
+  const conMargen = con(leer, { margen: 1 })
+  expect([ver([conMargen], '2026-12-21').fallados, ver([conMargen], '2026-12-22').fallados]).toEqual([[], ['Leer']])
+  const dejar = con(habito(4, '2026-12-01', { '2026-12-19': UNO }, 'dejar'), {}, 'Fumar')
+  expect([ver([dejar], '2026-12-19').fallados, ver([dejar], '2026-12-18').fallados]).toEqual([['Fumar'], []])
+  expect([falladosEl([leer, gimnasio], [], '2026-12-21', HOY), falladosEl([leer], [], HOY, HOY)]).toEqual([['Leer', 'Gimnasio'], []])
+})
+
+it('los nombres se enumeran como se dirían', () => {
+  expect([[], ['a'], ['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c', 'd', 'e']].map((n) => enumerar(n))).toEqual(['', 'a', 'a y b', 'a, b y c', 'a, b, c y 2 más'])
 })

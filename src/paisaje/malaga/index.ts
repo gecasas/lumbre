@@ -258,9 +258,9 @@ function montar(ancho: number): EscenaMontada {
     pintar(ctx, tic, t) {
       ultimo = tic
       const c = colores
-      const { cae, tapado } = CLIMA[ambiente.tiempo]
+      const { cae, tapado, ventoso } = CLIMA[ambiente.tiempo]
       // Las nubes avanzan un píxel cada segundo o más; con lluvia van algo más deprisa.
-      const renovar = pendiente || tic % (cae ? 3 : 12) === 0
+      const renovar = pendiente || tic % (cae || ventoso ? 3 : 12) === 0
       if (renovar) componerFondo(tic)
       pendiente = false
       // Con buen tiempo, arriba casi nada se mueve: solo se entrega el mar.

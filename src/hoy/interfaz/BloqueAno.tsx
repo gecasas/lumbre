@@ -5,13 +5,13 @@ import type { Habito, Pausa } from '../../habitos/tipos'
 import { Icono } from '../../navegacion/Icono'
 import { aNumero, diaSemana, sumarDias, type Fecha } from '../../reloj/fechas'
 import { diaCorto, fechaLarga, INICIALES, mesCorto, mesYAno } from '../../reloj/textos'
-import { casillas, tono, type Casilla } from '../ano'
+import { casillas, enumerar, tono, type Casilla } from '../ano'
 
 const dos = (n: number) => String(n).padStart(2, '0')
 const finDeMes = (ano: number, mes: number): Fecha => sumarDias(mes === 12 ? `${ano + 1}-01-01` : `${ano}-${dos(mes + 1)}-01`, -1)
 
 const contar = (c: Casilla): string =>
-  c.clase === 'pausa' ? 'en pausa' : c.clase === 'futuro' ? 'aún no ha llegado' : c.clase === 'vacio' ? 'nada que cumplir' : `${c.hechos} de ${c.tocaban} cumplidos`
+  c.clase === 'pausa' ? 'en pausa' : c.clase === 'futuro' ? 'aún no ha llegado' : c.clase === 'vacio' ? 'nada que cumplir' : `${c.hechos} de ${c.tocaban} cumplidos${c.fallados.length ? `. Fallaste ${enumerar(c.fallados)}` : ''}`
 
 export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => void }) {
   const { habitos, pausas, hoy } = useApp()
@@ -47,10 +47,18 @@ export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => voi
       <p className="leyenda suave">
         Menos {[0, 1, 2, 3, 4].map((t) => <i key={t} data-clase="dia" data-tono={t} />)} Más
         <span><i data-clase="pausa" /> En pausa</span>
+        {vista === 'mes' && <span><Falta /> Fallaste alguno</span>}
       </p>
     </section>
   )
 }
+
+/** Un aspa del color del número del día: se distingue por la forma, sobre cualquier intensidad. */
+const Falta = () => (
+  <svg className="marca-falta" viewBox="0 0 5 5" width="15" height="15" shapeRendering="crispEdges" aria-hidden="true">
+    <path d="M0 0h1v1h-1zM4 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM2 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1z" />
+  </svg>
+)
 
 interface PropsRejilla {
   habitos: readonly Habito[]
@@ -99,9 +107,10 @@ const Rejilla = memo(function Rejilla({ habitos, pausas, desde, hasta, dia, hoy,
     <button
       key={c.dia} data-i={i} data-clase={c.clase} data-tono={c.clase === 'dia' ? tono(c.parte) : undefined} data-hoy={c.dia === hoy || undefined}
       aria-current={c.dia === dia ? 'date' : undefined} tabIndex={c.dia === enfocable ? 0 : -1} aria-label={`${fechaLarga(c.dia)}: ${contar(c)}`}
+      title={vista === 'mes' && c.fallados.length ? `Fallaste ${enumerar(c.fallados, 8)}` : undefined}
       style={i === 0 ? { [vista === 'ano' ? 'gridRowStart' : 'gridColumnStart']: hueco + 1 } : undefined}
     >
-      {vista === 'mes' && <><b>{Number(c.dia.slice(8))}</b>{c.clase === 'dia' && <small>{c.hechos}/{c.tocaban}</small>}{c.clase === 'pausa' && <Icono id="pausa" />}</>}
+      {vista === 'mes' && <><b>{Number(c.dia.slice(8))}</b>{c.fallados.length > 0 && <Falta />}{c.clase === 'dia' && <small>{c.hechos}/{c.tocaban}</small>}{c.clase === 'pausa' && <Icono id="pausa" />}</>}
     </button>
   ))
   if (vista === 'mes')

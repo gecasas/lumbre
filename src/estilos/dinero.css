@@ -64,9 +64,6 @@ i.gastos { background: var(--h-coral); }
 
 .empezar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .empezar.bloque { margin-top: 36px; }
-summary { width: fit-content; color: var(--texto-suave); cursor: pointer; }
-summary:hover { color: var(--texto); }
-details li { margin-top: 9px; max-width: 640px; }
 
 @media (max-width: 1000px) { .dinero { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) { .dinero-hoy { grid-template-columns: minmax(0, 1fr); } }

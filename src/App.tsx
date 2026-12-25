@@ -3,7 +3,7 @@ import { tocaBienvenida } from './bienvenida/bienvenida'
 import { Bienvenida } from './bienvenida/interfaz/Bienvenida'
 import { Plantilla } from './bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from './calendario/interfaz/FormularioEvento'
-import { Aviso } from './componentes/Aviso'
+import { Aviso, AvisoGuardar } from './componentes/Aviso'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
 import { ContextoApp, type Aviso as Hecho, type Contexto, type Dialogo } from './estado/contexto'
 import { CONTENIDO_VACIO, type Contenido } from './datos/datos'
@@ -120,10 +120,7 @@ export function App({ tienda }: { tienda: Tienda }) {
       {dialogo?.cual === 'objetivo' && <FormularioObjetivo {...(objetivo && { objetivo })} alCerrar={cerrar} />}
       {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}
       {aviso && (
-        <div role="alert" className="aviso-guardar">
-          {aviso}
-          <button className="boton" onClick={() => tienda.quitarAviso()}>Entendido</button>
-        </div>
+        <AvisoGuardar texto={aviso} alQuitar={() => tienda.quitarAviso()} />
       )}
       {Panel && (
         <Suspense>

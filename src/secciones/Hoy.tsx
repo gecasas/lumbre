@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { SeTePaso } from '../calendario/interfaz/SeTePaso'
 import { BloqueDelante, hayPorDelante } from '../calendario/interfaz/BloqueDelante'
 import { Cifras } from '../componentes/Cifras'
 import { BloqueDinero } from '../dinero/interfaz/BloqueDinero'
 import { useApp } from '../estado/contexto'
 import { BloqueHabitos } from '../habitos/interfaz/BloqueHabitos'
+import { enumerar, falladosEl } from '../hoy/ano'
 import { claveBloque, visible, type IdBloque } from '../hoy/bloques'
 import { BloqueAnimo } from '../hoy/interfaz/BloqueAnimo'
 import { BloqueAno } from '../hoy/interfaz/BloqueAno'
@@ -13,6 +14,7 @@ import { BloqueRueda } from '../hoy/interfaz/BloqueRueda'
 import { BloqueTarjetas } from '../hoy/interfaz/BloqueTarjetas'
 import { Icono } from '../navegacion/Icono'
 import { BloqueObjetivos } from '../objetivos/interfaz/BloqueObjetivos'
+import { alturaSol } from '../paisaje/astros'
 import { alForzar, horaDelDibujo, leerForzado } from '../paisaje/forzado'
 import { malaga } from '../paisaje/malaga'
 import { Paisaje } from '../paisaje/Paisaje'
@@ -21,9 +23,11 @@ import { sumarDias, type Fecha } from '../reloj/fechas'
 import { alSimular, leerSimulacion } from '../reloj/simulacion'
 import { fechaLarga, relativo } from '../reloj/textos'
 import { Fuente } from '../tiempo/Fuente'
-import { cieloDe, temperatura } from '../tiempo/parte'
+import { cieloDe, cieloSabido, temperatura } from '../tiempo/parte'
+import { TiempoLetrero } from '../tiempo/TiempoLetrero'
 import { useCiudad } from '../tiempo/useCiudad'
 import { useTiempo } from '../tiempo/useTiempo'
+import { useTramos } from '../tiempo/useTramos'
 import { Tour } from '../tour/Tour'
 
 const PanelSecreto = lazy(() => import('../paisaje/PanelSecreto'))
@@ -48,7 +52,13 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
   const { parte, fallo } = useTiempo(listo)
   const cielo = simulado.tiempo ?? cieloDe(parte, ahora)
   const actuacion = useSorpresas(listo, cielo, ciudad)
-  const grados = parte && temperatura(parte, ahora, ciudad)
+  const enElDibujo = horaDelDibujo(ahora, forzado)
+  const noche = alturaSol(enElDibujo, ciudad) < -0.8
+  // Sin saber qué tiempo hace no se dice ninguno, aunque el dibujo necesite un cielo.
+  const sabido = forzado.tiempo ?? simulado.tiempo ?? cieloSabido(parte, ahora)
+  const medidos = parte && temperatura(parte, ahora, ciudad)
+  const grados = forzado.grados === null ? medidos : { grados: forzado.grados, deNoche: noche }
+  const tramos = useTramos(listo, ciudad)
   const [secreto, setSecreto] = useState(false)
   const alternar = useCallback(() => {
     setSecreto((s) => !s)
@@ -67,38 +77,45 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
   return (
     <>
       <header className="cabecera">
-        <Paisaje escena={malaga} ahora={horaDelDibujo(ahora, forzado)} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} actuacion={actuacion} alSecreto={alternar} />
+        <Paisaje escena={malaga} ahora={enElDibujo} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} actuacion={actuacion} alSecreto={alternar} />
         {listo && <Fuente ciudad={ciudad.nombre} parte={parte} fallo={fallo} ahora={ahora} />}
         <div className="letrero">
           <div className="letrero-dia">
-            <div className="letrero-arriba">
-              <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
-              {/* Es la de ahora: en otro día no pinta nada. */}
-              {grados && dia === hoy && <span className="letrero-temperatura" title={`${grados.deNoche ? 'Media de esta noche' : 'Media de las horas de día'} en ${ciudad.nombre}`}>{grados.grados}°</span>}
-            </div>
+            <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
             <span className="flechas">
               <button aria-label="Día anterior" onClick={() => alIr(sumarDias(dia, -1))}><Icono id="izquierda" /></button>
               <button aria-label="Día siguiente" onClick={() => alIr(sumarDias(dia, 1))}><Icono id="derecha" /></button>
             </span>
             <span className="fecha">{fechaLarga(dia)}</span>
           </div>
-          <time className="hora">
-            <Cifras texto={HORA.format(ahora)} escala={6} />
-          </time>
+          <div className="letrero-hora">
+            <time className="hora"><Cifras texto={HORA.format(ahora)} escala={6} /></time>
+            {/* Es el de ahora: en otro día no pinta nada. */}
+            {sabido && dia === hoy && <TiempoLetrero tiempo={sabido} noche={noche} grados={grados} tramos={tramos} ciudad={ciudad.nombre} />}
+          </div>
         </div>
       </header>
       {secreto && <Suspense><PanelSecreto ahora={ahora} alCerrar={alternar} /></Suspense>}
       <main className="contenido">
-        {dia !== hoy && (
-          <p className="otro-dia">
-            {dia < hoy ? 'Estás viendo un día pasado. Puedes corregirlo.' : 'Estás viendo un día que aún no ha llegado.'}
-            <button className="boton" onClick={() => alIr(hoy)}>Volver a hoy</button>
-          </p>
-        )}
+        {dia !== hoy && <OtroDia dia={dia} hoy={hoy} alVolver={() => alIr(hoy)} />}
         {listo && <Bloques dia={dia} ahora={HORA.format(ahora)} alIr={alIr} />}
       </main>
       {tour && listo && <Tour alAcabar={alAcabarTour} />}
     </>
+  )
+}
+
+function OtroDia({ dia, hoy, alVolver }: { dia: Fecha; hoy: Fecha; alVolver: () => void }) {
+  const { habitos, pausas } = useApp()
+  const fallados = useMemo(() => falladosEl(habitos, pausas, dia, hoy), [habitos, pausas, dia, hoy])
+  return (
+    <p className="otro-dia">
+      <span>
+        {dia < hoy ? 'Estás viendo un día pasado. Puedes corregirlo.' : 'Estás viendo un día que aún no ha llegado.'}
+        {fallados.length > 0 && <strong> Ese día fallaste {enumerar(fallados, 8)}.</strong>}
+      </span>
+      <button className="boton" onClick={alVolver}>Volver a hoy</button>
+    </p>
   )
 }
 

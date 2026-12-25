@@ -21,11 +21,13 @@ export interface Parte {
   dia: Fecha
   /** Medias de temperatura: noche anterior, día, noche, día siguiente y noche siguiente. */
   medias: (number | null)[]
+  /** Viento medio, en km/h. `null` si no se sabe. */
+  viento: number | null
 }
 
 export const direccion = (l: Lugar): string =>
   `https://api.open-meteo.com/v1/forecast?latitude=${l.latitud.toFixed(2)}&longitude=${l.longitud.toFixed(2)}` +
-  '&current=weather_code&hourly=temperature_2m&timeformat=unixtime&past_days=1&forecast_days=3'
+  '&current=weather_code,wind_speed_10m&hourly=temperature_2m&timeformat=unixtime&past_days=1&forecast_days=3'
 
 /** Del amanecer a la puesta, o de la puesta al amanecer siguiente. */
 function tramo(dia: Fecha, deNoche: boolean, lugar: Lugar): [number, number] {
@@ -35,7 +37,7 @@ function tramo(dia: Fecha, deNoche: boolean, lugar: Lugar): [number, number] {
 }
 
 interface Respuesta {
-  current?: { weather_code?: unknown }
+  current?: { weather_code?: unknown; wind_speed_10m?: unknown }
   hourly?: { time?: unknown; temperature_2m?: unknown }
 }
 
@@ -52,15 +54,19 @@ export function interpretar(respuesta: unknown, ahora: Date, lugar: Lugar): Part
     return dentro.length ? Math.round((dentro.reduce((a, g) => a + g, 0) / dentro.length) * 10) / 10 : null
   }
   const manana = sumarDias(dia, 1)
-  return { pedido: ahora.getTime(), codigo, dia, medias: [media(sumarDias(dia, -1), true), media(dia, false), media(dia, true), media(manana, false), media(manana, true)] }
+  const viento = typeof current?.wind_speed_10m === 'number' ? Math.round(current.wind_speed_10m) : null
+  return { pedido: ahora.getTime(), codigo, dia, medias: [media(sumarDias(dia, -1), true), media(dia, false), media(dia, true), media(manana, false), media(manana, true)], viento }
 }
 
+const numero = (t: string) => (t === '' || !Number.isFinite(Number(t)) ? null : Number(t))
 /** Cabe en un ajuste: así viaja con el resto de los datos sin tabla propia. */
-export const escribirParte = (p: Parte): string => [p.pedido, p.codigo, p.dia, ...p.medias.map((m) => m ?? '')].join('|')
+export const escribirParte = (p: Parte): string => [p.pedido, p.codigo, p.dia, ...p.medias.map((m) => m ?? ''), p.viento ?? ''].join('|')
 export function leerParte(texto: string | undefined): Parte | null {
-  const [pedido, codigo, dia, ...medias] = (texto ?? '').split('|')
-  if (medias.length !== 5 || !/^\d{4}-\d\d-\d\d$/.test(dia!) || !Number(pedido) || !Number.isInteger(Number(codigo))) return null
-  return { pedido: Number(pedido), codigo: Number(codigo), dia: dia!, medias: medias.map((m) => (m === '' || !Number.isFinite(Number(m)) ? null : Number(m))) }
+  const [pedido, codigo, dia, ...resto] = (texto ?? '').split('|')
+  const medias = resto.slice(0, 5)
+  // El de antes de la fase 6 no llevaba viento.
+  if ((resto.length !== 5 && resto.length !== 6) || !/^\d{4}-\d\d-\d\d$/.test(dia!) || !Number(pedido) || !Number.isInteger(Number(codigo))) return null
+  return { pedido: Number(pedido), codigo: Number(codigo), dia: dia!, medias: medias.map((m) => numero(m)), viento: numero(resto[5] ?? '') }
 }
 
 /** Códigos WMO, como los explica Open-Meteo. */
@@ -86,4 +92,13 @@ const edad = (p: Parte, ahora: Date) => ahora.getTime() - p.pedido
 /** Un parte «del futuro» es que se cambió el reloj del equipo: tampoco vale. */
 export const tocaPedir = (p: Parte | null, ahora: Date): boolean => !p || edad(p, ahora) >= CADA || edad(p, ahora) < 0
 export const sinActualizar = (p: Parte, ahora: Date): boolean => edad(p, ahora) > VIEJO
-export const cieloDe = (p: Parte | null, ahora: Date): Tiempo => (p && edad(p, ahora) < CADUCO ? tiempoDe(p.codigo) : 'despejado')
+/** Desde aquí el viento manda más que las nubes: mueve ramas grandes y cuesta llevar un paraguas. */
+const VENTOSO = 39
+/** El tiempo que hace, o `null` si no se sabe. */
+export function cieloSabido(p: Parte | null, ahora: Date): Tiempo | null {
+  if (!p || edad(p, ahora) >= CADUCO) return null
+  const cielo = tiempoDe(p.codigo)
+  return (p.viento ?? 0) >= VENTOSO && ['despejado', 'nuboso', 'cubierto'].includes(cielo) ? 'viento' : cielo
+}
+/** Para el dibujo, que alguno necesita. */
+export const cieloDe = (p: Parte | null, ahora: Date): Tiempo => cieloSabido(p, ahora) ?? 'despejado'

@@ -2,9 +2,9 @@ import type { Astro } from './astros'
 import type { Luz } from './luz'
 import type { Sorpresa } from './sorpresa'
 
-export const TIEMPOS = ['despejado', 'nuboso', 'cubierto', 'niebla', 'lluvia', 'tormenta', 'nieve'] as const
+export const TIEMPOS = ['despejado', 'nuboso', 'cubierto', 'viento', 'niebla', 'lluvia', 'tormenta', 'nieve'] as const
 export type Tiempo = (typeof TIEMPOS)[number]
-export const NOMBRE_TIEMPO: Record<Tiempo, string> = { despejado: 'Despejado', nuboso: 'Nuboso', cubierto: 'Cubierto', niebla: 'Niebla', lluvia: 'Lluvia', tormenta: 'Tormenta', nieve: 'Nieve' }
+export const NOMBRE_TIEMPO: Record<Tiempo, string> = { despejado: 'Despejado', nuboso: 'Nubes', cubierto: 'Cubierto', viento: 'Viento', niebla: 'Niebla', lluvia: 'Lluvia', tormenta: 'Tormenta', nieve: 'Nieve' }
 
 /** Todo lo que una escena necesita saber del mundo. Cambia como mucho una vez por minuto. */
 export interface Ambiente {

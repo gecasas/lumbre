@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icono } from '../navegacion/Icono'
+import { useDespedida } from './movimiento'
 
 interface Props {
   titulo: string
@@ -12,6 +13,8 @@ interface Props {
 /** El `dialog` nativo ya da Escape, foco atrapado y vuelta del foco. Un clic fuera no cierra: se perdería lo escrito. */
 export function Dialogo({ titulo, ancho = false, alCerrar, children }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null)
+  // Antes que el efecto de abajo: al desmontar, la copia se hace con el diálogo aún abierto.
+  useDespedida(dialogo)
   // De maquetación, y no `useEffect`: al cerrar, el diálogo tiene que seguir en la página para devolver el foco.
   useLayoutEffect(() => {
     const d = dialogo.current!

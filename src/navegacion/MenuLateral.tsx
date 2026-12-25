@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { despedir } from '../componentes/movimiento'
 import { Icono } from './Icono'
 import { Logo } from './Logo'
 import { SECCIONES, type IdSeccion } from './secciones'
@@ -28,6 +29,10 @@ function useApartado(): boolean {
 export function MenuLateral({ actual, alElegir }: Props) {
   const menu = useRef<HTMLDialogElement>(null)
   const apartado = useApartado()
+  const cerrar = () => {
+    if (menu.current?.open) despedir(menu.current)
+    menu.current?.close()
+  }
   return (
     <>
       <button className="boton-menu" data-apartado={apartado} aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
@@ -40,11 +45,15 @@ export function MenuLateral({ actual, alElegir }: Props) {
         aria-label="Menú"
         onClick={(e) => {
           // El contenido llena el menú: si el clic es del propio dialog, ha sido fuera.
-          if (e.target === e.currentTarget) e.currentTarget.close()
+          if (e.target === e.currentTarget) cerrar()
+        }}
+        onCancel={(e) => {
+          e.preventDefault()
+          cerrar()
         }}
       >
         <div className="menu-contenido">
-          <p className="menu-marca">Lumbre</p>
+          <p className="menu-marca"><span className="placa-logo"><Logo /></span>Lumbre</p>
           <nav aria-label="Secciones">
             {SECCIONES.map((s) => (
               <button
@@ -53,7 +62,7 @@ export function MenuLateral({ actual, alElegir }: Props) {
                 aria-current={s.id === actual ? 'page' : undefined}
                 autoFocus={s.id === actual}
                 onClick={() => {
-                  menu.current?.close()
+                  cerrar()
                   alElegir(s.id)
                   scrollTo(0, 0)
                 }}

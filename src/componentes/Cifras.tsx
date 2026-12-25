@@ -1,5 +1,5 @@
 /** Números grandes en píxel propio, 5×7: se distinguen de un vistazo y escalan por enteros. */
-const CIFRAS: Record<string, string> = {
+export const CIFRAS: Record<string, string> = {
   '0': '.###. ##.## ##.## ##.## ##.## ##.## .###.',
   '1': '..##. .###. ..##. ..##. ..##. ..##. .####',
   '2': '####. ...## ...## .###. ##... ##... #####',
