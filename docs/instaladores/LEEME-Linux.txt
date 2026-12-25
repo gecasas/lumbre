@@ -1,0 +1,72 @@
+LUMBRE PARA LINUX (Ubuntu, Kubuntu, Linux Mint, Debian…)
+
+Lumbre es un planificador personal: hábitos, ánimo, calendario, dinero y
+objetivos en una sola pantalla.
+
+
+EN QUÉ ORDENADORES FUNCIONA
+
+De 64 bits (Intel o AMD), con Ubuntu 22.04 o posterior, Debian 12 o posterior,
+o un sistema basado en ellos, como Kubuntu o Linux Mint 21 o posterior.
+
+
+INSTALAR
+
+1. Haz doble clic en el archivo que empieza por «Lumbre» y termina en «.deb».
+   Se abre la tienda de programas.
+2. Pulsa «Instalar» y escribe tu contraseña. Hace falta Internet: puede
+   descargar alguna pieza que falte.
+
+Si el doble clic no lo abre, abre un terminal en la carpeta donde está el
+archivo y escribe esto, con la versión que tengas:
+
+  sudo apt install ./Lumbre-VERSION-Linux.deb
+
+Después la encuentras en el menú de aplicaciones, como «Lumbre».
+
+
+AVISOS QUE PUEDEN SALIR
+
+- La tienda puede decir que el paquete es de terceros o que puede no ser
+  seguro. Sale con cualquier programa que no venga de la propia tienda.
+  Sigue solo si te lo ha dado alguien de confianza.
+- En el terminal puede salir una nota que acaba en «Permission denied» y
+  habla del usuario «_apt». No pasa nada: se ha instalado bien.
+
+
+DÓNDE ESTÁN TUS DATOS
+
+Solo en tu ordenador. No hay cuentas y nadie recibe lo que apuntas. Lumbre
+solo se conecta a Open-Meteo para saber el tiempo de la ciudad que elijas.
+
+Están en esta carpeta, dentro de tu carpeta personal. Los demás usuarios del
+ordenador no pueden abrirla:
+
+  .local/share/io.github.gecasas.lumbre
+
+Empieza por un punto y por eso no se ve: en el gestor de archivos pulsa Ctrl+H
+(en Kubuntu, Alt+.). Cada día se guarda una copia dentro, en «copias».
+
+
+LLEVARTE TUS DATOS A OTRO SITIO
+
+En Lumbre: Ajustes, «Exportar en JSON». El archivo queda en Documentos, en la
+carpeta «Lumbre». Guárdalo también en un USB, por si se estropea el ordenador.
+
+En el ordenador nuevo, al abrir Lumbre, elige «Ya tengo una copia».
+
+
+ACTUALIZAR
+
+Cierra Lumbre e instala la versión nueva encima. Tus datos se conservan, y
+antes de estrenarla se guarda una copia.
+
+
+DESINSTALAR
+
+Desde la tienda de programas, o en un terminal:
+
+  sudo apt remove lumbre
+
+Tus datos se quedan en el ordenador por si vuelves. Si quieres borrarlos,
+borra después la carpeta de arriba. No se pueden recuperar.
