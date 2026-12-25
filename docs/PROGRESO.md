@@ -49,6 +49,25 @@ Decisiones de partida:
   - **Punto ciego del test de contraste, corregido:** en cada grupo de opciones solo medía la primera. Al distinguir elegidas y sin elegir apareció un fallo de Táctil, de 2,51:1 en el contorno de las teclas, ya arreglado.
   - Una base de la versión 7 ya no la abre la versión de diario actual, que solo conoce hasta la 6.
 
+### CPU de los arreglos
+
+Maximizada a 1920 × 1080, en un escritorio virtual, sumando todos los procesos, a 12 fps. Mismo día y mismas escenas; «antes» es la 6A sin los arreglos.
+
+| Escena | Antes | Ahora |
+|---|---|---|
+| Calma | 15,4 y 15,2 % | 15,2 y 15,1 % |
+| Lluvia | 14,9 % | 14,9 % |
+| Pelea | 18,1 % | 15,1 % |
+| Dragón | 20,6, 19,7 y 18,5 % | 19,5, 19,0, 19,5 y 20,1 % |
+| Fénix | 18,2, 19,0, 18,8 y 18,8 % | 19,7, 19,1, 20,7 y 18,6 % |
+| Lluvia en Limpio, Editorial y Táctil | – | 16,6, 15,3 y 15,4 % |
+
+La media queda por debajo del 20 %, pero durante el dragón y el fénix, que son raros y duran poco, alguna medida suelta lo pasa. Ya ocurría antes con el dragón. Bajarlo exige tocar el dibujo del paisaje, que en estos arreglos no se cambia.
+
+### Comprobado en la app de verdad (WebKit)
+
+Con una copia de la base de prueba en la versión 6: migra a la 7 con copia previa, las filas que había quedan iguales, pregunta el cumpleaños y, una vez contestado, no vuelve a preguntar. Si se cierra la app con la pregunta abierta, sale otra vez.
+
 ## Fase 6A
 
 ### Plan
