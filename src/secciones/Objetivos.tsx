@@ -5,6 +5,7 @@ import { colorCss } from '../habitos/colores'
 import { Icono } from '../navegacion/Icono'
 import { Escalera } from '../objetivos/interfaz/Escalera'
 import { PasoMarcable } from '../objetivos/interfaz/PasoMarcable'
+import { marcarPaso } from '../objetivos/celebrar'
 import { dibujarMapa, OBJETIVO, PASO } from '../objetivos/mapa'
 import { enOrden, moverPaso, progresoDe } from '../objetivos/progreso'
 import type { Objetivo } from '../objetivos/tipos'
@@ -109,7 +110,7 @@ function MapaMental({ objetivos }: { objetivos: readonly Objetivo[] }) {
                   <span>{p.total ? `${p.hechos} de ${p.total}` : 'Sin pasos'}</span>
                 </button>
                 {r.pasos.map(({ paso, x, y }) => (
-                  <button key={paso.id} className="mapa-paso" aria-pressed={paso.hecho !== null} title={paso.texto} style={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} onClick={() => tienda.marcarPaso(paso.id, paso.hecho ? null : hoy)}>
+                  <button key={paso.id} className="mapa-paso" aria-pressed={paso.hecho !== null} title={paso.texto} style={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} onClick={() => marcarPaso(tienda, paso.id, paso.hecho ? null : hoy)}>
                     <span className="casilla casilla-chica" data-hecho={paso.hecho !== null}>{paso.hecho && <Icono id="hecho" />}</span>
                     <span>{paso.texto}</span>
                   </button>
