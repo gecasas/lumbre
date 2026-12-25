@@ -28,7 +28,7 @@
 
 ## Rendimiento
 - Respuesta visible en menos de 100 ms. Arranque en frío hasta usar Hoy en menos de 2 s.
-- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. Parado si la ventana no se ve.
+- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. El dragón y el fénix lo rozan, y Germán lo acepta. Parado si la ventana no se ve.
 - Prohibido `backdrop-filter`, `filter: blur` y sombras animadas. Solo se animan `transform` y `opacity`.
 
 ## Aspecto

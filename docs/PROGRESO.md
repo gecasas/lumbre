@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 6A, revisada por Germán el 25 de diciembre de 2026. En marcha los arreglos que pidió, en la rama `fase-6a`. Ni fusionada ni instalada. La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
+**Fase actual:** ninguna en marcha. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
 
@@ -206,31 +206,29 @@ Comprobado: tests de cuándo sale, de la creación, de que no duplica y de que u
 - `npm run instalar` pone también el icono, en diez tamaños, el acceso del menú y el del escritorio. Este se crea una sola vez: si lo borras, lo mueves o lo cambias, no se vuelve a tocar. Para que lo haga de nuevo, se borra `escritorio-hecho` de esa carpeta y se instala otra vez.
 - **La hoja en blanco del menú (24 de diciembre de 2026):** KDE anota qué carpetas de iconos hay al arrancar la sesión, y la primera instalación creó dos nuevas con la sesión ya abierta. Ahora el instalador avisa a KDE de que hay iconos nuevos. Reproducido y comprobado en un Plasma aparte, con otra carpeta personal y datos de prueba: menú, buscador, escritorio, barra de tareas, ventana y doble clic.
 - Al abrir una versión que cambia la base de datos se guarda antes una copia. Es `copias/antes-de-migrar-FECHA.db`, en la carpeta de los datos.
-- La fase 5 no cambia la base respecto a la 4. Si la base es de la fase 2, se actualiza al abrir cualquiera de las dos.
+- La 6A pasa la base de la versión 6 a la 7: añade la tabla de vacaciones y no cambia nada más.
 
 ### Volver a la versión anterior
 
-De la fase 5 a la 4, con Lumbre cerrada:
+De la 6A a la 5. **La fase 5 no abre la base que deja la 6A:** avisa de que es de una versión más nueva y no la toca. Hay que volver también a la copia, y se pierde lo apuntado desde la actualización. Con Lumbre cerrada:
 
 ```
 cd ~/.local/share/lumbre-app
-mv lumbre lumbre.fase-5
+mv lumbre lumbre.fase-6a
 cp lumbre.anterior lumbre
-echo fase-4 > version
-```
-
-Con eso basta: la 4 abre la base que deja la 5 y no se pierde nada de lo apuntado. Solo si los datos se ven mal, y sabiendo que se pierde lo apuntado desde la actualización, se vuelve además a la copia:
-
-```
+echo fase-5 > version
 cd ~/.local/share/io.github.gecasas.lumbre
 mkdir base-apartada
 mv lumbre.db* base-apartada/
 cp copias/antes-de-migrar-*.db lumbre.db
 ```
 
-Si hay varias copias `antes-de-migrar`, el último comando falla sin hacer nada: se escribe el nombre de la que toque.
+Si hay varias copias `antes-de-migrar`, el último comando falla sin hacer nada: se escribe el nombre de la que toque. Lo apartado no se borra: al volver a la 6A se puede poner otra vez en su sitio.
 
-Ensayado el 24 de diciembre de 2026 con los ejecutables de las fases 4 y 5 y una base inventada de la versión 2: la copia es idéntica al original, y las dos vueltas atrás conservan los datos.
+Ensayado el 25 de diciembre de 2026 con el programa que estaba instalado (`fase-5-1-gc79c23c`), el de la 6A y una base inventada de 3.089 filas:
+
+- Al abrir la 6A, la base pasa a la versión 7 íntegra y con todas las filas iguales. Antes guarda una copia, idéntica a lo que había. Al abrirla otra vez no hace nada más.
+- La fase 5 no cambia ni un byte de la base en la versión 7. Con la copia en su sitio, la abre con todas las tablas como estaban.
 
 ## Hecho en la fase 1
 

@@ -305,8 +305,8 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 4. **Calendario, Dinero y Objetivos.**
 5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
 6. **Estilos y pulido**, en dos partes:
-   - **6A.** Interfaz, colores y estilos, estaciones y paisaje vivo.
-   - **6B.** Google Calendar en solo lectura y una segunda carpeta para las copias automáticas, por si falla el disco.
+   - **6A.** Interfaz, colores y estilos, estaciones, paisaje vivo, fechas especiales y mantener pulsado. Cerrada.
+   - **6B.** Sin empezar. Google Calendar en solo lectura y una segunda carpeta para las copias automáticas, por si falla el disco.
 
 ## 12. Fuera de alcance por ahora
 
