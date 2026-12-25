@@ -31,11 +31,37 @@ fn recolectar_con_un_hilo() {
 /// pedir que se abra otra cosa.
 #[tauri::command(async)]
 fn abrir_open_meteo() -> Result<(), String> {
-    std::process::Command::new("xdg-open")
+    let (programa, antes): (&str, &[&str]) = if cfg!(windows) {
+        ("rundll32", &["url.dll,FileProtocolHandler"])
+    } else {
+        ("xdg-open", &[])
+    };
+    std::process::Command::new(programa)
+        .args(antes)
         .arg("https://open-meteo.com/")
         .status()
         .map(|_| ())
         .map_err(|e| e.to_string())
+}
+
+/// En Windows, la página no se entera de que la ventana está minimizada, y el paisaje seguiría gastando.
+/// Al esconder la vista, `document.hidden` pasa a ser cierto, como en Linux.
+#[cfg(windows)]
+fn parar_al_minimizar(ventana: &tauri::Window, evento: &tauri::WindowEvent) {
+    use tauri::Manager;
+    let tauri::WindowEvent::Resized(tamano) = evento else {
+        return;
+    };
+    let Some(pagina) = ventana.get_webview_window(ventana.label()) else {
+        return;
+    };
+    let vista: &tauri::Webview = pagina.as_ref();
+    // Minimizada, la ventana dice que mide 0. Si algo falla, solo se gasta un poco más.
+    let _ = if tamano.width == 0 {
+        vista.hide()
+    } else {
+        vista.show()
+    };
 }
 
 fn main() {
@@ -45,55 +71,57 @@ fn main() {
         recolectar_con_un_hilo();
     }
 
-    tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![
-            ordenes::cargar,
-            ordenes::crear_habito,
-            ordenes::crear_varios,
-            ordenes::editar_habito,
-            ordenes::borrar_habito,
-            ordenes::marcar,
-            ordenes::no_hecho,
-            ordenes::cambiar_pausas,
-            ordenes::crear_tarjeta,
-            ordenes::editar_tarjeta,
-            ordenes::borrar_tarjeta,
-            ordenes::apuntar,
-            ordenes::ordenar_tarjetas,
-            ordenes::guardar_animo,
-            ordenes::guardar_pendientes,
-            ordenes::borrar_pendiente,
-            ordenes::ajustar,
-            ordenes::guardar_evento,
-            ordenes::borrar_evento,
-            ordenes::pasar_a_calendario,
-            ordenes::volver_a_pendiente,
-            ordenes::guardar_movimiento,
-            ordenes::borrar_movimiento,
-            ordenes::guardar_categoria,
-            ordenes::borrar_categoria,
-            ordenes::poner_limite,
-            ordenes::guardar_objetivo,
-            ordenes::borrar_objetivo,
-            ordenes::ordenar_objetivos,
-            ordenes::marcar_paso,
-            ordenes::listar_copias,
-            ordenes::restaurar_copia,
-            ordenes::exportar,
-            ordenes::importar,
-            ordenes::empezar_de_cero,
-            abrir_open_meteo,
-            #[cfg(feature = "medir")]
-            medir::escena,
-            #[cfg(feature = "medir")]
-            medir::anotar,
-        ])
-        .setup(|app| {
-            ordenes::preparar(app)?;
-            #[cfg(feature = "medir")]
-            medir::preparar_ventana(app);
-            Ok(())
-        })
-        .run(tauri::generate_context!())
-        .expect("no se pudo arrancar Lumbre");
+    let app = tauri::Builder::default();
+    #[cfg(windows)]
+    let app = app.on_window_event(parar_al_minimizar);
+    app.invoke_handler(tauri::generate_handler![
+        ordenes::cargar,
+        ordenes::crear_habito,
+        ordenes::crear_varios,
+        ordenes::editar_habito,
+        ordenes::borrar_habito,
+        ordenes::marcar,
+        ordenes::no_hecho,
+        ordenes::cambiar_pausas,
+        ordenes::crear_tarjeta,
+        ordenes::editar_tarjeta,
+        ordenes::borrar_tarjeta,
+        ordenes::apuntar,
+        ordenes::ordenar_tarjetas,
+        ordenes::guardar_animo,
+        ordenes::guardar_pendientes,
+        ordenes::borrar_pendiente,
+        ordenes::ajustar,
+        ordenes::guardar_evento,
+        ordenes::borrar_evento,
+        ordenes::pasar_a_calendario,
+        ordenes::volver_a_pendiente,
+        ordenes::guardar_movimiento,
+        ordenes::borrar_movimiento,
+        ordenes::guardar_categoria,
+        ordenes::borrar_categoria,
+        ordenes::poner_limite,
+        ordenes::guardar_objetivo,
+        ordenes::borrar_objetivo,
+        ordenes::ordenar_objetivos,
+        ordenes::marcar_paso,
+        ordenes::listar_copias,
+        ordenes::restaurar_copia,
+        ordenes::exportar,
+        ordenes::importar,
+        ordenes::empezar_de_cero,
+        abrir_open_meteo,
+        #[cfg(feature = "medir")]
+        medir::escena,
+        #[cfg(feature = "medir")]
+        medir::anotar,
+    ])
+    .setup(|app| {
+        ordenes::preparar(app)?;
+        #[cfg(feature = "medir")]
+        medir::preparar_ventana(app);
+        Ok(())
+    })
+    .run(tauri::generate_context!())
+    .expect("no se pudo arrancar Lumbre");
 }

@@ -67,13 +67,8 @@ pub struct Almacen {
 }
 
 impl Almacen {
-    pub fn abrir(carpeta: &Path) -> Self {
-        Self::abrir_con(
-            carpeta,
-            Box::new(hora_local),
-            MIGRACIONES,
-            env!("CARGO_PKG_VERSION"),
-        )
+    pub fn abrir(carpeta: &Path, version: &str) -> Self {
+        Self::abrir_con(carpeta, Box::new(hora_local), MIGRACIONES, version)
     }
 
     fn abrir_con(

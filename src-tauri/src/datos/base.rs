@@ -213,8 +213,11 @@ pub fn copiar(origen: &Connection, destino: &Path) -> Res<()> {
 
 /// Lleva un archivo provisional a su sitio de forma que un apagón no pueda dejarlo a medias.
 pub fn asentar(provisional: &Path, destino: &Path) -> Res<()> {
-    File::open(provisional)?.sync_all()?;
+    // Windows solo deja asentar un archivo abierto para escribir.
+    File::options().write(true).open(provisional)?.sync_all()?;
     fs::rename(provisional, destino)?;
+    // Y no deja abrir carpetas: allí el cambio de nombre ya va al diario del disco.
+    #[cfg(unix)]
     if let Some(carpeta) = destino.parent() {
         File::open(carpeta)?.sync_all()?;
     }

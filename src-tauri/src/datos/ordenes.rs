@@ -41,7 +41,10 @@ pub fn preparar(app: &App) -> tauri::Result<()> {
         &app.config().identifier,
         forzada,
     );
-    app.manage(Mutex::new(Almacen::abrir(&carpeta)));
+    app.manage(Mutex::new(Almacen::abrir(
+        &carpeta,
+        &app.package_info().version.to_string(),
+    )));
     Ok(())
 }
 
