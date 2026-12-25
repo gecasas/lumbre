@@ -82,7 +82,7 @@ async function abrirEnLinux() {
   const puerto = 4444
   const conductor = spawn('WebKitWebDriver', [`--port=${puerto}`], { env: { ...process.env, TAURI_WEBVIEW_AUTOMATION: 'true', TAURI_AUTOMATION: 'true' }, stdio: 'inherit' })
   const pedir = async (metodo, ruta, cuerpo) => {
-    const r = await (await fetch(`http://127.0.0.1:${puerto}${ruta}`, { method: metodo, body: cuerpo && JSON.stringify(cuerpo) })).json()
+    const r = await (await fetch(`http://127.0.0.1:${puerto}${ruta}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo) })).json()
     if (r.value?.error) throw new Error(`${r.value.error}: ${r.value.message}`)
     return r.value
   }

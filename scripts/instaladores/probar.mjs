@@ -50,15 +50,19 @@ async function primera() {
   const servido = await app.evaluar(`(async () => {
     const vistos = new Set(['/index.html', ...[...document.querySelectorAll('script[src], link[href]')].map((e) => e.src || e.href)])
     let todo = ''
+    const leidos = []
     for (const url of vistos) {
-      const t = await (await fetch(url)).text()
+      // Algunos nombres que aparecen en el código no son archivos.
+      const t = await fetch(url).then((r) => (r.ok ? r.text() : ''), () => '')
+      if (!t) continue
+      leidos.push(url.split('/').pop())
       todo += t
       for (const m of t.matchAll(/["'(\`](?:\\.?\\/)?((?:assets\\/)?[\\w.-]+\\.(?:js|css))["')\`]/g)) vistos.add('/' + (m[1].startsWith('assets/') ? m[1] : 'assets/' + m[1]))
     }
     const malas = [...todo.matchAll(/.{0,30}(germ[aá]n(?!i)|gecasas|casas gil|\\/home\\/|[a-z]:\\\\\\\\users|@gmail|datosDePrueba|ejemplo=).{0,30}/gi)].map((m) => m[0])
-    return { archivos: vistos.size, letras: todo.length, malas }
+    return { archivos: leidos.join(), letras: todo.length, malas }
   })()`)
-  ok('dentro no hay nombres, rutas ni datos de ejemplo', servido.letras > 100000 && !servido.malas.length, `${servido.archivos} archivos, ${servido.letras} letras ${servido.malas.join(' | ')}`)
+  ok('dentro no hay nombres, rutas ni datos de ejemplo', servido.letras > 400000 && servido.archivos.includes('PanelSecreto') && !servido.malas.length, `${servido.archivos}, ${servido.letras} letras ${servido.malas.join(' | ')}`)
 
   await pulsar('button', 'Usar una plantilla')
   await ver('.plantilla')
