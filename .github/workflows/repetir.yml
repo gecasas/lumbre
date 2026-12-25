@@ -1,0 +1,55 @@
+name: Repetir
+on:
+  push:
+    tags: ['repetir-*']
+permissions:
+  contents: read
+  actions: read
+env:
+  TZ: Europe/Madrid
+jobs:
+  probar-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2022, extra: '' }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: windows*, path: bajado, run-id: 51702063687, github-token: '${{ github.token }}' }
+      - run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          ./scripts/instaladores/probar-exe.ps1 (Get-Item bajado/windows-anterior/*.exe) (Get-Item bajado/windows/*.exe) $v "$PWD\capturas" ${{ matrix.extra }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'capturas-${{ matrix.sistema }}${{ matrix.extra }}', path: capturas, retention-days: 7 }
+
+  probar-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: ['ubuntu:22.04', 'debian:12']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates libatomic1 > /dev/null
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: linux*, path: bajado, run-id: 51702063687, github-token: '${{ github.token }}' }
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          bash scripts/instaladores/probar-deb.sh bajado/linux-anterior/*.deb bajado/linux/*.deb "$version" capturas
+      - id: nombre
+        if: always()
+        run: echo "nombre=$(echo '${{ matrix.sistema }}' | tr ':' '-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'capturas-${{ steps.nombre.outputs.nombre }}', path: capturas, retention-days: 7 }

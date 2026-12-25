@@ -27,6 +27,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
+- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado.
 - Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
@@ -253,7 +254,7 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 3. **Resto de Hoy.** Ánimo, tarjetas, Cuando pueda, rueda y año.
 4. **Calendario, Dinero y Objetivos.**
 5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
-6. **Estilos, Google Calendar en solo lectura y pulido.** Instalador `.deb`. Elegir una segunda carpeta para las copias automáticas, por si falla el disco.
+6. **Estilos, Google Calendar en solo lectura y pulido.** Elegir una segunda carpeta para las copias automáticas, por si falla el disco.
 
 ## 12. Fuera de alcance por ahora
 

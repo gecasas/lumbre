@@ -30,6 +30,17 @@
 - La app anota su versión en el archivo `version` de la carpeta de los datos. Si al abrir es otra, guarda antes `copias/antes-de-actualizar-FECHA.db`. Estas copias no se borran solas.
 - Comprobado con tests: la copia sale una vez por versión, se puede restaurar y no se repite si ya hay una de antes de migrar; la carpeta abierta se cierra.
 
+### Instaladores
+
+- Un `.exe` para Windows 10 y 11 de 64 bits y un `.deb`. Los compila GitHub Actions (`.github/workflows/instaladores.yml`), solo a mano o con una etiqueta `instaladores-N`. No publica nada: quedan 7 días en la ejecución. Lo compilado en el portátil no sirve para repartir: lleva dentro rutas `/home/german`.
+- **Versión 0.5.1:** la fase 5 y lo añadido después. Antes ponía 0.1.0.
+- **Windows, lo que hubo que cambiar:** asentar un archivo en el disco, abrir el enlace de Open-Meteo, enterarse de que la ventana está minimizada, los atajos y el menú de Edge (recargar, imprimir), y que la ventana quepa en pantallas pequeñas o con escalado. Está en `tauri.windows.conf.json` y detrás de `cfg(windows)`: en Linux no cambia nada.
+- **Instalador de Windows:** en español, para el usuario y sin administrador. Trae el instalador pequeño de WebView2, que lo descarga si falta. Al desinstalar, borrar los datos es una casilla sin marcar y pide confirmación.
+- **`.deb`:** compilado en Ubuntu 22.04, la versión más antigua con soporte que tiene el WebKit necesario.
+- **Qué llevan dentro:** `scripts/instaladores/revisar.py` abre el instalador terminado y busca bases de datos, copias, capturas, claves, correos, rutas y nombres, también en UTF-16. La interfaz va comprimida dentro del programa, así que la prueba la lee además desde la app instalada. `io.github.gecasas.lumbre`, el identificador, lleva el usuario de GitHub: solo se ve como nombre de la carpeta de los datos.
+- **Pruebas en sistemas limpios** (`scripts/instaladores/`): instalar una versión anterior, arrancar vacía, bienvenida, plantilla, tour, faro o atajo, marcar, cerrar, reabrir, instalar encima, comprobar la copia, exportar, desinstalar y volver a instalar. En Windows, además, dos ventanas, minimizar, partir sin WebView2 e instalar con un usuario sin permisos.
+- La herramienta de pruebas de WebKit 2.50 (Ubuntu 22.04 y Debian 12) se cuelga con el ratón a mitad del tour. Ahí se recorre con el teclado; con un ratón simulado por fuera de ella, los ocho pasos van bien.
+
 ## Bienvenida
 
 Rama `bienvenida`. Se prueba con `npm run prueba -- bienvenida`: abre la app sin nada guardado, cada vez como si fuera la primera. Lo de la vez anterior se aparta en `.prueba/`.
@@ -370,6 +381,9 @@ Tomadas sin Germán. Todas se pueden deshacer.
 | Ciudad | Al importar en la bienvenida una copia antigua, sin ciudad, vale la que se acaba de elegir | Una copia antigua no sabe cuál era |
 | Bienvenida | En «Añadir desde plantilla» no hay nada marcado de entrada | Quien quitó «Leer» en la bienvenida lo crearía sin querer |
 | Datos | En Windows los datos van a la carpeta local del usuario, no a la que puede viajar por la red de una empresa | «Solo en su ordenador» |
+| Instaladores | Versión 0.5.1 | La fase 6 no ha empezado |
+| Instaladores | Se conserva el identificador `io.github.gecasas.lumbre` | Cambiarlo movería la carpeta de los datos de Germán |
+| Instaladores | WebView2 se descarga si falta, no va dentro | Incluirlo haría el instalador 127 MB más grande, y casi todos lo tienen |
 | Tour | Se da por visto al empezar, no al acabar | «Una sola vez», aunque se cierre la app a mitad |
 | Tour | En el faro hacen falta los tres clics, también dentro del tour | Es el gesto que se está enseñando |
 | Tour | La rueda y el año se iluminan juntos. Si no caben, se ve el final: el año entero y lo que quepa de la rueda | Un paso cada uno pasaría de ocho |
