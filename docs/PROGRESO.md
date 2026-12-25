@@ -1,13 +1,36 @@
 # Progreso
 
-**Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
+**Fase actual:** 6A, en la rama `fase-6a`. La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
-**Ciudad, tour e instaladores:** terminado en la rama `instaladores`, sin fusionar. Falta el visto bueno de Germán y probarlo en un Windows de verdad.
+**Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Fase 6A
+
+### Plan
+
+1. **Interfaz.** Tiempo con icono y nombre, temperatura según la zona, tachado de «Cuando pueda», logo, microanimaciones y marca de fallos en el mes.
+2. **Colores y estilos.** 9 colores y 6 estilos, con selector.
+3. **Estaciones.** Es la base sobre la que se dibujan los eventos.
+4. **Paisaje vivo.** Planificador, eventos, objetivos y panel del faro.
+
+Cada bloque se cierra con `npm run check` en verde y este documento al día. Al acabar no se fusiona ni se instala.
+
+Decisiones de partida:
+
+- **Sin migración.** Lo nuevo cabe en la tabla de ajustes: colores, estilo, tramos de cada ciudad y qué pasos ya se celebraron. Así la versión de diario sigue pudiendo abrir la base.
+- Las trece sorpresas de la fase 5 pasan al planificador nuevo, con el mismo nombre interno: el álbum no pierde nada.
+
+### Estado
+
+- [ ] Bloque 1
+- [ ] Bloque 2
+- [ ] Bloque 3
+- [ ] Bloque 4
 
 ## Ciudad, tour e instaladores
 

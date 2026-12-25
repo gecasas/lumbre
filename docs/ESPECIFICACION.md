@@ -48,7 +48,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - Menú desplegable a la izquierda, cerrado por defecto. Se abre con el logo de Lumbre, que es también el icono de la app. Al pasar el ratón pone «Menú».
 - Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum (las sorpresas del paisaje) y Ajustes.
-- El botón se aparta al bajar por la página y vuelve al subir.
+- El botón se aparta al bajar por la página y vuelve al subir. Su fondo es distinto del de la app, y destaca con cualquier color.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
 ### La primera vez
@@ -73,7 +73,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 Todo lo importante y lo que se toca a diario está aquí. De arriba abajo:
 
-1. **Cabecera con paisaje** (sección 9): fecha, hora, marca clara de «Hoy», temperatura y flechas para cambiar de día. Las flechas llegan en la fase 2 y la temperatura en la fase 5; hasta entonces no aparecen.
+1. **Cabecera con paisaje** (sección 9): fecha, hora, marca clara de «Hoy», flechas para cambiar de día y, bajo la hora, el tiempo: icono, temperatura y nombre.
 2. **Hábitos** de ese día con su fuego, y lo que se está dejando.
 3. **Ánimo y energía**, en una tarjeta más grande que el resto: escala de 5, gráfica de 14 días y una línea de nota.
 4. **Tarjetas de seguimiento**: agua, sueño, lectura y las que se creen.
@@ -83,6 +83,8 @@ Todo lo importante y lo que se toca a diario está aquí. De arriba abajo:
 8. **Objetivos**: progreso y siguiente paso de cada uno.
 9. **Rueda de hábitos**.
 10. **Año**: un cuadrado por día, abajo del todo.
+
+En «Cuando pueda», al marcar algo la casilla se dibuja y una línea tacha el texto poco a poco, renglón a renglón; al desmarcar, al revés.
 
 Encima de los hábitos sale una línea discreta, «Se te pasó», si algo que venía de Cuando pueda se pasó de fecha sin hacer. Tiene «Hecho», «Cambiar día» y «Quitar». Los eventos normales no salen ahí.
 
@@ -185,6 +187,8 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
   - La nota de un hábito es lo cumplido entre los días que tocaban, sin pausas ni días anteriores a su inicio. Un contador a medias suma su parte.
   - Sin una semana de datos no se da nota. Con menos de 3 ejes se ven barras.
 - **Año:** al pulsar un día se abre ese día. Ampliable, con vista mensual. El color dice qué parte se cumplió de lo que tocaba. «Dejar algo» no cuenta, salvo que ese día no hubiera otra cosa.
+  - En el mes, una marca con forma propia señala los días en que se falló algún hábito. Al pasar por encima se lee cuáles, y también al abrir ese día.
+  - No son fallos: lo que cabe en el margen de descanso, las pausas, los días que no tocan, los anteriores al inicio del hábito, lo archivado ni hoy. En «dejar algo», una recaída sí lo es. Se calcula del historial, sin guardarlo.
 
 ## 9. Paisaje
 
@@ -192,8 +196,11 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 
 - **Dibujo:** canvas 2D a baja resolución, escalado por un factor entero y sin suavizado. Capas estáticas dibujadas una vez y guardadas. Paleta limitada y común.
 - **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. Los dos cruzan de izquierda a derecha, por preferencia y no por geografía. La luna va de la puesta al amanecer, para que siempre se vea de noche, con su fase real y como se ve desde la ciudad elegida: en el norte, la creciente iluminada por la derecha y la menguante, por la izquierda; en el sur, al revés. El letrero de la fecha no tapa el reflejo del sol. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
-- **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de la ciudad elegida.
+- **Tiempo:** despejado, nuboso, cubierto, viento, niebla, lluvia, tormenta y nieve, con el tiempo real de la ciudad elegida. En el letrero, un icono de píxel, con versión de día y de noche, y su nombre. Sin datos no se enseña ninguno.
 - **Temperatura:** media de las horas de día y, tras la puesta, media de la noche.
+  - Su aspecto dice si hace frío o calor para esa ciudad, en cinco tramos con paso suave: mucho frío (celeste, con escarcha y copos), fresco (azulado), templado (neutro), calor (anaranjado) y mucho calor (rojizo, con ondas y una gota de sudor). Va siempre sobre su propio fondo oscuro, para que se lea con cualquier color y cielo.
+  - Málaga: hasta 8, 15, 24 y 32 °C. Se ajustan en `src/tiempo/tramos.ts`.
+  - En otra ciudad salen del histórico de Open-Meteo, que se pide una vez por ciudad y se guarda. Si no se puede, valen los de Málaga.
 - **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.
 - **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
   - De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las del ordenador.
@@ -202,15 +209,33 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
   - Hay que citar también a GeoNames, de donde salen los nombres.
 - **Modo de prueba:** en desarrollo, un panel permite forzar hora, tiempo y evento.
 
+### Estaciones
+
+- El paisaje sigue la estación de la fecha, con un cambio repartido en unas dos semanas: cada árbol, flor o puesto cambia un día distinto.
+- **Otoño:** hojas ocres que caen y se acumulan, puestos de castañas y luz dorada.
+- **Invierno:** puestos de chocolate, gente abrigada, árboles sin hojas, luces de Navidad en sus fechas y algo de nieve decorativa en tejados y suelo. Con lluvia o tormenta esa nieve se derrite, y vuelve poco a poco al parar. Si nieva de verdad, hay más.
+- **Primavera:** jacarandas, balcones con flores, pétalos y más pájaros.
+- **Verano:** sombrillas y bañistas en la playa, chiringuito, heladería, atardeceres más intensos y feria en agosto.
+- Palmeras, cipreses, naranjos y pinos no pierden la hoja.
+- Estación, tiempo y hora van juntos: sin bañistas con tormenta ni puestos abiertos de madrugada.
+
 ### Vida y sorpresas
 
-| Frecuencia media | Ejemplos |
-|---|---|
-| Siempre, discreto | Gente paseando, ventanas que se encienden, gaviotas, barcos |
-| Casi a diario | Gato por los tejados, alguien tendiendo ropa, músico callejero |
-| Semanal | El Boquerón, héroe malagueño que se balancea entre edificios con una caña de pescar, foco con un símbolo en las nubes, delfines |
-| Mensual | Ovni, dragón de las nubes, al estilo de Asia oriental, ballena con alas, barco fantasma |
-| Fechas y logros | Reyes Magos, feria de agosto, fuegos artificiales a los 100 días de racha |
+Además de lo que hay siempre (gente, ventanas, barcos), un planificador reparte los eventos en tres niveles. Todas las frecuencias están en `src/paisaje/frecuencias.ts`.
+
+| Nivel | Cómo es | Ejemplos |
+|---|---|---|
+| Cotidiano | Pequeño y discreto, cada pocos minutos | Gaviotas, peces, aviones, pescador, ciclistas, gato, ropa tendida, músico |
+| Raro | Llamativo, unos pocos al día como mucho | El Boquerón, La Biznaga, señales, carrera, persecución, helicóptero, delfines, el tiburón y el calamar del pescador |
+| Muy raro | Días o semanas | Fénix, El Boquerón contra su villano, ovni, dragón, ballena con alas, barco fantasma |
+| Fechas y logros | Cuando toca | Reyes Magos, feria de agosto, San Juan, verdiales, 100 días de racha, objetivos |
+
+- Hay un descanso mínimo entre eventos, un solo evento grande a la vez y no se repiten los recientes. Cada uno dice con qué hora, tiempo y estación puede salir. Casi siempre hay calma.
+- **Pescador:** lo normal es un pez, una bota o nada. De menos a más raro: un pez dorado, un tiburón que casi lo tira y un calamar gigante. Los dos últimos cuentan como evento grande.
+- **La Biznaga:** heroína propia, que vuela. Tiene su señal, en otra zona, y sale también junto a El Boquerón.
+- **Dragón:** su color depende del tiempo.
+- **Objetivos:** al completar un escalón sale algo pequeño, y al cumplir el objetivo entero, algo grande. En el momento, fuera del reparto, y no se repite por desmarcar y volver a marcar. Si el paisaje no está a la vista, espera.
+- Sin destellos rápidos: siempre por debajo de 3 por segundo.
 
 - Algunas veces, un rato después de verse el foco, aparece El Boquerón, en cualquiera de sus dos formas. Nunca los dos a la vez.
 - El Boquerón y el músico tienen la escala de la gente del paseo. Al músico se le encuentra por las notas; a El Boquerón, por la capa en forma de cola de pez, el azul y plata y el sedal.
@@ -218,7 +243,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
   - **Recorrido:** entra por un lado y cruza la ciudad hasta salir por el otro, balanceándose. A ratos corre por un tejado, salta o se para.
   - **Vigía:** asoma en lo alto de la Farola, mira a los lados, se agacha, se sienta a pescar y al rato se va balanceándose.
   - Se mueve con peso: acelera al bajar, frena al subir y se suelta arriba. El sedal sale de la caña y se engancha en un punto real del dibujo. No repite recorrido ni pausas.
-- Nunca más de una sorpresa a la vez. Cada una tarda en repetirse y se recuerda cuándo salió.
+- Nunca más de un evento grande a la vez. Cada uno tarda en repetirse y se recuerda cuándo salió.
 - Un álbum guarda las descubiertas. Las que faltan se ven como siluetas.
 - Añadir una sorpresa es añadir un archivo, sin tocar el motor.
 - Todos los personajes y símbolos son originales. Nada que se reconozca como Spider-Man, Batman u otra marca.
@@ -228,8 +253,8 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 
 - Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú. La única pista es el último paso del tour.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
-- Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
-- Tiene un botón para cada forma de las sorpresas que salen de varias maneras.
+- Lanza cualquier evento, agrupados por nivel, y simula estación, tiempo, hora y temperatura. «Volver a la realidad» lo restaura todo.
+- Tiene un botón para cada forma de las que salen de varias maneras: cada captura del pescador, cada color del dragón.
 - Enseña encender, apagar y forma nueva de cada nivel en un fuego de prueba.
 - Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.
 
@@ -240,8 +265,10 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 - Lo que tiene varias versiones hechas (rueda y logo) se elige en `src/diseno.ts`.
 - Fuente de píxel solo en títulos y números grandes. El texto normal, en una fuente legible. Fuentes incluidas en la app.
 - Nada de aspecto genérico de IA: sin degradados, cristal, brillos, morados de serie ni todo en tarjetas redondeadas idénticas. Tampoco emojis como iconos.
-- **Colores** y **estilo** son dos ajustes separados. El estilo cambia bordes, botones, fuentes y texturas mediante variables, sobre los mismos componentes.
-- Estilos previstos: píxel propio (por defecto) y variantes inspiradas en NES.css, 98.css y papercade. Son referencias: no se instalan como dependencias.
+- **Colores** y **estilo** son dos ajustes separados, y cualquiera combina con cualquiera. Se eligen en Ajustes con miniaturas, cambian al instante y se guardan. Ni el paisaje ni los fuegos cambian con ellos.
+- **Colores**, solo la paleta: Brasa (el de siempre), Vino dulce, Biznaga, Carbón y Fósforo, oscuros; Cal, Azulejo, Albero y Gazpacho, claros. Un test comprueba el contraste de todos.
+- **Estilos**, solo la forma de cuadros, bordes, sombras, texturas, separadores, botones y casillas: Píxel (el de siempre), Cuaderno, Ventanas, Cartel, Mosaico y Terminal. Hechos aquí, sin dependencias.
+- **Microanimaciones:** todo lo que cambia algo o abre un panel responde al pasar por encima, al pulsar, al abrir y al cerrar, con las mismas duraciones (120 a 250 ms). Nunca retrasan la acción ni bloquean clics, y se apagan con el movimiento reducido.
 - Todo recurso externo se anota en `CREDITOS.md` con autor, enlace y licencia. Solo licencias que permitan redistribuir.
 - Contraste suficiente, foco visible y zonas de clic cómodas.
 
@@ -254,7 +281,9 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 3. **Resto de Hoy.** Ánimo, tarjetas, Cuando pueda, rueda y año.
 4. **Calendario, Dinero y Objetivos.**
 5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
-6. **Estilos, Google Calendar en solo lectura y pulido.** Elegir una segunda carpeta para las copias automáticas, por si falla el disco.
+6. **Estilos y pulido**, en dos partes:
+   - **6A.** Interfaz, colores y estilos, estaciones y paisaje vivo.
+   - **6B.** Google Calendar en solo lectura y una segunda carpeta para las copias automáticas, por si falla el disco.
 
 ## 12. Fuera de alcance por ahora
 
