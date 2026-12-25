@@ -7,7 +7,7 @@ import type { Lugar } from './sorpresa'
 export const SUELO = 96
 export const CALZADA = 94
 /** Primera columna del mundo con playa delante. */
-const PLAYA = 632
+export const PLAYA = 632
 
 /** Todas miden seis filas de pie, como la gente que pasa. */
 const POSES = {

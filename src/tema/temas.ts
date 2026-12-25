@@ -17,11 +17,6 @@ export const COLORES = [
 /** Cada uno es un archivo `estilos/estilo-<id>.css`. */
 export const ESTILOS = [
   { id: 'pixel', nombre: 'Píxel', nota: 'Esquinas mordidas' },
-  { id: 'cuaderno', nombre: 'Cuaderno', nota: 'Cuadrícula y lápiz' },
-  { id: 'ventanas', nombre: 'Ventanas', nota: 'Escritorio de los noventa' },
-  { id: 'cartel', nombre: 'Cartel', nota: 'Feria, toldo y lunares' },
-  { id: 'mosaico', nombre: 'Mosaico', nota: 'Cenefa y rombos' },
-  { id: 'terminal', nombre: 'Terminal', nota: 'Corchetes y sin cajas' },
 ] as const satisfies readonly Tema[]
 
 export const CLAVE_COLORES = 'colores'

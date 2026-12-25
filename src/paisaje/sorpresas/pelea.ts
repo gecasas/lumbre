@@ -78,16 +78,41 @@ const pelea: Sorpresa = {
     const PEGOTES = [{ t: 122, de: A, a: B }, { t: 160, de: B, a: C }, { t: 198, de: C, a: A }] as const
     const VUELA = 18
     const arco = (k: number, a: { x: number; y: number }, b: { x: number; y: number }, alto: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k - Math.sin(k * Math.PI) * alto })
-    interface Estampa { x: number; y: number; mira: 1 | -1; piernas: Piernas; cana?: readonly [number, number]; sedal?: Cuadro['sedal']; inclina?: number }
+    interface Estampa { x: number; y: number; mira: 1 | -1; piernas: Piernas; detras?: boolean; cana?: readonly [number, number]; sedal?: Cuadro['sedal']; inclina?: number }
+    // De dónde se cuelga: el punto más alto de verdad en ese trozo de la ciudad. Nunca un sitio del aire.
+    const gancho = (desde: number, hasta: number) => {
+      let mejor = { x: mundo(desde), y: Infinity }
+      for (let x = desde; x <= hasta; x++) {
+        const c = l.cima(x)
+        if (c?.gancho && c.y < mejor.y) mejor = { x: mundo(x), y: c.y }
+      }
+      return mejor
+    }
+    const G = gancho(499, 508)
+    /** El tejado por el que asoma al llegar y por el que se marcha. */
+    const R = { x: mundo(457), y: techo(457) }
+    const B2 = { x: A.x - 14, y: suelo }
+    /** Colgado de G. `angulo` 0 es justo debajo, y a la izquierda es negativo. */
+    const colgado = (angulo: number, largo: number) => ({ x: G.x + Math.sin(angulo) * largo, y: G.y + Math.cos(angulo) * largo })
+    const alzado = (t: number) => 40 * suave(tramo(t, 30, T.sale + 10)) * (1 - suave(tramo(t, T.cae - 26, T.cae + 14)) * 0.86)
+    const arrastrado = (t: number) => (t > T.lia ? tramo(t, T.lia + 14, T.cae) * 9 : 0)
     const heroe = (t: number): Estampa | null => {
-      if (t < T.sale + 16) return null
+      if (t < T.sale) return null
+      if (t < T.sale + 20) {
+        // Asoma por detrás de un tejado y lanza el sedal.
+        const k = suave(tramo(t, T.sale, T.sale + 10))
+        const lanza = tramo(t, T.sale + 13, T.sale + 20)
+        return { x: R.x, y: R.y + (1 - k) * 9, mira: 1, piernas: k < 1 ? 'pie' : 'cuclillas', detras: k < 1, ...(lanza > 0 && { sedal: { x: R.x + (G.x - R.x) * lanza, y: R.y - 5 + (G.y - R.y + 5) * lanza, flojo: 3, firme: false } }) }
+      }
       if (t < T.llega) {
-        // Entra colgado del sedal desde una torre.
-        const k = suave(tramo(t, T.sale + 16, T.llega - 6))
-        const [gx, gy] = [mundo(440), 30]
-        const angulo = 1.15 - k * 2.0
-        const pos = k < 0.86 ? { x: gx - Math.sin(angulo) * 62, y: gy + Math.cos(angulo) * 62 - k * 4 } : arco((k - 0.86) / 0.14, { x: gx + Math.sin(0.57) * 62, y: gy + Math.cos(0.57) * 62 - 3.4 }, A, 10)
-        return { ...pos, mira: 1, piernas: k < 0.86 ? (k < 0.4 ? 'atras' : 'delante') : 'encogidas', inclina: k < 0.86 ? -0.4 : 0, sedal: k < 0.86 ? { x: gx, y: gy, flojo: 0, firme: true } : null }
+        // Se columpia recogiendo hilo, para no rozar el paseo, y se suelta al subir.
+        const SUELTA = 0.8
+        const k = tramo(t, T.sale + 20, T.llega - 2)
+        const v = suave(Math.min(1, k / SUELTA))
+        const [sale, largo] = [Math.atan2(R.x - G.x, R.y - G.y), Math.hypot(R.x - G.x, R.y - G.y)]
+        const enElAire = colgado(sale + (0.6 - sale) * v, largo + (29 - largo) * Math.min(1, v * 1.6))
+        if (k < SUELTA) return { ...enElAire, mira: 1, piernas: v < 0.5 ? 'atras' : 'delante', inclina: -0.4, sedal: { ...G, flojo: 0, firme: true } }
+        return { ...arco((k - SUELTA) / (1 - SUELTA), enElAire, A, 7), mira: 1, piernas: 'encogidas' }
       }
       if (t < T.tira) {
         // Esquiva cada pegote en el último momento.
@@ -116,7 +141,7 @@ const pelea: Sorpresa = {
         const k = tramo(t, T.golpe + 10, T.lia)
         const lejos = { x: A.x - 34, y: suelo }
         const ancla = { x: cx, y: agua - 38, flojo: 0, firme: true }
-        if (t < T.golpe + 10) return { ...lejos, mira: 1, piernas: 'pie', sedal: { ...ancla, x: lejos.x + (cx - lejos.x) * tramo(t, T.golpe, T.golpe + 9), y: suelo - 5 + (ancla.y - suelo + 5) * tramo(t, T.golpe, T.golpe + 9), flojo: 4 } }
+        if (t < T.golpe + 10) return { ...lejos, mira: 1, piernas: 'pie', sedal: { ...ancla, x: lejos.x + (cx - lejos.x) * tramo(t, T.golpe, T.golpe + 9), y: suelo - 5 + (ancla.y - suelo + 5) * tramo(t, T.golpe, T.golpe + 9), flojo: 4, firme: false } }
         const giro = Math.PI * 0.92 + k * Math.PI * 6
         const entra = Math.min(1, k * 6)
         const orbita = { x: cx + Math.cos(giro) * 31, y: agua - 24 + Math.sin(giro) * 17 }
@@ -127,15 +152,22 @@ const pelea: Sorpresa = {
         // Tira con todas sus fuerzas.
         const k = tramo(t, T.lia, T.lia + 14)
         const pos = arco(k, { x: cx - 31, y: agua - 20 }, A, 12)
-        return { ...pos, x: pos.x - (k === 1 ? tramo(t, T.lia + 14, T.cae) * 14 : 0), mira: -1, piernas: k < 1 ? 'encogidas' : t % 8 < 4 ? 'zancada' : 'cruce', inclina: k === 1 ? 0.7 : 0, cana: [3, -5], sedal: { x: cx - 8, y: agua - 14, flojo: 0, firme: true } }
+        return { ...pos, x: pos.x - (k === 1 ? tramo(t, T.lia + 14, T.cae) * 14 : 0), mira: -1, piernas: k < 1 ? 'encogidas' : t % 8 < 4 ? 'zancada' : 'cruce', inclina: k === 1 ? 0.7 : 0, cana: [3, -5], sedal: { x: cx - arrastrado(t) - 6, y: agua - Math.min(14, alzado(t) * 0.45), flojo: 0, firme: true } }
       }
-      const B2 = { x: A.x - 14, y: suelo }
       if (t < T.saluda) return { ...B2, mira: t % 60 < 30 ? 1 : -1, piernas: 'pie' }
-      // Y se va por donde ha venido.
-      const k = tramo(t, T.saluda, T.fin)
-      const [gx, gy] = [mundo(440), 30]
-      const angulo = -0.75 + suave(k) * 2.1
-      return { x: gx - Math.sin(angulo) * 64 - k * 60, y: gy + Math.cos(angulo) * 58, mira: -1, piernas: k < 0.5 ? 'atras' : 'delante', inclina: 0.4, sedal: k < 0.8 ? { x: gx - k * 60, y: gy, flojo: 0, firme: true } : null }
+      // Y se va por donde ha venido: se cuelga, salta al tejado y desaparece por detrás.
+      const s = t - T.saluda
+      const lanza = tramo(s, 0, 7)
+      if (lanza < 1) return { ...B2, mira: -1, piernas: 'cuclillas', sedal: { x: B2.x + (G.x - B2.x) * lanza, y: B2.y - 5 + (G.y - B2.y + 5) * lanza, flojo: 3, firme: false } }
+      const k = tramo(s, 7, 27)
+      const v = suave(k)
+      const [sale, largo] = [Math.atan2(B2.x - G.x, B2.y - G.y), Math.hypot(B2.x - G.x, B2.y - G.y)]
+      const enElAire = colgado(sale + (-1.15 - sale) * v, largo + (28 - largo) * Math.min(1, v * 1.8))
+      if (k < 1) return { ...enElAire, mira: -1, piernas: v < 0.5 ? 'atras' : 'delante', inclina: 0.4, sedal: { ...G, flojo: 0, firme: true } }
+      const salto = tramo(s, 27, 37)
+      if (salto < 1) return { ...arco(salto, enElAire, R, 8), mira: -1, piernas: 'encogidas' }
+      const baja = tramo(s, 47, 57)
+      return baja < 1 ? { x: R.x, y: R.y + suave(baja) * 9, mira: s < 44 ? 1 : -1, piernas: 'pie', detras: baja > 0 } : null
     }
     return {
       dura: T.fin,
@@ -157,9 +189,9 @@ const pelea: Sorpresa = {
         }
         const sube = suave(tramo(t, 30, T.sale + 10))
         const menguado = tramo(t, T.cae - 26, T.cae + 14)
-        const alto = 40 * sube * (1 - suave(menguado) * 0.86)
+        const alto = alzado(t)
         const lio = t < T.golpe + 14 ? 0 : Math.min(3.9, tramo(t, T.golpe + 14, T.lia) * 4)
-        const cerca = t > T.lia ? tramo(t, T.lia + 14, T.cae) * 9 : 0
+        const cerca = arrastrado(t)
         let brazo = Math.sin(t * 0.08) * 0.15
         for (const g of PEGOTES) if (t >= g.t - 12 && t < g.t + 10) brazo = t < g.t ? -tramo(t, g.t - 12, g.t) : 0.5 * (1 - tramo(t, g.t, g.t + 10))
         if (t >= T.tira && t < T.tira + 52) brazo = t < T.tira + 18 ? -tramo(t, T.tira, T.tira + 18) : 1.55 * (1 - tramo(t, T.tira + 34, T.tira + 52))
@@ -199,7 +231,7 @@ const pelea: Sorpresa = {
         const cana = h.cana ?? (h.sedal ? [Math.sign(h.sedal.x - h.x || 1) * 2, h.sedal.y < h.y ? -4 : -2] : [h.mira * 3, -4])
         const vaiven = Math.sin(t * 0.21) + 0.5 * Math.sin(t * 0.47)
         const c: Cuadro = { x: h.x, y: h.y, mira: h.mira, inclina: h.inclina ?? 0, piernas: h.piernas, sedal: h.sedal ?? null, cana: [h.x + cana[0], h.y - 1 + cana[1]], capa: [h.x - h.mira * 5, h.y + 2 + vaiven] }
-        pintarFigura((x, y, tono) => p.punto(x, y, suyo(tono)), c)
+        pintarFigura((x, y, tono) => p.punto(x, y, suyo(tono), h.detras), c)
         // Pegado: brea por encima hasta que se sacude.
         if (t > T.tira + 36 && t < T.golpe - 6) for (let n = 0; n < 12; n++) if (n / 12 < tramo(t, T.golpe - 6, T.tira + 40)) p.punto(h.x - 2 + (n % 5), h.y - 1 + Math.floor(n / 3), color(BREA))
         // El peñazo del puño contra el paseo levanta polvo.

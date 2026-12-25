@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 6A, terminada en la rama `fase-6a` y a la espera de las pruebas de Germán. Ni fusionada ni instalada. La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
+**Fase actual:** 6A, revisada por Germán el 25 de diciembre de 2026. En marcha los arreglos que pidió, en la rama `fase-6a`. Ni fusionada ni instalada. La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
 
@@ -8,6 +8,38 @@
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Arreglos de la fase 6A
+
+### Plan
+
+Cada bloque se cierra con `npm run check` en verde, commit, rama subida y este apartado al día. Al acabar no se fusiona ni se instala.
+
+1. **Errores.** Botón de deshacer, contraste de todo en todos los estados (con test), barcos y animales por el agua, enganches de El Boquerón y tachado en el mapa mental.
+2. **Marca del mes.** Solo por recaídas en lo que se está dejando.
+3. **Animaciones** en todo lo que se pulsa, con inventario en `docs/ANIMACIONES.md`.
+4. **Estilos.** Se quitan Cuaderno, Ventanas, Cartel, Mosaico y Terminal; entran Limpio, Editorial y Táctil.
+5. **Escalones** con más detalle según lo largo que sea el objetivo.
+6. **Fechas especiales** en el calendario: cumpleaños, vacaciones y fiestas.
+
+Decisiones de partida:
+
+- Las vacaciones van en una tabla nueva (migración 7, que solo añade). El cumpleaños y ocultar las fiestas son ajustes de los de siempre.
+- Las fuentes nuevas se guardan como archivos en el repositorio, con su licencia: no se añade ninguna dependencia.
+
+### Estado
+
+- [x] Bloque 1
+  - **Botón de deshacer.** Causa confirmada con capturas: no era la mezcla de colores, era el estilo Terminal. Quitaba el fondo a todos los botones con una regla que ganaba a la del aviso, y el texto se quedaba del mismo color que el aviso (contraste 1,00). Con el ratón encima cambiaba el color del texto y aparecía (14,4). Ahora el relleno y la tinta de un botón van siempre en pareja.
+  - **Contraste.** `src/tema/contraste.test.ts` pinta todas las pantallas y diálogos con React, sin navegador, y resuelve los CSS de verdad con `src/desarrollo/cascada.ts`: textos 4,5:1; iconos, contornos y raya del foco 3:1; en normal, ratón encima, pulsado, foco y desactivado. Con el estilo Terminal, falla justo en ese botón. En Píxel encontró 480 casos: lo desactivado (iba con opacidad), contornos de campos y casillas, ejemplos de los campos, horas en las etiquetas y algún foco.
+  - **Mar.** `mar.test.ts` pinta cada evento a diez anchos. Además del barco fantasma, pisaban la playa los delfines (con la ventana estrecha) y la moto de agua.
+  - **El Boquerón.** En la pelea colgaba de un punto fijo del cielo. Ahora asoma por un tejado, se engancha a la torre de la Alcazaba y se va por el mismo sitio. `enganches.test.ts` comprueba todos sus eventos a diez anchos.
+  - **Mapa mental.** Casilla y tachado animados, los mismos que en la lista.
+- [ ] Bloque 2
+- [ ] Bloque 3
+- [ ] Bloque 4
+- [ ] Bloque 5
+- [ ] Bloque 6
 
 ## Fase 6A
 

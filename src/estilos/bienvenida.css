@@ -6,8 +6,8 @@
 .bienvenida > p { margin-top: 12px; font-size: 19px; }
 .bienvenida ul { display: grid; gap: 12px; margin-top: 27px; }
 .bienvenida li { display: grid; grid-template-columns: 246px 1fr; gap: 21px; align-items: center; color: var(--texto-suave); }
-.bienvenida .boton { min-height: 45px; color: var(--texto); }
-.bienvenida .boton-principal { min-height: 60px; color: var(--sobre-acento); font-size: 19px; }
+.bienvenida .boton { min-height: 45px; }
+.bienvenida .boton-principal { min-height: 60px; font-size: 19px; }
 .bienvenida small { display: block; color: var(--texto-suave); font-size: 16px; }
 
 .dialogo-ancho { width: min(840px, calc(100vw - 48px)); }
@@ -23,13 +23,13 @@
 .plantilla .cantidad { gap: 9px; color: var(--texto-suave); }
 .plantilla .cantidad input { height: 33px; }
 /* Lo que no se va a crear se ve, pero no llama. */
-.plantilla li[data-marcado='false'] .opcion input:checked + span { --linea-borde: var(--linea); background: var(--linea); color: var(--texto); font-weight: 400; }
+.plantilla li[data-marcado='false'] .opcion input:checked + span { --linea-borde: var(--texto-suave); background: var(--texto-suave); color: var(--fondo); font-weight: 400; }
 .plantilla .dialogo-pie { align-items: center; margin-top: 18px; }
 .plantilla .dialogo-pie .error { flex-basis: 100%; }
 
 .bienvenida-ciudad { display: flex; align-items: center; gap: 6px; }
 .bienvenida .bienvenida-ciudad { margin-top: 15px; font-size: 17px; }
-.bienvenida .bienvenida-ciudad .boton { min-height: 38px; color: var(--texto-suave); text-decoration: underline; text-underline-offset: 3px; }
+.bienvenida .bienvenida-ciudad .boton { min-height: 38px; text-decoration: underline; text-underline-offset: 3px; }
 .buscar-ciudad { display: grid; grid-template-columns: 1fr auto; gap: 15px; align-items: end; margin: 18px 0 12px; }
 .buscar-ciudad .boton { min-height: 42px; }
 .ciudades { margin-top: 6px; }
@@ -42,7 +42,7 @@
 .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 21px 18px; margin-top: 15px; }
 .tema { position: relative; display: grid; cursor: pointer; }
 .tema input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.tema-miniatura { height: 126px; margin: 3px 3px 9px; overflow: hidden; box-shadow: 0 0 0 3px var(--linea); pointer-events: none; }
+.tema-miniatura { height: 126px; margin: 3px 3px 9px; overflow: hidden; box-shadow: 0 0 0 3px var(--borde-control); pointer-events: none; }
 .tema:hover .tema-miniatura { box-shadow: 0 0 0 3px var(--texto-suave); }
 .tema input:checked + .tema-miniatura { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 6px var(--acento); }
 .tema input:focus-visible + .tema-miniatura { outline: 3px solid var(--texto); outline-offset: 6px; }

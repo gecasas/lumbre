@@ -3,12 +3,7 @@ import { createPortal } from 'react-dom'
 import base from '../estilos/base.css?inline'
 import colores from '../estilos/colores.css?inline'
 import controles from '../estilos/controles.css?inline'
-import cartel from '../estilos/estilo-cartel.css?inline'
-import cuaderno from '../estilos/estilo-cuaderno.css?inline'
-import mosaico from '../estilos/estilo-mosaico.css?inline'
 import pixel from '../estilos/estilo-pixel.css?inline'
-import terminal from '../estilos/estilo-terminal.css?inline'
-import ventanas from '../estilos/estilo-ventanas.css?inline'
 import habitos from '../estilos/habitos.css?inline'
 import hoy from '../estilos/hoy.css?inline'
 import { Icono } from '../navegacion/Icono'
@@ -27,7 +22,7 @@ let hoja: CSSStyleSheet | null = null
 function estilos(): CSSStyleSheet {
   if (!hoja) {
     hoja = new CSSStyleSheet()
-    hoja.replaceSync([colores, pixel, base, controles, habitos, hoy, cuaderno, ventanas, cartel, mosaico, terminal, PROPIO].join('\n'))
+    hoja.replaceSync([colores, pixel, base, controles, habitos, hoy, PROPIO].join('\n'))
   }
   return hoja
 }

@@ -45,6 +45,18 @@ it.each(COLORES.map((c) => c.id))('se lee todo con los colores «%s»', (id) => 
   expect(pobres).toEqual([])
 })
 
+it('ningún color suelto: todos salen de la paleta', () => {
+  const HOJAS = import.meta.glob<string>('../estilos/*.css', { query: '?raw', import: 'default', eager: true })
+  const PANTALLAS = import.meta.glob<string>(['../**/*.tsx', '!../desarrollo/**'], { query: '?raw', import: 'default', eager: true })
+  const suelto = /#[0-9a-f]{3,8}\b(?![\w-]*['"]?\))|\brgba?\(|\bhsla?\(|:\s*(?:white|black|red|gray|grey)\b/gi
+  const hallados = Object.entries({ ...HOJAS, ...PANTALLAS }).filter(([f]) => !f.endsWith('/colores.css')).flatMap(([f, texto]) => [...texto.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(suelto)].map((m) => `${f}: ${m[0]}`))
+  expect(hallados).toEqual([])
+})
+
+it('un estilo de los que se quitaron pasa a Píxel sin errores', () => {
+  for (const viejo of ['cuaderno', 'ventanas', 'cartel', 'mosaico', 'terminal']) expect(temaDe(new Map([['colores', 'vino'], ['estilo', viejo]]))).toEqual({ colores: 'vino', estilo: 'pixel' })
+})
+
 it('sin ajuste, o con uno que no existe, se ve como siempre', () => {
   expect(temaDe(new Map())).toEqual({ colores: 'brasa', estilo: 'pixel' })
   expect(temaDe(new Map([['colores', 'cal'], ['estilo', 'barroco']]))).toEqual({ colores: 'cal', estilo: 'pixel' })

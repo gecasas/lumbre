@@ -1,5 +1,6 @@
 /* Ajuste «Estilo»: forma, bordes y fuentes. Los componentes no cambian. */
-[data-estilo='pixel'] {
+/* También sin estilo: el arranque puede traer apuntado uno que ya no existe. */
+:root, [data-estilo='pixel'] {
   /* Dibujada sobre 15 píxeles y con un solo grosor: usarla a 30, 45 o 60 px y en peso 400. */
   --fuente-titulo: 'Jersey 15', sans-serif;
   --fuente-texto: 'Atkinson Hyperlegible', sans-serif;

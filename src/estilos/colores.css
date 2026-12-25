@@ -8,6 +8,7 @@
   --texto: #f4ead6;
   --texto-suave: #b3b1bd;
   --linea: #474c6b;
+  --fuerza-borde: 70%;
   --acento: #f08a3c;
   --sobre-acento: #1d1420;
   /* La placa del logo: ni el fondo de la app ni el del paisaje. */
@@ -38,6 +39,7 @@
   --texto: #f8e8d8;
   --texto-suave: #cfaeab;
   --linea: #7a4253;
+  --fuerza-borde: 68%;
   --acento: #e9b44c;
   --sobre-acento: #2a1018;
   --logo-fondo: #f8e8d8;
@@ -65,6 +67,7 @@
   --texto: #f4f6e8;
   --texto-suave: #a9c2b2;
   --linea: #3f6b59;
+  --fuerza-borde: 72%;
   --acento: #f6a5b8;
   --sobre-acento: #0e231c;
   --logo-fondo: #f4f6e8;
@@ -92,6 +95,7 @@
   --texto: #efede6;
   --texto-suave: #adaba3;
   --linea: #55544f;
+  --fuerza-borde: 74%;
   --acento: #ff6a3d;
   --sobre-acento: #161210;
   --logo-fondo: #efede6;
@@ -119,6 +123,7 @@
   --texto: #c4f8b8;
   --texto-suave: #79bd7c;
   --linea: #2f6540;
+  --fuerza-borde: 72%;
   --acento: #56e874;
   --sobre-acento: #05120a;
   --logo-fondo: #c4f8b8;
@@ -146,6 +151,7 @@
   --texto: #22242e;
   --texto-suave: #595a63;
   --linea: #a39d8c;
+  --fuerza-borde: 80%;
   --acento: #9c3519;
   --sobre-acento: #ffffff;
   --logo-fondo: #22304e;
@@ -173,6 +179,7 @@
   --texto: #0e2350;
   --texto-suave: #40567d;
   --linea: #7f9cc4;
+  --fuerza-borde: 82%;
   --acento: #1b4aa6;
   --sobre-acento: #ffffff;
   --logo-fondo: #0e2350;
@@ -200,6 +207,7 @@
   --texto: #33160c;
   --texto-suave: #5e3518;
   --linea: #a9772c;
+  --fuerza-borde: 76%;
   --acento: #8c1f1a;
   --sobre-acento: #fff6e0;
   --logo-fondo: #33160c;
@@ -227,6 +235,7 @@
   --texto: #43130d;
   --texto-suave: #743a2c;
   --linea: #c98468;
+  --fuerza-borde: 76%;
   --acento: #245c2a;
   --sobre-acento: #ffffff;
   --logo-fondo: #43130d;
@@ -245,3 +254,6 @@
   --h-rosa: #a42e5f;
   --h-arena: #735630;
 }
+
+/* El contorno de lo que se pulsa o se rellena. Sale de cada paleta y llega a 3:1 sobre todos sus fondos: `--linea` es solo para separar. */
+[data-colores] { --borde-control: color-mix(in srgb, var(--texto-suave) var(--fuerza-borde), var(--fondo)); }

@@ -13,7 +13,7 @@ const motoAgua: Sorpresa = {
     const [desde, hasta] = [140, l.ancho + 20]
     const ida = Math.ceil((hasta - desde) / 3)
     // Entra por la derecha, gira lejos del letrero y vuelve a salir.
-    const donde = (t: number) => (t < ida ? { x: hasta - t * 3, y: 114, s: -1 } : { x: desde + (t - ida) * 3, y: 107, s: 1 })
+    const donde = (t: number) => (t < ida ? { x: hasta - t * 3, y: 110, s: -1 } : { x: desde + (t - ida) * 3, y: 104, s: 1 })
     const { hasta: orilla } = marLibre(l)
     return {
       dura: ida * 2,

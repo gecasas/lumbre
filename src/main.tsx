@@ -19,12 +19,6 @@ import './estilos/paisaje.css'
 import './estilos/bienvenida.css'
 import './estilos/tour.css'
 import './estilos/movimiento.css'
-// Los estilos van los últimos: cambian la forma de lo de arriba.
-import './estilos/estilo-cuaderno.css'
-import './estilos/estilo-ventanas.css'
-import './estilos/estilo-cartel.css'
-import './estilos/estilo-mosaico.css'
-import './estilos/estilo-terminal.css'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')

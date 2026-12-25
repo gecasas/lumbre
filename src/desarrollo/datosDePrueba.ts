@@ -28,8 +28,11 @@ export async function elegirDatos(): Promise<Datos> {
   if (enTauri && !ejemplo) return crearDatosTauri()
   if (ejemplo === 'vacio') return crearDatosEnMemoria()
   const hoy = p.get('fecha') ?? p.get('reloj')?.slice(0, 10) ?? fechaLocal(new Date())
-  const [habitos, pausas] = ejemplo === 'ano' ? crearAno(hoy) : crearEjemplo(ejemplo ?? 'normal', hoy)
-  return crearDatosEnMemoria({ habitos, pausas, ...(ejemplo === 'pocos' ? {} : crearResto(hoy, ejemplo === 'ano' ? 365 : 40)) })
+  return crearDatosEnMemoria(contenidoDeEjemplo(ejemplo ?? 'normal', hoy))
+}
+export function contenidoDeEjemplo(ejemplo: string, hoy: Fecha): Partial<Contenido> {
+  const [habitos, pausas] = ejemplo === 'ano' ? crearAno(hoy) : crearEjemplo(ejemplo, hoy)
+  return { habitos, pausas, ...(ejemplo === 'pocos' ? {} : crearResto(hoy, ejemplo === 'ano' ? 365 : 40)) }
 }
 
 interface Receta {

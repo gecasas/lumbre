@@ -80,4 +80,5 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .menu-opcion:hover { background: var(--fondo-2); }
 .menu-opcion[aria-current] { background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
 .menu-opcion:focus-visible { outline-offset: -3px; outline-color: var(--texto); }
+.menu-opcion[aria-current]:focus-visible { outline-color: var(--sobre-acento); }
 

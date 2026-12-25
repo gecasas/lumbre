@@ -23,7 +23,7 @@
 .editar-pasos { margin: 0; padding: 0; list-style: none; }
 .editar-pasos li { display: flex; align-items: center; margin-bottom: 6px; }
 .editar-pasos li input { flex: 1; min-width: 0; }
-.editar-pasos .boton-icono { flex: none; box-shadow: none; background: none; color: var(--texto-suave); }
+.editar-pasos .boton-icono { flex: none; box-shadow: none; --relleno: transparent; --tinta: var(--texto-suave); }
 .editar-pasos .boton-icono .icono { width: 18px; height: 18px; }
 .campo .editar-pasos input[data-hecho='true'] { color: var(--texto-suave); text-decoration: line-through; }
 
@@ -37,10 +37,11 @@
 .mapa-objetivo span { font-size: 15px; }
 .mapa-objetivo[data-hecho='true'] { background: var(--color); color: var(--sobre-acento); }
 .mapa-paso { position: absolute; display: flex; align-items: center; gap: 9px; padding: 0 9px 0 6px; overflow: hidden; background: var(--fondo-alto); font-size: 15px; line-height: 1.2; text-align: left; }
-.mapa-paso > :last-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* El recorte va en el texto: la raya se pinta encima, y tacha solo los renglones que se ven. */
+.mapa-paso .tachable > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mapa-paso .casilla { width: 24px; height: 24px; }
 .mapa-paso .casilla .icono { width: 18px; height: 18px; }
-.mapa-paso[aria-pressed='true'] > :last-child { color: var(--texto-suave); text-decoration: line-through; }
 .mapa-paso:hover { background: var(--fondo-2); }
 .mapa button:focus-visible { outline-offset: -3px; outline-color: var(--texto); }
+.mapa-objetivo[data-hecho='true']:focus-visible { outline-color: var(--sobre-acento) !important; }
 @media (min-width: 1500px) { .objetivos, .objetivos-hoy { grid-template-columns: repeat(3, 1fr); } }

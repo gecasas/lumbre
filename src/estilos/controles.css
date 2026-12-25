@@ -1,21 +1,27 @@
+/* El relleno y la tinta de un botón van siempre en pareja: quien cambie uno cambia el otro. Un estilo que quitaba solo
+   el relleno dejó un «Deshacer» del mismo color que su aviso. Lo vigila `tema/contraste.test.ts`. */
+.boton, .boton-icono { --relleno: var(--fondo-2); --tinta: var(--texto); background: var(--relleno); color: var(--tinta); }
+/* Lo desactivado pierde el relleno, no la nitidez: con opacidad dejaba de leerse. */
+:is(.boton, .boton-icono, .secreto-grupo button):disabled { --relleno: transparent !important; --tinta: var(--texto-suave) !important; --linea-borde: var(--linea) !important; font-weight: 400; cursor: default; }
+
 /* Botones, campos y diálogos. El borde son cuatro sombras rectas: deja las esquinas mordidas, como en un juego de píxel. */
 .boton, .boton-icono, .campo input, .cantidad input, .opcion > span, .dialogo, .casilla-texto input {
-  --linea-borde: var(--linea);
+  --linea-borde: var(--borde-control);
   box-shadow: 0 -3px var(--linea-borde), 0 3px var(--linea-borde), -3px 0 var(--linea-borde), 3px 0 var(--linea-borde);
 }
-.boton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; margin: 3px; padding: 0 14px; background: var(--fondo-2); white-space: nowrap; }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; margin: 3px; padding: 0 14px; white-space: nowrap; }
 .boton:hover:enabled, label.boton:hover { --linea-borde: var(--texto-suave); }
-.boton:disabled, .boton-icono:disabled { cursor: default; opacity: 0.45; }
 .boton .icono { width: 18px; height: 18px; }
-.boton-suave { --linea-borde: transparent !important; background: none; color: var(--texto-suave); }
-.boton-suave:hover:enabled { color: var(--texto); background: var(--fondo-2); }
-.boton-principal { --linea-borde: var(--acento) !important; background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
-.boton-peligro { --linea-borde: var(--peligro) !important; background: var(--peligro); color: var(--sobre-acento); font-weight: 700; }
+.boton-suave { --linea-borde: transparent !important; --relleno: transparent; --tinta: var(--texto-suave); }
+.boton-suave:hover:enabled { --relleno: var(--fondo-2); --tinta: var(--texto); }
+.boton-principal { --linea-borde: var(--acento); --relleno: var(--acento); --tinta: var(--sobre-acento); font-weight: 700; }
+.boton-principal:hover:enabled { --linea-borde: var(--texto); }
+.boton-peligro { --linea-borde: var(--peligro); --relleno: var(--peligro); --tinta: var(--sobre-acento); font-weight: 700; }
 .boton-archivo { cursor: pointer; }
 .boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .boton-archivo:focus-within { outline: 3px solid var(--acento); outline-offset: 6px; }
-.boton-icono { display: grid; place-items: center; width: 38px; height: 38px; margin: 3px; background: var(--fondo-2); }
-.boton-icono:hover:enabled { color: var(--acento); }
+.boton-icono { display: grid; place-items: center; width: 38px; height: 38px; margin: 3px; }
+.boton-icono:hover:enabled { --linea-borde: var(--texto-suave); }
 .boton:focus-visible, .boton-icono:focus-visible, .campo input:focus-visible { outline-offset: 6px; }
 
 .cantidad { display: flex; align-items: center; }
@@ -23,7 +29,7 @@
   width: 58px; height: 38px; margin: 3px; border: 0; border-radius: 0; background: var(--fondo); color: var(--texto);
   font: 700 18px/1 var(--fuente-texto); text-align: center;
 }
-.cantidad input:disabled { opacity: 0.45; }
+.cantidad input:disabled { color: var(--texto-suave); font-weight: 400; }
 .linea { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 
 .dialogo {
@@ -32,7 +38,7 @@
 }
 .dialogo::backdrop { background: var(--velo); }
 .dialogo-titulo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-.dialogo-titulo .boton-icono { box-shadow: none; background: none; }
+.dialogo-titulo .boton-icono { --relleno: transparent; box-shadow: none; }
 .dialogo > p + p { margin-top: 9px; }
 .dialogo-pie { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
 /* Si el formulario no cabe, los botones siguen a la vista. */
@@ -48,8 +54,8 @@
 .campo input:not([type='radio'], [type='checkbox']) {
   width: calc(100% - 6px); height: 42px; margin: 3px; padding: 0 12px; border: 0; border-radius: 0; background: var(--fondo-2); color: var(--texto); font: inherit; font-size: 17px;
 }
-.campo input::placeholder { color: var(--texto-suave); opacity: 0.8; }
-.campo input:disabled { opacity: 0.45; }
+:is(.campo, .cantidad) :is(input, textarea)::placeholder { color: var(--texto-suave); opacity: 1; }
+.campo input:not([type='radio'], [type='checkbox']):disabled { background: none; color: var(--texto-suave); }
 
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; }
 .iguales { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
@@ -87,7 +93,8 @@
   position: fixed; z-index: 4; left: var(--margen); bottom: var(--margen); display: flex; align-items: center; gap: 18px; max-width: 620px;
   padding: 12px 18px; background: var(--peligro); color: var(--sobre-acento);
 }
-.aviso-guardar .boton { color: var(--texto); }
+.aviso-guardar .boton { --relleno: var(--fondo); --linea-borde: var(--fondo); }
+.aviso-guardar .boton:focus-visible { outline-color: var(--sobre-acento); }
 
 /* Sin esto, lo seleccionado sale en el azul del sistema. */
 ::selection,

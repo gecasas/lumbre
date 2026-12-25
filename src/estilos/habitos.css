@@ -38,7 +38,7 @@ button.fila-marca:focus-visible { outline-offset: -3px; }
 .casilla > .icono[class] { position: relative; }
 .casilla[data-hecho='false'] > .icono { color: var(--color); }
 .casilla-nivel { position: absolute; inset: 0; background: var(--color); transform: scaleY(var(--lleno)); transform-origin: bottom; }
-.fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: 0 -3px var(--borde-casilla), 0 3px var(--borde-casilla), -3px 0 var(--borde-casilla), 3px 0 var(--borde-casilla); --borde-casilla: var(--linea); }
+.fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: 0 -3px var(--borde-casilla), 0 3px var(--borde-casilla), -3px 0 var(--borde-casilla), 3px 0 var(--borde-casilla); --borde-casilla: var(--borde-control); }
 button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(--fondo-2); }
 
 .racha { position: relative; flex: none; display: flex; align-items: flex-end; gap: 9px; align-self: flex-end; }
@@ -52,8 +52,7 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
 .franja ul { display: flex; flex-wrap: wrap; gap: 6px 36px; }
 .franja li { display: flex; align-items: center; gap: 9px; }
 .franja-nombre { font-weight: 700; }
-.franja .boton { background: var(--fondo); }
-.franja .boton-suave { background: none; }
+.franja .boton:not(.boton-suave, .boton-peligro) { --relleno: var(--fondo); }
 .franja-botones { display: flex; gap: 6px; }
 .franja-pausa { background: var(--fondo-pausa); }
 .franja-pausa > .icono { color: var(--pausa); }
