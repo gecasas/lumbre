@@ -1,15 +1,9 @@
 /** Lo que siempre pasa y apenas se nota: gente, ventanas y gaviotas. Todo sale del reloj de la escena, sin guardar nada. */
 import { colorear, crearTinte, dibujo, type Pincel } from '../dibujos'
 import type { Ambiente } from '../escena'
-import { azar, empaquetar, hex, mezclar, type Capa, type Rejilla } from '../rejilla'
+import { azar, empaquetar, hex, mezclar, suerte, type Capa, type Rejilla } from '../rejilla'
 import { PASEO } from './ciudad'
 import { CLIMA, M, type Colores } from './paleta'
-
-/** Un número de 0 a 1 que siempre es el mismo para los mismos dos. */
-const suerte = (a: number, b: number): number => {
-  const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
-  return x - Math.floor(x)
-}
 
 const PIELES = ['#e8b48c', '#c98d66', '#8a5a3e', '#f0c8a4']
 const PELOS = ['#3b2a26', '#6b4630', '#c9a35a', '#d8d4cc', '#a34a2e']
@@ -17,6 +11,12 @@ const ROPAS = ['#c4553d', '#3f6f9a', '#e2b25e', '#5f8f6a', '#8a6aa8', '#efe6d2',
 const PANTALONES = ['#33415c', '#4a4038', '#6b6f78', '#2c3440']
 
 const PASOS = ['.p.\n.c.\nttt\nttt\nbbb\nb.b', '.p.\n.c.\nttt\nttt\n.bb\n.b.']
+/** Con gorro, bufanda y abrigo largo; y con sombrero, manga corta y piernas al aire. */
+const ABRIGADO = ['.g.\n.c.\nfft\nttt\nttt\nb.b', '.g.\n.c.\nfft\nttt\nttt\n.b.']
+const FRESCO = ['ggg\n.c.\nttt\nctc\n.bb\nc.c', 'ggg\n.c.\nttt\nctc\n.bb\n.c.']
+const ABRIGOS = ['#5a4038', '#33415c', '#6b3a3a', '#3f5248', '#7a6a58', '#4a3a5a']
+const GORROS = ['#c4403c', '#efe6d2', '#3f8f7a', '#e2a23e']
+const GOLONDRINA = ['n...n\n.nwn.\n..n..', '.n.n.\n.nwn.\n..n..']
 const PARAGUAS = '.uuu.\nuuuuu\n..m..'
 const PERRO = ['f...ff\n.ffff.\n.f.f..', 'f...ff\n.ffff.\n..f.f.']
 const GAVIOTA = ['gg...gg\n..ggg..', '..g.g..\n.gg.gg.', '...g...\ngggdggg']
@@ -27,6 +27,7 @@ const AFORO = [1, 1, 0, 0, 0, 1, 2, 4, 6, 6, 8, 9, 10, 9, 6, 5, 7, 9, 11, 11, 9,
 const LARGO = 738
 const MAXIMO = Math.max(...AFORO)
 const BANDADA = 12 * 80
+const REVUELO = 12 * 70
 
 interface Persona {
   pasos: Capa[]
@@ -41,6 +42,10 @@ export function crearVida(ancho: number, origen: number, ciudad: Rejilla) {
   const uno = <T>(lista: readonly T[]): T => lista[Math.floor(rnd() * lista.length)]!
   const vecinos = Array.from({ length: MAXIMO }, (_, i) => ({
     colores: { p: uno(PELOS), c: uno(PIELES), t: uno(ROPAS), b: uno(PANTALONES), u: uno(ROPAS), m: '#3e4a59', f: uno(PELOS) },
+    /** Quién se abriga antes: los demás esperan a que la estación entre del todo. */
+    friolero: ((i * 0.37) % 1),
+    abrigo: { t: ABRIGOS[i % ABRIGOS.length]!, g: GORROS[i % GORROS.length]!, f: GORROS[(i + 1) % GORROS.length]! },
+    paja: ['#e6cc96', '#fbf3e6', '#d9b56a'][i % 3]!,
     perro: rnd() < 0.22,
     // Repartidos con un salto que no se repite: nunca van todos juntos.
     x: ((i * 0.618 + rnd() * 0.08) % 1) * LARGO,
@@ -59,6 +64,8 @@ export function crearVida(ancho: number, origen: number, ciudad: Rejilla) {
 
   let gente: Persona[] = []
   let gaviotas: Capa[] = []
+  let golondrinas: Capa[] = []
+  let pajaros = 0
   let mojado = false
   let vuelan = false
   let brillan = 0
@@ -75,6 +82,12 @@ export function crearVida(ancho: number, origen: number, ciudad: Rejilla) {
     return { x: vuelta ? ancho - x : x, y: 16 + suerte(vez, 1) * 38, cuantas: 1 + Math.floor(suerte(vez, 2) * 3), sentido: vuelta ? -1 : 1 }
   }
 
+  /** Las golondrinas salen un rato, dan vueltas y se van. */
+  const revuelo = (tic: number): number | null => {
+    const t = tic % REVUELO
+    return pajaros && t < REVUELO * 0.35 ? t : null
+  }
+
   return {
     preparar(a: Ambiente, c: Colores) {
       const { cae, tapado, luces } = CLIMA[a.tiempo]
@@ -84,9 +97,15 @@ export function crearVida(ancho: number, origen: number, ciudad: Rejilla) {
       gente = vecinos.slice(0, cuantos).map((v): Persona => {
         const alReves = v.velocidad < 0
         const capas = (artes: string[]) => artes.map((arte) => colorear(dibujo(arte, v.colores), tinte, alReves))
-        return { pasos: capas(PASOS), conParaguas: capas([PARAGUAS])[0]!, perro: v.perro && !cae ? capas(PERRO) : null, x: v.x, velocidad: v.velocidad }
+        const { invierno, verano } = a.epoca.pesos
+        const pasos = v.friolero < invierno
+          ? ABRIGADO.map((arte) => colorear(dibujo(arte, { ...v.colores, ...v.abrigo }), tinte, alReves))
+          : v.friolero < verano ? FRESCO.map((arte) => colorear(dibujo(arte, { ...v.colores, g: v.friolero < 0.5 ? v.paja : v.colores.p }), tinte, alReves)) : capas(PASOS)
+        return { pasos, conParaguas: capas([PARAGUAS])[0]!, perro: v.perro && !cae ? capas(PERRO) : null, x: v.x, velocidad: v.velocidad }
       })
       vuelan = a.alturaSol > -1 && !cae && a.tiempo !== 'niebla'
+      pajaros = vuelan ? Math.round(a.epoca.pesos.primavera * 5 + a.epoca.pesos.verano * 2) : 0
+      golondrinas = GOLONDRINA.map((arte) => colorear(dibujo(arte, { n: '#2c3448', w: '#efe6d2' }), tinte))
       gaviotas = GAVIOTA.map((arte) => colorear(dibujo(arte, { g: '#fbf7ea', d: '#5c6d7c' }), tinte))
       brillan = a.alturaSol >= -1 + luces ? 0 : a.hora >= 17 ? 0.62 : a.hora < 1 ? 0.35 : a.hora < 6 ? 0.07 : 0.45
       encendida = empaquetar(mezclar(hex('#ffc862'), c.cielo[3], CLIMA[a.tiempo].velo ? 0.3 : 0))
@@ -103,7 +122,7 @@ export function crearVida(ancho: number, origen: number, ciudad: Rejilla) {
     /** La fila más alta que toca ahora. */
     arriba: (tic: number): number => {
       const b = bandada(tic)
-      return b ? Math.floor(b.y) - 10 : Infinity
+      return Math.min(b ? Math.floor(b.y) - 10 : Infinity, revuelo(tic) === null ? Infinity : 20)
     },
     pintar(p: Pincel, tic: number) {
       for (const [i, g] of gente.entries()) {
@@ -115,6 +134,15 @@ export function crearVida(ancho: number, origen: number, ciudad: Rejilla) {
         p.poner(g.pasos[paso]!, x, PASEO - 4, { presencia })
         if (mojado) p.poner(g.conParaguas, x - 1, PASEO - 7, { presencia })
         if (g.perro) p.poner(g.perro[paso]!, x + (g.velocidad < 0 ? -9 : 6), PASEO - 1, { presencia })
+      }
+      const v = revuelo(tic)
+      if (v !== null) {
+        const centro = ancho * (0.35 + 0.5 * suerte(Math.floor(tic / REVUELO), 6))
+        const fuera = Math.max(0, 40 - v, v - REVUELO * 0.35 + 40) * 4
+        for (let i = 0; i < pajaros; i++) {
+          const giro = tic * 0.055 + i * 1.3
+          p.poner(golondrinas[Math.floor(tic / 2 + i) % 2]!, centro + fuera + Math.cos(giro) * (34 + i * 5), 40 + Math.sin(giro * 1.4 + i) * 14)
+        }
       }
       const b = bandada(tic)
       if (!b) return

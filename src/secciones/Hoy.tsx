@@ -15,7 +15,7 @@ import { BloqueTarjetas } from '../hoy/interfaz/BloqueTarjetas'
 import { Icono } from '../navegacion/Icono'
 import { BloqueObjetivos } from '../objetivos/interfaz/BloqueObjetivos'
 import { alturaSol } from '../paisaje/astros'
-import { alForzar, horaDelDibujo, leerForzado } from '../paisaje/forzado'
+import { alForzar, hayForzado, horaDelDibujo, leerForzado } from '../paisaje/forzado'
 import { malaga } from '../paisaje/malaga'
 import { Paisaje } from '../paisaje/Paisaje'
 import { useSorpresas } from '../paisaje/useSorpresas'
@@ -77,7 +77,7 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
   return (
     <>
       <header className="cabecera">
-        <Paisaje escena={malaga} ahora={enElDibujo} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} actuacion={actuacion} alSecreto={alternar} />
+        <Paisaje escena={malaga} ahora={enElDibujo} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} epoca={forzado.epoca} deprisa={hayForzado(forzado)} actuacion={actuacion} alSecreto={alternar} />
         {listo && <Fuente ciudad={ciudad.nombre} parte={parte} fallo={fallo} ahora={ahora} />}
         <div className="letrero">
           <div className="letrero-dia">

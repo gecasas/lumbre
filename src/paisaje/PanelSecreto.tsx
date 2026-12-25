@@ -3,9 +3,11 @@ import { useDespedida } from '../componentes/movimiento'
 import { Icono } from '../navegacion/Icono'
 import { CATALOGO } from './catalogo'
 import { NOMBRE_TIEMPO, TIEMPOS } from './escena'
+import { ESTACIONES, NOMBRE_EPOCA } from './estacion'
 import { FuegosDePrueba } from '../fuego/FuegosDePrueba'
 import { alForzar, forzar, hayForzado, lanzar, leerForzado, volverALaRealidad } from './forzado'
 
+const EPOCAS = [...ESTACIONES, 'navidad', 'feria'] as const
 const texto = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 /** Todo lo que hace es de mentira y solo en el dibujo. La lista sale del catálogo: una sorpresa nueva aparece sola. */
@@ -27,6 +29,13 @@ export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerra
       <div className="secreto-grupo" role="group" aria-label="Tiempo">
         {TIEMPOS.map((t) => <button key={t} aria-pressed={f.tiempo === t} onClick={() => forzar({ tiempo: t })}>{NOMBRE_TIEMPO[t]}</button>)}
       </div>
+      <div className="secreto-grupo" role="group" aria-label="Época del año">
+        {EPOCAS.map((e) => <button key={e} aria-pressed={f.epoca === e} onClick={() => forzar({ epoca: e })}>{NOMBRE_EPOCA[e]}</button>)}
+      </div>
+      <label className="secreto-hora">
+        <span>Temperatura: <strong>{f.grados === null ? 'la de verdad' : `${f.grados}°`}</strong></span>
+        <input type="range" min={-10} max={45} step={1} value={f.grados ?? 20} onChange={(e) => forzar({ grados: Number(e.target.value) })} />
+      </label>
       <div className="secreto-grupo" role="group" aria-label="Sorpresas">
         {CATALOGO.flatMap((s) => (s.formas ?? [undefined]).map((forma, i) => {
           const cual = forma === undefined ? undefined : i

@@ -1,6 +1,7 @@
 /** Solo en la compilación `medir`: cuenta cuándo se puede usar Hoy y cuántos fotogramas se pintan. */
 import type { Tiempo } from '../paisaje/escena'
-import { lanzar, leerForzado } from '../paisaje/forzado'
+import type { Estacion, Fiesta } from '../paisaje/estacion'
+import { forzar, lanzar, leerForzado } from '../paisaje/forzado'
 import { contador } from '../paisaje/motor'
 import { ejecutarGuion } from './guion'
 import { simular, simularReloj } from '../reloj/simulacion'
@@ -27,6 +28,7 @@ async function prepararEscena(): Promise<void> {
     fecha: p.get('fecha'),
     tiempo: p.get('tiempo') as Tiempo | null,
   })
+  if (p.has('epoca')) forzar({ epoca: p.get('epoca') as Estacion | Fiesta })
   // Una sorpresa sin parar, para medir: `sorpresa=reyes`.
   const sorpresa = p.get('sorpresa')
   if (sorpresa) setInterval(() => leerForzado().sorpresa || lanzar(sorpresa, p.has('forma') ? Number(p.get('forma')) : undefined), 250)

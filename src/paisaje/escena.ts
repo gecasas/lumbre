@@ -1,4 +1,5 @@
 import type { Astro } from './astros'
+import type { Epoca } from './estacion'
 import type { Luz } from './luz'
 import type { Sorpresa } from './sorpresa'
 
@@ -17,6 +18,9 @@ export interface Ambiente {
   faseLunar: number
   hora: number
   tiempo: Tiempo
+  epoca: Epoca
+  /** Se está probando desde el panel: lo que tarda minutos, que tarde segundos. */
+  deprisa: boolean
 }
 
 /** Lo que cambia de una vez a otra en la misma sorpresa. */

@@ -4,11 +4,14 @@ import { crearPincel, crearTinte } from '../dibujos'
 import type { Cima } from '../boqueron/trayecto'
 import type { Lugar, Sorpresa } from '../sorpresa'
 import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rejilla, type Rgb } from '../rejilla'
-import { ALTO, COLLADOS, crearBarcos, type Barco, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
+import { claveEpoca, nieveQueToca, siguienteNieve } from '../estacion'
+import { ALTO, COLLADOS, type Copa, crearBarcos, type Barco, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
 import { crearIluminacion, hayFocos } from './iluminacion'
 import { crearNubes, type Nube } from './nubes'
 import { dorado } from '../luz'
 import { calcularColores, CLIMA, M, type Colores } from './paleta'
+import { crearPlaya } from './playa'
+import { crearTemporada } from './temporada'
 import { crearVida } from './vida'
 
 /** Por encima de esta fila no llega ningún barco ni nada que se mueva con el mar. */
@@ -89,11 +92,16 @@ function crearHaz(largo: number): Capa {
 }
 
 function montar(ancho: number): EscenaMontada {
-  const ciudad = dibujarCiudad()
+  let ciudad = dibujarCiudad()
+  let epocaPintada = ''
   const origen = origenVisible(ancho)
   const ruta = recorrido(ancho, origen)
   const barcos = crearBarcos()
-  const vida = crearVida(ancho, origen, ciudad)
+  let vida = crearVida(ancho, origen, ciudad)
+  const temporada = crearTemporada(ancho, origen)
+  const playa = crearPlaya(ancho, origen)
+  /** Cuánta nieve hay posada. Sin estrenar, la que toque: al abrir la app no tiene que ir cuajando. */
+  let nieve = -1
   const haces = DESTELLO.map((abierto) => crearHaz(Math.round(70 * abierto)))
   const rnd = azar(9)
   const estrellas = Array.from({ length: Math.round(ancho / 5) }, () => ({
@@ -107,6 +115,7 @@ function montar(ancho: number): EscenaMontada {
     return { x: rnd() * ancho, y: ORILLA + 2 + Math.floor(cerca * (ALTO - ORILLA - 3)), largo: 2 + Math.floor(cerca * 7), ritmo: rnd() * 60 }
   })
 
+  let copas: Copa[] = []
   let colores: Colores
   let ambiente: Ambiente
   let cielo: Capa
@@ -201,6 +210,7 @@ function montar(ancho: number): EscenaMontada {
     fondo.cubrir(mar, HORIZONTE)
     fondo.poner(tierra, 0, 0)
     vida.ventanas(fondo, tic)
+    temporada.fondo(fondo, tic, nieve)
     // Bancos de niebla que cruzan despacio por delante de la ciudad.
     if (niebla) for (const x of [0, -ancho]) fondo.poner(niebla, (Math.floor(tic / 24) % ancho) + x, NIEBLA)
   }
@@ -210,12 +220,22 @@ function montar(ancho: number): EscenaMontada {
       ambiente = a
       pendiente = true
       colores = calcularColores(a)
+      const epoca = claveEpoca(a.epoca)
+      if (epoca !== epocaPintada) {
+        epocaPintada = epoca
+        copas = []
+        ciudad = dibujarCiudad(a.epoca, copas)
+        vida = crearVida(ancho, origen, ciudad)
+      }
+      if (nieve < 0) nieve = nieveQueToca(a.epoca, CLIMA[a.tiempo].cae)
       const c = colores
       cielo = crearCielo(ancho, a, c, ruta)
       vida.preparar(a, c)
+      temporada.preparar(a, c, ciudad, copas)
+      playa.preparar(a, c)
       numero = sorpresa?.montar(lugar())
       // La ciudad solo se vuelve a colorear cuando cambia algún color.
-      const nueva = c.materiales.map((m) => (m ? empaquetar(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5)
+      const nueva = c.materiales.map((m) => (m ? empaquetar(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5) + epoca
       if (nueva === clave) return
       clave = nueva
       const color = crearIluminacion(ciudad, a, c)
@@ -260,12 +280,14 @@ function montar(ancho: number): EscenaMontada {
       const c = colores
       const { cae, tapado, ventoso } = CLIMA[ambiente.tiempo]
       // Las nubes avanzan un píxel cada segundo o más; con lluvia van algo más deprisa.
-      const renovar = pendiente || tic % (cae || ventoso ? 3 : 12) === 0
+      const antes = nieve
+      nieve = siguienteNieve(nieve, nieveQueToca(ambiente.epoca, cae), tic, ambiente.deprisa)
+      const renovar = pendiente || nieve !== antes || tic % (cae || ventoso ? 3 : 12) === 0
       if (renovar) componerFondo(tic)
       pendiente = false
       // Con buen tiempo, arriba casi nada se mueve: solo se entrega el mar.
       const actua = numero && t !== undefined
-      const arriba = Math.max(0, Math.min(vida.arriba(tic), actua ? sorpresa!.arriba : Infinity))
+      const arriba = Math.max(0, Math.min(vida.arriba(tic), temporada.arriba(), actua ? sorpresa!.arriba : Infinity))
       const desde = renovar || cae || rayos.length || (hayFocos(ambiente) && tic % 96 <= DESTELLO.length) ? 0 : Math.min(TECHO_DEL_MAR, arriba, sucio)
       sucio = arriba
       cuadro.cubrir(fondo, 0, desde)
@@ -296,8 +318,10 @@ function montar(ancho: number): EscenaMontada {
         if (b.flotacion > ORILLA) cuadro.poner(flota[i]!, x, y)
         else pincel.poner(flota[i]!, x, y, { detras: true })
       })
+      playa.pintar(pincel, cuadro, tic)
       if (hayFocos(ambiente)) farola(tic)
       vida.pintar(pincel, tic)
+      temporada.pintar(pincel, tic)
       if (actua) numero!.pintar(pincel, t)
       relampago(tic)
       if (cae === 'nieve') {
