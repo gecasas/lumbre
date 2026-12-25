@@ -102,6 +102,8 @@ fn main() {
         ordenes::ajustar,
         ordenes::guardar_evento,
         ordenes::borrar_evento,
+        ordenes::guardar_vacaciones,
+        ordenes::borrar_vacaciones,
         ordenes::pasar_a_calendario,
         ordenes::volver_a_pendiente,
         ordenes::guardar_movimiento,

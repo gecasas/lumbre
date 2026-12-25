@@ -1,4 +1,5 @@
-import { azar, Rejilla } from '../rejilla'
+import { epocaForzada, estacionEn, type Epoca } from '../estacion'
+import { azar, Rejilla, suerte } from '../rejilla'
 import { M } from './paleta'
 
 /** Ancho del mundo. La ventana enseña un trozo. */
@@ -40,11 +41,41 @@ function sierras(r: Rejilla) {
     r.linea(x, y, x - 3, y + 5, M.sierraSombra)
     r.linea(x + 1, y + 1, x - 2, y + 5, M.sierraSombra)
   }
+  // Molinos de viento en la cresta de atrás, muy lejos y del color de la calima.
+  for (const [i, x] of [104, 115, 125, 302, 312, 728, 738, 747].entries()) {
+    const y = Math.round(lejos(x))
+    r.caja(x, y - 8, 1, 9, M.lejosClaro)
+    for (const [a, b] of i % 2 ? [[0, -3], [-3, 2], [3, 2]] as const : [[0, 3], [-3, -2], [3, -2]] as const) r.linea(x, y - 8, x + a, y - 8 + b, M.lejosClaro)
+  }
+  // Un pueblo blanco en la ladera, con su iglesia, y una torre de vigía.
+  for (const [centro, casas] of [[60, 9], [338, 6], [764, 7]] as const) {
+    for (let i = 0; i < casas; i++) {
+      const x = centro + i * 3 - Math.floor(casas * 1.5)
+      const y = Math.round(cerca(x)) + 1 + Math.floor(suerte(i, centro) * 4)
+      r.caja(x, y, 3, 2, M.lejosClaro)
+      r.caja(x, y - 1, 3, 1, M.lejosOscuro)
+      if (i % 2) r.punto(x + 1, y + 1, M.ventanaPronto)
+    }
+    const y = Math.round(cerca(centro))
+    r.caja(centro, y - 5, 2, 6, M.lejosClaro)
+    r.punto(centro, y - 6, M.lejosOscuro)
+  }
+  for (const x of [196, 700]) {
+    const y = Math.round(cerca(x))
+    r.caja(x, y - 4, 3, 5, M.sierraSombra)
+    r.caja(x - 1, y - 5, 5, 1, M.sierraSombra)
+  }
 }
 
 const FACHADAS = [M.cal, M.crema, M.ocre, M.salmon, M.cal, M.crema]
 
-function casa(r: Rejilla, rnd: () => number, x: number, base: number, w: number, h: number, lejos: boolean) {
+/** Las macetas de los balcones: pocas todo el año y llenas de flor en primavera. */
+function flores(r: Rejilla, e: Epoca, x: number, y: number, ancho: number) {
+  const cuales = [M.buganvilla, M.florRosa, M.florBlanca, M.copa]
+  for (let i = x; i < x + ancho; i++) if (estacionEn(e, i, y) === 'primavera' && suerte(i, y + 3) < 0.8) r.punto(i, y, cuales[Math.floor(suerte(i, y) * 4)]!)
+}
+
+function casa(r: Rejilla, rnd: () => number, e: Epoca, x: number, base: number, w: number, h: number, lejos: boolean) {
   const fachada = lejos ? (rnd() < 0.6 ? M.lejosClaro : M.lejosOscuro) : FACHADAS[Math.floor(rnd() * FACHADAS.length)]!
   const y = base - h
   r.caja(x, y, w, h, fachada)
@@ -70,16 +101,17 @@ function casa(r: Rejilla, rnd: () => number, x: number, base: number, w: number,
       if (rnd() < 0.18) {
         r.caja(i - 1, j + 3, 4, 1, M.hierro)
         r.punto(i + Math.floor(rnd() * 2), j + 2, rnd() < 0.5 ? M.buganvilla : M.copa)
-      }
+        flores(r, e, i - 1, j + 2, 4)
+      } else if (suerte(i, j) < 0.3) flores(r, e, i, j + 3, 2)
     }
   // Portal a pie de calle.
   r.caja(x + 3 + Math.floor(rnd() * (w - 7)), base - 5, 3, 5, M.puerta)
 }
 
-function barrio(r: Rejilla, rnd: () => number, desde: number, hasta: number, base: number, alto: readonly [number, number], lejos: boolean) {
+function barrio(r: Rejilla, rnd: () => number, e: Epoca, desde: number, hasta: number, base: number, alto: readonly [number, number], lejos: boolean) {
   for (let x = desde; x < hasta; ) {
     const w = lejos ? 6 + Math.floor(rnd() * 8) : 11 + Math.floor(rnd() * 9)
-    casa(r, rnd, x, base, w, Math.round(alto[0] + rnd() * (alto[1] - alto[0])), lejos)
+    casa(r, rnd, e, x, base, w, Math.round(alto[0] + rnd() * (alto[1] - alto[0])), lejos)
     x += w + (rnd() < 0.15 ? 2 : 0)
   }
 }
@@ -281,6 +313,53 @@ function palmera(r: Rejilla, rnd: () => number, x: number, base: number, h: numb
   if (rnd() < 0.4) r.caja(cx, cy + 1, 2, 1, M.naranja)
 }
 
+/** Un árbol que cambia con el año. De aquí caen las hojas y los pétalos. */
+export interface Copa { x: number; y: number; radio: number }
+
+/** Los tres tonos de una copa en cada estación. En invierno no hay hojas. */
+const FOLLAJE = {
+  primavera: [M.jacarandaSombra, M.jacaranda, M.jacarandaLuz], verano: [M.copaSombra, M.copa, M.copaLuz], otono: [M.oroSombra, M.oro, M.oroLuz], invierno: null,
+} as const
+
+/** De hoja caduca: jacarandas en primavera, oro en otoño y solo ramas en invierno. */
+function caduco(r: Rejilla, e: Epoca, x: number, base: number, radio: number, resiste: boolean) {
+  const cy = Math.round(base - radio * 1.7)
+  // Las ramas están siempre: se ven cuando falta la hoja.
+  r.caja(x, cy, 1, base - cy, M.tronco)
+  for (const [dx, dy] of [[-0.8, -0.5], [0.8, -0.6], [-0.4, -0.95], [0.45, -0.9], [0, -1]] as const) r.linea(x, cy + radio * 0.35, x + dx * radio, cy + dy * radio, M.tronco)
+  for (const lado of [-1, 1]) r.linea(x + lado * radio * 0.5, cy - radio * 0.2, x + lado * radio, cy + radio * 0.1, M.tronco)
+  for (let j = -radio; j <= radio; j++)
+    for (let i = -Math.ceil(radio * 1.15); i <= radio * 1.15; i++) {
+      if ((i / (radio * 1.15)) ** 2 + (j / radio) ** 2 > 1) continue
+      const [px, py] = [x + i, cy + j]
+      const cual = estacionEn(e, px, py)
+      // Alguno conserva unas pocas hojas todo el invierno.
+      const tonos = FOLLAJE[cual] ?? (resiste && suerte(px, py + 9) < 0.45 ? FOLLAJE.otono : null)
+      // En otoño ya clarean, y en primavera asoma algún brote verde.
+      if (!tonos || (cual === 'otono' && suerte(px + 4, py) < 0.12)) continue
+      const dentro = ((i - 1) / (radio * 0.9)) ** 2 + ((j + 1) / (radio * 0.7)) ** 2 <= 1
+      const n = suerte(px, py + 40)
+      const luz = dentro && j < 0 && n < 0.45
+      r.punto(px, py, cual === 'primavera' && n > 0.93 ? M.brote : cual === 'otono' && n > 0.8 ? M.cobre : tonos[luz ? 2 : dentro ? 1 : 0])
+    }
+}
+
+/** Lo que ha caído alrededor: hojas en otoño y pétalos en primavera. */
+function alfombra(r: Rejilla, e: Epoca, { x, radio }: Copa, base: number) {
+  for (let i = -radio * 3; i <= radio * 3; i++) {
+    const cerca = 1 - Math.abs(i) / (radio * 3 + 1)
+    const px = x + i
+    const cual = estacionEn(e, px, base)
+    if (cual !== 'otono' && cual !== 'primavera') continue
+    const n = suerte(px, 5)
+    const color = cual === 'primavera' ? (n < 0.5 ? M.jacaranda : M.jacarandaLuz) : [M.oro, M.cobre, M.oroSombra, M.oroLuz][Math.floor(n * 4)]!
+    if (suerte(px, 1) < cerca * 1.5) r.punto(px, base + 1, color)
+    // En otoño se amontonan al pie.
+    if (cual === 'otono' && suerte(px, 2) < cerca * 1.3 - 0.35) r.punto(px, base, color)
+    if (cual === 'otono' && Math.abs(i) < radio * 0.6 && suerte(px, 3) < 0.6) r.punto(px, base - 1, M.oro)
+  }
+}
+
 function arbol(r: Rejilla, rnd: () => number, x: number, base: number, radio: number, fruta: boolean) {
   r.caja(x, base - radio, 1, radio, M.tronco)
   const cy = base - radio * 1.7
@@ -313,7 +392,7 @@ export const PASEO = 95
 
 const REPARTO = [0, 0, 1, 1, 1, 2, 3, 3, 4, 5]
 
-function paseo(r: Rejilla, rnd: () => number) {
+function paseo(r: Rejilla, rnd: () => number, e: Epoca, copas: Copa[]) {
   r.caja(0, PASEO, FIN_MUELLE, 2, M.paseo)
   for (let x = 0; x < FIN_MUELLE; x += 6) r.punto(x, PASEO + 1, M.paseoSombra)
   // Alternancia sin patrón fijo: árbol, hueco con banco, palmeras sueltas o en pareja.
@@ -333,7 +412,11 @@ function paseo(r: Rejilla, rnd: () => number) {
       x += 17 + rnd() * 6
     } else if (tipo === 2) {
       const radio = 4 + Math.floor(rnd() * 3)
-      arbol(r, rnd, x + radio, 94, radio, false)
+      const copa = { x: Math.round(x + radio), y: Math.round(94 - radio * 1.7), radio }
+      // Gasta el mismo azar que el árbol de antes: así lo que viene detrás no se mueve de sitio.
+      for (let i = 0; i < radio * 6; i++) rnd()
+      caduco(r, e, copa.x, 94, radio, copas.length === 2)
+      copas.push(copa)
       x += radio * 2 + 4 + rnd() * 4
     } else if (tipo === 3) {
       banco(r, x + 3)
@@ -349,6 +432,7 @@ function paseo(r: Rejilla, rnd: () => number) {
       x += 14 + rnd() * 5
     }
   }
+  for (const copa of copas) alfombra(r, e, copa, 94)
   for (const f of [334, 712, 734]) luminaria(r, f)
 }
 
@@ -433,25 +517,26 @@ function farola(r: Rejilla) {
   r.caja(x, 41, 1, 3, M.hierro)
 }
 
-export function dibujarCiudad(): Rejilla {
+/** `copas` se llena con los árboles que cambian. Fuera de ellos, las flores y el suelo, la ciudad es la misma todo el año. */
+export function dibujarCiudad(e: Epoca = epocaForzada('verano'), copas: Copa[] = []): Rejilla {
   const r = new Rejilla(MUNDO, ORILLA + 2)
   const rnd = azar(1887)
   sierras(r)
-  barrio(r, rnd, 0, 330, 92, [12, 24], true)
-  barrio(r, rnd, 382, 450, 92, [14, 24], true)
+  barrio(r, rnd, e, 0, 330, 92, [12, 24], true)
+  barrio(r, rnd, e, 382, 450, 92, [14, 24], true)
   gibralfaro(r, rnd)
-  barrio(r, rnd, 0, 330, 95, [15, 26], false)
+  barrio(r, rnd, e, 0, 330, 95, [15, 26], false)
   // Casas bajas en los collados, para dejar ver el sol al salir.
-  barrio(r, rnd, 332, 376, 95, [9, 13], false)
-  barrio(r, rnd, 455, 482, 95, [9, 12], false)
-  barrio(r, rnd, 588, 672, 95, [12, 22], false)
-  barrio(r, rnd, 708, 736, 95, [8, 13], false)
+  barrio(r, rnd, e, 332, 376, 95, [9, 13], false)
+  barrio(r, rnd, e, 455, 482, 95, [9, 12], false)
+  barrio(r, rnd, e, 588, 672, 95, [12, 22], false)
+  barrio(r, rnd, e, 708, 736, 95, [8, 13], false)
   alcazaba(r)
   catedral(r)
   // Al este del muelle, mar abierto: la costa del fondo acaba en el horizonte.
   r.caja(FIN_MUELLE, HORIZONTE, MUNDO - FIN_MUELLE, r.alto - HORIZONTE, 0)
   puerto(r, rnd)
-  paseo(r, rnd)
+  paseo(r, rnd, e, copas)
   farola(r)
   espigon(r, rnd)
   return r

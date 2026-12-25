@@ -1,12 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Aviso as Datos } from '../estado/contexto'
 import { Icono } from '../navegacion/Icono'
+import { useDespedida } from './movimiento'
 
 const SE_QUEDA = 10_000
 
 /** Lo que se acaba de hacer, con «Deshacer». También con Ctrl+Z, salvo que se esté escribiendo. */
 export function Aviso({ aviso, alQuitar }: { aviso: Datos; alQuitar: () => void }) {
   const { texto, deshacer } = aviso
+  const caja = useRef<HTMLDivElement>(null)
+  useDespedida(caja)
   useEffect(() => {
     const espera = setTimeout(alQuitar, SE_QUEDA)
     const tecla = (e: KeyboardEvent) => {
@@ -23,11 +26,23 @@ export function Aviso({ aviso, alQuitar }: { aviso: Datos; alQuitar: () => void 
     }
   }, [aviso, deshacer, alQuitar])
   return (
-    <div role="status" className="aviso-hecho">
+    <div ref={caja} role="status" className="aviso-hecho">
       <span>{texto}</span>
       {deshacer && (
         <button className="boton" onClick={() => { alQuitar(); void deshacer() }}><Icono id="deshacer" />Deshacer</button>
       )}
+    </div>
+  )
+}
+
+/** Algo no se ha podido guardar: se queda hasta que se lea. */
+export function AvisoGuardar({ texto, alQuitar }: { texto: string; alQuitar: () => void }) {
+  const caja = useRef<HTMLDivElement>(null)
+  useDespedida(caja)
+  return (
+    <div ref={caja} role="alert" className="aviso-guardar">
+      {texto}
+      <button className="boton" onClick={alQuitar}>Entendido</button>
     </div>
   )
 }

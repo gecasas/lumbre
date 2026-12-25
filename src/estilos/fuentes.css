@@ -1,0 +1,5 @@
+/* Las de los estilos sin píxeles. Van dentro de la app; el navegador solo lee la del estilo puesto. */
+@font-face { font-family: 'Instrument Sans'; src: url('../fuentes/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: block; }
+@font-face { font-family: 'Newsreader'; src: url('../fuentes/newsreader.woff2') format('woff2'); font-weight: 200 800; font-display: block; }
+@font-face { font-family: 'Newsreader'; src: url('../fuentes/newsreader-cursiva.woff2') format('woff2'); font-weight: 200 800; font-style: italic; font-display: block; }
+@font-face { font-family: 'Rubik'; src: url('../fuentes/rubik.woff2') format('woff2'); font-weight: 300 900; font-display: block; }

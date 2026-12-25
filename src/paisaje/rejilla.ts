@@ -28,6 +28,12 @@ export function azar(semilla: number): () => number {
   }
 }
 
+/** Un número de 0 a 1 que siempre es el mismo para los mismos dos. */
+export const suerte = (a: number, b: number): number => {
+  const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
 export class Rejilla {
   readonly celdas: Uint8Array
 

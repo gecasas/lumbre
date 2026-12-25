@@ -1,5 +1,6 @@
 import type { Ambiente, Tiempo } from '../escena'
-import type { Momento } from '../luz'
+import { ESTACIONES, type Estacion } from '../estacion'
+import { dorado, type Momento } from '../luz'
 import { hex, mezclar, type Rgb } from '../rejilla'
 
 interface Material {
@@ -51,6 +52,17 @@ const MATERIALES = {
   copa: m('#5f8f4a'),
   copaSombra: m('#3f6e44'),
   copaLuz: m('#8bb058'),
+  // Los árboles de hoja caduca, por estaciones.
+  oro: m('#d99a34'),
+  oroSombra: m('#a8622c'),
+  oroLuz: m('#f0c04e'),
+  cobre: m('#c0562e'),
+  jacaranda: m('#8f74c8'),
+  jacarandaSombra: m('#6a559c'),
+  jacarandaLuz: m('#b69be4'),
+  brote: m('#9cc255'),
+  florBlanca: m('#fbf3e6'),
+  florRosa: m('#ee8fae'),
   paseo: m('#d9c7a4'),
   paseoSombra: m('#b8a383'),
   puerta: m('#74503c'),
@@ -149,6 +161,7 @@ interface Clima {
   /** Cuánto se funde la ciudad con el horizonte. */
   velo?: number
   nevado?: true
+  ventoso?: true
   cae?: 'agua' | 'nieve'
 }
 
@@ -157,6 +170,7 @@ export const CLIMA: Record<Tiempo, Clima> = {
   despejado: { tapado: false, cielo: 0, tierra: 0, brillo: { cielo: 1, mar: 1, nube: 1, tierra: 1 }, luces: 0 },
   nuboso: { tapado: false, cielo: 0.15, tierra: 0.1, brillo: { cielo: 0.98, mar: 0.98, nube: 0.97, tierra: 0.96 }, luces: 0 },
   cubierto: { tapado: true, cielo: 0.66, tierra: 0.32, brillo: { cielo: 0.98, mar: 0.97, nube: 0.88, tierra: 0.92 }, luces: 4 },
+  viento: { tapado: false, cielo: 0.1, tierra: 0.06, brillo: { cielo: 0.99, mar: 0.96, nube: 0.98, tierra: 0.98 }, luces: 0, ventoso: true },
   niebla: { tapado: true, cielo: 0.8, tierra: 0.45, brillo: { cielo: 1.03, mar: 1.03, nube: 0.98, tierra: 1 }, luces: 12, velo: 0.42 },
   lluvia: { tapado: true, cielo: 0.82, tierra: 0.5, brillo: { cielo: 0.86, mar: 0.9, nube: 0.72, tierra: 0.82 }, luces: 12, cae: 'agua' },
   tormenta: { tapado: true, cielo: 0.88, tierra: 0.6, brillo: { cielo: 0.6, mar: 0.68, nube: 0.5, tierra: 0.64 }, luces: 25, cae: 'agua' },
@@ -173,6 +187,20 @@ const BLANCO: Rgb = [246, 250, 255]
 function nublar(c: Rgb, cuanto: number, brillo: number): Rgb {
   const gris = (c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15) * brillo
   return mezclar(c, [gris * GRIS[0], gris * GRIS[1], gris * GRIS[2]], cuanto)
+}
+
+/** La luz de cada estación, apenas un matiz: dorada en otoño, fría en invierno. */
+const LUZ: Record<Estacion, Rgb> = { primavera: [1, 1, 1], verano: [1.03, 1, 0.95], otono: [1.05, 0.98, 0.86], invierno: [0.95, 0.99, 1.06] }
+const deEpoca = (f: Rgb, a: Ambiente): Rgb => {
+  const matiz = (i: 0 | 1 | 2) => ESTACIONES.reduce((n, e) => n + LUZ[e][i] * a.epoca.pesos[e], 0)
+  return [f[0] * matiz(0), f[1] * matiz(1), f[2] * matiz(2)]
+}
+/** Aleja el color del gris. */
+function avivar(c: Rgb, cuanto: number): Rgb {
+  const gris = (c[0] + c[1] + c[2]) / 3
+  const k = 1 + 0.35 * cuanto
+  const canal = (v: number) => Math.max(0, Math.min(255, gris + (v - gris) * k))
+  return [canal(c[0]), canal(c[1]), canal(c[2])]
 }
 
 export interface Colores {
@@ -192,13 +220,15 @@ export function calcularColores(a: Ambiente): Colores {
   const hasta = TONOS[a.luz.hasta]
   const t = a.luz.mezcla
   const clima = CLIMA[a.tiempo]
+  // En verano el sol se pone con más color.
+  const fuego = a.epoca.pesos.verano * dorado(a.luz)
   const paso = <T extends readonly Rgb[]>(x: T, y: T, brillo: number): T =>
     x.map((c, i) => {
       const color = mezclar(c, y[i]!, t)
-      return clima.cielo ? nublar(color, clima.cielo, brillo) : color
+      return clima.cielo ? nublar(color, clima.cielo, brillo) : fuego ? avivar(color, fuego) : color
     }) as unknown as T
   const cielo = paso(desde.cielo, hasta.cielo, clima.brillo.cielo)
-  const filtro = mezclar(desde.filtro, hasta.filtro, t)
+  const filtro = deEpoca(mezclar(desde.filtro, hasta.filtro, t), a)
 
   const materiales = NOMBRES.map((nombre): Rgb => {
     const mat: Material = MATERIALES[nombre]

@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, type CSSProperties } from 'react'
+import { useDeferredValue, useMemo, useState, type CSSProperties } from 'react'
+import { Plegable } from '../../componentes/Plegable'
 import { notaDinero } from '../../dinero/cuentas'
 import { mostrarEuros } from '../../dinero/euros'
 import { useApp } from '../../estado/contexto'
@@ -17,6 +18,8 @@ export function BloqueRueda() {
   const { conDatos, pocosDatos, quitados } = useMemo(() => calcularRueda({ habitos: h, pausas: p, animos: a, ajustes: aj, dinero }, hoy), [h, p, a, aj, dinero, hoy])
   // El orden de la figura es el de siempre, no el de las notas: así la forma se reconoce de un día a otro.
   const figura = useMemo(() => [...conDatos].sort((x, y) => (x.orden - y.orden)), [conDatos])
+
+  const [verComo, setVerComo] = useState(false)
 
   const poner = (eje: Eje, dentro: boolean) => {
     const habito = habitos.find((x) => `habito.${x.id}` === eje.id)
@@ -53,9 +56,8 @@ export function BloqueRueda() {
               {quitados.map((e) => <button key={e.id} className="boton boton-suave" aria-label={`Volver a poner ${e.nombre} en la rueda`} onClick={() => poner(e, true)}><Icono id="mas" />{e.nombre}</button>)}
             </p>
           )}
-          <details className="ejes-pie">
-            <summary>Cómo se calcula</summary>
-            <ul>
+          <button className="boton boton-suave ejes-como" aria-expanded={verComo} onClick={() => setVerComo(!verComo)}><Icono id={verComo ? 'arriba' : 'abajo'} />Cómo se calcula</button>
+          {verComo && <Plegable><ul className="ejes-calculo">
               <li><strong>Hábitos.</strong> Lo cumplido entre los días que tocaban. Uno a medias suma su parte.</li>
               <li><strong>Ánimo y energía.</strong> La media de lo que has marcado: «Mal» es 0 % y «Genial», 100 %.</li>
               {dinero ? (
@@ -63,8 +65,7 @@ export function BloqueRueda() {
               ) : (
                 <li><strong>Dinero.</strong> Entrará en la rueda cuando pongas un límite de gasto y apuntes algo. <button className="boton boton-suave" onClick={() => abrir({ cual: 'limite' })}>Poner límite</button></li>
               )}
-            </ul>
-          </details>
+          </ul></Plegable>}
         </div>
       </div>
     </section>

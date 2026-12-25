@@ -10,7 +10,8 @@
 .barra[data-visible='true'] { visibility: visible; }
 .barra > div { width: 6px; margin-left: 9px; background: var(--texto-suave); box-shadow: 0 0 0 3px var(--fondo); }
 .barra:hover > div, .barra[data-tirando='true'] > div { width: 9px; margin-left: 6px; background: var(--acento); }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.5 var(--fuente-texto); }
+/* Con una página corta, el fondo llega igual hasta abajo. */
+body { min-height: 100dvh; margin: 0; background-color: var(--fondo); background-image: var(--textura); background-size: var(--textura-medida); color: var(--texto); font: 17px/1.5 var(--fuente-texto); }
 h1, p { margin: 0; }
 h1 { font: 400 45px/1 var(--fuente-titulo); }
 h2 { margin: 0; font: 400 30px/1 var(--fuente-titulo); }
@@ -25,8 +26,8 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .paisaje canvas { display: block; image-rendering: pixelated; }
 
 .letrero {
-  position: absolute; left: var(--margen); bottom: 15px; display: flex; align-items: center; gap: 22px;
-  padding: 10px 20px; background: var(--fondo); clip-path: var(--contorno);
+  position: absolute; left: var(--margen); bottom: 9px; display: flex; align-items: center; gap: 22px;
+  padding: 6px 20px; background: var(--fondo); clip-path: var(--contorno);
 }
 .letrero-dia { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; width: 234px; }
 .fecha { grid-column: 1 / -1; font: 400 18px/1.3 var(--fuente-texto); white-space: nowrap; }
@@ -37,7 +38,10 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .flechas button { display: grid; place-items: center; width: 38px; height: 39px; margin: -6px 0; }
 .flechas button:hover { color: var(--acento); }
 .flechas button:focus-visible { outline-offset: -4px; }
+.letrero-hora { display: grid; gap: 5px; }
 .hora svg { display: block; }
+.letrero-tiempo { display: flex; align-items: center; gap: 9px; font-size: 15px; line-height: 1; white-space: nowrap; }
+.letrero-tiempo canvas { display: block; image-rendering: pixelated; }
 
 .contenido { padding: 28px var(--margen); }
 .contenido-seccion { padding-top: 92px; }
@@ -49,15 +53,18 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .boton-menu {
-  position: fixed; z-index: 3; top: var(--margen); left: var(--margen); width: 48px; height: 48px; display: grid; place-items: center;
-  background: var(--fondo); clip-path: var(--contorno);
+  position: fixed; z-index: 3; top: var(--margen); left: var(--margen); width: 54px; height: 54px; display: grid; place-items: center;
+  background: var(--logo-borde); clip-path: var(--contorno);
 }
+/* La placa del logo no usa el fondo de la app: se tiene que ver sobre él y sobre el paisaje. */
+.boton-menu::before { content: ''; position: absolute; inset: 3px; background: var(--logo-fondo); clip-path: var(--contorno); }
+.boton-menu .logo { position: relative; }
 .boton-menu[data-apartado='true']:not(:focus-visible) { transform: translateY(-80px); }
-.boton-menu:hover { background: var(--fondo-2); }
+.boton-menu:hover { background: var(--acento); }
 /* El recorte se come el contorno exterior: el foco va por dentro. */
 .boton-menu:focus-visible { outline-offset: -6px; }
 .boton-menu-nombre {
-  position: fixed; z-index: 3; top: calc(var(--margen) + 6px); left: calc(var(--margen) + 57px); padding: 0 12px; line-height: 36px;
+  position: fixed; z-index: 3; top: calc(var(--margen) + 9px); left: calc(var(--margen) + 63px); padding: 0 12px; line-height: 36px;
   background: var(--fondo); clip-path: var(--contorno); opacity: 0; pointer-events: none;
 }
 .boton-menu:is(:hover, :focus-visible) + .boton-menu-nombre { opacity: 1; }
@@ -67,13 +74,12 @@ button { font: inherit; color: inherit; border: 0; border-radius: var(--radio); 
   border-right: var(--borde) solid var(--linea); background: var(--fondo); color: var(--texto);
 }
 .menu::backdrop { background: var(--velo); }
-.menu[open] { animation: entrar 0.12s steps(4); }
-@keyframes entrar { from { transform: translateX(-100%); } }
 .menu-contenido { height: 100%; padding: 20px 12px; }
-.menu-marca { padding: 0 12px 18px; font: 400 45px/1 var(--fuente-titulo); color: var(--acento); }
+.menu-marca { display: flex; align-items: center; gap: 14px; padding: 0 12px 18px; font: 400 45px/1 var(--fuente-titulo); color: var(--acento); }
+.placa-logo { display: grid; place-items: center; width: 48px; height: 48px; background: var(--logo-fondo); box-shadow: 0 0 0 3px var(--logo-borde); }
 .menu-opcion { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 12px; text-align: left; }
 .menu-opcion:hover { background: var(--fondo-2); }
 .menu-opcion[aria-current] { background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
 .menu-opcion:focus-visible { outline-offset: -3px; outline-color: var(--texto); }
+.menu-opcion[aria-current]:focus-visible { outline-color: var(--sobre-acento); }
 
-@media (prefers-reduced-motion: reduce) { .menu[open] { animation: none; } }

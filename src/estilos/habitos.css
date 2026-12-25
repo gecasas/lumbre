@@ -17,7 +17,7 @@ h3.subtitulo { margin: 27px 0 0; color: var(--texto-suave); font-weight: 400; }
 
 /* Cada hábito se apoya en su línea, como los fuegos en el suelo. */
 .filas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); gap: 0 48px; }
-.fila { display: flex; align-items: center; gap: 12px; min-height: 96px; border-bottom: 3px solid var(--fondo-2); }
+.fila { display: flex; align-items: center; gap: 12px; min-height: 96px; border-bottom: var(--separador); border-image: var(--separador-imagen); }
 .fila-marca { display: flex; flex: 1; align-items: center; gap: 15px; min-width: 0; align-self: stretch; padding: 0; text-align: left; }
 button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-marca:disabled { cursor: default; }
@@ -26,25 +26,25 @@ button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-nota { color: var(--texto-suave); font-size: 16px; font-weight: 400; line-height: 1.35; }
 .fila-riesgo { display: flex; align-items: center; gap: 6px; color: var(--peligro); font-weight: 700; }
 .fila-riesgo .icono { width: 18px; height: 18px; flex: none; }
-.fila-en-riesgo { border-bottom-color: var(--peligro); }
+.fila-en-riesgo { border-bottom: 3px solid var(--peligro); border-image: none; }
 
 .casilla {
-  position: relative; flex: none; display: grid; place-items: center; width: 39px; height: 39px; margin: 3px; background: var(--fondo); color: var(--fondo);
+  position: relative; flex: none; display: grid; place-items: center; width: 39px; height: 39px; margin: 3px; background: var(--fondo); color: var(--color);
   box-shadow: 0 -3px var(--color), 0 3px var(--color), -3px 0 var(--color), 3px 0 var(--color);
 }
-.casilla[data-hecho='true'] { background: var(--color); }
-.casilla[data-hecho='true'] .icono { animation: marcar 0.12s steps(2); }
-@keyframes marcar { from { transform: scale(0.5); } }
 .casilla > .icono[class] { position: relative; }
-.casilla[data-hecho='false'] > .icono { color: var(--color); }
+/* La pieza de lo hecho: relleno y visto van juntos, y así se ponen y se quitan a la vez. */
+.casilla-cuerpo { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color); color: var(--sobre-casilla, var(--fondo)); }
+.casilla[data-hecho='false'] .casilla-cuerpo { opacity: 0; }
 .casilla-nivel { position: absolute; inset: 0; background: var(--color); transform: scaleY(var(--lleno)); transform-origin: bottom; }
-.fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: 0 -3px var(--borde-casilla), 0 3px var(--borde-casilla), -3px 0 var(--borde-casilla), 3px 0 var(--borde-casilla); --borde-casilla: var(--linea); }
+.fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: 0 -3px var(--borde-casilla), 0 3px var(--borde-casilla), -3px 0 var(--borde-casilla), 3px 0 var(--borde-casilla); --borde-casilla: var(--borde-control); }
 button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(--fondo-2); }
 
 .racha { position: relative; flex: none; display: flex; align-items: flex-end; gap: 9px; align-self: flex-end; }
 .racha-numero { display: grid; justify-items: start; gap: 3px; width: 66px; padding-bottom: 9px; font-size: 14px; line-height: 1; color: var(--texto-suave); }
+:is(.racha-numero, .delante-falta) .cifras, .balance-total > .cifras { margin: 0; color: var(--texto); line-height: var(--alto-cifra); }
 .racha-numero svg { color: var(--texto); }
-.racha-apagada .racha-numero svg { color: var(--texto-suave); }
+.racha-apagada .racha-numero :is(svg, .cifras) { color: var(--texto-suave); }
 
 .franja { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 27px; margin-bottom: 15px; padding: 12px 18px; background: var(--fondo-2); }
 .franja > p { display: grid; flex: 1; }
@@ -52,8 +52,7 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
 .franja ul { display: flex; flex-wrap: wrap; gap: 6px 36px; }
 .franja li { display: flex; align-items: center; gap: 9px; }
 .franja-nombre { font-weight: 700; }
-.franja .boton { background: var(--fondo); }
-.franja .boton-suave { background: none; }
+.franja .boton:not(.boton-suave, .boton-peligro) { --relleno: var(--fondo); }
 .franja-botones { display: flex; gap: 6px; }
 .franja-pausa { background: var(--fondo-pausa); }
 .franja-pausa > .icono { color: var(--pausa); }
@@ -70,7 +69,7 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
 .semana thead span { display: block; font-size: 14px; line-height: 1.2; }
 .semana thead .es-hoy { color: var(--acento); font-weight: 700; }
 .semana .semana-nav { display: flex; align-items: center; gap: 3px; min-height: 51px; }
-.semana tbody tr { border-bottom: 3px solid var(--fondo-2); }
+.semana tbody tr { border-bottom: var(--separador); border-image: var(--separador-imagen); }
 .semana tbody th { padding: 0 18px 0 0; text-align: left; }
 .semana tbody th span { display: block; }
 .semana td { width: 54px; padding: 0; text-align: center; vertical-align: bottom; }
@@ -98,4 +97,3 @@ button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(-
   .semana td:has(.racha) { width: 170px; padding-left: 9px; }
   .semana td { width: 45px; }
 }
-@media (prefers-reduced-motion: reduce) { .casilla .icono { animation: none !important; } }

@@ -25,7 +25,7 @@ export function BloqueObjetivos() {
               <li key={o.id} style={{ '--color': colorCss(o.color) } as CSSProperties}>
                 <h3>{o.nombre} {total > 0 && <span className="suave">{hechos} de {total}</span>}</h3>
                 <Escalera pasos={o.pasos} />
-                {siguiente ? <PasoMarcable paso={siguiente} conAviso /> : <button className="boton boton-suave" onClick={() => abrir({ cual: 'objetivo', id: o.id })}><Icono id="mas" />Dividirlo en pasos</button>}
+                {siguiente ? <PasoMarcable paso={siguiente} pasos={o.pasos} conAviso /> : <button className="boton boton-suave" onClick={() => abrir({ cual: 'objetivo', id: o.id })}><Icono id="mas" />Dividirlo en pasos</button>}
               </li>
             )
           })}

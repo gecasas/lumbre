@@ -28,14 +28,16 @@
 
 ## Rendimiento
 - Respuesta visible en menos de 100 ms. Arranque en frío hasta usar Hoy en menos de 2 s.
-- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. Parado si la ventana no se ve.
+- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. El dragón y el fénix lo rozan, y Germán lo acepta. Parado si la ventana no se ve.
 - Prohibido `backdrop-filter`, `filter: blur` y sombras animadas. Solo se animan `transform` y `opacity`.
 
 ## Aspecto
-- Pixel art: colores planos, bordes nítidos, iconos de píxel propios. Sin degradados, cristal, brillos, morados de serie, emojis ni tarjetas redondeadas idénticas. Excepción: la rueda de hábitos, de líneas finas y suaves.
-- La versión de la rueda y del logo se elige en `src/diseno.ts`. `npm run build` rehace el icono de la app.
-- Fuente de píxel (Jersey 15, a 30, 45 o 60 px) solo en títulos. Números grandes con `Cifras`. El texto normal, en Atkinson Hyperlegible.
-- Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables.
+- El paisaje y los fuegos son siempre pixel art. La interfaz tiene cuatro estilos: Píxel (predeterminado) y tres modernos sin píxeles, Limpio, Editorial y Táctil. Lo nuevo se diseña y se mira en los cuatro.
+- En todos: colores planos. Sin degradados, cristal, brillos, morados de serie, emojis ni tarjetas redondeadas idénticas.
+- Píxel: bordes nítidos e iconos de píxel propios. Jersey 15, a 30, 45 o 60 px, solo en títulos; números grandes con `Cifras`; texto normal en Atkinson Hyperlegible. Los modernos tienen sus fuentes e iconos.
+- La rueda de hábitos es de líneas finas y suaves en todos. Su versión y la del logo se eligen en `src/diseno.ts`. `npm run build` rehace el icono de la app.
+- Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables. `src/tema/contraste.test.ts` mira las 36 combinaciones: las pantallas y diálogos nuevos se añaden a `src/desarrollo/pantallas.tsx`.
+- Las animaciones no retrasan la acción, salvo mantener pulsado (`src/componentes/mantener.ts`). Inventario en `docs/ANIMACIONES.md`.
 - Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.
 
 ## Reglas que no se ven en el código

@@ -1,4 +1,4 @@
-//! Eventos. Aquí tampoco hay reglas.
+//! Eventos y vacaciones. Aquí tampoco hay reglas.
 
 use super::{
     base::{fallo, Res},
@@ -84,4 +84,54 @@ pub fn volver_a_pendiente(tx: &Transaction, evento: i64, p: Pendiente) -> Res<()
         return fallo("Ese evento ya no existe.");
     }
     guardar_pendientes(tx, &[Pendiente { id: None, ..p }])
+}
+
+/// Un periodo con nombre. Solo se ve en el calendario: no tiene nada que ver con las pausas.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Vacaciones {
+    /// Vacío en unas nuevas.
+    pub id: Option<i64>,
+    pub nombre: String,
+    pub desde: String,
+    /// El último día, incluido.
+    pub hasta: String,
+}
+
+pub fn leer_vacaciones(base: &Connection) -> Res<Vec<Vacaciones>> {
+    let vacaciones = base
+        .prepare("SELECT id, nombre, desde, hasta FROM vacaciones ORDER BY desde, id")?
+        .query_map([], |f| {
+            Ok(Vacaciones {
+                id: f.get(0)?,
+                nombre: f.get(1)?,
+                desde: f.get(2)?,
+                hasta: f.get(3)?,
+            })
+        })?
+        .collect::<Result<_, _>>()?;
+    Ok(vacaciones)
+}
+
+pub fn guardar_vacaciones(tx: &Transaction, v: &Vacaciones) -> Res<i64> {
+    let Some(id) = v.id else {
+        tx.execute(
+            "INSERT INTO vacaciones (nombre, desde, hasta) VALUES (?1, ?2, ?3)",
+            params![v.nombre, v.desde, v.hasta],
+        )?;
+        return Ok(tx.last_insert_rowid());
+    };
+    let filas = tx.execute(
+        "UPDATE vacaciones SET nombre = ?2, desde = ?3, hasta = ?4 WHERE id = ?1",
+        params![id, v.nombre, v.desde, v.hasta],
+    )?;
+    if filas != 1 {
+        return fallo("Esas vacaciones ya no existen.");
+    }
+    Ok(id)
+}
+
+pub fn borrar_vacaciones(tx: &Transaction, id: i64) -> Res<()> {
+    tx.execute("DELETE FROM vacaciones WHERE id = ?1", [id])?;
+    Ok(())
 }

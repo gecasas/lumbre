@@ -4,6 +4,8 @@ import { useAccion } from '../componentes/useAccion'
 import type { Copia } from '../datos/datos'
 import { useApp } from '../estado/contexto'
 import { EnlaceOpenMeteo } from '../tiempo/Fuente'
+import { AjustesFechas } from '../fechas/interfaz/AjustesFechas'
+import { ElegirTema } from '../tema/ElegirTema'
 import { useCiudad } from '../tiempo/useCiudad'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
@@ -19,6 +21,7 @@ export function Ajustes() {
   return (
     <main className="contenido contenido-seccion contenido-estrecho">
       <h1>Ajustes</h1>
+      <ElegirTema />
       <h2 className="subtitulo">Qué se ve en Hoy</h2>
       <div className="elegir-bloques">
         {BLOQUES.map(([id, nombre]) => (
@@ -35,6 +38,7 @@ export function Ajustes() {
       <p>{ciudad.nombre}<span className="suave">{ciudad.detalle && `, ${ciudad.detalle}`}</span></p>
       <p className="suave">De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las de este ordenador.</p>
       <p className="linea"><button className="boton" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar de ciudad</button></p>
+      <AjustesFechas />
       <h2 className="subtitulo">Ayuda</h2>
       <p className="linea"><button className="boton" onClick={verTour}>Ver el tour otra vez</button></p>
       <h2 className="subtitulo">Tus datos</h2>

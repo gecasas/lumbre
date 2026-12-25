@@ -1,11 +1,11 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { alturaSol, astroVisible, diaDelSol, diaSolar, faseLunar, faseVista, type Lugar } from './astros'
+import { epocaDe, epocaForzada, type Estacion, type Fiesta } from './estacion'
 import type { Ambiente, Escena, Tiempo } from './escena'
 import { luzPorAltura } from './luz'
-import { crearMotor, factorDeEscala, type Motor } from './motor'
-import type { Sorpresa } from './sorpresa'
+import { crearMotor, factorDeEscala, type Actuacion, type Motor } from './motor'
 
-export function calcularAmbiente(ahora: Date, tiempo: Tiempo, lugar: Lugar): Ambiente {
+export function calcularAmbiente(ahora: Date, tiempo: Tiempo, lugar: Lugar, epoca = epocaDe(ahora), deprisa = false): Ambiente {
   const altura = alturaSol(ahora, lugar)
   const { mediodia } = diaSolar(diaDelSol(ahora, lugar), lugar)
   return {
@@ -16,16 +16,9 @@ export function calcularAmbiente(ahora: Date, tiempo: Tiempo, lugar: Lugar): Amb
     faseLunar: faseVista(faseLunar(ahora), lugar),
     hora: ahora.getHours(),
     tiempo,
+    epoca,
+    deprisa,
   }
-}
-
-/** Una sorpresa en marcha. Cada lanzamiento es un objeto nuevo, aunque sea la misma. */
-export interface Actuacion {
-  sorpresa: Sorpresa
-  /** Una de sus formas. Sin esto, al azar. */
-  forma?: number | undefined
-  alVer?: () => void
-  alAcabar: () => void
 }
 
 interface Props {
@@ -34,14 +27,19 @@ interface Props {
   tiempo: Tiempo
   /** De dónde son el sol y la luna. El dibujo no cambia. */
   lugar: Lugar
-  actuacion?: Actuacion | null
+  /** Otra época que la de la fecha: solo desde el panel secreto. */
+  epoca?: Estacion | Fiesta | null
+  /** Algo está forzado: la nieve va y viene en segundos. */
+  deprisa?: boolean
+  actuaciones?: readonly Actuacion[]
   /** Tres clics seguidos en el punto secreto de la escena. */
   alSecreto?: () => void
 }
 
 const TRES_CLICS = 1500
+const NADA: readonly Actuacion[] = []
 
-export function Paisaje({ escena, ahora, tiempo, lugar, actuacion = null, alSecreto }: Props) {
+export function Paisaje({ escena, ahora, tiempo, lugar, epoca = null, deprisa = false, actuaciones = NADA, alSecreto }: Props) {
   const marco = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const motor = useRef<Motor | null>(null)
@@ -54,12 +52,12 @@ export function Paisaje({ escena, ahora, tiempo, lugar, actuacion = null, alSecr
 
   const instante = ahora.getTime()
   useEffect(() => {
-    motor.current?.ambiente(calcularAmbiente(new Date(instante), tiempo, lugar))
-  }, [escena, instante, tiempo, lugar])
+    motor.current?.ambiente(calcularAmbiente(new Date(instante), tiempo, lugar, epoca ? epocaForzada(epoca) : undefined, deprisa))
+  }, [escena, instante, tiempo, lugar, epoca, deprisa])
 
   useEffect(() => {
-    motor.current?.lanzar(actuacion?.sorpresa ?? null, actuacion?.alVer, actuacion?.alAcabar, actuacion?.forma)
-  }, [escena, actuacion])
+    motor.current?.lanzar(actuaciones)
+  }, [escena, actuaciones])
 
   const alPulsar = (e: MouseEvent) => {
     const caja = lienzo.current!.getBoundingClientRect()

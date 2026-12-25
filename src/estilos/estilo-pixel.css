@@ -1,10 +1,15 @@
 /* Ajuste «Estilo»: forma, bordes y fuentes. Los componentes no cambian. */
-[data-estilo='pixel'] {
+/* También sin estilo: el arranque puede traer apuntado uno que ya no existe. */
+:root, [data-estilo='pixel'] {
   /* Dibujada sobre 15 píxeles y con un solo grosor: usarla a 30, 45 o 60 px y en peso 400. */
   --fuente-titulo: 'Jersey 15', sans-serif;
   --fuente-texto: 'Atkinson Hyperlegible', sans-serif;
   --borde: 3px;
   --radio: 0;
+  --separador: 3px solid var(--fondo-2);
+  --separador-imagen: none;
+  --textura: none;
+  --textura-medida: auto;
   /* Esquinas mordidas: el contorno típico de una ventana de píxel. */
   --contorno: polygon(
     0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,

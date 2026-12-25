@@ -14,7 +14,7 @@ const NOTAS = ['.nn\n.n.\n.n.\nnn.', '.nnnn\n.n..n\n.n..n\nnn.nn'].map((a) => co
 const SITIOS = [604, 574, 634, 528, 660, 492] as const
 
 const musico: Sorpresa = {
-  id: 'musico', nombre: 'Músico callejero', frecuencia: 'diaria', retrato: RETRATO, arriba: 50,
+  id: 'musico', nombre: 'Músico callejero', nivel: 'cotidiano', zona: 'paseo', retrato: RETRATO, arriba: 50,
   puede: (m) => buenTiempo(m) && m.hora >= 11 && m.hora < 23,
   montar({ ancho, origen, tinte, noche, hayBarco }) {
     const x = (SITIOS.find((s) => s - origen > 4 && s - origen < ancho - 24 && !hayBarco(s, 7)) ?? SITIOS[0]) - origen

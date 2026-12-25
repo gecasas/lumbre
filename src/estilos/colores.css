@@ -1,6 +1,7 @@
 /* Ajuste «Colores»: solo color. Otra paleta es otro bloque con los mismos nombres. */
 [data-colores='brasa'] {
   color-scheme: dark;
+  --papel: var(--texto);
   --fondo: #171a2e;
   --fondo-2: #22273f;
   /* Apenas más claro que el fondo: para distinguir zonas, no para llamar la atención. */
@@ -8,8 +9,12 @@
   --texto: #f4ead6;
   --texto-suave: #b3b1bd;
   --linea: #474c6b;
+  --fuerza-borde: 70%;
   --acento: #f08a3c;
   --sobre-acento: #1d1420;
+  /* La placa del logo: ni el fondo de la app ni el del paisaje. */
+  --logo-fondo: #f4ead6;
+  --logo-borde: #171a2e;
   --velo: rgb(10 11 24 / 0.6);
   /* Más oscuro: lo que no se explica no tiene que distraer. */
   --velo-tour: rgb(10 11 24 / 0.76);
@@ -26,3 +31,238 @@
   --h-rosa: #ee86a8;
   --h-arena: #dcc39a;
 }
+/* Vino dulce: moscatel sobre granate. */
+[data-colores='vino'] {
+  color-scheme: dark;
+  --papel: var(--texto);
+  --fondo: #2a1018;
+  --fondo-2: #401c28;
+  --fondo-alto: #331520;
+  --texto: #f8e8d8;
+  --texto-suave: #cfaeab;
+  --linea: #7a4253;
+  --fuerza-borde: 68%;
+  --acento: #e9b44c;
+  --sobre-acento: #2a1018;
+  --logo-fondo: #f8e8d8;
+  --logo-borde: #2a1018;
+  --velo: rgb(18 5 9 / 0.6);
+  --velo-tour: rgb(18 5 9 / 0.76);
+  --peligro: #ff9a86;
+  --pausa: #c9b0f2;
+  --fondo-pausa: #4a2a4e;
+  --h-coral: #ff8a6b;
+  --h-ambar: #f2bd55;
+  --h-lima: #c0cf68;
+  --h-menta: #74cfa4;
+  --h-cielo: #7cc6e8;
+  --h-azul: #9fb0f5;
+  --h-rosa: #f590b4;
+  --h-arena: #e2cda8;
+}
+/* Biznaga: jazmín rosado en la noche verde. */
+[data-colores='biznaga'] {
+  color-scheme: dark;
+  --papel: var(--texto);
+  --fondo: #0e231c;
+  --fondo-2: #1b392f;
+  --fondo-alto: #142c24;
+  --texto: #f4f6e8;
+  --texto-suave: #a9c2b2;
+  --linea: #3f6b59;
+  --fuerza-borde: 72%;
+  --acento: #f6a5b8;
+  --sobre-acento: #0e231c;
+  --logo-fondo: #f4f6e8;
+  --logo-borde: #0e231c;
+  --velo: rgb(4 14 10 / 0.6);
+  --velo-tour: rgb(4 14 10 / 0.76);
+  --peligro: #ff9680;
+  --pausa: #9cc8ee;
+  --fondo-pausa: #1d4357;
+  --h-coral: #ff8b72;
+  --h-ambar: #f4c05c;
+  --h-lima: #c3dc6c;
+  --h-menta: #74d6a8;
+  --h-cielo: #7fcdec;
+  --h-azul: #97b0f6;
+  --h-rosa: #f493b6;
+  --h-arena: #e0cfa6;
+}
+/* Carbón: casi negro y una brasa. */
+[data-colores='carbon'] {
+  color-scheme: dark;
+  --papel: var(--texto);
+  --fondo: #161615;
+  --fondo-2: #2a2a28;
+  --fondo-alto: #1e1e1c;
+  --texto: #efede6;
+  --texto-suave: #adaba3;
+  --linea: #55544f;
+  --fuerza-borde: 74%;
+  --acento: #ff6a3d;
+  --sobre-acento: #161210;
+  --logo-fondo: #efede6;
+  --logo-borde: #161615;
+  --velo: rgb(0 0 0 / 0.6);
+  --velo-tour: rgb(0 0 0 / 0.76);
+  --peligro: #ff8f8f;
+  --pausa: #a9bccf;
+  --fondo-pausa: #2f3840;
+  --h-coral: #f4775f;
+  --h-ambar: #e8b04a;
+  --h-lima: #b4c763;
+  --h-menta: #6cc49c;
+  --h-cielo: #74bcdc;
+  --h-azul: #8ea4ea;
+  --h-rosa: #e88aa9;
+  --h-arena: #d5c3a0;
+}
+/* Fósforo: una pantalla de las antiguas. */
+[data-colores='fosforo'] {
+  color-scheme: dark;
+  --papel: var(--texto);
+  --fondo: #07130a;
+  --fondo-2: #12291a;
+  --fondo-alto: #0c1d11;
+  --texto: #c4f8b8;
+  --texto-suave: #79bd7c;
+  --linea: #2f6540;
+  --fuerza-borde: 72%;
+  --acento: #56e874;
+  --sobre-acento: #05120a;
+  --logo-fondo: #c4f8b8;
+  --logo-borde: #07130a;
+  --velo: rgb(2 8 4 / 0.6);
+  --velo-tour: rgb(2 8 4 / 0.76);
+  --peligro: #ffb35c;
+  --pausa: #7fe0d8;
+  --fondo-pausa: #0e3a3a;
+  --h-coral: #f0a05c;
+  --h-ambar: #e6d254;
+  --h-lima: #b4ec58;
+  --h-menta: #5fe0a0;
+  --h-cielo: #64dcd8;
+  --h-azul: #8cc4f0;
+  --h-rosa: #e6a4c0;
+  --h-arena: #cfd8a0;
+}
+/* Cal: pared blanca y tejas. */
+[data-colores='cal'] {
+  color-scheme: light;
+  --papel: var(--fondo);
+  --fondo: #f5f2ea;
+  --fondo-2: #e5e0d3;
+  --fondo-alto: #ece8dd;
+  --texto: #22242e;
+  --texto-suave: #595a63;
+  --linea: #a39d8c;
+  --fuerza-borde: 80%;
+  --acento: #9c3519;
+  --sobre-acento: #ffffff;
+  --logo-fondo: #22304e;
+  --logo-borde: #f5f2ea;
+  --velo: rgb(34 36 46 / 0.6);
+  --velo-tour: rgb(34 36 46 / 0.76);
+  --peligro: #b3192e;
+  --pausa: #335f9e;
+  --fondo-pausa: #d3dff0;
+  --h-coral: #b8432c;
+  --h-ambar: #8a5b00;
+  --h-lima: #5a6b00;
+  --h-menta: #1a7350;
+  --h-cielo: #0f6d8c;
+  --h-azul: #3c57b5;
+  --h-rosa: #ac3465;
+  --h-arena: #7a5f36;
+}
+/* Azulejo: cobalto sobre blanco esmaltado. */
+[data-colores='azulejo'] {
+  color-scheme: light;
+  --papel: var(--fondo);
+  --fondo: #e3edf6;
+  --fondo-2: #c8dae9;
+  --fondo-alto: #d6e4f0;
+  --texto: #0e2350;
+  --texto-suave: #40567d;
+  --linea: #7f9cc4;
+  --fuerza-borde: 82%;
+  --acento: #1b4aa6;
+  --sobre-acento: #ffffff;
+  --logo-fondo: #0e2350;
+  --logo-borde: #e3edf6;
+  --velo: rgb(14 35 80 / 0.6);
+  --velo-tour: rgb(14 35 80 / 0.76);
+  --peligro: #a8212f;
+  --pausa: #5b3f9c;
+  --fondo-pausa: #d5d0ee;
+  --h-coral: #ad3f2b;
+  --h-ambar: #7f5500;
+  --h-lima: #526300;
+  --h-menta: #126a4b;
+  --h-cielo: #0b6482;
+  --h-azul: #3550b0;
+  --h-rosa: #a02d5e;
+  --h-arena: #6f5631;
+}
+/* Albero: arena de plaza y burladero rojo. */
+[data-colores='albero'] {
+  color-scheme: light;
+  --papel: var(--fondo);
+  --fondo: #f0cf82;
+  --fondo-2: #dfb75f;
+  --fondo-alto: #e8c471;
+  --texto: #33160c;
+  --texto-suave: #5e3518;
+  --linea: #a9772c;
+  --fuerza-borde: 76%;
+  --acento: #8c1f1a;
+  --sobre-acento: #fff6e0;
+  --logo-fondo: #33160c;
+  --logo-borde: #f0cf82;
+  --velo: rgb(51 22 12 / 0.6);
+  --velo-tour: rgb(51 22 12 / 0.76);
+  --peligro: #8a1030;
+  --pausa: #24477f;
+  --fondo-pausa: #cfc69a;
+  --h-coral: #96301d;
+  --h-ambar: #6e4500;
+  --h-lima: #465400;
+  --h-menta: #0f5a3f;
+  --h-cielo: #09546e;
+  --h-azul: #2c449a;
+  --h-rosa: #8c2350;
+  --h-arena: #5f4722;
+}
+/* Gazpacho: tomate, pepino y pimiento. */
+[data-colores='gazpacho'] {
+  color-scheme: light;
+  --papel: var(--fondo);
+  --fondo: #fbe3d4;
+  --fondo-2: #f2c9b3;
+  --fondo-alto: #f7d6c4;
+  --texto: #43130d;
+  --texto-suave: #743a2c;
+  --linea: #c98468;
+  --fuerza-borde: 76%;
+  --acento: #245c2a;
+  --sobre-acento: #ffffff;
+  --logo-fondo: #43130d;
+  --logo-borde: #fbe3d4;
+  --velo: rgb(67 19 13 / 0.6);
+  --velo-tour: rgb(67 19 13 / 0.76);
+  --peligro: #a51424;
+  --pausa: #2f5794;
+  --fondo-pausa: #dcd6e4;
+  --h-coral: #b03a24;
+  --h-ambar: #835400;
+  --h-lima: #546400;
+  --h-menta: #146a49;
+  --h-cielo: #0c6580;
+  --h-azul: #3750ad;
+  --h-rosa: #a42e5f;
+  --h-arena: #735630;
+}
+
+/* El contorno de lo que se pulsa o se rellena. Sale de cada paleta y llega a 3:1 sobre todos sus fondos: `--linea` es solo para separar. */
+[data-colores] { --borde-control: color-mix(in srgb, var(--texto-suave) var(--fuerza-borde), var(--fondo)); }

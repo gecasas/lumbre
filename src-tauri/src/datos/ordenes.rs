@@ -2,7 +2,7 @@
 
 use super::{
     base::{fallo, Problema, Res},
-    calendario::{self, Evento},
+    calendario::{self, Evento, Vacaciones},
     dinero::{self, Categoria, Dinero, Limite, Movimiento},
     habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
     hoy::{self, Animo, DatosTarjeta, EnTarjetas, Hoy, Pendiente},
@@ -62,6 +62,7 @@ pub struct Contenido {
     #[serde(flatten)]
     hoy: Hoy,
     eventos: Vec<Evento>,
+    vacaciones: Vec<Vacaciones>,
     #[serde(flatten)]
     dinero: Dinero,
     objetivos: Vec<Objetivo>,
@@ -100,6 +101,7 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
                     pausas,
                     hoy: hoy::leer(base)?,
                     eventos: calendario::leer(base)?,
+                    vacaciones: calendario::leer_vacaciones(base)?,
                     dinero: dinero::leer(base)?,
                     objetivos: objetivos::leer(base)?,
                 }),
@@ -241,6 +243,16 @@ pub fn guardar_evento(almacen: Compartido, evento: Evento) -> Res<i64> {
 #[tauri::command(async)]
 pub fn borrar_evento(almacen: Compartido, id: i64) -> Res<()> {
     tomar(&almacen)?.escribir(|tx| calendario::borrar(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn guardar_vacaciones(almacen: Compartido, vacaciones: Vacaciones) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| calendario::guardar_vacaciones(tx, &vacaciones))
+}
+
+#[tauri::command(async)]
+pub fn borrar_vacaciones(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| calendario::borrar_vacaciones(tx, id))
 }
 
 #[tauri::command(async)]

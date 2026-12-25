@@ -4,11 +4,11 @@ import { CATALOGO } from '../paisaje/catalogo'
 import { leerHistorial } from '../paisaje/cuando'
 import { colorear, silueta, type Dibujo } from '../paisaje/dibujos'
 import { hex } from '../paisaje/rejilla'
-import type { Frecuencia } from '../paisaje/sorpresa'
+import type { Nivel } from '../paisaje/sorpresa'
 import { diaYMes, plural } from '../reloj/textos'
 
-const PISTA: Record<Frecuencia, string> = {
-  diaria: 'Sale a menudo', semanal: 'Sale de vez en cuando', mensual: 'Sale muy pocas veces', fecha: 'Sale en unos días señalados', logro: 'Hay que ganársela',
+const PISTA: Record<Nivel, string> = {
+  cotidiano: 'Sale a menudo', raro: 'Sale de vez en cuando', 'muy-raro': 'Sale muy pocas veces', fecha: 'Sale en unos días señalados', logro: 'Hay que ganársela',
 }
 
 function Retrato({ dibujo, descubierta }: { dibujo: Dibujo; descubierta: boolean }) {
@@ -40,7 +40,7 @@ export function Album() {
             <li key={s.id}>
               <div><Retrato dibujo={s.retrato} descubierta={!!salida} /></div>
               <strong>{salida ? s.nombre : 'Por descubrir'}</strong>
-              <span className="suave">{salida ? `${plural(salida.veces, 'vez', 'veces')} · la primera, el ${diaYMes(salida.primera.slice(0, 10))}` : PISTA[s.frecuencia]}</span>
+              <span className="suave">{salida ? `${s.nivel === 'cotidiano' ? plural(salida.veces, 'día', 'días') : plural(salida.veces, 'vez', 'veces')} · la primera, el ${diaYMes(salida.primera.slice(0, 10))}` : PISTA[s.nivel]}</span>
             </li>
           )
         })}

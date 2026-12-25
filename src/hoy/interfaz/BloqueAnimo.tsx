@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useApp } from '../../estado/contexto'
 import type { Tienda } from '../../estado/tienda'
 import { diaSemana, aNumero, ultimosDias, type Fecha } from '../../reloj/fechas'
 import { diaCorto, INICIALES, relativo } from '../../reloj/textos'
 import type { Animo, Nivel } from '../tipos'
-import { CARAS, PILAS } from './dibujos'
+import { useCambio } from '../../componentes/cambio'
+import { Cara, Pila } from './Nivel'
 
 const NIVELES = [1, 2, 3, 4, 5] as const
 const ANIMO = ['Mal', 'Bajo', 'Normal', 'Bien', 'Genial']
@@ -19,8 +20,8 @@ export function BloqueAnimo({ dia }: { dia: Fecha }) {
       <h2 id="t-animo">{dia === hoy ? '¿Cómo estás?' : 'Ánimo y energía'}</h2>
       <div className="animo">
         <div className="animo-escalas">
-          <Escala etiqueta="Ánimo" nombres={ANIMO} dibujos={CARAS} clase="escala-animo" valor={anotado?.animo ?? null} deshabilitado={futuro} alCambiar={(animo) => tienda.anotarAnimo(dia, { animo })} />
-          <Escala etiqueta="Energía" nombres={ENERGIA} dibujos={PILAS} clase="escala-energia" valor={anotado?.energia ?? null} deshabilitado={futuro} alCambiar={(energia) => tienda.anotarAnimo(dia, { energia })} />
+          <Escala key={`a${dia}`} etiqueta="Ánimo" nombres={ANIMO} clase="escala-animo" valor={anotado?.animo ?? null} deshabilitado={futuro} alCambiar={(animo) => tienda.anotarAnimo(dia, { animo })} />
+          <Escala key={`e${dia}`} etiqueta="Energía" nombres={ENERGIA} clase="escala-energia" valor={anotado?.energia ?? null} deshabilitado={futuro} alCambiar={(energia) => tienda.anotarAnimo(dia, { energia })} />
         </div>
         <GraficaAnimo animos={animos} dia={dia} hoy={hoy} />
         <Nota key={dia} dia={dia} nota={anotado?.nota ?? ''} deshabilitada={futuro} tienda={tienda} />
@@ -32,21 +33,21 @@ export function BloqueAnimo({ dia }: { dia: Fecha }) {
 interface PropsEscala {
   etiqueta: string
   nombres: readonly string[]
-  dibujos: readonly string[]
-  clase: string
+  clase: 'escala-animo' | 'escala-energia'
   valor: Nivel | null
   deshabilitado: boolean
   alCambiar: (nivel: Nivel | null) => void
 }
 
 /** Pulsar el que ya está puesto lo quita. */
-function Escala({ etiqueta, nombres, dibujos, clase, valor, deshabilitado, alCambiar }: PropsEscala) {
+function Escala({ etiqueta, nombres, clase, valor, deshabilitado, alCambiar }: PropsEscala) {
+  const antes = useCambio(valor)
   return (
     <div className={`escala ${clase}`} role="group" aria-label={etiqueta}>
       <span className="escala-titulo">{etiqueta}</span>
       {NIVELES.map((n, i) => (
-        <button key={n} aria-pressed={valor === n} aria-label={`${etiqueta}: ${nombres[i]}`} disabled={deshabilitado} onClick={() => alCambiar(valor === n ? null : n)}>
-          <svg viewBox="0 0 12 12" width="36" height="36" shapeRendering="crispEdges" aria-hidden="true"><path d={dibujos[i]} fill="currentColor" /></svg>
+        <button key={n} data-nivel={n} data-gesto={antes === undefined ? undefined : valor === n ? 'si' : antes === n ? 'no' : undefined} data-lleno={n <= (valor ?? 0)} style={{ '--espera': `${Math.max(0, n > (antes ?? 0) ? n - (antes ?? 0) - 1 : (antes ?? 0) - n) * 45}ms` } as CSSProperties} aria-pressed={valor === n} aria-label={`${etiqueta}: ${nombres[i]}`} disabled={deshabilitado} onClick={() => alCambiar(valor === n ? null : n)}>
+          {clase === 'escala-animo' ? <Cara nivel={n} /> : <Pila nivel={n} antes={valor === n && antes !== undefined ? (antes ?? 0) : n} />}
           {nombres[i]}
         </button>
       ))}

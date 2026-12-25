@@ -1,5 +1,6 @@
 import type { Config, DatosHabito, Habito, Pausa, TipoHabito } from '../habitos/tipos'
 import type { Evento } from '../calendario/tipos'
+import type { Vacaciones } from '../fechas/especiales'
 import type { Categoria, Limite, Movimiento } from '../dinero/tipos'
 import type { Animo, DatosTarjeta, Pendiente, Tarjeta } from '../hoy/tipos'
 import type { Objetivo, Paso } from '../objetivos/tipos'
@@ -24,13 +25,14 @@ export interface Contenido {
   /** Solo lo que no está como de fábrica. */
   ajustes: ReadonlyMap<string, string>
   eventos: Evento[]
+  vacaciones: Vacaciones[]
   movimientos: Movimiento[]
   categorias: Categoria[]
   limites: Limite[]
   objetivos: Objetivo[]
 }
 export const CONTENIDO_VACIO: Contenido = {
-  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], movimientos: [], categorias: [], limites: [], objetivos: [],
+  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], vacaciones: [], movimientos: [], categorias: [], limites: [], objetivos: [],
 }
 
 export type Apertura =
@@ -106,6 +108,8 @@ export interface Datos {
   ajustar(clave: string, valor: string | null): Promise<void>
   guardarEvento(evento: Guardado<Evento>): Promise<number>
   borrarEvento(id: number): Promise<void>
+  guardarVacaciones(vacaciones: Guardado<Vacaciones>): Promise<number>
+  borrarVacaciones(id: number): Promise<void>
   /** Quita el pendiente y crea su evento, las dos cosas o ninguna. */
   pasarACalendario(pendiente: number, evento: Omit<Evento, 'id'>): Promise<number>
   /** Lo deshace: quita el evento y devuelve el pendiente. */

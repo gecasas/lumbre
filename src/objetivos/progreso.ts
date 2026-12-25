@@ -16,6 +16,9 @@ export function progresoDe({ pasos }: Pick<Objetivo, 'pasos'>): Progreso {
   return { hechos, total, parte: total ? hechos / total : 0, siguiente: pasos.find((p) => p.hecho === null) ?? null, completado: total > 0 && hechos === total }
 }
 
+/** Si con ese paso se consigue el objetivo entero. Vale igual antes y después de marcarlo. */
+export const esElUltimo = (pasos: readonly Paso[], id: number): boolean => pasos.every((p) => p.id === id || p.hecho !== null)
+
 /** Los que se ven: primero lo que está a medias; lo completado, al final. Dentro de cada grupo, en su orden. */
 export function enOrden(objetivos: readonly Objetivo[]): Objetivo[] {
   const vivos = objetivos.filter((o) => !o.archivado)

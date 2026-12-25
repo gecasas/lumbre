@@ -12,7 +12,10 @@ export interface Casilla {
   /** Hábitos cumplidos y los que contaban. */
   hechos: number
   tocaban: number
+  /** En qué se recayó ese día, de lo que se está dejando. No depende de lo cumplido: un día entero puede tener una. */
+  recaidas: readonly string[]
 }
+const NINGUNO: readonly string[] = []
 
 // Cada hábito se evalúa una vez: al marcar uno, los demás son los mismos objetos y no se recalculan.
 const evaluados = new WeakMap<Habito, { clave: string; pausas: readonly Pausa[]; dias: Situacion[] }>()
@@ -32,21 +35,34 @@ function evaluarAno(h: Habito, pausas: readonly Pausa[], desde: Fecha, hasta: Fe
 export function casillas(habitos: readonly Habito[], pausas: readonly Pausa[], desde: Fecha, hasta: Fecha, hoy: Fecha): Casilla[] {
   const primero = aNumero(desde)
   const tramos = unirPausas(pausas)
-  const porHabito = habitos.map((h) => ({ dejar: h.tipo === 'dejar', dias: evaluarAno(h, pausas, desde, hasta, hoy) }))
+  const porHabito = habitos.map((h) => ({ nombre: h.nombre, dejar: h.tipo === 'dejar', dias: evaluarAno(h, pausas, desde, hasta, hoy) }))
   return Array.from({ length: aNumero(hasta) - primero + 1 }, (_, i) => {
     const n = primero + i
     const dia = aFecha(n)
-    const casilla: Casilla = { dia, clase: 'vacio', parte: 0, hechos: 0, tocaban: 0 }
+    const casilla: Casilla = { dia, clase: 'vacio', parte: 0, hechos: 0, tocaban: 0, recaidas: NINGUNO }
     if (dia > hoy) return { ...casilla, clase: 'futuro' }
     if (tramos.some(([a, b]) => a <= n && n <= b)) return { ...casilla, clase: 'pausa' }
     const cuentan = porHabito.filter(({ dias }) => dias[i]!.estado === 'hecho' || (dias[i]!.toca && ['pendiente', 'fallo'].includes(dias[i]!.estado)))
     const activos = cuentan.filter((c) => !c.dejar)
     const mirados = activos.length ? activos : cuentan
-    if (!mirados.length) return casilla
+    const caidas = porHabito.filter(({ dias }) => dias[i]!.recaida).map((h) => h.nombre)
+    const recaidas = caidas.length ? caidas : NINGUNO
+    if (!mirados.length) return { ...casilla, recaidas }
     const suma = mirados.reduce((a, { dias }) => a + dias[i]!.parte, 0)
-    return { dia, clase: 'dia', parte: suma / mirados.length, hechos: mirados.filter(({ dias }) => dias[i]!.estado === 'hecho').length, tocaban: mirados.length }
+    return { dia, clase: 'dia', parte: suma / mirados.length, hechos: mirados.filter(({ dias }) => dias[i]!.estado === 'hecho').length, tocaban: mirados.length, recaidas }
   })
 }
 
 /** De 0 (nada) a 4 (todo). El 4 es solo para los días enteros. */
 export const tono = (parte: number): number => (parte >= 1 ? 4 : parte >= 0.67 ? 3 : parte >= 0.34 ? 2 : parte > 0 ? 1 : 0)
+
+/** «Gimnasio», «Gimnasio y Leer», «Gimnasio, Leer y 2 más». */
+export function enumerar(nombres: readonly string[], caben = 3): string {
+  if (nombres.length <= 1) return nombres[0] ?? ''
+  const sobran = nombres.length - caben
+  const vistos = sobran > 0 ? nombres.slice(0, caben) : nombres.slice(0, -1)
+  return `${vistos.join(', ')} y ${sobran > 0 ? `${sobran} más` : nombres.at(-1)}`
+}
+/** En qué se recayó un solo día, para cuando se abre. */
+export const recaidasEl = (habitos: readonly Habito[], pausas: readonly Pausa[], dia: Fecha, hoy: Fecha): readonly string[] =>
+  dia <= hoy ? habitos.filter((h) => evaluarRango(h, pausas, dia, dia, hoy)[0]!.recaida).map((h) => h.nombre) : NINGUNO

@@ -32,6 +32,8 @@ export interface Situacion {
   toca: boolean
   /** Qué parte de la meta se cumplió, de 0 a 1. */
   parte: number
+  /** Ese día se cayó en algo que se está dejando. Un hábito sin hacer nunca lo es. */
+  recaida: boolean
 }
 
 const toca = (c: Config, dia: number): boolean => ((c.dias >> diaSemana(dia)) & 1) === 1
@@ -64,6 +66,7 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
     let enHoy = false
     let aviso = false
     let leToca = false
+    const recaida = dejar && valor > 0 && d <= actual && !enPausa && config !== undefined
     const parte = !config ? 0 : dejar ? (valor > 0 ? 0 : 1) : Math.min(1, valor / config.meta)
 
     if (!config) estado = 'sin_empezar'
@@ -103,7 +106,7 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
       }
     }
     mejor = Math.max(mejor, racha)
-    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte })
+    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte, recaida })
   }
   return salida
 }

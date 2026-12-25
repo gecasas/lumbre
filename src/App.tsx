@@ -3,7 +3,7 @@ import { tocaBienvenida } from './bienvenida/bienvenida'
 import { Bienvenida } from './bienvenida/interfaz/Bienvenida'
 import { Plantilla } from './bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from './calendario/interfaz/FormularioEvento'
-import { Aviso } from './componentes/Aviso'
+import { Aviso, AvisoGuardar } from './componentes/Aviso'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
 import { ContextoApp, type Aviso as Hecho, type Contexto, type Dialogo } from './estado/contexto'
 import { CONTENIDO_VACIO, type Contenido } from './datos/datos'
@@ -11,13 +11,16 @@ import { FormularioCategorias } from './dinero/interfaz/FormularioCategorias'
 import { FormularioMovimiento } from './dinero/interfaz/FormularioMovimiento'
 import { FormularioLimite } from './dinero/interfaz/Limite'
 import type { Tienda } from './estado/tienda'
+import { CLAVE_PREGUNTADO, tocaPreguntar } from './fechas/especiales'
+import { FormularioCumple } from './fechas/interfaz/FormularioCumple'
+import { FormularioVacaciones } from './fechas/interfaz/FormularioVacaciones'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
 import { FormularioValor } from './habitos/interfaz/FormularioValor'
 import { FormularioTarjeta } from './hoy/interfaz/FormularioTarjeta'
 import { VaciarCabeza } from './hoy/interfaz/VaciarCabeza'
 import { MenuLateral } from './navegacion/MenuLateral'
-import type { IdSeccion } from './navegacion/secciones'
+import { SECCIONES, type IdSeccion } from './navegacion/secciones'
 import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
 import { alDia, irA } from './reloj/diaVisto'
 import { fechaLocal } from './reloj/fechas'
@@ -31,6 +34,9 @@ import { Habitos } from './secciones/Habitos'
 import { Hoy } from './secciones/Hoy'
 import { Objetivos } from './secciones/Objetivos'
 import { Problema } from './secciones/Problema'
+import { useTema } from './tema/aplicar'
+import { ContextoEstilo, type IdEstilo } from './tema/estilo'
+import { temaDe } from './tema/temas'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
 const Panel =
@@ -52,6 +58,11 @@ export function App({ tienda }: { tienda: Tienda }) {
     setHecho(!deshacer ? a : { ...a, deshacer: async () => { try { await deshacer() } catch (e) { setHecho({ texto: `No se ha podido deshacer. ${(e as Error).message}` }) } } })
   }, [])
   const irASeccion = useCallback((s: IdSeccion) => {
+    // Al bajar en el menú, la sección entra desde abajo; al subir, desde arriba.
+    const puesto = (id: string | undefined) => SECCIONES.findIndex((x) => x.id === id)
+    const raiz = document.documentElement.dataset
+    raiz.sentido = puesto(s) < puesto(raiz.seccion ?? 'hoy') ? 'sube' : 'baja'
+    raiz.seccion = s
     setSeccion(s)
     scrollTo(0, 0)
   }, [])
@@ -72,7 +83,10 @@ export function App({ tienda }: { tienda: Tienda }) {
   const listo = estado.clase === 'lista'
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
   const bienvenida = listo && tocaBienvenida(contenido)
+  useTema(listo, contenido.ajustes)
   const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, verTour }), [contenido, tienda, hoy, avisar, irASeccion, verTour])
+  // Mientras se leen los datos manda lo que `tema.js` haya aplicado: así no se ve un estilo y luego otro.
+  const estilo = (listo ? temaDe(contenido.ajustes).estilo : (document.documentElement.dataset.estilo ?? 'pixel')) as IdEstilo
   const cerrar = useCallback(() => setDialogo(null), [])
   const quitarHecho = useCallback(() => setHecho(null), [])
   const id = dialogo && 'id' in dialogo ? dialogo.id : undefined
@@ -81,12 +95,16 @@ export function App({ tienda }: { tienda: Tienda }) {
   const evento = contenido.eventos.find((e) => e.id === id)
   const movimiento = contenido.movimientos.find((m) => m.id === id)
   const objetivo = contenido.objetivos.find((o) => o.id === id)
+  const vacaciones = contenido.vacaciones.find((v) => v.id === id)
+  // A quien ya usaba Lumbre se le pregunta una vez, al abrirla. A quien empieza, en la bienvenida.
+  const preguntar = listo && !bienvenida && !tour && dialogo === null && tocaPreguntar(contenido.ajustes)
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
+    <ContextoEstilo value={estilo}>
     <ContextoApp value={contexto}>
       <BarraDesplazamiento />
-      {!bienvenida && <MenuLateral actual={seccion} alElegir={setSeccion} />}
+      {!bienvenida && <MenuLateral actual={seccion} alElegir={irASeccion} />}
       {bienvenida ? (
         <Bienvenida ahora={ahora} />
       ) : seccion === 'hoy' ? (
@@ -118,12 +136,12 @@ export function App({ tienda }: { tienda: Tienda }) {
       {dialogo?.cual === 'categorias' && <FormularioCategorias alCerrar={cerrar} />}
       {dialogo?.cual === 'limite' && <FormularioLimite alCerrar={cerrar} />}
       {dialogo?.cual === 'objetivo' && <FormularioObjetivo {...(objetivo && { objetivo })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'vacaciones' && <FormularioVacaciones {...(vacaciones && { vacaciones })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'cumple' && <FormularioCumple alCerrar={cerrar} />}
+      {preguntar && <FormularioCumple primeraVez alCerrar={() => tienda.ajustar(CLAVE_PREGUNTADO, 'si')} />}
       {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}
       {aviso && (
-        <div role="alert" className="aviso-guardar">
-          {aviso}
-          <button className="boton" onClick={() => tienda.quitarAviso()}>Entendido</button>
-        </div>
+        <AvisoGuardar texto={aviso} alQuitar={() => tienda.quitarAviso()} />
       )}
       {Panel && (
         <Suspense>
@@ -131,5 +149,6 @@ export function App({ tienda }: { tienda: Tienda }) {
         </Suspense>
       )}
     </ContextoApp>
+    </ContextoEstilo>
   )
 }

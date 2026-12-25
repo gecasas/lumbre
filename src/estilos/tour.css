@@ -11,5 +11,4 @@
 .tour-faro { position: absolute; padding: 0; }
 @keyframes tour-luz { from { opacity: 0; } }
 @keyframes tour-tarjeta { from { opacity: 0; transform: translateY(9px); } }
-@media (prefers-reduced-motion: reduce) { .tour-marco, .tour-tarjeta { animation: none; } }
 .con-tour .barra { visibility: hidden; }

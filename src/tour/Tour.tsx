@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { despedir } from '../componentes/movimiento'
 import { useApp } from '../estado/contexto'
 import { malaga } from '../paisaje/malaga'
 import { useCiudad } from '../tiempo/useCiudad'
@@ -48,6 +49,9 @@ export function Tour({ alAcabar }: { alAcabar: () => void }) {
     // Lo que hay debajo no se mueve con la rueda: solo lo mueve el tour.
     document.documentElement.classList.add('con-tour')
     return () => {
+      // La tarjeta es otra en cada paso: se despide la que haya al acabar.
+      const ultima = d.querySelector<HTMLElement>('.tour-tarjeta')
+      if (ultima) despedir(ultima)
       document.documentElement.classList.remove('con-tour')
       d.close()
       scrollTo(0, 0)

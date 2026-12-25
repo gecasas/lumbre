@@ -29,7 +29,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...
 )
 
 const barcoFantasma: Sorpresa = {
-  id: 'barco-fantasma', nombre: 'El barco fantasma', frecuencia: 'mensual', retrato: galeon, arriba: 84,
+  id: 'barco-fantasma', nombre: 'El barco fantasma', nivel: 'muy-raro', retrato: galeon, arriba: 84,
   puede: (m) => m.noche,
   montar({ ancho }) {
     // Brilla por sí mismo: no lleva la luz de la hora.
@@ -42,7 +42,8 @@ const barcoFantasma: Sorpresa = {
       dura,
       pintar(p, t) {
         const x = ancho + 4 - t * VELOCIDAD
-        const y = 104 + Math.round(Math.sin(t * 0.07))
+        // Casco y bruma quedan por encima de la orilla de la playa: entra por ese lado.
+        const y = 94 + Math.round(Math.sin(t * 0.07))
         const visto = presencia(t, dura, 40)
         // Medio transparente, y tiembla.
         p.poner(capa, x, y, { presencia: visto * (0.74 + 0.08 * Math.sin(t * 0.23)) })

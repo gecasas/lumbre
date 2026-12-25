@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { despedir } from '../componentes/movimiento'
 import { Icono } from './Icono'
 import { Logo } from './Logo'
 import { SECCIONES, type IdSeccion } from './secciones'
@@ -28,6 +29,10 @@ function useApartado(): boolean {
 export function MenuLateral({ actual, alElegir }: Props) {
   const menu = useRef<HTMLDialogElement>(null)
   const apartado = useApartado()
+  const cerrar = () => {
+    if (menu.current?.open) despedir(menu.current)
+    menu.current?.close()
+  }
   return (
     <>
       <button className="boton-menu" data-apartado={apartado} aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
@@ -40,22 +45,30 @@ export function MenuLateral({ actual, alElegir }: Props) {
         aria-label="Menú"
         onClick={(e) => {
           // El contenido llena el menú: si el clic es del propio dialog, ha sido fuera.
-          if (e.target === e.currentTarget) e.currentTarget.close()
+          if (e.target === e.currentTarget) cerrar()
+        }}
+        onCancel={(e) => {
+          e.preventDefault()
+          cerrar()
         }}
       >
         <div className="menu-contenido">
-          <p className="menu-marca">Lumbre</p>
+          <p className="menu-marca"><span className="placa-logo"><Logo /></span>Lumbre</p>
           <nav aria-label="Secciones">
-            {SECCIONES.map((s) => (
+            {SECCIONES.map((s, i) => (
               <button
                 key={s.id}
                 className="menu-opcion"
                 aria-current={s.id === actual ? 'page' : undefined}
                 autoFocus={s.id === actual}
-                onClick={() => {
-                  menu.current?.close()
+                style={{ '--i': i } as CSSProperties}
+                onClick={(e) => {
+                  // La copia que se despide se va con lo elegido ya encendido.
+                  const boton = e.currentTarget
+                  boton.dataset.elegida = 'true'
+                  cerrar()
+                  delete boton.dataset.elegida
                   alElegir(s.id)
-                  scrollTo(0, 0)
                 }}
               >
                 <Icono id={s.id} />

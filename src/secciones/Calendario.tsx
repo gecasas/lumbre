@@ -1,4 +1,5 @@
-import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEstilo, type IdEstilo } from '../tema/estilo'
+import { memo, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Opciones } from '../componentes/Opciones'
 import { aHora, colocar, comparar, fin, hueco, pausaEn, primeraHora, semanasDelMes, type Colocado } from '../calendario/agenda'
 import { claseDe, CLASES, Marca } from '../calendario/interfaz/clases'
@@ -6,6 +7,12 @@ import { NUEVO, useArrastre, type Empezar } from '../calendario/interfaz/useArra
 import type { Evento } from '../calendario/tipos'
 import { sumarMeses } from '../dinero/cuentas'
 import { useApp } from '../estado/contexto'
+import { DIBUJOS_FECHA, type Dibujo } from '../fechas/dibujos'
+import { franjas, nombresDe, type DiaEspecial } from '../fechas/especiales'
+import { Adorno } from '../fechas/interfaz/Adorno'
+import { Franjas } from '../fechas/interfaz/Franjas'
+import { Globo } from '../fechas/interfaz/Globo'
+import { useEspeciales } from '../fechas/useEspeciales'
 import { motivo } from '../habitos/interfaz/textosPausa'
 import type { Pausa } from '../habitos/tipos'
 import { Icono } from '../navegacion/Icono'
@@ -13,13 +20,16 @@ import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/
 import { cuando, diaYMes, DIAS, fechaLarga, INICIALES, mesYAno } from '../reloj/textos'
 
 /** Lo que ocupa la pantalla fuera de la rejilla, para que el mes entero quepa sin desplazarse. */
-const FUERA = 246
-const [ALTO_NUMERO, ALTO_ETIQUETA, ALTO_MINIMO] = [33, 27, 96]
+const FUERA: Record<IdEstilo, number> = { pixel: 246, limpio: 282, editorial: 336, tactil: 306 }
+/** Lo que ocupa el número del día. */
+const ALTO_NUMERO: Record<IdEstilo, number> = { pixel: 33, limpio: 39, editorial: 44, tactil: 36 }
+const [ALTO_ETIQUETA, ALTO_MINIMO] = [27, 96]
 const alRedimensionar = (f: () => void) => {
   addEventListener('resize', f)
   return () => removeEventListener('resize', f)
 }
 const color = (e: Evento) => ({ '--color': `var(--h-${claseDe(e.clase).color})` }) as CSSProperties
+const colorDe = (d: Dibujo) => ({ '--color': `var(--h-${DIBUJOS_FECHA[d].color})` }) as CSSProperties
 const lunesDe = (f: Fecha): Fecha => sumarDias(f, -diaSemana(aNumero(f)))
 const horario = (e: Evento) => (e.hora ? `${e.hora} – ${fin(e).hora}` : 'todo el día')
 const descripcion = (e: Evento) => `${e.titulo}. ${claseDe(e.clase).nombre}, ${fechaLarga(e.fecha)}, ${horario(e)}${e.nota ? `. ${e.nota}` : ''}`
@@ -68,6 +78,7 @@ export function Calendario({ ahora }: { ahora: Date }) {
       <footer className="leyenda-clases suave">
         {CLASES.map((c) => <span key={c.id} style={{ '--color': `var(--h-${c.color})` } as CSSProperties}><Marca clase={c.id} />{c.nombre}</span>)}
         <span><i />En pausa</span>
+        <button className="boton boton-suave" onClick={() => abrir({ cual: 'vacaciones' })}>Añadir vacaciones</button>
         <span className="leyenda-ayuda">{vista === 'mes' ? 'Pulsa un hueco para añadir. Arrastra para mover.' : 'Arrastra en un hueco para añadir. Tira del borde de abajo para alargar.'}</span>
       </footer>
     </main>
@@ -85,9 +96,14 @@ interface Comun {
 
 function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }: Comun & { mes: Fecha; alVerDia: (d: Fecha) => void }) {
   const dias = useMemo(() => semanasDelMes(mes), [mes])
+  const estilo = useEstilo()
   const alto = useSyncExternalStore(alRedimensionar, () => innerHeight)
-  const fila = Math.max(ALTO_MINIMO, Math.floor((alto - FUERA) / (dias.length / 7)))
-  const caben = Math.floor((fila - ALTO_NUMERO) / ALTO_ETIQUETA)
+  const especiales = useEspeciales(dias[0]!, dias.at(-1)!)
+  const tramos = useMemo(() => franjas(dias, especiales), [dias, especiales])
+  const rejilla = useRef<HTMLDivElement>(null)
+  const { abrir } = useApp()
+  const fila = Math.max(ALTO_MINIMO, Math.floor((alto - FUERA[estilo]) / (dias.length / 7)))
+  const caben = Math.floor((fila - ALTO_NUMERO[estilo]) / ALTO_ETIQUETA)
   const porDia = useMemo(() => {
     const m = new Map<Fecha, Evento[]>()
     for (const e of eventos) if (e.fecha >= dias[0]! && e.fecha <= dias.at(-1)!) m.set(e.fecha, [...(m.get(e.fecha) ?? []), e])
@@ -96,18 +112,22 @@ function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }:
     return m
   }, [eventos, dias, previsto])
   return (
-    <div className="mes-cal">
+    <div className="mes-cal" ref={rejilla}>
       {INICIALES.map((i, n) => <span key={i} className="mes-cal-dia" aria-label={DIAS[n]}>{DIAS[n]!.slice(0, 3)}</span>)}
       {dias.map((d, i) => {
         const pausa = pausaEn(pausas, d, hoy)
         const suyos = porDia.get(d) ?? NADA
         return (
           <DiaMes
-            key={d} dia={d} alto={fila} fuera={d.slice(0, 7) !== mes.slice(0, 7)} hoy={hoy} eventos={suyos} caben={caben} previsto={previsto?.fecha === d ? previsto : null}
+            key={d} dia={d} alto={fila} sitio={i} fuera={d.slice(0, 7) !== mes.slice(0, 7)} hoy={hoy} eventos={suyos} especial={especiales.get(d)}
+            // La franja de las vacaciones ocupa el sitio de un evento en esa semana.
+            caben={tramos.some((t) => t.fila === Math.floor(i / 7)) ? caben - 1 : caben} previsto={previsto?.fecha === d ? previsto : null}
             enPausa={pausa !== undefined} pausa={pausa && (pausa.desde === d || i % 7 === 0) ? motivo(pausa) : null} empezar={empezar} esClic={esClic} alVerDia={alVerDia}
           />
         )
       })}
+      <Franjas lista={tramos} primeraFila={2} alPulsar={(id) => abrir({ cual: 'vacaciones', id })} />
+      <Globo en={rejilla} dias={especiales} />
     </div>
   )
 }
@@ -116,10 +136,13 @@ const NADA: Evento[] = []
 interface PropsDia {
   dia: Fecha
   alto: number
+  /** Qué casilla es, desde 0. */
+  sitio: number
   fuera: boolean
   hoy: Fecha
   eventos: readonly Evento[]
   caben: number
+  especial: DiaEspecial | undefined
   previsto: Evento | null
   enPausa: boolean
   pausa: string | null
@@ -128,18 +151,21 @@ interface PropsDia {
   alVerDia: (d: Fecha) => void
 }
 
-function DiaMes({ dia, alto, fuera, hoy, eventos, caben, previsto, enPausa, pausa, empezar, esClic, alVerDia }: PropsDia) {
+function DiaMes({ dia, alto, sitio, fuera, hoy, eventos, especial, caben, previsto, enPausa, pausa, empezar, esClic, alVerDia }: PropsDia) {
   const { abrir } = useApp()
   const visibles = eventos.length > caben ? eventos.slice(0, caben - 1) : eventos
   return (
     <div
-      className="dia-cal" data-zona="dia" data-dia={dia} data-fuera={fuera} data-pausa={enPausa} data-pasado={dia < hoy} data-destino={previsto !== null} style={{ height: alto }}
+      className="dia-cal" data-zona="dia" data-dia={dia} data-fuera={fuera} data-pausa={enPausa} data-pasado={dia < hoy} data-destino={previsto !== null} data-fecha={especial?.dibujo ?? undefined}
+      style={{ height: alto, gridRow: Math.floor(sitio / 7) + 2, gridColumn: (sitio % 7) + 1, ...(especial?.dibujo && colorDe(especial.dibujo)) }}
       onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: dia, hora: null, minutos: null, nota: '', tarea: null } })}
     >
       <p className="dia-cal-numero">
         <b data-hoy={dia === hoy}>{Number(dia.slice(8))}</b>
         {pausa && <span>{pausa}</span>}
         <Icono id="mas" />
+        {especial?.dibujo && <Adorno dibujo={especial.dibujo} />}
+        {especial && <span className="oculto">{nombresDe(especial).join('. ')}</span>}
       </p>
       {visibles.map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
       {visibles.length < eventos.length && (
@@ -176,6 +202,8 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
   const [fija, setFija] = useState(8)
   const temprana = useMemo(() => primeraHora(eventos, dias), [eventos, dias])
   if (!previsto && fija !== temprana) setFija(temprana)
+  const especiales = useEspeciales(lunes, dias[6]!)
+  const tramos = useMemo(() => franjas(dias, especiales), [dias, especiales])
   const primera = entera ? 0 : fija
   const horas = Array.from({ length: 24 - primera }, (_, i) => primera + i)
   const colocados = useMemo(() => dias.map((d) => colocar(eventos, d)), [eventos, dias])
@@ -193,12 +221,14 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
           </p>
         )
       })}
+      {tramos.length > 0 && <div className="semana-cal-franjas"><Franjas lista={tramos} primeraFila={1} alPulsar={(id) => abrir({ cual: 'vacaciones', id })} /></div>}
       <span className="semana-cal-todo-titulo suave">Todo el día</span>
       {dias.map((d) => (
         <div
           key={d} className="semana-cal-todo" data-zona="todo" data-dia={d} data-pausa={pausaEn(pausas, d, hoy) !== undefined}
           onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: d, hora: null, minutos: null, nota: '', tarea: null } })}
         >
+          {especiales.get(d)?.marcas.map((m) => <p key={m.nombre} className="semana-cal-fecha" title={m.nombre}><Adorno dibujo={m.dibujo} /><span>{m.nombre}</span></p>)}
           {eventos.filter((e) => e.fecha === d && e.hora === null).sort(comparar).map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
         </div>
       ))}

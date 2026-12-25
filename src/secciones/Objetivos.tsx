@@ -57,7 +57,7 @@ export function Objetivos() {
                     <button className="boton-icono" aria-label={`Editar ${o.nombre}`} onClick={() => abrir({ cual: 'objetivo', id: o.id })}><Icono id="editar" /></button>
                   </span>
                 </header>
-                {o.pasos.length > 0 && <ol className="pasos">{o.pasos.map((paso) => <li key={paso.id}><PasoMarcable paso={paso} /></li>)}</ol>}
+                {o.pasos.length > 0 && <ol className="pasos">{o.pasos.map((paso) => <li key={paso.id}><PasoMarcable paso={paso} pasos={o.pasos} /></li>)}</ol>}
               </li>
             )
           })}
@@ -82,7 +82,7 @@ export function Objetivos() {
 }
 
 function MapaMental({ objetivos }: { objetivos: readonly Objetivo[] }) {
-  const { tienda, hoy, abrir } = useApp()
+  const { abrir } = useApp()
   const marco = useRef<HTMLDivElement>(null)
   const [ancho, setAncho] = useState(0)
   useLayoutEffect(() => {
@@ -109,10 +109,7 @@ function MapaMental({ objetivos }: { objetivos: readonly Objetivo[] }) {
                   <span>{p.total ? `${p.hechos} de ${p.total}` : 'Sin pasos'}</span>
                 </button>
                 {r.pasos.map(({ paso, x, y }) => (
-                  <button key={paso.id} className="mapa-paso" aria-pressed={paso.hecho !== null} title={paso.texto} style={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} onClick={() => tienda.marcarPaso(paso.id, paso.hecho ? null : hoy)}>
-                    <span className="casilla casilla-chica" data-hecho={paso.hecho !== null}>{paso.hecho && <Icono id="hecho" />}</span>
-                    <span>{paso.texto}</span>
-                  </button>
+                  <PasoMarcable key={paso.id} paso={paso} pasos={r.objetivo.pasos} enMapa={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} />
                 ))}
               </section>
             )

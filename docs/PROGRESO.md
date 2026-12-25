@@ -1,13 +1,136 @@
 # Progreso
 
-**Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
+**Fase actual:** ninguna en marcha. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
-**Ciudad, tour e instaladores:** terminado en la rama `instaladores`, sin fusionar. Falta el visto bueno de Germán y probarlo en un Windows de verdad.
+**Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Arreglos de la fase 6A
+
+### Plan
+
+Cada bloque se cierra con `npm run check` en verde, commit, rama subida y este apartado al día. Al acabar no se fusiona ni se instala.
+
+1. **Errores.** Botón de deshacer, contraste de todo en todos los estados (con test), barcos y animales por el agua, enganches de El Boquerón y tachado en el mapa mental.
+2. **Marca del mes.** Solo por recaídas en lo que se está dejando.
+3. **Animaciones** en todo lo que se pulsa, con inventario en `docs/ANIMACIONES.md`.
+4. **Estilos.** Se quitan Cuaderno, Ventanas, Cartel, Mosaico y Terminal; entran Limpio, Editorial y Táctil.
+5. **Escalones** con más detalle según lo largo que sea el objetivo.
+6. **Fechas especiales** en el calendario: cumpleaños, vacaciones y fiestas.
+
+Decisiones de partida:
+
+- Las vacaciones van en una tabla nueva (migración 7, que solo añade). El cumpleaños y ocultar las fiestas son ajustes de los de siempre.
+- Las fuentes nuevas se guardan como archivos en el repositorio, con su licencia: no se añade ninguna dependencia.
+
+### Estado
+
+- [x] Bloque 1
+  - **Botón de deshacer.** Causa confirmada con capturas: no era la mezcla de colores, era el estilo Terminal. Quitaba el fondo a todos los botones con una regla que ganaba a la del aviso, y el texto se quedaba del mismo color que el aviso (contraste 1,00). Con el ratón encima cambiaba el color del texto y aparecía (14,4). Ahora el relleno y la tinta de un botón van siempre en pareja.
+  - **Contraste.** `src/tema/contraste.test.ts` pinta todas las pantallas y diálogos con React, sin navegador, y resuelve los CSS de verdad con `src/desarrollo/cascada.ts`: textos 4,5:1; iconos, contornos y raya del foco 3:1; en normal, ratón encima, pulsado, foco y desactivado. Con el estilo Terminal, falla justo en ese botón. En Píxel encontró 480 casos: lo desactivado (iba con opacidad), contornos de campos y casillas, ejemplos de los campos, horas en las etiquetas y algún foco.
+  - **Mar.** `mar.test.ts` pinta cada evento a diez anchos. Además del barco fantasma, pisaban la playa los delfines (con la ventana estrecha) y la moto de agua.
+  - **El Boquerón.** En la pelea colgaba de un punto fijo del cielo. Ahora asoma por un tejado, se engancha a la torre de la Alcazaba y se va por el mismo sitio. `enganches.test.ts` comprueba todos sus eventos a diez anchos.
+  - **Mapa mental.** Casilla y tachado animados, los mismos que en la lista.
+- [x] Bloque 2. La marca sale solo por recaídas, también hoy, y no depende del color. En pausa no sale: ahí no se apunta nada.
+- [x] Bloque 3. Inventario en `docs/ANIMACIONES.md`. Casillas, caras, pilas, escalones e iconos del menú son ahora piezas con partes que se mueven (`Casilla.tsx`, `Nivel.tsx`, `Escalera.tsx`, `Icono.tsx`). Revisado con tiras de fotogramas.
+- [x] Bloque 4. Limpio, Editorial y Táctil, cada uno en su archivo (`src/estilos/estilo-<id>.css`), con su fuente, sus iconos (`iconosModernos.ts`), sus escalones y sus gestos. Quien tuviera uno de los retirados pasa a Píxel.
+  - Comparados en Hoy, Calendario, Objetivos y Ajustes con el mismo color, también en blanco y negro.
+  - El contraste pasa en las 36 combinaciones. A 900, 1180, 1280, 1500 y 1920 px no se sale nada; de paso, el año de Hoy ya cabe entero a 1500.
+  - El logo y el icono del tiempo del letrero siguen en pixel art en todos los estilos.
+- [x] Bloque 5. `escalera.ts` calcula el recorrido y cada estilo lo pinta en `Escalera.tsx`. El siguiente se señala siempre, también si es un descansillo o la meta. Probado de 3 a 40 pasos, con textos de más de cien letras y a 900 y 1280 px. Los datos de prueba llevan ahora un objetivo de doce pasos.
+- [x] Bloque 6. Todo en `src/fechas/`: las reglas (`fiestas.ts`, `especiales.ts`) son funciones puras y los veinte dibujos están en `dibujos.ts`, en píxeles y en trazo.
+  - **Migración 7:** solo añade la tabla `vacaciones`, con copia previa. Un test comprueba que las filas de la versión 6 quedan idénticas y que su exportación sigue entrando.
+  - **Pascua** comprobada con 17 años conocidos y, de 1900 a 2200, que cae en domingo y dentro de sus límites.
+  - **Feria:** la regla acierta en 2024, 2025 y 2026, comprobados con lo publicado. En los demás años el nombre dice «fechas aproximadas». El dibujo del paisaje sigue con sus fechas fijas, del 14 al 22 de agosto.
+  - **Punto ciego del test de contraste, corregido:** en cada grupo de opciones solo medía la primera. Al distinguir elegidas y sin elegir apareció un fallo de Táctil, de 2,51:1 en el contorno de las teclas, ya arreglado.
+  - Una base de la versión 7 ya no la abre la versión de diario actual, que solo conoce hasta la 6.
+
+- [x] Mantener pulsado, con la 6A ya aprobada. `src/componentes/mantener.ts` lleva los tiempos y las reglas, sin React; `BotonMantener.tsx` lo usan «He caído», la tabla de Hábitos y los pasos en Hoy, la lista y el mapa. No había diálogos de confirmación que sustituir. El test de contraste mira la barra en las 36 combinaciones.
+
+### Decidido por Germán al revisar los arreglos
+
+- El consumo del dragón y del fénix se queda como está.
+- El cumpleaños del 29 de febrero se marca el 28 los años que no lo tienen.
+- **Pendiente menor:** el paisaje dibuja la feria siempre del 14 al 22 de agosto y el calendario la calcula cada año, así que pueden no coincidir. Se deja así por ahora.
+
+### CPU de los arreglos
+
+Maximizada a 1920 × 1080, en un escritorio virtual, sumando todos los procesos, a 12 fps. Mismo día y mismas escenas; «antes» es la 6A sin los arreglos.
+
+| Escena | Antes | Ahora |
+|---|---|---|
+| Calma | 15,4 y 15,2 % | 15,2 y 15,1 % |
+| Lluvia | 14,9 % | 14,9 % |
+| Pelea | 18,1 % | 15,1 % |
+| Dragón | 20,6, 19,7 y 18,5 % | 19,5, 19,0, 19,5 y 20,1 % |
+| Fénix | 18,2, 19,0, 18,8 y 18,8 % | 19,7, 19,1, 20,7 y 18,6 % |
+| Lluvia en Limpio, Editorial y Táctil | – | 16,6, 15,3 y 15,4 % |
+
+La media queda por debajo del 20 %, pero durante el dragón y el fénix, que son raros y duran poco, alguna medida suelta lo pasa. Ya ocurría antes con el dragón. Bajarlo exige tocar el dibujo del paisaje, que en estos arreglos no se cambia.
+
+### Comprobado en la app de verdad (WebKit)
+
+Con una copia de la base de prueba en la versión 6: migra a la 7 con copia previa, las filas que había quedan iguales, pregunta el cumpleaños y, una vez contestado, no vuelve a preguntar. Si se cierra la app con la pregunta abierta, sale otra vez.
+
+## Fase 6A
+
+### Plan
+
+1. **Interfaz.** Tiempo con icono y nombre, temperatura según la zona, tachado de «Cuando pueda», logo, microanimaciones y marca de fallos en el mes.
+2. **Colores y estilos.** 9 colores y 6 estilos, con selector.
+3. **Estaciones.** Es la base sobre la que se dibujan los eventos.
+4. **Paisaje vivo.** Planificador, eventos, objetivos y panel del faro.
+
+Cada bloque se cierra con `npm run check` en verde y este documento al día. Al acabar no se fusiona ni se instala.
+
+Decisiones de partida:
+
+- **Sin migración.** Lo nuevo cabe en la tabla de ajustes: colores, estilo, tramos de cada ciudad y qué pasos ya se celebraron. Así la versión de diario sigue pudiendo abrir la base.
+- Las trece sorpresas de la fase 5 pasan al planificador nuevo, con el mismo nombre interno: el álbum no pierde nada.
+
+### Estado
+
+- [x] Bloque 1. Letrero con icono, temperatura y nombre del tiempo (nuevo «viento»: 39 km/h o más); si no se sabe, no se dice nada. Tramos en `src/tiempo/tramos.ts`; en otras ciudades salen de cinco años de Open-Meteo, una vez por ciudad (ajuste `tramos.LAT,LON`). Tachado y casilla que se dibujan (`Tachable.tsx`), placa del logo, microanimaciones en `src/estilos/movimiento.css` y `src/componentes/movimiento.ts` (lo que se cierra es una copia que se desvanece: nada espera) y aspa en el mes con los hábitos fallados. Una recaída en «dejar algo» cuenta como fallo; el margen de descanso, no.
+- [x] Bloque 2. Nueve paletas en `src/estilos/colores.css` y seis estilos, cada uno en `src/estilos/estilo-<id>.css`; la lista está en `src/tema/temas.ts`. `temas.test.ts` lee las paletas y comprueba el contraste de cada pareja que se usa. Las miniaturas del selector (`Miniatura.tsx`) son un trozo de la app con los estilos de verdad, aislado en una sombra del documento. Ajustes `colores` y `estilo`; `public/tema.js` los adelanta al arrancar para que no parpadee. Los tonos 2 y 3 del año pasan del 50 y 74 % al 46 y 80 %, para que el número se lea en todas las paletas.
+- [x] Bloque 3. `src/paisaje/estacion.ts` da el peso de cada estación en una fecha (funciones puras, con tests). La ciudad se vuelve a dibujar solo cuando cambia ese peso: árboles y flores en `ciudad.ts`, puestos, luces, hojas y nieve posada en `temporada.ts`, playa en `playa.ts`, ropa y golondrinas en `vida.ts`. La nieve posada es un número de 0 a 8 que vive en la memoria de la escena: baja al llover y vuelve en unos minutos. El panel secreto ya simula época y temperatura, y `LUMBRE_ESCENA` acepta `epoca`.
+- [x] Bloque 4. 52 eventos, cada uno en su archivo de `src/paisaje/sorpresas/`; un archivo nuevo sale solo en el álbum, el panel y los tests.
+  - **Reparto:** `cuando.ts` decide (funciones puras) y `frecuencias.ts` tiene todos los números. Lo cotidiano se elige cada 10 s y lo grande cada minuto. Nada sale con el paisaje fuera de la vista ni con movimiento reducido.
+  - **Piezas comunes:** `elenco.ts` (gente a escala), `vehiculos.ts` (coches y helicóptero), `foco.ts` (señales), `cohetes.ts`, `heroina.ts` (La Biznaga) y `pesca/escena.ts`, que comparten el pescador, el tiburón y el calamar.
+  - **Los que van por la calle** pasan por detrás de árboles y farolas y se pierden tras la Farola: a su derecha solo hay mar.
+  - **Objetivos:** `src/objetivos/celebrar.ts`. Lo celebrado se guarda en los ajustes `celebrado.paso.N` y `celebrado.objetivo.N`. Lo que ya estaba hecho antes de esta versión tampoco se celebra al desmarcarlo y volver a marcarlo.
+  - **Fondo:** molinos, pueblos y torres de vigía en la sierra.
+  - **Panel secreto:** queda por debajo del paisaje, para ver lo que se lanza.
+
+### Comprobado
+
+- `npm run check` en verde: 395 tests de la web y 38 de Rust. `cuando.test.ts` vive 30 días minuto a minuto y mira descansos, topes y condiciones. `eventos.test.ts` pinta cada evento con cada forma, a tres anchos, y comprueba que se mueve, que dura lo razonable y que no hay destellos.
+- En la app de verdad (WebKit), con datos inventados: temas, miniaturas, que se recuerdan al reiniciar, letrero con temperatura y la pelea.
+- En Chrome: panel, celebraciones, desmarcar y volver a marcar, y movimiento reducido.
+
+### CPU
+
+Maximizada a 1920 × 1080, en un escritorio virtual, sumando todos los procesos. Tope: 20 %. Siempre a 12 fps.
+
+| Escena | Antes (0.5.1) | Ahora |
+|---|---|---|
+| Calma, dos medidas | 14,5 y 14,4 % | 14,9 y 13,7 % |
+| Lluvia | 13,0 % | 14,4 % |
+| Nieve | 13,0 % | 12,6 % |
+| Dragón | 17,9 % | 16,8 % |
+| Fénix, el que más gasta | – | 18,2 % |
+| Pelea | – | 17,5 % |
+| Calamar con helicóptero | – | 15,1 % |
+
+Los demás medidos (objetivo, persecución, San Juan, crucero, paraguas con lluvia) quedan entre 12,0 y 14,4 %. La app se puede usar entre 1,1 y 1,7 s después de abrirla, y ocupa unos 260 MB (antes, 250).
+
+### Sin comprobar
+
+- Windows, y la app en la sesión de escritorio normal: se ha medido en un escritorio virtual.
+- El paso de las semanas en tiempo real: los cambios de estación y las frecuencias están comprobados con fechas simuladas.
 
 ## Ciudad, tour e instaladores
 
@@ -83,31 +206,29 @@ Comprobado: tests de cuándo sale, de la creación, de que no duplica y de que u
 - `npm run instalar` pone también el icono, en diez tamaños, el acceso del menú y el del escritorio. Este se crea una sola vez: si lo borras, lo mueves o lo cambias, no se vuelve a tocar. Para que lo haga de nuevo, se borra `escritorio-hecho` de esa carpeta y se instala otra vez.
 - **La hoja en blanco del menú (24 de diciembre de 2026):** KDE anota qué carpetas de iconos hay al arrancar la sesión, y la primera instalación creó dos nuevas con la sesión ya abierta. Ahora el instalador avisa a KDE de que hay iconos nuevos. Reproducido y comprobado en un Plasma aparte, con otra carpeta personal y datos de prueba: menú, buscador, escritorio, barra de tareas, ventana y doble clic.
 - Al abrir una versión que cambia la base de datos se guarda antes una copia. Es `copias/antes-de-migrar-FECHA.db`, en la carpeta de los datos.
-- La fase 5 no cambia la base respecto a la 4. Si la base es de la fase 2, se actualiza al abrir cualquiera de las dos.
+- La 6A pasa la base de la versión 6 a la 7: añade la tabla de vacaciones y no cambia nada más.
 
 ### Volver a la versión anterior
 
-De la fase 5 a la 4, con Lumbre cerrada:
+De la 6A a la 5. **La fase 5 no abre la base que deja la 6A:** avisa de que es de una versión más nueva y no la toca. Hay que volver también a la copia, y se pierde lo apuntado desde la actualización. Con Lumbre cerrada:
 
 ```
 cd ~/.local/share/lumbre-app
-mv lumbre lumbre.fase-5
+mv lumbre lumbre.fase-6a
 cp lumbre.anterior lumbre
-echo fase-4 > version
-```
-
-Con eso basta: la 4 abre la base que deja la 5 y no se pierde nada de lo apuntado. Solo si los datos se ven mal, y sabiendo que se pierde lo apuntado desde la actualización, se vuelve además a la copia:
-
-```
+echo fase-5 > version
 cd ~/.local/share/io.github.gecasas.lumbre
 mkdir base-apartada
 mv lumbre.db* base-apartada/
 cp copias/antes-de-migrar-*.db lumbre.db
 ```
 
-Si hay varias copias `antes-de-migrar`, el último comando falla sin hacer nada: se escribe el nombre de la que toque.
+Si hay varias copias `antes-de-migrar`, el último comando falla sin hacer nada: se escribe el nombre de la que toque. Lo apartado no se borra: al volver a la 6A se puede poner otra vez en su sitio.
 
-Ensayado el 24 de diciembre de 2026 con los ejecutables de las fases 4 y 5 y una base inventada de la versión 2: la copia es idéntica al original, y las dos vueltas atrás conservan los datos.
+Ensayado el 25 de diciembre de 2026 con el programa que estaba instalado (`fase-5-1-gc79c23c`), el de la 6A y una base inventada de 3.089 filas:
+
+- Al abrir la 6A, la base pasa a la versión 7 íntegra y con todas las filas iguales. Antes guarda una copia, idéntica a lo que había. Al abrirla otra vez no hace nada más.
+- La fase 5 no cambia ni un byte de la base en la versión 7. Con la copia en su sitio, la abre con todas las tablas como estaban.
 
 ## Hecho en la fase 1
 

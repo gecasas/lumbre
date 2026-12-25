@@ -4,7 +4,7 @@ Planificador personal de escritorio para un solo usuario. Funciona en local, sin
 
 ## Estado
 
-En desarrollo, **fase 5 de 6** cerrada. Funcionan Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum y Ajustes, con los datos en SQLite, copias diarias y exportación en JSON. Faltan los estilos y Google Calendar (fase 6).
+En desarrollo, **fase 6A** cerrada. Funcionan Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum y Ajustes, con los datos en SQLite, copias diarias y exportación en JSON. Tiene cuatro estilos y nueve colores. Faltan Google Calendar y una segunda carpeta de copias (fase 6B).
 
 ## Datos
 
@@ -36,7 +36,7 @@ npm run dev        # solo la web, en http://localhost:1420
 npm run compilar   # versión de producción: src-tauri/target/release/lumbre
 npm run instalar   # la pone como app de diario, desde main, con acceso en el menú y en el escritorio
 npm run prueba -- bienvenida  # vacía, como la primera vez que se abre
-npm run prueba     # la última fase, con datos inventados (-- fuegos: a un día de cada fuego nuevo)
+npm run prueba     # la última fase, con datos inventados (-- fuegos: la fase 5, a un día de cada fuego nuevo)
 ```
 
 ## Probar

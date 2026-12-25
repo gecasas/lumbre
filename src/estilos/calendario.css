@@ -4,7 +4,9 @@
   padding: 9px 12px 9px 21px; transform: translateX(-50%); background: var(--texto); color: var(--fondo); clip-path: var(--contorno);
 }
 .aviso-hecho > span { overflow: hidden; text-overflow: ellipsis; }
-.aviso-hecho .boton { --linea-borde: var(--fondo); background: var(--fondo); color: var(--texto); }
+.aviso-hecho .boton { --linea-borde: var(--fondo); --relleno: var(--fondo); --tinta: var(--texto); }
+.aviso-hecho .boton:focus-visible { outline-color: var(--fondo); }
+:is(.aviso-hecho, .aviso-guardar) .boton:disabled { --relleno: var(--fondo) !important; }
 
 .titulo-fecha { min-width: 9em; }
 .titulo-fecha::first-letter { text-transform: uppercase; }
@@ -37,9 +39,9 @@ html:not([data-arrastrando]) .dia-cal:hover .dia-cal-numero .icono { visibility:
   display: flex; flex: none; align-items: center; gap: 6px; width: 100%; height: 24px; padding: 0 6px; overflow: hidden; background: color-mix(in srgb, var(--color) 24%, var(--fondo));
   font-size: 15px; line-height: 24px; text-align: left; white-space: nowrap;
 }
-.etiqueta b { font-weight: 400; color: var(--texto-suave); }
+.etiqueta b { font-weight: 400; }
 .etiqueta span { overflow: hidden; text-overflow: ellipsis; }
-.etiqueta:hover, .evento-cal:hover { background: color-mix(in srgb, var(--color) 40%, var(--fondo)); }
+.etiqueta:hover, .evento-cal:hover { background: color-mix(in srgb, var(--color) 32%, var(--fondo)); }
 .etiqueta:focus-visible { outline-offset: -3px; }
 .etiqueta[data-arrastrando='true'], .evento-cal[data-arrastrando='true'] { background: var(--color); color: var(--sobre-acento); }
 [data-arrastrando='true'] :is(.marca-clase, b, span) { color: inherit; }
@@ -68,7 +70,7 @@ html:not([data-arrastrando]) .dia-cal:hover .dia-cal-numero .icono { visibility:
   box-shadow: inset 6px 0 0 var(--color); font-size: 15px; line-height: 1.25; text-align: left; touch-action: none;
 }
 .evento-cal strong, .evento-cal span { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.evento-cal span { color: var(--texto-suave); font-size: 14px; white-space: nowrap; }
+.evento-cal span { font-size: 14px; white-space: nowrap; }
 .evento-cal[data-corto='true'] { padding-top: 0; padding-bottom: 0; line-height: 18px; }
 .evento-cal:is([data-corto='true'], [data-medio='true']) strong { white-space: nowrap; }
 .evento-cal[data-corto='true'] span { display: none; }
@@ -82,7 +84,7 @@ html:not([data-arrastrando]) .dia-cal:hover .dia-cal-numero .icono { visibility:
 .ahora-cal { position: absolute; z-index: 1; left: 0; right: 0; height: 3px; margin-top: -1px; background: var(--acento); pointer-events: none; }
 .leyenda-clases { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 12px; font-size: 15px; }
 .leyenda-clases > span { display: flex; align-items: center; gap: 9px; }
-.leyenda-clases i { width: 12px; height: 12px; background: color-mix(in srgb, var(--pausa) 55%, var(--fondo)); }
+.leyenda-clases i { width: 12px; height: 12px; background: color-mix(in srgb, var(--pausa) 45%, var(--fondo)); }
 .leyenda-ayuda { margin-left: auto; }
 @media (max-height: 860px) { .semana-cal { --hora: 33px; } }
 @media (min-height: 1000px) { .semana-cal { --hora: 48px; } }

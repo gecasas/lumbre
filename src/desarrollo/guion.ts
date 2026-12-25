@@ -8,6 +8,8 @@ type Paso =
   | ['escribir', string, string]
   /** Como elegir un archivo: `[selector, nombre, contenido]`. */
   | ['archivo', string, string, string]
+  /** Aprieta un botón esos milisegundos y lo suelta. */
+  | ['mantener', string, number, string?]
   | ['espera', number]
   | ['leer', string]
   /** Milisegundos desde el clic hasta que el cambio está en pantalla, varias veces. */
@@ -38,6 +40,17 @@ export async function ejecutarGuion(texto: string, anotar: (datos: object) => vo
       switch (paso[0]) {
         case 'clic': buscar(paso[1], paso[2]).click(); await pausa(120); break
         case 'espera': await pausa(paso[1]); break
+        case 'mantener': {
+          const boton = buscar(paso[1], paso[3])
+          const { left, top, width, height } = boton.getBoundingClientRect()
+          const donde = { bubbles: true, isPrimary: true, button: 0, clientX: left + width / 2, clientY: top + height / 2 }
+          boton.dispatchEvent(new PointerEvent('pointerdown', donde))
+          await pausa(paso[2])
+          boton.dispatchEvent(new PointerEvent('pointerup', donde))
+          boton.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+          await pausa(120)
+          break
+        }
         case 'pulsar': {
           const e = document.querySelector<HTMLElement>(paso[1])!
           const { left, top } = e.getBoundingClientRect()

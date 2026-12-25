@@ -43,14 +43,15 @@ export interface Pincel {
   linea(x0: number, y0: number, x1: number, y1: number, color: number, detras?: boolean): void
 }
 
-export function crearPincel(cuadro: Capa, tierra: () => Capa): Pincel {
+/** `tapa` dice qué píxeles quedan detrás de algo. */
+export function crearPincel(cuadro: Capa, tierra: () => Capa, tapa?: (i: number) => boolean): Pincel {
   const { ancho, alto, datos } = cuadro
   const punto = (x: number, y: number, color: number, detras = false) => {
     x = Math.round(x)
     y = Math.round(y)
     if (x < 0 || y < 0 || x >= ancho || y >= alto) return
     const i = y * ancho + x
-    if (detras && tierra().datos[i]) return
+    if ((detras && tierra().datos[i]) || tapa?.(i)) return
     datos[i] = color
   }
   return {
@@ -58,7 +59,7 @@ export function crearPincel(cuadro: Capa, tierra: () => Capa): Pincel {
     poner(capa, x, y, { presencia = 1, detras = false } = {}) {
       x = Math.round(x)
       y = Math.round(y)
-      if (presencia >= 1 && !detras) return cuadro.poner(capa, x, y)
+      if (presencia >= 1 && !detras && !tapa) return cuadro.poner(capa, x, y)
       if (presencia <= 0) return
       for (let j = 0; j < capa.alto; j++)
         for (let i = 0; i < capa.ancho; i++) {

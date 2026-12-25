@@ -45,7 +45,7 @@ function bolas(forma: Forma, w: number, h: number, rnd: () => number): Bola[] {
 export function crearNubes(ancho: number, c: Colores, tiempo: Tiempo): Nube[] {
   const lluvia = CLIMA[tiempo].tapado
   const rnd = azar(lluvia ? 77 : 52)
-  const n = lluvia ? 24 : Math.max(5, Math.round(ancho / (tiempo === 'nuboso' ? 30 : 66)))
+  const n = lluvia ? 24 : Math.max(5, Math.round(ancho / (tiempo === 'nuboso' ? 30 : tiempo === 'viento' ? 44 : 66)))
   const formas: Forma[] = lluvia ? ['banco'] : ['cumulo', 'cumulo', 'jiron', 'cumulo', 'banco']
   const vuelta = ancho + 160
   return Array.from({ length: n }, (_, i): Nube => {
@@ -64,6 +64,6 @@ export function crearNubes(ancho: number, c: Colores, tiempo: Tiempo): Nube[] {
       return t < 0.5 ? c.nube[0] : t < 0.78 ? c.nube[1] : c.nube[2]
     })
     const alto = lluvia ? -8 + rnd() * 34 : forma === 'jiron' ? 3 + rnd() * 20 : forma === 'banco' ? 34 + rnd() * 16 : 8 + rnd() * 30
-    return { dibujo, x: ((i + rnd() * 0.8) / n) * vuelta, y: Math.round(alto), velocidad: (lluvia ? 0.09 : 0.02) + rnd() * 0.035 }
+    return { dibujo, x: ((i + rnd() * 0.8) / n) * vuelta, y: Math.round(alto), velocidad: (CLIMA[tiempo].ventoso ? 0.22 : lluvia ? 0.09 : 0.02) + rnd() * 0.035 }
   })
 }

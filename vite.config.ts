@@ -6,5 +6,5 @@ export default defineConfig(({ mode }) => ({
   clearScreen: false,
   server: { port: 1420, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } },
   build: { target: 'es2022', outDir: mode === 'medir' ? 'dist-medir' : 'dist' },
-  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+  test: { css: true, include: ['src/**/*.test.ts'], environment: 'node' },
 }))

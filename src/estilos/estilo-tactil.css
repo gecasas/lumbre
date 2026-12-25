@@ -1,0 +1,204 @@
+/* Táctil: un tablero. Las teclas tienen canto y se hunden, los interruptores basculan y las piezas encajan en su hueco. */
+[data-estilo='tactil'] {
+  --fuente-titulo: 'Rubik', sans-serif;
+  --fuente-texto: 'Rubik', sans-serif;
+  --borde: 3px;
+  --radio: 13px;
+  --separador: 0 solid transparent;
+  --separador-imagen: none;
+  --textura: none;
+  --textura-medida: auto;
+  --contorno: none;
+  /* Lo que se ve de lado de una tecla. */
+  --canto: color-mix(in srgb, var(--texto-suave) 70%, var(--fondo));
+  --muelle: cubic-bezier(0.35, 1.9, 0.5, 1);
+  --rapido: 70ms; --medio: 200ms; --salida: 140ms; --curva: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  .icono { stroke-linecap: round; stroke-linejoin: round; }
+  .cifras { display: block; height: var(--alto-cifra); font: 700 calc(var(--alto-cifra) * 1.38) / var(--alto-cifra) var(--fuente-titulo); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Composición: bandejas de formas distintas sobre la mesa. */
+  .contenido { padding: 33px 27px 60px; }
+  .contenido-seccion { padding-top: 96px; }
+  .contenido h1 { font: 800 42px/1.05 var(--fuente-titulo); letter-spacing: -0.02em; }
+  h2 { font: 700 26px/1.1 var(--fuente-titulo); letter-spacing: -0.01em; }
+  h3 { font-weight: 600; }
+  strong, b { font-weight: 600; }
+  :is(.bloque, .vacio-habitos) + .bloque, .bloque + .pareja, .vacio-habitos + .pareja, .pareja + .bloque { margin-top: 42px; }
+  .pareja > .bloque.bloque { margin-top: 0; }
+  .bloque-animo { padding: 24px 30px 27px; border-radius: 30px; clip-path: none; box-shadow: inset 0 5px 0 color-mix(in srgb, var(--fondo) 60%, black); }
+  .pareja > .bloque { padding: 21px 24px 24px; border-radius: 24px; box-shadow: inset 0 0 0 3px var(--fondo-2); }
+  .letrero { border-radius: 18px; }
+  .marca-hoy { border-radius: 9px; font: 700 23px/27px var(--fuente-titulo); }
+  .hora { display: block; width: 156px; height: 42px; }
+  .fuente { border-radius: 9px; }
+
+  /* Teclas. El canto es una sombra seca, y al pulsar la tecla baja lo que mide. */
+  :is(.boton, .boton-icono) { border-radius: 13px; box-shadow: 0 5px 0 var(--canto); margin: 2px 3px 7px; font-weight: 500; }
+  .boton { min-height: 42px; padding: 0 17px; }
+  .boton-icono { width: 44px; height: 42px; }
+  .boton-principal { --tinta: var(--sobre-acento); font-weight: 700; box-shadow: 0 5px 0 color-mix(in srgb, var(--acento) 58%, black); }
+  .boton-peligro { box-shadow: 0 5px 0 color-mix(in srgb, var(--peligro) 58%, black); }
+  .boton-suave { --relleno: var(--fondo-alto); box-shadow: 0 5px 0 var(--fondo-2); }
+  .boton-suave:hover:enabled { --relleno: var(--fondo-2); }
+  .boton-discreto, .dialogo-titulo .boton-icono, .madrugada, .editar-pasos .boton-icono { box-shadow: none; }
+  :is(.boton, .boton-icono):hover:enabled, label.boton:hover { transform: translateY(-2px); }
+  :is(.boton, .boton-icono):active:enabled, label.boton:active, .boton[aria-pressed='true'] { transform: translateY(5px); box-shadow: none; }
+  :is(.boton, .boton-icono):disabled { box-shadow: inset 0 0 0 2px var(--linea) !important; transform: translateY(5px); }
+  .aviso-hecho .boton, .aviso-guardar .boton { margin-bottom: 5px; }
+  .aviso-hecho .boton { box-shadow: 0 5px 0 color-mix(in srgb, var(--texto) 62%, var(--fondo)); }
+  .campo input:not([type='radio'], [type='checkbox']), .campo textarea { background: var(--fondo-alto); border-radius: 13px; box-shadow: inset 0 0 0 2px var(--borde-control), inset 0 6px 0 var(--fondo-2); height: 47px; padding-top: 5px; }
+  .campo textarea { height: auto; padding-top: 14px; }
+  .cantidad { gap: 3px; }
+  .cantidad input { background: var(--fondo-alto); border-radius: 11px; box-shadow: inset 0 0 0 2px var(--borde-control), inset 0 6px 0 var(--fondo-2); height: 44px; padding-top: 5px; }
+  .opcion > span { border-radius: 12px; min-height: 40px; margin: 2px 2px 7px; box-shadow: 0 5px 0 var(--canto); font-weight: 500; transition: transform 90ms ease-out; }
+  .opciones:not(.tipos) { gap: 3px; }
+  .opcion:hover > span { transform: translateY(-2px); }
+  .opcion:active > span { transform: translateY(5px); box-shadow: inset 0 0 0 2px var(--canto); }
+  .opcion input:checked + span { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--acento) 58%, black); font-weight: 700; animation: tecla-baja 180ms ease-out; }
+  .colores .opcion > span { background: var(--color); box-shadow: 0 5px 0 color-mix(in srgb, var(--color) 55%, black); }
+  .colores .opcion input:checked + span { background: var(--color); box-shadow: 0 0 0 3px var(--fondo), 0 0 0 6px var(--texto); }
+  .plantilla li[data-marcado='false'] .opcion input:checked + span { box-shadow: 0 1px 0 var(--canto); }
+
+  /* Interruptor de palanca: una pieza que bascula dentro de su caja. */
+  .casilla-texto input { width: 50px; height: 28px; border-radius: 9px; box-shadow: inset 0 0 0 2px var(--borde-control); background: var(--fondo-alto); }
+  .casilla-texto input::before { content: ''; display: block; width: 22px; height: 22px; margin: 3px; border-radius: 6px; clip-path: none; background: var(--borde-control); transform: none; transition: transform 200ms var(--muelle); }
+  .casilla-texto input:checked { background: var(--acento); box-shadow: inset 0 0 0 2px var(--acento); }
+  .casilla-texto input:checked::before { height: 22px; clip-path: none; background: var(--sobre-acento); transform: translateX(22px); }
+  .casilla-texto input:active::before { transform: translateX(6px) scale(0.92); }
+  .casilla-texto input:checked:active::before { transform: translateX(16px) scale(0.92); }
+
+  /* La casilla es un hueco y lo hecho, la pieza que cae dentro. */
+  .casilla { width: 42px; height: 42px; border-radius: 13px; background: var(--fondo); box-shadow: inset 0 0 0 2.5px var(--color); }
+  .casilla-chica { width: 32px; height: 32px; border-radius: 10px; }
+  .fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: inset 0 0 0 2.5px var(--borde-casilla); }
+  .casilla[data-hecho='true'] { background: var(--fondo); }
+  button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(--fondo); }
+  .casilla-cuerpo { inset: 0 0 4px; border-radius: inherit; box-shadow: 0 4px 0 color-mix(in srgb, var(--color) 58%, black); transition: transform 260ms var(--curva), opacity 60ms linear; }
+  .casilla[data-hecho='false'] .casilla-cuerpo { transform: translateY(-22px) scale(1.16); transition: transform 170ms ease-in, opacity 150ms linear 20ms; }
+  .casilla-nivel { inset: 5px; border-radius: 7px; }
+  .visto path { fill: none; stroke: currentColor; stroke-width: 4; }
+  .casilla::after { display: none; }
+  .casilla[data-gesto='si'] { animation: encaja 300ms ease-out 130ms; }
+  .casilla[data-gesto='no'] { animation: none; }
+  .casilla[data-gesto='cae'] { animation: cae-golpe 420ms ease-out; }
+  .casilla[data-gesto='cae'] > .icono { animation: cruz-encaja 240ms ease-in backwards; }
+
+  /* Caras: cinco teclas. La elegida se queda hundida. */
+  .escala { gap: 0 6px; grid-template-columns: 72px repeat(5, 74px); }
+  .escala-animo button { background: var(--fondo-2); border-radius: 18px; box-shadow: 0 6px 0 var(--canto); margin-bottom: 6px; padding: 10px 0 8px; transition: transform 90ms ease-out; }
+  .escala-animo button:active:enabled { transform: translateY(6px); box-shadow: none; }
+  .escala-animo button[aria-pressed='true'] { background: var(--color); color: var(--sobre-acento); transform: translateY(5px); box-shadow: 0 1px 0 color-mix(in srgb, var(--color) 55%, black); }
+  .escala-animo button:disabled:not([aria-pressed='true']) { background: none; box-shadow: inset 0 0 0 2px var(--linea); }
+  .escala-animo button[aria-pressed='true']:focus-visible { outline-offset: 3px; }
+  .cara-cabeza { fill: currentColor; }
+  .cara-ojos path, .cara-boca { fill: none; stroke: var(--fondo-2); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  .escala-animo button[aria-pressed='true'] svg { color: var(--sobre-acento); }
+  [aria-pressed='true'] :is(.cara-ojos path, .cara-boca) { stroke: var(--color); }
+  .escala-animo button:disabled:not([aria-pressed='true']) :is(.cara-ojos path, .cara-boca) { stroke: var(--fondo-alto); }
+  .escala-animo { [data-nivel='5'] .cara-boca { fill: var(--fondo-2); } [data-nivel='5'][aria-pressed='true'] .cara-boca { fill: var(--color); } }
+  .escala-animo [data-gesto='si'][data-nivel] .cara { animation-timing-function: ease-out; animation-duration: 560ms; animation-delay: 60ms; }
+  .escala-animo [data-gesto='si'] :is(.cara-ojos, .cara-boca) { animation-timing-function: ease-in-out !important; }
+
+  /* La batería es una bandeja con cinco piezas. */
+  .escala-energia { gap: 0; grid-template-columns: 78px repeat(5, 79px); }
+  .escala-energia button { padding: 6px 0; gap: 7px; position: relative; }
+  .escala button[aria-pressed='true'] { font-weight: 700; }
+  .escala-energia button[aria-pressed='true'] { box-shadow: none; }
+  .tramo { display: block; position: relative; width: 100%; height: 48px; background: var(--fondo); box-shadow: inset 0 3px 0 var(--borde-control), inset 0 -3px 0 var(--borde-control); }
+  [data-nivel='1'] .tramo { border-radius: 15px 0 0 15px; box-shadow: inset 3px 0 0 var(--borde-control), inset 0 3px 0 var(--borde-control), inset 0 -3px 0 var(--borde-control); }
+  [data-nivel='5'] .tramo { border-radius: 0 15px 15px 0; box-shadow: inset -3px 0 0 var(--borde-control), inset 0 3px 0 var(--borde-control), inset 0 -3px 0 var(--borde-control); }
+  .escala-energia [data-nivel='5']::after { content: ''; position: absolute; right: -9px; top: 20px; width: 9px; height: 20px; border-radius: 0 6px 6px 0; background: var(--borde-control); }
+  .tramo-lleno { position: absolute; inset: 7px 5px 11px; border-radius: 9px; background: var(--color); box-shadow: 0 4px 0 color-mix(in srgb, var(--color) 55%, black); transform: translateY(-34px); opacity: 0; transition: transform 220ms var(--curva) var(--espera), opacity 70ms linear var(--espera); }
+  [data-lleno='true'] .tramo-lleno { transform: none; opacity: 1; }
+  .escala-energia:has([data-gesto='si']:is([data-nivel='1'], [data-nivel='2'])) [data-lleno='true'] .tramo-lleno { animation: pieza-floja 480ms ease-in-out 260ms; }
+  .escala-energia:has([data-gesto='si']:is([data-nivel='4'], [data-nivel='5'])) .tramo { animation: encaja 320ms ease-out calc(160ms + var(--espera)); }
+
+  /* Cada hábito es una tecla entera. */
+  .filas { gap: 15px 18px; }
+  .fila { min-height: 92px; padding: 0 9px 0 18px; border-radius: 22px; background: var(--fondo-alto); box-shadow: 0 6px 0 var(--fondo-2); margin-bottom: 6px; border-bottom: 0; transition: transform 90ms ease-out; }
+  .fila:has(button.fila-marca:active) { transform: translateY(5px); box-shadow: 0 1px 0 var(--fondo-2); }
+  .fila-en-riesgo { box-shadow: 0 6px 0 var(--peligro); }
+  .fila-nombre { font-weight: 600; font-size: 18px; }
+  .pendientes, .pasos { gap: 9px 15px; }
+  .pendientes li { padding: 0 6px 0 9px; border-radius: 15px; }
+  .pendientes li:hover, .pasos li:hover { background: var(--fondo-alto); }
+  .pasos li { border-radius: 15px; padding: 0 9px; }
+  .franja { border-radius: 20px; }
+  .eje-barra { height: 16px; border-radius: 6px; padding: 3px; }
+  .eje-barra span { border-radius: 4px; }
+  .barras6-par i { border-radius: 6px 6px 2px 2px; }
+  .barras6-meses > button[data-elegido='true'] { background: var(--fondo-2); box-shadow: none; }
+  .barras6-meses > * { border-radius: 13px; }
+  figcaption i, .cuadro, .balance dt i, .leyenda i, .leyenda-clases i { border-radius: 4px; }
+  .ano-rejilla button { border-radius: 5px; }
+  .mes-rejilla button { border-radius: 13px; }
+  .delante button, .movimientos button { border-radius: 13px; }
+  .semana tbody tr:hover { background: var(--fondo-alto); }
+
+  /* Calendario: un teclado de días. Hoy sobresale. */
+  .mes-cal { gap: 9px 6px; }
+  .dia-cal { border-radius: 13px; box-shadow: 0 4px 0 var(--fondo-2); padding: 0 5px 5px; }
+  .dia-cal[data-fuera='true'] { box-shadow: inset 0 0 0 2px var(--fondo-2); }
+  .dia-cal[data-destino='true'] { box-shadow: inset 0 0 0 3px var(--texto-suave); }
+  .dia-cal-numero b { min-width: 28px; line-height: 25px; border-radius: 8px; }
+  .etiqueta { border-radius: 7px; background: color-mix(in srgb, var(--color) 30%, var(--fondo)); font-weight: 500; font-size: 14px; }
+  .semana-cal { gap: 6px; }
+  .semana-cal-todo { border-radius: 10px; }
+  .columna-cal { border-radius: 13px; }
+  .semana-cal-dia b { border-radius: 9px; }
+  .evento-cal { border-radius: 9px; box-shadow: inset 0 -4px 0 var(--color), inset 0 0 0 1.5px var(--color); padding: 3px 8px 6px; }
+
+  .objetivos { gap: 30px; }
+  .objetivos > * { padding: 18px 21px 21px; border-radius: 26px; background: var(--fondo-alto); box-shadow: 0 6px 0 color-mix(in srgb, var(--color) 70%, var(--fondo)); }
+  .objetivos .fila-marca .casilla { background: var(--fondo); }
+  .objetivos header { border-bottom: 0; }
+  .objetivos-hoy li { padding: 12px 15px; border-radius: 20px; background: var(--fondo-alto); }
+  .mapa-centro { border-radius: 22px; box-shadow: 0 6px 0 color-mix(in srgb, var(--acento) 58%, black); }
+  .mapa-objetivo { border-radius: 16px; box-shadow: inset 0 0 0 3px var(--color), inset 0 -7px 0 var(--color); padding-bottom: 5px; }
+  .mapa-paso { border-radius: 13px; box-shadow: inset 0 -4px 0 var(--fondo-2); }
+  .mapa-paso .casilla { width: 26px; height: 26px; border-radius: 8px; }
+  .raya { border-radius: 9px; }
+  .peldano-hecho { transform: translateY(-26px); opacity: 0; transition: transform 240ms var(--curva), opacity 70ms linear; }
+  .peldano[data-estado='hecho'] .peldano-hecho { transform: none; opacity: 1; }
+  .peldano-aqui { transition: transform 320ms var(--muelle) 60ms; }
+  .peldano-aqui > g { animation: bota 620ms ease-in-out 3; }
+  .adorno-luz { transform-origin: bottom; transition: transform 320ms var(--muelle) 140ms; }
+  .meta { transition: transform 340ms var(--muelle) 140ms; }
+  .meta-luz { animation-timing-function: ease-out; }
+
+  /* Panel: una columna de teclas, y la actual se queda dentro. */
+  .menu { width: 288px; border-right: 0; background: var(--fondo-2); }
+  .menu-contenido { padding: 24px 18px; }
+  .menu-marca { font: 800 32px/1 var(--fuente-titulo); padding: 0 6px 24px; }
+  .placa-logo { border-radius: 14px; box-shadow: 0 0 0 3px var(--logo-borde); }
+  .menu-opcion { min-height: 52px; margin-bottom: 12px; padding: 0 16px; border-radius: 15px; background: var(--fondo); box-shadow: 0 5px 0 var(--canto); font-weight: 600; transition: transform 90ms ease-out; }
+  .menu-opcion:hover { background: var(--fondo); transform: translateY(-2px); }
+  .menu-opcion:active, .menu-opcion[aria-current], .menu-opcion[data-elegida] { transform: translateY(5px); box-shadow: none; }
+  .menu-opcion[aria-current], .menu-opcion[data-elegida] { background: var(--acento); color: var(--sobre-acento); }
+  .menu:has([data-elegida]) .menu-opcion[aria-current]:not([data-elegida]) { background: var(--fondo); }
+  .menu[open] .menu-opcion { animation: tecla-sale 260ms var(--curva) calc(var(--i) * 24ms) backwards; }
+  .menu-opcion .icono * { animation-timing-function: ease-in-out !important; }
+  .boton-menu, .boton-menu::before { border-radius: 17px; }
+  .boton-menu-nombre { border-radius: 10px; }
+
+  .dialogo { border-radius: 28px; box-shadow: 0 0 0 3px var(--borde-control); padding: 27px 30px 30px; }
+  .dialogo[open] { animation: caja-abre 260ms var(--curva); }
+  .aviso-hecho { border-radius: 20px; }
+  .aviso-guardar { border-radius: 20px; }
+  .tema-miniatura { border-radius: 18px; }
+  .tema:active .tema-miniatura { transform: translateY(5px); }
+  .tour-tarjeta { border-radius: 22px; }
+  .tour-marco { border-radius: 16px; }
+  .secreto { border-radius: 24px; }
+  .secreto-grupo button { border-radius: 10px; }
+  .album li > div { border-radius: 22px; box-shadow: inset 0 5px 0 var(--fondo-2); }
+}
+@keyframes encaja { 35% { transform: translateY(4px); } 70% { transform: translateY(-1px); } }
+@keyframes cae-golpe { 30% { transform: translateY(5px) rotate(4deg); } 60% { transform: translateY(0) rotate(-4deg); } }
+@keyframes cruz-encaja { from { opacity: 0; transform: translateY(-24px) scale(1.3); } }
+@keyframes tecla-baja { from { transform: translateY(-2px); } 55% { transform: translateY(6px); } }
+@keyframes pieza-floja { 30% { transform: rotate(-7deg); } 65% { transform: rotate(6deg); } }
+@keyframes bota { 50% { transform: translateY(-5px); } }
+@keyframes tecla-sale { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+@keyframes caja-abre { from { opacity: 0; transform: translateY(26px) scale(0.96); } }

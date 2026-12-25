@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { TODOS_LOS_DIAS, UNO, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
 import type { Fecha } from '../reloj/fechas'
-import { casillas, tono } from './ano'
+import { casillas, enumerar, recaidasEl, tono } from './ano'
 
 const HOY = '2026-12-23'
 function habito(id: number, desde: Fecha, registros: Record<Fecha, number>, tipo: TipoHabito = 'si_no', dias = TODOS_LOS_DIAS): Habito {
@@ -58,4 +58,26 @@ it('al cambiar un hábito, su casilla cambia aunque los demás salgan de lo ya c
 
 it('el tono más alto es solo para los días completos', () => {
   expect([0, 0.01, 0.33, 0.34, 0.66, 0.67, 0.99, 1].map(tono)).toEqual([0, 1, 1, 2, 2, 3, 3, 4])
+})
+
+it('la marca sale solo por recaer en algo que se deja, y dice en qué', () => {
+  const con = (h: Habito, nombre: string, margen: 0 | 1 = 0): Habito => ({ ...h, nombre, configs: [{ ...h.configs[0]!, margen }] })
+  const leer = habito(1, '2026-12-05', { '2026-12-19': UNO, '2026-12-20': UNO })
+  const fumar = con(habito(4, '2026-12-01', { '2026-12-19': UNO, '2026-12-21': UNO, [HOY]: UNO }, 'dejar'), 'Fumar')
+  const dulces = con(habito(5, '2026-12-01', { '2026-12-19': UNO }, 'dejar'), 'Dulces')
+  // Un hábito diario sin hacer no la pone nunca, con margen o sin él.
+  expect(ver([leer], '2026-12-21').recaidas).toEqual([])
+  expect(ver([con(leer, 'Leer', 1)], '2026-12-22').recaidas).toEqual([])
+  // Va por su lado del color: con todo hecho puede salir, y sin nada hecho puede no salir.
+  expect(ver([leer, fumar, dulces], '2026-12-19')).toMatchObject({ parte: 1, hechos: 1, tocaban: 1, recaidas: ['Fumar', 'Dulces'] })
+  expect(ver([leer, fumar], '2026-12-22')).toMatchObject({ parte: 0, hechos: 0, tocaban: 1, recaidas: [] })
+  expect(ver([leer, fumar], '2026-12-21')).toMatchObject({ parte: 0, recaidas: ['Fumar'] })
+  expect(ver([fumar], HOY).recaidas, 'hoy ya ha pasado').toEqual(['Fumar'])
+  expect(ver([fumar], '2026-12-24').recaidas).toEqual([])
+  expect(ver([con(habito(6, '2026-12-01', { '2026-12-10': UNO }, 'dejar'), 'Fumar')], '2026-12-10', [pausa]).recaidas, 'en pausa').toEqual([])
+  expect([recaidasEl([leer, fumar], [], '2026-12-19', HOY), recaidasEl([leer], [], '2026-12-21', HOY)]).toEqual([['Fumar'], []])
+})
+
+it('los nombres se enumeran como se dirían', () => {
+  expect([[], ['a'], ['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c', 'd', 'e']].map((n) => enumerar(n))).toEqual(['', 'a', 'a y b', 'a, b y c', 'a, b, c y 2 más'])
 })

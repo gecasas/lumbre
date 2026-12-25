@@ -1,14 +1,17 @@
 import { fraccionIluminada, lunaIluminada } from '../astros'
-import type { Ambiente, Escena, EscenaMontada, Aparicion } from '../escena'
+import type { Ambiente, EnEscena, Escena, EscenaMontada } from '../escena'
 import { crearPincel, crearTinte } from '../dibujos'
 import type { Cima } from '../boqueron/trayecto'
-import type { Lugar, Sorpresa } from '../sorpresa'
+import type { Lugar, Numero } from '../sorpresa'
 import { azar, Capa, crearCapa, empaquetar, mezclar, umbral, type Rejilla, type Rgb } from '../rejilla'
-import { ALTO, COLLADOS, crearBarcos, type Barco, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
+import { claveEpoca, nieveQueToca, siguienteNieve } from '../estacion'
+import { ALTO, COLLADOS, type Copa, crearBarcos, type Barco, dibujarCiudad, HORIZONTE, LINTERNA, MUNDO, ORILLA, origenVisible } from './ciudad'
 import { crearIluminacion, hayFocos } from './iluminacion'
 import { crearNubes, type Nube } from './nubes'
 import { dorado } from '../luz'
 import { calcularColores, CLIMA, M, type Colores } from './paleta'
+import { crearPlaya } from './playa'
+import { crearTemporada } from './temporada'
 import { crearVida } from './vida'
 
 /** Por encima de esta fila no llega ningún barco ni nada que se mueva con el mar. */
@@ -89,11 +92,16 @@ function crearHaz(largo: number): Capa {
 }
 
 function montar(ancho: number): EscenaMontada {
-  const ciudad = dibujarCiudad()
+  let ciudad = dibujarCiudad()
+  let epocaPintada = ''
   const origen = origenVisible(ancho)
   const ruta = recorrido(ancho, origen)
   const barcos = crearBarcos()
-  const vida = crearVida(ancho, origen, ciudad)
+  let vida = crearVida(ancho, origen, ciudad)
+  const temporada = crearTemporada(ancho, origen)
+  const playa = crearPlaya(ancho, origen)
+  /** Cuánta nieve hay posada. Sin estrenar, la que toque: al abrir la app no tiene que ir cuajando. */
+  let nieve = -1
   const haces = DESTELLO.map((abierto) => crearHaz(Math.round(70 * abierto)))
   const rnd = azar(9)
   const estrellas = Array.from({ length: Math.round(ancho / 5) }, () => ({
@@ -107,6 +115,7 @@ function montar(ancho: number): EscenaMontada {
     return { x: rnd() * ancho, y: ORILLA + 2 + Math.floor(cerca * (ALTO - ORILLA - 3)), largo: 2 + Math.floor(cerca * 7), ritmo: rnd() * 60 }
   })
 
+  let copas: Copa[] = []
   let colores: Colores
   let ambiente: Ambiente
   let cielo: Capa
@@ -123,6 +132,9 @@ function montar(ancho: number): EscenaMontada {
   /** Cielo, nubes, mar y ciudad ya juntos: cambian despacio y no hace falta rehacerlos cada vez. */
   const fondo = new Capa(ancho, ALTO)
   const pincel = crearPincel(cuadro, () => tierra)
+  /** Lo que tapa a quien va por la calle: árboles, farolas, bancos y puestos. */
+  let calle = new Uint8Array(ancho * ALTO)
+  const pincelCalle = crearPincel(cuadro, () => tierra, (i) => calle[i] === 1)
   let clave = ''
   let pendiente = true
 
@@ -154,24 +166,21 @@ function montar(ancho: number): EscenaMontada {
     if (haz) cuadro.poner(haz, LINTERNA.x - origen - haz.ancho / 2, LINTERNA.y - 12)
   }
 
-  let sorpresa: Sorpresa | null = null
-  let numero: ReturnType<Sorpresa['montar']> | undefined
+  /** Lo que hay en marcha, ya colocado. Cada uno guarda cuándo salió: si se vuelve a montar a medias, los barcos cuentan igual. */
+  let numeros: { e: EnEscena; salida: number; numero: Numero }[] = []
   /** Hasta dónde llegó lo pintado por encima en el fotograma anterior: hay que limpiarlo. */
   let sucio = Infinity
-  /** Cuándo salió la sorpresa: si se vuelve a montar a medias, los barcos cuentan igual. */
-  let salida = 0
-  let como: Aparicion = { semilla: 1, forma: 0 }
   let ultimo = 0
   const dondeVa = (b: Barco, tic: number) => {
     const vuelta = MUNDO + 2 * b.dibujo.ancho
     return ((((b.x + (tic / 12) * b.velocidad + b.dibujo.ancho) % vuelta) + vuelta) % vuelta) - b.dibujo.ancho
   }
-  const hayBarco = (x: number, mide: number) =>
+  const hayBarco = (salida: number) => (x: number, mide: number) =>
     barcos.some((b) => b.flotacion > ORILLA && b.flotacion - b.dibujo.alto < ORILLA + 1 && [0, 200, 400].some((k) => {
       const suyo = dondeVa(b, salida + k)
       return suyo < x + mide + 4 && suyo + b.dibujo.ancho > x - 4
     }))
-  const lugar = (): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x), hayBarco, cima: (x) => cimaEn(ciudad, x), farola: LINTERNA.x, ...como })
+  const lugar = ({ semilla, forma }: EnEscena, salida: number): Lugar => ({ ancho, origen, noche: ambiente.alturaSol < -5, tiempo: ambiente.tiempo, estacion: ambiente.epoca.principal, semilla, forma, tinte: crearTinte(colores.filtro, 0.55), ciudad, tejado: (x) => tejadoEn(ciudad, x), hayBarco: hayBarco(salida), cima: (x) => cimaEn(ciudad, x), farola: LINTERNA.x })
 
   /** Un rayo de un cuarto de segundo cada catorce, detrás de la ciudad. Sin fogonazos de pantalla entera, que molestan. */
   const relampago = (tic: number) => {
@@ -201,6 +210,7 @@ function montar(ancho: number): EscenaMontada {
     fondo.cubrir(mar, HORIZONTE)
     fondo.poner(tierra, 0, 0)
     vida.ventanas(fondo, tic)
+    temporada.fondo(fondo, tic, nieve)
     // Bancos de niebla que cruzan despacio por delante de la ciudad.
     if (niebla) for (const x of [0, -ancho]) fondo.poner(niebla, (Math.floor(tic / 24) % ancho) + x, NIEBLA)
   }
@@ -210,12 +220,24 @@ function montar(ancho: number): EscenaMontada {
       ambiente = a
       pendiente = true
       colores = calcularColores(a)
+      const epoca = claveEpoca(a.epoca)
+      if (epoca !== epocaPintada) {
+        epocaPintada = epoca
+        copas = []
+        ciudad = dibujarCiudad(a.epoca, copas)
+        vida = crearVida(ancho, origen, ciudad)
+      }
+      if (nieve < 0) nieve = nieveQueToca(a.epoca, CLIMA[a.tiempo].cae)
       const c = colores
       cielo = crearCielo(ancho, a, c, ruta)
       vida.preparar(a, c)
-      numero = sorpresa?.montar(lugar())
+      temporada.preparar(a, c, ciudad, copas)
+      playa.preparar(a, c)
+      numeros = numeros.map((n) => ({ ...n, numero: n.e.sorpresa.montar(lugar(n.e, n.salida)) }))
+      calle = tapaCalle(ciudad, ancho, origen)
+      temporada.tapar(calle)
       // La ciudad solo se vuelve a colorear cuando cambia algún color.
-      const nueva = c.materiales.map((m) => (m ? empaquetar(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5)
+      const nueva = c.materiales.map((m) => (m ? empaquetar(m) : '')).join() + a.tiempo + String(hayFocos(a)) + a.astro.cual + String(a.astro.avance < 0.5) + epoca
       if (nueva === clave) return
       clave = nueva
       const color = crearIluminacion(ciudad, a, c)
@@ -247,25 +269,23 @@ function montar(ancho: number): EscenaMontada {
       rayos = a.tiempo === 'tormenta' ? [3, 8, 21].map((semilla) => crearRayo(semilla)) : []
     },
 
-    actuar(nueva, nuevoComo) {
-      sorpresa = nueva
-      como = nuevoComo ?? como
-      salida = ultimo
-      numero = nueva?.montar(lugar())
-      return numero?.dura ?? 0
+    actuar(enEscena) {
+      numeros = enEscena.map((e) => numeros.find((n) => n.e === e) ?? { e, salida: ultimo, numero: e.sorpresa.montar(lugar(e, ultimo)) })
+      for (const n of numeros) n.e.dura = n.numero.dura
     },
 
-    pintar(ctx, tic, t) {
+    pintar(ctx, tic) {
       ultimo = tic
       const c = colores
-      const { cae, tapado } = CLIMA[ambiente.tiempo]
+      const { cae, tapado, ventoso } = CLIMA[ambiente.tiempo]
       // Las nubes avanzan un píxel cada segundo o más; con lluvia van algo más deprisa.
-      const renovar = pendiente || tic % (cae ? 3 : 12) === 0
+      const antes = nieve
+      nieve = siguienteNieve(nieve, nieveQueToca(ambiente.epoca, cae), tic, ambiente.deprisa)
+      const renovar = pendiente || nieve !== antes || tic % (cae || ventoso ? 3 : 12) === 0
       if (renovar) componerFondo(tic)
       pendiente = false
       // Con buen tiempo, arriba casi nada se mueve: solo se entrega el mar.
-      const actua = numero && t !== undefined
-      const arriba = Math.max(0, Math.min(vida.arriba(tic), actua ? sorpresa!.arriba : Infinity))
+      const arriba = Math.max(0, Math.min(vida.arriba(tic), temporada.arriba(), ...numeros.map((n) => n.e.sorpresa.arriba)))
       const desde = renovar || cae || rayos.length || (hayFocos(ambiente) && tic % 96 <= DESTELLO.length) ? 0 : Math.min(TECHO_DEL_MAR, arriba, sucio)
       sucio = arriba
       cuadro.cubrir(fondo, 0, desde)
@@ -296,9 +316,15 @@ function montar(ancho: number): EscenaMontada {
         if (b.flotacion > ORILLA) cuadro.poner(flota[i]!, x, y)
         else pincel.poner(flota[i]!, x, y, { detras: true })
       })
+      playa.pintar(pincel, cuadro, tic)
       if (hayFocos(ambiente)) farola(tic)
+      const actuan = (porLaCalle: boolean) => {
+        for (const { e, numero } of numeros) if (!!e.sorpresa.porLaCalle === porLaCalle) numero.pintar(porLaCalle ? pincelCalle : pincel, e.t)
+      }
+      actuan(true)
       vida.pintar(pincel, tic)
-      if (actua) numero!.pintar(pincel, t)
+      temporada.pintar(pincel, tic)
+      actuan(false)
       relampago(tic)
       if (cae === 'nieve') {
         caer(cuadro, cortinas[0]!, Math.floor(tic / 2), 1)
@@ -382,6 +408,20 @@ function caer({ datos, ancho }: Capa, { gotas, color }: Cortina, tic: number, ve
   for (let i = 0; i < gotas.length; i += 2) datos[((gotas[i + 1]! + y) % ALTO) * ancho + ((gotas[i]! + x) % ancho)] = color
 }
 
+const DELANTE = new Set<number>([M.tronco, M.copa, M.copaSombra, M.copaLuz, M.oro, M.oroSombra, M.oroLuz, M.cobre, M.jacaranda, M.jacarandaSombra, M.jacarandaLuz, M.brote, M.naranja, M.hierro, M.farola])
+/** Del bajo de las casas para arriba nadie circula: solo cuentan las filas de la calle. */
+function tapaCalle(ciudad: Rejilla, ancho: number, origen: number): Uint8Array<ArrayBuffer> {
+  const tapa = new Uint8Array(ancho * ALTO)
+  for (let y = 70; y < 97; y++)
+    for (let x = 0; x < ancho; x++) {
+      const c = ciudad.leer(x + origen, y)
+      // Detrás de la Farola se acaba la calle: por ahí salen y entran.
+      if ((y > 77 && DELANTE.has(c)) || x + origen > LINTERNA.x || (x + origen > LINTERNA.x - 15 && FAROLA.has(c))) tapa[y * ancho + x] = 1
+    }
+  return tapa
+}
+
+const FAROLA = new Set<number>([M.cal, M.calSombra, M.ventanaNunca, M.ventanaPronto, M.ventanaTarde])
 const TEJADO = new Set<number>([M.teja, M.tejaSombra, M.cal, M.calSombra, M.crema, M.ocre, M.salmon])
 /** La primera fila de casa en esa columna, sin contar las palmeras de delante. */
 function tejadoEn(ciudad: Rejilla, x: number): number {
