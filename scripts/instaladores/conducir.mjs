@@ -25,10 +25,10 @@ const PUERTO = 9222
 const paginas = async () => (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).filter((p) => p.type === 'page' && p.url.includes('tauri.localhost'))
 const lanzar = () => spawn(APP, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }, stdio: 'ignore', detached: true }).unref()
 
-/** Lo mismo que los botones de la ventana y la barra de tareas: `minimizar`, `restaurar` o `cerrar`. */
+/** Lo mismo que los botones de la ventana y la barra de tareas: `minimizar`, `restaurar`, `cerrar` o `cerrar-otra`. */
 export function ventana(que) {
   const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('ventana.ps1', import.meta.url)), que], { encoding: 'utf8', timeout: 30000 })
-  if (r.status || que !== 'cerrar') console.log(`      ${que}: ${(r.stdout + r.stderr).trim().replaceAll(/\s+/g, ' ')}`)
+  if (r.status || !que.startsWith('cerrar')) console.log(`      ${que}: ${(r.stdout + r.stderr).trim().replaceAll(/\s+/g, ' ')}`)
 }
 
 async function conectar(pagina) {

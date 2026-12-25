@@ -140,19 +140,29 @@ async function ventanas() {
   await otra.captura(join(capturas, '50-segunda-ventana.png'))
   const oculta = () => app.evaluar('document.hidden')
   ok('a la vista, se mueve', !(await oculta()))
-  ventana('minimizar')
-  await hasta('que se entere de que está minimizada', oculta)
-  ok('minimizada, se para', true)
-  ventana('restaurar')
-  await hasta('que se entere de que ha vuelto', async () => !(await oculta()))
+  // PROVISIONAL: las dos ventanas a la vez, para ver si es eso lo que falla.
+  for (let i = 0; i < 25; i++) {
+    ventana('minimizar')
+    console.log(`      doble ${i} oculta=${await oculta()}`)
+    ventana('restaurar')
+  }
+  otra.soltar()
+  ventana('cerrar-otra')
+  // Varias veces: un fallo que va y viene no se ve a la primera.
+  for (let i = 0; i < 25; i++) {
+    ventana('minimizar')
+    await hasta('que se entere de que está minimizada', oculta)
+    ventana('restaurar')
+    await hasta('que se entere de que ha vuelto', async () => !(await oculta()))
+  }
+  ok('minimizada, se para; al volver, sigue', true)
   await espera(500)
-  ok('al volver, sigue', await cuantos('.fila'))
+  ok('y no ha perdido nada', await cuantos('.fila'))
   await captura('51-restaurada')
   await app.evaluar('window.marca = 1')
   await app.tecla('r', { ctrl: true })
   await espera(1500)
   ok('Ctrl+R no recarga', (await app.evaluar('window.marca')) === 1)
-  otra.soltar()
 }
 
 const FASES = { primera, segunda, actualizada, ventanas }
