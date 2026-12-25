@@ -51,7 +51,7 @@ npm test           # solo los tests
 Un `.exe` para Windows 10 y 11 y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Los hace y los prueba GitHub Actions, solo cuando se le pide, y no publica nada:
 
 ```
-gh workflow run instaladores.yml -f que=todo   # o windows, linux y probar (con `-f de=EJECUCIÓN`, sin compilar)
+gh workflow run instaladores.yml -f que=todo   # o windows, linux, probar-windows y probar-linux (estas, con `-f de=EJECUCIÓN`)
 gh run watch                                   # unos 15 minutos
 gh run download -n windows -n linux            # se guardan 7 días
 ```

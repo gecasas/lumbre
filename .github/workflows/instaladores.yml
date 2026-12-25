@@ -1,12 +1,12 @@
 # Hace los instaladores y los prueba en sistemas limpios. No publica nada: se quedan unos días en la ejecución.
 # Solo a mano: gh workflow run instaladores.yml -f que=todo
-# `que`: todo, windows, linux o probar. Con `probar` no compila: prueba los de la ejecución que diga `de`.
+# Con `probar-windows` y `probar-linux` no compila: prueba los de la ejecución que diga `de`.
 name: Instaladores
 on:
   workflow_dispatch:
     inputs:
-      que: { type: choice, options: [todo, windows, linux, probar], default: todo }
-      de: { description: 'Con «probar»: número de la ejecución que los compiló', default: '' }
+      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux], default: todo }
+      de: { description: 'Con «probar-…»: número de la ejecución que los compiló', default: '' }
 permissions:
   contents: read
   actions: read
@@ -97,7 +97,7 @@ jobs:
 
   probar-windows:
     needs: windows
-    if: ${{ !cancelled() && (needs.windows.result == 'success' || inputs.que == 'probar') }}
+    if: ${{ !cancelled() && (needs.windows.result == 'success' || inputs.que == 'probar-windows') }}
     strategy:
       fail-fast: false
       matrix:
@@ -124,13 +124,16 @@ jobs:
 
   probar-linux:
     needs: linux
-    if: ${{ !cancelled() && (needs.linux.result == 'success' || inputs.que == 'probar') }}
+    if: ${{ !cancelled() && (needs.linux.result == 'success' || inputs.que == 'probar-linux') }}
     strategy:
       fail-fast: false
       matrix:
         sistema: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'debian:12', 'debian:13']
     runs-on: ubuntu-latest
-    container: ${{ matrix.sistema }}
+    container:
+      image: ${{ matrix.sistema }}
+      # Como en un sistema de verdad: sin esto, el administrador no sabe qué programa es cada proceso y no cierra Lumbre.
+      options: --cap-add SYS_PTRACE
     timeout-minutes: 25
     steps:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates libatomic1 > /dev/null
