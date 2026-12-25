@@ -1,0 +1,156 @@
+# Hace los instaladores y los prueba en sistemas limpios. No publica nada: se quedan unos días en la ejecución.
+# Solo a mano o con una etiqueta: git tag instaladores-N && git push origin instaladores-N
+# Para uno solo, para gastar menos minutos: instaladores-N-windows o instaladores-N-linux.
+name: Instaladores
+on:
+  workflow_dispatch:
+  push:
+    tags: ['instaladores-*']
+permissions:
+  contents: read
+env:
+  ANTERIOR: 0.5.0
+  TZ: Europe/Madrid
+
+jobs:
+  windows:
+    if: ${{ !endsWith(github.ref_name, '-linux') }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - name: Tests en Windows
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: La versión anterior, para probar que se actualiza
+        run: |
+          '{"version":"${{ env.ANTERIOR }}"}' | Set-Content anterior.json
+          npx tauri build --bundles nsis --config anterior.json
+          if ($LASTEXITCODE) { exit 1 }
+          mkdir anterior; move src-tauri/target/release/bundle/nsis/*.exe anterior/
+      - run: npx tauri build --bundles nsis
+      # Ya compilado: se guarda aunque falle lo que sigue, para no repetirlo.
+      - uses: actions/cache/save@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Qué lleva dentro
+        run: |
+          7z x -y -oabierto (Get-Item src-tauri/target/release/bundle/nsis/*.exe) | Out-Null
+          python scripts/instaladores/revisar.py abierto
+          if ($LASTEXITCODE) { exit 1 }
+          if (Select-String -Path abierto/lumbre.exe -Pattern 'VCRUNTIME140' -Encoding ascii -Quiet) { throw 'Necesita las bibliotecas de Visual C++' }
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: src-tauri/target/release/bundle/nsis/*.exe, retention-days: 7, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: windows-anterior, path: anterior/*.exe, retention-days: 1, if-no-files-found: error }
+
+  linux:
+    if: ${{ !endsWith(github.ref_name, '-windows') }}
+    runs-on: ubuntu-latest
+    # La más antigua con soporte que trae el WebKit que hace falta: lo compilado aquí sirve en las siguientes.
+    container: ubuntu:22.04
+    timeout-minutes: 45
+    steps:
+      - run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends build-essential ca-certificates curl file git pkg-config python3 tzdata libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev > /dev/null
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: linux-22.04-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: npm test
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: La versión anterior, para probar que se actualiza
+        run: |
+          npx tauri build --bundles deb --config '{"version":"${{ env.ANTERIOR }}"}'
+          mkdir anterior && mv src-tauri/target/release/bundle/deb/*.deb anterior/
+      - run: npx tauri build --bundles deb
+      # Ya compilado: se guarda aunque falle lo que sigue, para no repetirlo.
+      - uses: actions/cache/save@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      - name: Qué lleva dentro
+        run: |
+          deb=$(ls src-tauri/target/release/bundle/deb/*.deb)
+          dpkg-deb -I "$deb"; dpkg-deb -R "$deb" abierto
+          python3 scripts/instaladores/revisar.py abierto
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: src-tauri/target/release/bundle/deb/*.deb, retention-days: 7, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: linux-anterior, path: anterior/*.deb, retention-days: 1, if-no-files-found: error }
+
+  probar-windows:
+    needs: windows
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2022, extra: '' }
+          - { sistema: windows-2025, extra: '' }
+          - { sistema: windows-2025, extra: '-SinWebView' }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: windows*, path: bajado }
+      - run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          ./scripts/instaladores/probar-exe.ps1 (Get-Item bajado/windows-anterior/*.exe) (Get-Item bajado/windows/*.exe) $v "$PWD\capturas" ${{ matrix.extra }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'capturas-${{ matrix.sistema }}${{ matrix.extra }}', path: capturas, retention-days: 7 }
+
+  probar-linux:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'debian:12', 'debian:13']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates libatomic1 > /dev/null
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: linux*, path: bajado }
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          bash scripts/instaladores/probar-deb.sh bajado/linux-anterior/*.deb bajado/linux/*.deb "$version" capturas
+      - id: nombre
+        if: always()
+        run: echo "nombre=$(echo '${{ matrix.sistema }}' | tr ':' '-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'capturas-${{ steps.nombre.outputs.nombre }}', path: capturas, retention-days: 7 }

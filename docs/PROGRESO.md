@@ -1,18 +1,64 @@
 # Progreso
 
 **Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
-**Bienvenida:** hecha en la rama `bienvenida`, sin fusionar, a la espera del visto bueno. El instalador de Windows no está empezado.
+**Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
+**Ciudad, tour e instaladores:** terminado en la rama `instaladores`, sin fusionar. Falta el visto bueno de Germán y probarlo en un Windows de verdad.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
 
+## Ciudad, tour e instaladores
+
+### Ciudad
+
+- Se busca al pulsar «Buscar», no con cada letra. Las reglas están en `src/tiempo/ciudad.ts`; lo elegido es el ajuste `ciudad`, sin migración.
+- El sol y la luna ya no miran la fecha del ordenador, sino el día que va por el sol de la ciudad: si no, con una ciudad lejana salía la luna a mediodía. Para Málaga da lo mismo que antes en 50.058 instantes de dos años.
+- El letrero de Open-Meteo dice de qué ciudad es el tiempo.
+- Comprobado: tests con Tokio, Lima, Fiyi y Tromsø; en Chrome, con la red de verdad y con una falsa, sin conexión, sin resultados, y con el tiempo de la anterior llegando tarde.
+
+### Tour
+
+- Está en `src/tour/`: los textos y la colocación son funciones puras; el componente solo mide y baja por la página. Sustituye al aviso de primeros pasos, que ya no existe.
+- Para saber dónde está el faro, la escena dice su zona: es la misma que abre el panel.
+- Comprobado: tests de los pasos, de la colocación y del faro; 29 comprobaciones en Chrome, a 1280, maximizada y en la ventana mínima, con teclado y con movimiento reducido. Capturas en `capturas/tour/`.
+
+### Datos seguros
+
+- Al abrir, la app cierra su carpeta a los demás usuarios (modo 700 en Linux), aunque ya existiera abierta: la de Germán está ahora en 775 y se cerrará al actualizar. Al exportar, `Documentos/Lumbre` se crea también cerrada; si ya existía, no se toca.
+- La app anota su versión en el archivo `version` de la carpeta de los datos. Si al abrir es otra, guarda antes `copias/antes-de-actualizar-FECHA.db`. Estas copias no se borran solas.
+- Comprobado con tests: la copia sale una vez por versión, se puede restaurar y no se repite si ya hay una de antes de migrar; la carpeta abierta se cierra.
+
+### Instaladores
+
+- Un `.exe` para Windows 10 y 11 de 64 bits y un `.deb`. Los compila GitHub Actions (`.github/workflows/instaladores.yml`), solo a mano o con una etiqueta `instaladores-N`. No publica nada: quedan 7 días en la ejecución. Lo compilado en el portátil no sirve para repartir: lleva dentro rutas `/home/german`.
+- **Versión 0.5.1:** la fase 5 y lo añadido después. Antes ponía 0.1.0.
+- **Windows, lo que hubo que cambiar:** asentar un archivo en el disco, abrir el enlace de Open-Meteo, enterarse de que la ventana está minimizada, los atajos y el menú de Edge (recargar, imprimir), y que la ventana quepa en pantallas pequeñas o con escalado. Está en `tauri.windows.conf.json` y detrás de `cfg(windows)`: en Linux no cambia nada.
+- **Instalador de Windows:** en español, para el usuario y sin administrador. Trae el instalador pequeño de WebView2, que lo descarga si falta. Al desinstalar, borrar los datos es una casilla sin marcar y pide confirmación.
+- **`.deb`:** compilado en Ubuntu 22.04, la versión más antigua con soporte que tiene el WebKit necesario.
+- **Qué llevan dentro:** `scripts/instaladores/revisar.py` abre el instalador terminado y busca bases de datos, copias, capturas, claves, correos, rutas y nombres, también en UTF-16. La interfaz va comprimida dentro del programa, así que la prueba la lee además desde la app instalada. `io.github.gecasas.lumbre`, el identificador, lleva el usuario de GitHub: solo se ve como nombre de la carpeta de los datos.
+- **Pruebas en sistemas limpios** (`scripts/instaladores/`), en Windows Server 2022 y 2025, Ubuntu 22.04, 24.04 y 26.04 y Debian 12 y 13: instalar una versión anterior, arrancar vacía, bienvenida, plantilla, tour, faro o atajo, marcar, cerrar, reabrir, instalar encima, comprobar la copia, exportar, desinstalar y volver a instalar. En Windows, además, dos ventanas, minimizar, partir sin WebView2 e instalar con un usuario sin permisos.
+- La herramienta de pruebas de WebKit 2.50 (Ubuntu 22.04 y Debian 12) se cuelga al hacer capturas a mitad del tour. Ahí se prueba todo sin capturas; con capturas de pantalla hechas por fuera de ella, los ocho pasos se ven bien.
+- Minimizar en Windows se prueba con una sola ventana. Al ordenarlo a dos a la vez, Windows dejó una sin minimizar 3 veces de 75; con una, 75 de 75 bien.
+- **Entregados:** los de la etiqueta `instaladores-10`. Lo que cambió después son solo las pruebas de Windows, que se repitieron con esos mismos archivos.
+- **Sin verificar:** Windows 10 y 11 de verdad (Server 2022 y 2025 son sus equivalentes, no lo mismo), el aviso de SmartScreen, el escalado al 125 o 150 %, la CPU y los fps en Windows, abrir el enlace de Open-Meteo con el navegador, la doble pulsación del `.deb` en la tienda de cada sistema y Linux Mint.
+
+### Pruebas manuales en un Windows de verdad
+
+1. Doble clic en el `.exe`. Puede salir «Windows protegió su PC»: «Más información», «Ejecutar de todas formas». Se instala en español y sin pedir contraseña de administrador.
+2. Ábrela desde el menú Inicio. Sale la bienvenida, sin ningún dato, y las letras y los dibujos se ven nítidos, también con la pantalla al 125 o 150 %.
+3. Cambia la ciudad, crea la plantilla y recorre el tour. Con la ventana maximizada, tres clics en el faro abren el panel.
+4. Marca un hábito, cierra y abre. Sigue marcado y no vuelven a salir la bienvenida ni el tour.
+5. Pulsa «Open-Meteo», arriba a la derecha. Se abre en el navegador.
+6. Con el Administrador de tareas abierto, minimiza Lumbre. Su CPU baja casi a 0 y, al restaurarla, el paisaje sigue.
+7. Instala otra vez encima y después desinstala sin marcar nada. Al volver a instalar, todo sigue ahí.
+
 ## Bienvenida
 
 Rama `bienvenida`. Se prueba con `npm run prueba -- bienvenida`: abre la app sin nada guardado, cada vez como si fuera la primera. Lo de la vez anterior se aparta en `.prueba/`.
 
-- La pantalla, la lista de la plantilla, el aviso de primeros pasos y «Añadir desde plantilla» en Hábitos. Las reglas están en `src/bienvenida/` y no tocan ni React ni la base.
+- La pantalla, la lista de la plantilla y «Añadir desde plantilla» en Hábitos. Las reglas están en `src/bienvenida/` y no tocan ni React ni la base.
 - Una orden nueva, `crear_varios`, guarda los hábitos, las tarjetas y la respuesta en una sola transacción. No hay migración: la respuesta es un ajuste, `bienvenida`.
 - **Arreglado de paso:** al cerrar cualquier diálogo se perdía el foco del teclado. Ahora vuelve al botón que lo abrió.
 
@@ -24,10 +70,10 @@ Comprobado: tests de cuándo sale, de la creación, de que no duplica y de que u
 2. Pulsa Intro. Se abre la lista con cinco marcados y el botón «Crear 5 hábitos». Quita uno: «Crear 4 hábitos».
 3. Toca un día de uno sin marcar. Se marca solo y el botón sube.
 4. Pon 0 en la meta de Beber agua. Dice qué falla y no deja crear. Pon 6 y crea.
-5. En Hoy sale el aviso. Pulsa «Entendido», cambia de sección y vuelve: no está.
+5. En Hoy empieza el tour. Recórrelo con «Siguiente» o con las flechas. En el último paso, tres clics en el faro abren el panel.
 6. Hábitos → «Añadir desde plantilla». No están los que ya tienes y no hay nada marcado.
 7. Cierra y repite el comando. Vuelve a salir la bienvenida. Elige «Ya tengo una copia» y abre `capturas/bienvenida/copia-de-ejemplo.json`: entra un año de datos inventados.
-8. Repite el comando y elige «Empezar de cero». Entra sin hábitos y con el aviso de crear el primero.
+8. Repite el comando y elige «Empezar de cero». Entra sin hábitos, y el tour tiene un paso menos.
 
 ## La app de diario
 
@@ -344,8 +390,16 @@ Tomadas sin Germán. Todas se pueden deshacer.
 
 | Fase | Decisión | Motivo |
 |---|---|---|
+| Ciudad | El letrero de Open-Meteo dice siempre la ciudad, también con Málaga | El dibujo es Málaga: sin decirlo, con otra ciudad parecería un error |
+| Ciudad | Al importar en la bienvenida una copia antigua, sin ciudad, vale la que se acaba de elegir | Una copia antigua no sabe cuál era |
 | Bienvenida | En «Añadir desde plantilla» no hay nada marcado de entrada | Quien quitó «Leer» en la bienvenida lo crearía sin querer |
-| Bienvenida | Con una copia importada no sale el aviso de primeros pasos | Quien tiene una copia ya conoce la app |
+| Datos | En Windows los datos van a la carpeta local del usuario, no a la que puede viajar por la red de una empresa | «Solo en su ordenador» |
+| Instaladores | Versión 0.5.1 | La fase 6 no ha empezado |
+| Instaladores | Se conserva el identificador `io.github.gecasas.lumbre` | Cambiarlo movería la carpeta de los datos de Germán |
+| Instaladores | WebView2 se descarga si falta, no va dentro | Incluirlo haría el instalador 127 MB más grande, y casi todos lo tienen |
+| Tour | Se da por visto al empezar, no al acabar | «Una sola vez», aunque se cierre la app a mitad |
+| Tour | En el faro hacen falta los tres clics, también dentro del tour | Es el gesto que se está enseñando |
+| Tour | La rueda y el año se iluminan juntos. Si no caben, se ve el final: el año entero y lo que quepa de la rueda | Un paso cada uno pasaría de ocho |
 | Bienvenida | Lo archivado cuenta como existente | Se recupera con su historial, no se crea otro igual |
 | Bienvenida | Tocar los días o la meta de uno sin marcar lo marca | Si se cambia es porque se quiere |
 | Bienvenida | El margen no se ve en cada fila: una frase dice que se puede fallar un día, o dos en algunos | Pediste días y meta. Se cambia después, al editar el hábito |

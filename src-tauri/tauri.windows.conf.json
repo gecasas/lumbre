@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "title": "Lumbre",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 720,
+        "minHeight": 560,
+        "backgroundColor": "#171a2e",
+        "center": true,
+        "preventOverflow": true,
+        "browserAcceleratorKeys": false,
+        "generalAutofillEnabled": false
+      }
+    ]
+  }
+}

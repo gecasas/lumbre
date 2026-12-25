@@ -9,7 +9,7 @@ export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_a
 
 export interface Copia {
   nombre: string
-  tipo: 'diaria' | 'antes-de-migrar' | 'antes-de-restaurar' | 'antes-de-importar'
+  tipo: 'diaria' | 'antes-de-actualizar' | 'antes-de-migrar' | 'antes-de-restaurar' | 'antes-de-importar'
   fecha: string
   bytes: number
 }

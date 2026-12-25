@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { MALAGA } from './ciudad'
 import { cieloDe, escribirParte, interpretar, leerParte, MINUTO, sinActualizar, temperatura, tiempoDe, tocaPedir } from './parte'
 
 const AHORA = new Date(2026, 11, 24, 14, 30)
@@ -6,16 +7,16 @@ const AHORA = new Date(2026, 11, 24, 14, 30)
 const inicio = new Date(2026, 11, 23).getTime()
 const time = Array.from({ length: 96 }, (_, i) => inicio / 1000 + i * 3600)
 const respuesta = { current: { weather_code: 61 }, hourly: { time, temperature_2m: time.map((_, i) => (i % 24 >= 9 && i % 24 <= 18 ? 20 : 8)) } }
-const parte = interpretar(respuesta, AHORA)!
+const parte = interpretar(respuesta, AHORA, MALAGA)!
 
 it('la temperatura es la media de las horas de día y, tras la puesta, la de la noche', () => {
   expect(parte.medias).toEqual([8, 20, 8, 20, 8])
-  expect(temperatura(parte, AHORA)).toEqual({ grados: 20, deNoche: false })
-  expect(temperatura(parte, new Date(2026, 11, 24, 20))).toEqual({ grados: 8, deNoche: true })
-  expect(temperatura(parte, new Date(2026, 11, 24, 3))).toEqual({ grados: 8, deNoche: true })
+  expect(temperatura(parte, AHORA, MALAGA)).toEqual({ grados: 20, deNoche: false })
+  expect(temperatura(parte, new Date(2026, 11, 24, 20), MALAGA)).toEqual({ grados: 8, deNoche: true })
+  expect(temperatura(parte, new Date(2026, 11, 24, 3), MALAGA)).toEqual({ grados: 8, deNoche: true })
   // El parte de ayer aún sirve para mañana, pero no para siempre.
-  expect(temperatura(parte, new Date(2026, 11, 25, 12))?.grados).toBe(20)
-  expect(temperatura(parte, new Date(2026, 11, 28, 12))).toBeNull()
+  expect(temperatura(parte, new Date(2026, 11, 25, 12), MALAGA)?.grados).toBe(20)
+  expect(temperatura(parte, new Date(2026, 11, 28, 12), MALAGA)).toBeNull()
 })
 
 it('guardado y leído es igual, cabe en un ajuste, y lo estropeado no se usa', () => {
@@ -23,7 +24,7 @@ it('guardado y leído es igual, cabe en un ajuste, y lo estropeado no se usa', (
   expect(texto.length).toBeLessThan(200)
   expect(leerParte(texto)).toEqual({ ...parte, medias: [null, 20, 8, 20, 8] })
   for (const malo of [undefined, '', 'hola', '1|2|3', `${escribirParte(parte)}|9`]) expect(leerParte(malo)).toBeNull()
-  for (const mala of [null, {}, { current: {} }, { error: true, reason: 'x' }]) expect(interpretar(mala, AHORA)).toBeNull()
+  for (const mala of [null, {}, { current: {} }, { error: true, reason: 'x' }]) expect(interpretar(mala, AHORA, MALAGA)).toBeNull()
 })
 
 it('cada código es uno de los siete tiempos', () => {

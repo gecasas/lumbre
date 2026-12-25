@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { PrimerosPasos } from '../bienvenida/interfaz/PrimerosPasos'
 import { SeTePaso } from '../calendario/interfaz/SeTePaso'
 import { BloqueDelante, hayPorDelante } from '../calendario/interfaz/BloqueDelante'
 import { Cifras } from '../componentes/Cifras'
@@ -23,7 +22,9 @@ import { alSimular, leerSimulacion } from '../reloj/simulacion'
 import { fechaLarga, relativo } from '../reloj/textos'
 import { Fuente } from '../tiempo/Fuente'
 import { cieloDe, temperatura } from '../tiempo/parte'
+import { useCiudad } from '../tiempo/useCiudad'
 import { useTiempo } from '../tiempo/useTiempo'
+import { Tour } from '../tour/Tour'
 
 const PanelSecreto = lazy(() => import('../paisaje/PanelSecreto'))
 
@@ -36,20 +37,27 @@ interface Props {
   /** Falso mientras se leen los datos: el paisaje no espera por ellos. */
   listo: boolean
   alIr: (dia: Fecha) => void
+  tour: boolean
+  alAcabarTour: () => void
 }
 
-export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
+export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props) {
   const simulado = useSyncExternalStore(alSimular, leerSimulacion)
   const forzado = useSyncExternalStore(alForzar, leerForzado)
+  const ciudad = useCiudad()
   const { parte, fallo } = useTiempo(listo)
   const cielo = simulado.tiempo ?? cieloDe(parte, ahora)
-  const actuacion = useSorpresas(listo, cielo)
-  const grados = parte && temperatura(parte, ahora)
+  const actuacion = useSorpresas(listo, cielo, ciudad)
+  const grados = parte && temperatura(parte, ahora, ciudad)
   const [secreto, setSecreto] = useState(false)
-  const alternar = useCallback(() => setSecreto((s) => !s), [])
+  const alternar = useCallback(() => {
+    setSecreto((s) => !s)
+    // El último paso del tour es abrirlo: ya no hay nada más que enseñar.
+    alAcabarTour()
+  }, [alAcabarTour])
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (!e.ctrlKey || !e.shiftKey || e.altKey || e.key.toLowerCase() !== 'f' || document.querySelector('dialog[open]')) return
+      if (!e.ctrlKey || !e.shiftKey || e.altKey || e.key.toLowerCase() !== 'f' || document.querySelector('dialog[open]:not(.tour)')) return
       e.preventDefault()
       alternar()
     }
@@ -59,14 +67,14 @@ export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
   return (
     <>
       <header className="cabecera">
-        <Paisaje escena={malaga} ahora={horaDelDibujo(ahora, forzado)} tiempo={forzado.tiempo ?? cielo} actuacion={actuacion} alSecreto={alternar} />
-        {listo && <Fuente parte={parte} fallo={fallo} ahora={ahora} />}
+        <Paisaje escena={malaga} ahora={horaDelDibujo(ahora, forzado)} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} actuacion={actuacion} alSecreto={alternar} />
+        {listo && <Fuente ciudad={ciudad.nombre} parte={parte} fallo={fallo} ahora={ahora} />}
         <div className="letrero">
           <div className="letrero-dia">
             <div className="letrero-arriba">
               <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
               {/* Es la de ahora: en otro día no pinta nada. */}
-              {grados && dia === hoy && <span className="letrero-temperatura" title={grados.deNoche ? 'Media de esta noche' : 'Media de las horas de día'}>{grados.grados}°</span>}
+              {grados && dia === hoy && <span className="letrero-temperatura" title={`${grados.deNoche ? 'Media de esta noche' : 'Media de las horas de día'} en ${ciudad.nombre}`}>{grados.grados}°</span>}
             </div>
             <span className="flechas">
               <button aria-label="Día anterior" onClick={() => alIr(sumarDias(dia, -1))}><Icono id="izquierda" /></button>
@@ -89,6 +97,7 @@ export function Hoy({ ahora, hoy, dia, listo, alIr }: Props) {
         )}
         {listo && <Bloques dia={dia} ahora={HORA.format(ahora)} alIr={alIr} />}
       </main>
+      {tour && listo && <Tour alAcabar={alAcabarTour} />}
     </>
   )
 }
@@ -107,7 +116,6 @@ function Bloques({ dia, ahora, alIr }: { dia: Fecha; ahora: string; alIr: (dia: 
   ]
   return (
     <>
-      {dia === hoy && <PrimerosPasos />}
       {dia === hoy && <SeTePaso ahora={ahora} />}
       {se('habitos') && <BloqueHabitos dia={dia} />}
       {se('animo') && <BloqueAnimo dia={dia} />}

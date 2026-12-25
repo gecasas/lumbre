@@ -14,7 +14,10 @@ pub mod ordenes;
 #[cfg(test)]
 mod pruebas;
 
-use base::{asentar, copiar, fallo, problema, ClaseProblema, Fallo, Problema, Res, MIGRACIONES};
+use base::{
+    asentar, carpeta_privada, copiar, fallo, problema, ClaseProblema, Fallo, Problema, Res,
+    MIGRACIONES,
+};
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 use serde::Serialize;
 use std::{
@@ -23,8 +26,9 @@ use std::{
 };
 
 const DIARIAS: usize = 14;
-const TIPOS_DE_COPIA: [&str; 4] = [
+const TIPOS_DE_COPIA: [&str; 5] = [
     "diaria",
+    "antes-de-actualizar",
     "antes-de-migrar",
     "antes-de-restaurar",
     "antes-de-importar",
@@ -63,11 +67,16 @@ pub struct Almacen {
 }
 
 impl Almacen {
-    pub fn abrir(carpeta: &Path) -> Self {
-        Self::abrir_con(carpeta, Box::new(hora_local), MIGRACIONES)
+    pub fn abrir(carpeta: &Path, version: &str) -> Self {
+        Self::abrir_con(carpeta, Box::new(hora_local), MIGRACIONES, version)
     }
 
-    fn abrir_con(carpeta: &Path, reloj: Reloj, migraciones: &'static [&'static str]) -> Self {
+    fn abrir_con(
+        carpeta: &Path,
+        reloj: Reloj,
+        migraciones: &'static [&'static str],
+        version: &str,
+    ) -> Self {
         let mut almacen = Almacen {
             carpeta: carpeta.to_path_buf(),
             reloj,
@@ -76,9 +85,33 @@ impl Almacen {
             conexion: Err(problema(ClaseProblema::SinAcceso, "Sin abrir.")),
             aviso_copia: None,
         };
-        almacen.conexion = almacen.echar_cerrojo().and_then(|()| almacen.conectar());
+        let cerrojo = almacen.echar_cerrojo();
+        let estrena = almacen.estrena(version);
+        almacen.conexion = cerrojo.and_then(|()| almacen.conectar());
         almacen.copia_diaria();
+        if let Err(e) = almacen.anotar_version(version, estrena) {
+            almacen.aviso_copia.get_or_insert(e.0);
+        }
         almacen
+    }
+
+    /// Si estos datos son de otra versión de la app. Con migraciones pendientes no cuenta: ya hacen su copia.
+    fn estrena(&self, version: &str) -> bool {
+        let anterior = fs::read_to_string(self.carpeta.join("version")).unwrap_or_default();
+        anterior != version
+            && base::leer_version(&self.ruta(), self.migraciones.len())
+                .is_ok_and(|v| v == self.migraciones.len())
+    }
+
+    /// La versión se anota después de la copia: si la copia falla, se vuelve a intentar al abrir.
+    fn anotar_version(&self, version: &str, con_copia: bool) -> Res<()> {
+        let Ok(conexion) = &self.conexion else {
+            return Ok(());
+        };
+        if con_copia {
+            self.copiar_como(conexion, "antes-de-actualizar")?;
+        }
+        Ok(fs::write(self.carpeta.join("version"), version)?)
     }
 
     fn ruta(&self) -> PathBuf {
@@ -90,6 +123,7 @@ impl Almacen {
 
     fn echar_cerrojo(&mut self) -> Result<(), Problema> {
         let sin_acceso = |e: std::io::Error| problema(ClaseProblema::SinAcceso, e.to_string());
+        carpeta_privada(&self.carpeta).map_err(sin_acceso)?;
         fs::create_dir_all(self.copias()).map_err(sin_acceso)?;
         let archivo = File::create(self.carpeta.join("lumbre.lock")).map_err(sin_acceso)?;
         archivo.try_lock().map_err(|e| match e {
@@ -273,7 +307,10 @@ impl Almacen {
     fn exportar(&self, carpeta: &Path) -> Res<PathBuf> {
         let ahora = (self.reloj)()?;
         let texto = json::escribir(self.base()?, &ahora)?;
-        fs::create_dir_all(carpeta)?;
+        // Si la carpeta ya estaba, sus permisos son cosa de su dueño.
+        if !carpeta.exists() {
+            carpeta_privada(carpeta)?;
+        }
         let ruta = libre(carpeta, &format!("lumbre-{ahora}"), ".json");
         let provisional = ruta.with_extension("tmp");
         fs::write(&provisional, texto)?;

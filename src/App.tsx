@@ -22,6 +22,7 @@ import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
 import { alDia, irA } from './reloj/diaVisto'
 import { fechaLocal } from './reloj/fechas'
 import { useAhora } from './reloj/useAhora'
+import { ElegirCiudad } from './tiempo/ElegirCiudad'
 import { Album } from './secciones/Album'
 import { Ajustes } from './secciones/Ajustes'
 import { Calendario } from './secciones/Calendario'
@@ -56,6 +57,14 @@ export function App({ tienda }: { tienda: Tienda }) {
   }, [])
   const [visto, setVisto] = useState(() => irA(hoy, hoy))
 
+  const [tour, setTour] = useState(false)
+  const verTour = useCallback(() => {
+    irASeccion('hoy')
+    setVisto(irA(hoy, hoy))
+    setTour(true)
+  }, [irASeccion, hoy])
+  const acabarTour = useCallback(() => setTour(false), [])
+
   // A medianoche, o al cerrar el formulario que la esperaba, se pasa al día nuevo.
   const corregido = alDia(visto, hoy, dialogo !== null)
   if (corregido !== visto) setVisto(corregido)
@@ -63,7 +72,7 @@ export function App({ tienda }: { tienda: Tienda }) {
   const listo = estado.clase === 'lista'
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
   const bienvenida = listo && tocaBienvenida(contenido)
-  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion }), [contenido, tienda, hoy, avisar, irASeccion])
+  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, verTour }), [contenido, tienda, hoy, avisar, irASeccion, verTour])
   const cerrar = useCallback(() => setDialogo(null), [])
   const quitarHecho = useCallback(() => setHecho(null), [])
   const id = dialogo && 'id' in dialogo ? dialogo.id : undefined
@@ -81,7 +90,7 @@ export function App({ tienda }: { tienda: Tienda }) {
       {bienvenida ? (
         <Bienvenida ahora={ahora} />
       ) : seccion === 'hoy' ? (
-        <Hoy ahora={ahora} hoy={hoy} dia={corregido.dia} listo={listo} alIr={(dia) => setVisto(irA(dia, hoy))} />
+        <Hoy ahora={ahora} hoy={hoy} dia={corregido.dia} listo={listo} alIr={(dia) => setVisto(irA(dia, hoy))} tour={tour} alAcabarTour={acabarTour} />
       ) : seccion === 'habitos' ? (
         <Habitos />
       ) : seccion === 'calendario' ? (
@@ -95,6 +104,7 @@ export function App({ tienda }: { tienda: Tienda }) {
       ) : (
         <Ajustes />
       )}
+      {dialogo?.cual === 'ciudad' && <ElegirCiudad alCerrar={cerrar} />}
       {dialogo?.cual === 'plantilla' && <Plantilla primeraVez={bienvenida} alCerrar={cerrar} />}
       {dialogo?.cual === 'habito' && <FormularioHabito {...(elegido && { habito: elegido })} comoTarjeta={dialogo.tarjeta === true} alCerrar={cerrar} />}
       {dialogo?.cual === 'tarjeta' && <FormularioTarjeta {...(tarjeta && { tarjeta })} alCerrar={cerrar} />}

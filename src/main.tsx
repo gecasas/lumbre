@@ -17,6 +17,7 @@ import './estilos/dinero.css'
 import './estilos/objetivos.css'
 import './estilos/paisaje.css'
 import './estilos/bienvenida.css'
+import './estilos/tour.css'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')
@@ -27,6 +28,12 @@ const datos =
     ? await (await import('./desarrollo/datosDePrueba')).elegirDatos()
     : crearDatosTauri()
 const tienda = crearTienda(datos)
+
+// En Windows, el botón derecho sacaría el menú de un navegador: recargar, imprimir… Al escribir sí hace falta, para pegar.
+if (import.meta.env.PROD && navigator.userAgent.includes('Windows'))
+  addEventListener('contextmenu', (e) => {
+    if (!(e.target as Element).closest('input, textarea')) e.preventDefault()
+  })
 
 seguirEscala()
 void tienda.recargar()

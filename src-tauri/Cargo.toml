@@ -1,6 +1,6 @@
 [package]
 name = "lumbre"
-version = "0.1.0"
+version = "0.5.1"
 description = "Planificador personal de escritorio"
 edition = "2021"
 

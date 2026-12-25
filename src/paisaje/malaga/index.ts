@@ -409,4 +409,8 @@ export const malaga: Escena = {
   alto: ALTO,
   montar,
   esSecreto: (x, y, ancho) => Math.abs(x + origenVisible(ancho) - LINTERNA.x) <= 13 && y > LINTERNA.y - 10 && y < ORILLA,
+  zonaSecreta(ancho) {
+    const x = LINTERNA.x - origenVisible(ancho) - 13
+    return x >= 0 && x + 26 <= ancho ? { x, y: LINTERNA.y - 10, ancho: 26, alto: ORILLA - LINTERNA.y + 10 } : null
+  },
 }

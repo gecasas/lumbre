@@ -25,11 +25,11 @@ mkdir -p "$app" "$casa/applications"
 cp "$binario" "$app/lumbre.nueva"
 chmod 755 "$app/lumbre.nueva"
 # `lumbre.anterior` es la de la fase anterior: reinstalar la misma fase con un arreglo no la pisa.
-fase=$(git describe --tags --abbrev=0)
+fase=$(git describe --tags --match 'fase-*' --abbrev=0)
 puesta=$(sed 's/-[0-9]*-g[0-9a-f]*$//' "$app/version" 2>/dev/null || true)
 [ ! -f "$app/lumbre" ] || [ "$puesta" = "$fase" ] || cp "$app/lumbre" "$app/lumbre.anterior"
 mv "$app/lumbre.nueva" "$app/lumbre"
-git describe --tags --always > "$app/version"
+git describe --tags --match 'fase-*' --always > "$app/version"
 
 for icono in src-tauri/icons/*x*.png; do
   tamano=$(basename "$icono" .png)

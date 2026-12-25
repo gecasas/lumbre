@@ -4,7 +4,7 @@ import { ElegirDias } from '../../componentes/ElegirDias'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { leerCantidad, paraEditar } from '../../habitos/cantidades'
-import { CLAVE_BIENVENIDA, CON_AVISO } from '../bienvenida'
+import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida'
 import { porCrear, prepararCreacion, textoCreado, textoCrear, type DePlantilla } from '../plantilla'
 
 interface Fila {
@@ -23,7 +23,7 @@ const GRUPOS: readonly (readonly [titulo: string, ayuda: string, entra: (tipo: D
 
 /** La misma lista en la bienvenida, con los de serie ya marcados, y en Hábitos, sin nada marcado. */
 export function Plantilla({ primeraVez, alCerrar }: { primeraVez: boolean; alCerrar: () => void }) {
-  const { tienda, habitos, tarjetas, hoy, avisar } = useApp()
+  const { tienda, habitos, tarjetas, hoy, avisar, verTour } = useApp()
   const [filas, setFilas] = useState<Fila[]>(() =>
     porCrear({ habitos, tarjetas }).map((de) => ({ de, marcado: primeraVez && de.marcado, dias: 'dias' in de ? de.dias : 0, meta: 'meta' in de ? paraEditar(de.meta) : '' })),
   )
@@ -38,10 +38,10 @@ export function Plantilla({ primeraVez, alCerrar }: { primeraVez: boolean; alCer
   const crear = () => {
     if (!elegidos.length || problema) return
     void ejecutar(async () => {
-      await tienda.hacer((d) => d.crearVarios(prepararCreacion(elegidos, { habitos, tarjetas }, hoy), ...(primeraVez ? ([[CLAVE_BIENVENIDA, CON_AVISO]] as const) : [])))
-      if (!primeraVez) avisar({ texto: textoCreado(elegidos) })
+      await tienda.hacer((d) => d.crearVarios(prepararCreacion(elegidos, { habitos, tarjetas }, hoy), ...(primeraVez ? ([[CLAVE_BIENVENIDA, HECHA]] as const) : [])))
       alCerrar()
-      scrollTo(0, 0)
+      if (primeraVez) verTour()
+      else avisar({ texto: textoCreado(elegidos) })
     })
   }
 

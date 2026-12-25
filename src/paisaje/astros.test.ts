@@ -1,32 +1,34 @@
 import { describe, expect, it } from 'vitest'
-import { alturaSol, astroVisible, diaSolar, faseLunar, fraccionIluminada, lunaIluminada } from './astros'
+import { MALAGA } from '../tiempo/ciudad'
+import { alturaSol, astroVisible, diaDelSol, diaSolar, faseLunar, faseVista, fraccionIluminada, lunaIluminada, type Lugar } from './astros'
 
 const utc = (a: number, m: number, d: number, h = 12, min = 0) => new Date(Date.UTC(a, m - 1, d, h, min))
+const solDe = (d: Date, lugar: Lugar = MALAGA) => diaSolar(diaDelSol(d, lugar), lugar)
 const minutos = (d: Date) => d.getUTCHours() * 60 + d.getUTCMinutes()
 
 describe('sol en Málaga', () => {
   it('da días largos en verano y cortos en invierno', () => {
-    const horas = (f: Date) => (diaSolar(f).puesta.getTime() - diaSolar(f).amanecer.getTime()) / 3_600_000
+    const horas = (f: Date) => (solDe(f).puesta.getTime() - solDe(f).amanecer.getTime()) / 3_600_000
     expect(horas(utc(2026, 6, 21))).toBeCloseTo(14.65, 1)
     expect(horas(utc(2026, 12, 21))).toBeCloseTo(9.65, 1)
   })
 
   it('el amanecer y la puesta coinciden con el sol en el horizonte', () => {
     for (const mes of [1, 3, 6, 9, 12]) {
-      const { amanecer, puesta } = diaSolar(utc(2026, mes, 15))
-      expect(alturaSol(amanecer)).toBeCloseTo(-0.833, 1)
-      expect(alturaSol(puesta)).toBeCloseTo(-0.833, 1)
+      const { amanecer, puesta } = solDe(utc(2026, mes, 15))
+      expect(alturaSol(amanecer, MALAGA)).toBeCloseTo(-0.833, 1)
+      expect(alturaSol(puesta, MALAGA)).toBeCloseTo(-0.833, 1)
     }
   })
 
   it('el mediodía solar cae donde manda la longitud', () => {
     // 4,42° oeste son 17,7 min de retraso; la ecuación del tiempo es casi cero a mediados de abril.
-    expect(Math.abs(minutos(diaSolar(utc(2026, 4, 15)).mediodia) - 737.7)).toBeLessThan(2)
+    expect(Math.abs(minutos(solDe(utc(2026, 4, 15)).mediodia) - 737.7)).toBeLessThan(2)
   })
 
   it('el cambio de hora no mueve el amanecer real', () => {
-    const antes = diaSolar(utc(2026, 3, 28)).amanecer
-    const despues = diaSolar(utc(2026, 3, 29)).amanecer
+    const antes = solDe(utc(2026, 3, 28)).amanecer
+    const despues = solDe(utc(2026, 3, 29)).amanecer
     const salto = (despues.getTime() - antes.getTime()) / 60_000 - 1440
     expect(Math.abs(salto)).toBeLessThan(3)
   })
@@ -34,14 +36,49 @@ describe('sol en Málaga', () => {
 
 describe('astro visible', () => {
   it('sol de día y luna de noche, sin huecos ni saltos de avance', () => {
-    let previo = astroVisible(utc(2026, 12, 23, 0))
+    let previo = astroVisible(utc(2026, 12, 23, 0), MALAGA)
     for (let m = 5; m < 1440 * 2; m += 5) {
-      const a = astroVisible(new Date(utc(2026, 12, 23, 0).getTime() + m * 60_000))
+      const a = astroVisible(new Date(utc(2026, 12, 23, 0).getTime() + m * 60_000), MALAGA)
       expect(a.avance).toBeGreaterThanOrEqual(0)
       expect(a.avance).toBeLessThanOrEqual(1)
       if (a.cual === previo.cual) expect(a.avance).toBeGreaterThan(previo.avance)
       previo = a
     }
+  })
+})
+
+describe('en otras ciudades', () => {
+  const TOKIO: Lugar = { latitud: 35.69, longitud: 139.69 }
+  const LIMA: Lugar = { latitud: -12.04, longitud: -77.03 }
+  const FIYI: Lugar = { latitud: -17.8, longitud: 178 }
+  const TROMSO: Lugar = { latitud: 69.65, longitud: 18.96 }
+
+  it('el amanecer y la puesta son los de allí, sin mirar la hora del ordenador', () => {
+    // Publicados: Tokio, 25 de diciembre de 2026, sol de 6:47 a 16:32 (UTC+9). Lima, de 5:42 a 18:32 (UTC−5).
+    const cerca = (d: Date, esperado: Date) => expect(Math.abs(d.getTime() - esperado.getTime()) / 60_000).toBeLessThan(4)
+    const tokio = solDe(utc(2026, 12, 25, 3), TOKIO)
+    cerca(tokio.amanecer, utc(2026, 12, 24, 21, 47))
+    cerca(tokio.puesta, utc(2026, 12, 25, 7, 32))
+    const lima = solDe(utc(2026, 12, 25, 17), LIMA)
+    cerca(lima.amanecer, utc(2026, 12, 25, 10, 42))
+    cerca(lima.puesta, utc(2026, 12, 25, 23, 32))
+  })
+  it('de día hay sol y de noche luna, esté donde esté', () => {
+    for (const lugar of [TOKIO, LIMA, FIYI, TROMSO])
+      for (let h = 0; h < 24 * 365; h += 1.7) {
+        const d = new Date(Date.UTC(2026, 0, 1) + h * 3_600_000)
+        const { cual, avance } = astroVisible(d, lugar)
+        const alto = alturaSol(d, lugar)
+        expect(avance).toBeGreaterThanOrEqual(0)
+        expect(avance).toBeLessThanOrEqual(1)
+        if (Math.abs(alto + 0.833) > 0.6) expect(cual, `${d.toISOString()} ${lugar.latitud}`).toBe(alto > -0.833 ? 'sol' : 'luna')
+      }
+  })
+  it('en el sur la creciente se enciende por la izquierda', () => {
+    expect(lunaIluminada(8, 0, 10, faseVista(0.2, MALAGA))).toBe(true)
+    expect(lunaIluminada(8, 0, 10, faseVista(0.2, LIMA))).toBe(false)
+    expect(lunaIluminada(-8, 0, 10, faseVista(0.2, LIMA))).toBe(true)
+    for (let x = -10; x <= 10; x++) expect(lunaIluminada(x, 0, 10, faseVista(0, LIMA))).toBe(false)
   })
 })
 

@@ -27,7 +27,8 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
-- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración. Exportar e importar en JSON.
+- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado.
+- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
 
@@ -36,6 +37,8 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Claves foráneas activadas en cada conexión, borrado en cascada y restricciones que rechazan tipos, márgenes, días y fechas inválidos.
 - El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
+- Los datos están en una carpeta del usuario que los demás usuarios normales no pueden leer. Desinstalar no los borra sin preguntar.
+- La única conexión es con Open-Meteo: envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. Ajustes lo explica.
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
 - Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.
@@ -52,9 +55,19 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - La bienvenida sale solo si no hay nada guardado y nunca se ha respondido. Los ajustes que la app anota sola no cuentan. Es una pantalla, sin menú, con el paisaje arriba, una frase y tres opciones: «Usar una plantilla» (la destacada), «Empezar de cero» y «Ya tengo una copia», que importa un JSON.
 - La plantilla es una lista con casillas. Los días y la meta de cada hábito se cambian ahí mismo. Lo marcado se crea en una sola transacción, todo o nada, desde hoy y con colores distintos mientras queden.
-- Después, en Hoy, un aviso explica cómo marcar un hábito y dónde está el menú. Al cerrarlo no vuelve. Con una copia importada no sale.
+- Debajo de las opciones está la ciudad, con «Cambiar».
+- Al terminar, elija lo que elija, empieza el tour.
 - En Hábitos, «Añadir desde plantilla» abre la misma lista sin lo que ya exista, archivado incluido, y sin nada marcado. Los nombres se comparan sin mayúsculas, tildes ni espacios de más.
 - Los textos son genéricos y sin nada personal.
+
+### Tour
+
+- Ilumina cada zona de Hoy, oscurece el resto y la explica al lado en una o dos frases, sin tapar lo iluminado. Baja solo hasta cada una. Ocho pasos como mucho: cabecera, hábitos, ánimo, seguimiento, Cuando pueda, rueda y año, menú y el secreto del faro.
+- «Atrás», «Siguiente» y «Saltar», con el progreso («2 de 8»). También con las flechas; Escape lo cierra.
+- Lo oculto se salta y no cuenta en el progreso. De lo vacío se dice qué habrá, salvo la rueda y el año, que sin hábitos no están.
+- En el último paso, tres clics en la Farola abren el panel y el tour acaba. Si no cabe en la ventana, dice el atajo.
+- Sale solo una vez, tras la bienvenida, también si se salta. Quien ya tenía datos no lo ve. En Ajustes, «Ver el tour otra vez».
+- No crea ni cambia ningún dato. Si el sistema pide reducir movimiento, no se desliza ni se anima.
 
 ## 4. Hoy
 
@@ -178,10 +191,15 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su única torre, Farola, puerto y mar. Debe sentirse viva y detallada, nunca un fondo vacío. Más adelante, un segundo escenario de campo fantástico: la escena se diseña como módulo intercambiable.
 
 - **Dibujo:** canvas 2D a baja resolución, escalado por un factor entero y sin suavizado. Capas estáticas dibujadas una vez y guardadas. Paleta limitada y común.
-- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. Los dos cruzan de izquierda a derecha, por preferencia y no por geografía. La luna va de la puesta al amanecer, para que siempre se vea de noche, con su fase real y como se ve desde Málaga: la creciente iluminada por la derecha y la menguante, por la izquierda. El letrero de la fecha no tapa el reflejo del sol. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
-- **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de Málaga.
+- **Cielo:** sol y luna avanzan según el amanecer y la puesta reales. Los dos cruzan de izquierda a derecha, por preferencia y no por geografía. La luna va de la puesta al amanecer, para que siempre se vea de noche, con su fase real y como se ve desde la ciudad elegida: en el norte, la creciente iluminada por la derecha y la menguante, por la izquierda; en el sur, al revés. El letrero de la fecha no tapa el reflejo del sol. Colores de noche, alba, día, atardecer y crepúsculo, con cambios por escalones o tramado, no con degradados suaves.
+- **Tiempo:** despejado, nuboso, cubierto, niebla, lluvia, tormenta y nieve, con el tiempo real de la ciudad elegida.
 - **Temperatura:** media de las horas de día y, tras la puesta, media de la noche.
 - **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.
+- **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
+  - De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las del ordenador.
+  - Se guardan el nombre y las coordenadas con dos decimales, en un ajuste: entra en las copias y en el JSON.
+  - Al cambiarla se tira el tiempo de la anterior, también si llega tarde. Sin conexión se mantiene la actual y se explica.
+  - Hay que citar también a GeoNames, de donde salen los nombres.
 - **Modo de prueba:** en desarrollo, un panel permite forzar hora, tiempo y evento.
 
 ### Vida y sorpresas
@@ -208,7 +226,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 
 ### Panel secreto (fase 5)
 
-- Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú ni da pistas.
+- Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú. La única pista es el último paso del tour.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
 - Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
 - Tiene un botón para cada forma de las sorpresas que salen de varias maneras.
@@ -236,7 +254,7 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 3. **Resto de Hoy.** Ánimo, tarjetas, Cuando pueda, rueda y año.
 4. **Calendario, Dinero y Objetivos.**
 5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
-6. **Estilos, Google Calendar en solo lectura y pulido.** Instalador `.deb`. Elegir una segunda carpeta para las copias automáticas, por si falla el disco.
+6. **Estilos, Google Calendar en solo lectura y pulido.** Elegir una segunda carpeta para las copias automáticas, por si falla el disco.
 
 ## 12. Fuera de alcance por ahora
 

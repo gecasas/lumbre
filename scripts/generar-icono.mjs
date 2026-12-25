@@ -13,15 +13,20 @@ const COLOR = { '.': [0, 0, 0, 0] }
 for (const [letra, c] of Object.entries(COLORES_LOGO)) COLOR[letra] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(255)
 
 /** El dibujo es de 16×16. En los tamaños que no son múltiplo va centrado, con aire alrededor: así ningún píxel sale borroso. */
-function png(lado) {
+function dibujar(lado) {
   const escala = Math.floor(lado / 16)
   const margen = (lado - escala * 16) / 2
-  const filas = Buffer.alloc(lado * (lado * 4 + 1))
+  const puntos = []
   for (let y = 0; y < lado; y++)
     for (let x = 0; x < lado; x++) {
-      const p = DIBUJO[Math.floor((y - margen) / escala)]?.[Math.floor((x - margen) / escala)] ?? '.'
-      filas.set(COLOR[p], y * (lado * 4 + 1) + 1 + x * 4)
+      puntos.push(COLOR[DIBUJO[Math.floor((y - margen) / escala)]?.[Math.floor((x - margen) / escala)] ?? '.'])
     }
+  return puntos
+}
+
+function png(lado) {
+  const filas = Buffer.alloc(lado * (lado * 4 + 1))
+  dibujar(lado).forEach((color, i) => filas.set(color, i * 4 + Math.floor(i / lado) + 1))
   const trozo = (tipo, datos) => {
     const cuerpo = Buffer.concat([Buffer.from(tipo), datos])
     const salida = Buffer.alloc(cuerpo.length + 8)
@@ -37,11 +42,65 @@ function png(lado) {
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), trozo('IHDR', cabecera), trozo('IDAT', deflateSync(filas)), trozo('IEND', Buffer.alloc(0))])
 }
 
+/** El de Windows: todos los tamaños en un archivo. Hasta 128, sin comprimir, que es lo que entiende cualquier programa. */
+function ico(lados) {
+  const dibujos = lados.map((lado) => {
+    if (lado > 128) return png(lado)
+    const cabecera = Buffer.alloc(40)
+    cabecera.writeUInt32LE(40, 0)
+    cabecera.writeInt32LE(lado, 4)
+    // El doble de alto: detrás va la máscara antigua, vacía porque el color ya dice qué es transparente.
+    cabecera.writeInt32LE(lado * 2, 8)
+    cabecera.writeUInt16LE(1, 12)
+    cabecera.writeUInt16LE(32, 14)
+    const color = Buffer.alloc(lado * lado * 4)
+    // De abajo arriba, y en azul, verde, rojo.
+    dibujar(lado).forEach(([r, g, b, a], i) => color.set([b, g, r, a], ((lado - 1 - Math.floor(i / lado)) * lado + (i % lado)) * 4))
+    return Buffer.concat([cabecera, color, Buffer.alloc(Math.ceil(lado / 32) * 4 * lado)])
+  })
+  const indice = Buffer.alloc(6 + 16 * lados.length)
+  indice.writeUInt16LE(1, 2)
+  indice.writeUInt16LE(lados.length, 4)
+  let sitio = indice.length
+  dibujos.forEach((dibujo, i) => {
+    const e = 6 + 16 * i
+    indice.set([lados[i] % 256, lados[i] % 256], e)
+    indice.writeUInt16LE(1, e + 4)
+    indice.writeUInt16LE(32, e + 6)
+    indice.writeUInt32LE(dibujo.length, e + 8)
+    indice.writeUInt32LE(sitio, e + 12)
+    sitio += dibujo.length
+  })
+  return Buffer.concat([indice, ...dibujos])
+}
+
+/** La imagen de la primera y la última pantalla del instalador de Windows, en el tamaño que pide: el logo sobre la noche de la app. */
+function lateral() {
+  const [ancho, alto, lado] = [164, 314, 96]
+  const [x0, y0] = [(ancho - lado) / 2, 96]
+  const fila = Math.ceil((ancho * 3) / 4) * 4
+  const cabecera = Buffer.alloc(54)
+  cabecera.write('BM')
+  cabecera.writeUInt32LE(54 + fila * alto, 2)
+  cabecera.writeUInt32LE(54, 10)
+  cabecera.writeUInt32LE(40, 14)
+  cabecera.writeInt32LE(ancho, 18)
+  cabecera.writeInt32LE(alto, 22)
+  cabecera.writeUInt16LE(1, 26)
+  cabecera.writeUInt16LE(24, 28)
+  const color = Buffer.alloc(fila * alto)
+  const poner = (x, y, [r, g, b]) => color.set([b, g, r], (alto - 1 - y) * fila + x * 3)
+  for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) poner(x, y, [0x17, 0x1a, 0x2e])
+  dibujar(lado).forEach((c, i) => c[3] && poner(x0 + (i % lado), y0 + Math.floor(i / lado), c))
+  return Buffer.concat([cabecera, color])
+}
+
 const carpeta = new URL('../src-tauri/icons/', import.meta.url)
 mkdirSync(carpeta, { recursive: true })
-// Los tamaños que pide KDE. `scripts/instalar.sh` pone todos los que haya aquí.
-for (const lado of [16, 22, 24, 32, 48, 64, 96, 128, 256, 512]) {
-  const [ruta, nuevo] = [new URL(`${lado}x${lado}.png`, carpeta), png(lado)]
+// Los tamaños que pide KDE. `scripts/instalar.sh` pone todos los que haya aquí. Los de Windows, para cada escala de pantalla.
+const archivos = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512].map((lado) => [`${lado}x${lado}.png`, png(lado)])
+for (const [nombre, nuevo] of [...archivos, ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])], ['../instalador/lateral.bmp', lateral()]]) {
+  const ruta = new URL(nombre, carpeta)
   // Si no cambia, no se toca: si no, Rust recompilaría cada vez.
   let viejo
   try { viejo = readFileSync(ruta) } catch { /* Aún no existe. */ }

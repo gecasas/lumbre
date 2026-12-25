@@ -43,4 +43,6 @@ export interface Escena {
   montar(ancho: number): EscenaMontada
   /** Si ese punto es el que abre el panel secreto. */
   esSecreto(x: number, y: number, ancho: number): boolean
+  /** Dónde está, en píxeles del dibujo. `null` si con ese ancho no se ve entero. */
+  zonaSecreta(ancho: number): { x: number; y: number; ancho: number; alto: number } | null
 }

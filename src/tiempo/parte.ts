@@ -1,8 +1,9 @@
 /** Lo que llega de Open-Meteo, reducido a lo que se enseña. Funciones puras: ni red ni reloj propio. */
-import { diaSolar, MALAGA } from '../paisaje/astros'
+import { diaDelSol, diaSolar, type Lugar } from '../paisaje/astros'
 import type { Tiempo } from '../paisaje/escena'
-import { fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
+import { aFecha, aNumero, sumarDias, type Fecha } from '../reloj/fechas'
 
+export const CLAVE_PARTE = 'tiempo.parte'
 export const MINUTO = 60_000
 /** Nunca se pregunta más a menudo. */
 export const CADA = 30 * MINUTO
@@ -16,19 +17,19 @@ export interface Parte {
   pedido: number
   /** Código WMO del cielo. */
   codigo: number
-  /** El día en que se pidió. */
+  /** El día en que se pidió, por el sol de la ciudad. */
   dia: Fecha
   /** Medias de temperatura: noche anterior, día, noche, día siguiente y noche siguiente. */
   medias: (number | null)[]
 }
 
-export const DIRECCION =
-  `https://api.open-meteo.com/v1/forecast?latitude=${MALAGA.latitud.toFixed(2)}&longitude=${MALAGA.longitud.toFixed(2)}` +
-  '&current=weather_code&hourly=temperature_2m&timeformat=unixtime&timezone=Europe%2FMadrid&past_days=1&forecast_days=3'
+export const direccion = (l: Lugar): string =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${l.latitud.toFixed(2)}&longitude=${l.longitud.toFixed(2)}` +
+  '&current=weather_code&hourly=temperature_2m&timeformat=unixtime&past_days=1&forecast_days=3'
 
 /** Del amanecer a la puesta, o de la puesta al amanecer siguiente. */
-function tramo(dia: Fecha, deNoche: boolean): [number, number] {
-  const en = (f: Fecha) => diaSolar(new Date(`${f}T12:00:00`))
+function tramo(dia: Fecha, deNoche: boolean, lugar: Lugar): [number, number] {
+  const en = (f: Fecha) => diaSolar(aNumero(f), lugar)
   const hoy = en(dia)
   return deNoche ? [hoy.puesta.getTime(), en(sumarDias(dia, 1)).amanecer.getTime()] : [hoy.amanecer.getTime(), hoy.puesta.getTime()]
 }
@@ -39,14 +40,14 @@ interface Respuesta {
 }
 
 /** `null` si la respuesta no es la que se espera: más vale lo anterior que un dato inventado. */
-export function interpretar(respuesta: unknown, ahora: Date): Parte | null {
+export function interpretar(respuesta: unknown, ahora: Date, lugar: Lugar): Parte | null {
   const { current, hourly } = (respuesta ?? {}) as Respuesta
   const codigo = current?.weather_code
   const [horas, grados] = [hourly?.time, hourly?.temperature_2m]
   if (typeof codigo !== 'number' || !Array.isArray(horas) || !Array.isArray(grados)) return null
-  const dia = fechaLocal(ahora)
+  const dia = aFecha(diaDelSol(ahora, lugar))
   const media = (f: Fecha, deNoche: boolean) => {
-    const [desde, hasta] = tramo(f, deNoche)
+    const [desde, hasta] = tramo(f, deNoche, lugar)
     const dentro = grados.filter((g, i): g is number => typeof g === 'number' && Number(horas[i]) * 1000 >= desde && Number(horas[i]) * 1000 < hasta)
     return dentro.length ? Math.round((dentro.reduce((a, g) => a + g, 0) / dentro.length) * 10) / 10 : null
   }
@@ -72,10 +73,10 @@ export function tiempoDe(codigo: number): Tiempo {
 }
 
 /** La media de las horas de día o, desde la puesta hasta el amanecer, la de la noche. */
-export function temperatura(p: Parte, ahora: Date): { grados: number; deNoche: boolean } | null {
+export function temperatura(p: Parte, ahora: Date, lugar: Lugar): { grados: number; deNoche: boolean } | null {
   for (const [i, grados] of p.medias.entries()) {
     const deNoche = i % 2 === 0
-    const [desde, hasta] = tramo(sumarDias(p.dia, Math.floor((i - 1) / 2)), deNoche)
+    const [desde, hasta] = tramo(sumarDias(p.dia, Math.floor((i - 1) / 2)), deNoche, lugar)
     if (ahora.getTime() >= desde && ahora.getTime() < hasta) return grados === null ? null : { grados: Math.round(grados), deNoche }
   }
   return null
