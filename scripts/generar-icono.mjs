@@ -74,11 +74,32 @@ function ico(lados) {
   return Buffer.concat([indice, ...dibujos])
 }
 
+/** La imagen de la primera y la última pantalla del instalador de Windows, en el tamaño que pide: el logo sobre la noche de la app. */
+function lateral() {
+  const [ancho, alto, lado] = [164, 314, 96]
+  const [x0, y0] = [(ancho - lado) / 2, 96]
+  const fila = Math.ceil((ancho * 3) / 4) * 4
+  const cabecera = Buffer.alloc(54)
+  cabecera.write('BM')
+  cabecera.writeUInt32LE(54 + fila * alto, 2)
+  cabecera.writeUInt32LE(54, 10)
+  cabecera.writeUInt32LE(40, 14)
+  cabecera.writeInt32LE(ancho, 18)
+  cabecera.writeInt32LE(alto, 22)
+  cabecera.writeUInt16LE(1, 26)
+  cabecera.writeUInt16LE(24, 28)
+  const color = Buffer.alloc(fila * alto)
+  const poner = (x, y, [r, g, b]) => color.set([b, g, r], (alto - 1 - y) * fila + x * 3)
+  for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) poner(x, y, [0x17, 0x1a, 0x2e])
+  dibujar(lado).forEach((c, i) => c[3] && poner(x0 + (i % lado), y0 + Math.floor(i / lado), c))
+  return Buffer.concat([cabecera, color])
+}
+
 const carpeta = new URL('../src-tauri/icons/', import.meta.url)
 mkdirSync(carpeta, { recursive: true })
 // Los tamaños que pide KDE. `scripts/instalar.sh` pone todos los que haya aquí. Los de Windows, para cada escala de pantalla.
 const archivos = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512].map((lado) => [`${lado}x${lado}.png`, png(lado)])
-for (const [nombre, nuevo] of [...archivos, ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])]]) {
+for (const [nombre, nuevo] of [...archivos, ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])], ['../instalador/lateral.bmp', lateral()]]) {
   const ruta = new URL(nombre, carpeta)
   // Si no cambia, no se toca: si no, Rust recompilaría cada vez.
   let viejo

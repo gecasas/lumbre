@@ -45,23 +45,31 @@ fn abrir_open_meteo() -> Result<(), String> {
 }
 
 /// En Windows, la página no se entera de que la ventana está minimizada, y el paisaje seguiría gastando.
-/// Al esconder la vista, `document.hidden` pasa a ser cierto, como en Linux.
+/// Al avisar a WebView2, `document.hidden` pasa a ser cierto, como en Linux.
 #[cfg(windows)]
 fn parar_al_minimizar(ventana: &tauri::Window, evento: &tauri::WindowEvent) {
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
     use tauri::Manager;
+    static MINIMIZADA: AtomicBool = AtomicBool::new(false);
+
     let tauri::WindowEvent::Resized(tamano) = evento else {
         return;
     };
+    // Minimizada, la ventana dice que mide 0.
+    let minimizada = tamano.width == 0;
+    if MINIMIZADA.swap(minimizada, SeqCst) == minimizada {
+        return;
+    }
     let Some(pagina) = ventana.get_webview_window(ventana.label()) else {
         return;
     };
-    let vista: &tauri::Webview = pagina.as_ref();
-    // Minimizada, la ventana dice que mide 0. Si algo falla, solo se gasta un poco más.
-    let _ = if tamano.width == 0 {
-        vista.hide()
-    } else {
-        vista.show()
-    };
+    // Desde otro hilo, para que espere su turno: en mitad de este aviso, la ventana se queda colgada.
+    // Si algo falla, solo se gasta un poco más.
+    std::thread::spawn(move || {
+        pagina.with_webview(|vista| {
+            let _ = unsafe { vista.controller().SetIsVisible(!MINIMIZADA.load(SeqCst)) };
+        })
+    });
 }
 
 fn main() {

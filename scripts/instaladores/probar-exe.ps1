@@ -11,10 +11,23 @@ $malas = 0
 function Bien($que, $si, $detalle = '') { if ($si) { "bien  $que $detalle" } else { "FALLA $que $detalle"; $script:malas++ } }
 function Instalar($exe) { $p = Start-Process $exe '/S' -Wait -PassThru; if ($p.ExitCode) { throw "El instalador acaba con $($p.ExitCode)" } }
 function Quitar($como) { Start-Process "$env:LOCALAPPDATA\Lumbre\uninstall.exe" $como -Wait; for ($i = 0; $i -lt 60 -and (Test-Path $programa); $i++) { Start-Sleep -Milliseconds 500 } }
-function Probar($fase) { node "$PSScriptRoot\probar.mjs" $fase $Capturas; if ($LASTEXITCODE) { $script:malas++ } }
+function Probar($fase) {
+  node "$PSScriptRoot\probar.mjs" $fase $Capturas
+  if (-not $LASTEXITCODE) { return }
+  $script:malas++
+  # Por que ha fallado, y la mesa limpia para lo siguiente.
+  Pantalla "escritorio-$fase"
+  Get-Process lumbre -ErrorAction SilentlyContinue | Format-Table Id, Responding, MainWindowTitle | Out-String
+  Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ForEach-Object { $c = "$($_.CommandLine)"; $c.Substring(0, [Math]::Min(700, $c.Length)) } | Select-Object -First 1
+  Get-Process lumbre -ErrorAction SilentlyContinue | Stop-Process -Force
+  Start-Sleep 2
+}
 function VersionWebView { foreach ($r in 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\Software') { $v = (Get-ItemProperty "$r\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue).pv; if ($v) { return $v } } }
 New-Item -ItemType Directory -Force $Capturas | Out-Null
 (Get-CimInstance Win32_OperatingSystem).Caption
+
+# La otra forma de abrir el canal de pruebas de WebView2, por si no hace caso de la variable.
+foreach ($r in 'HKLM:', 'HKCU:') { $k = "$r\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"; New-Item $k -Force | Out-Null; Set-ItemProperty $k 'lumbre.exe' '--remote-debugging-port=9222' }
 
 if ($SinWebView) {
   Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\Installer\setup.exe" | ForEach-Object { Start-Process $_ '--uninstall --msedgewebview --system-level --force-uninstall --verbose-logging' -Wait }

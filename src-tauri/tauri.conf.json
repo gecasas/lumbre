@@ -69,6 +69,7 @@
           "Spanish": "instalador/Spanish.nsh"
         },
         "installerIcon": "icons/lumbre.ico",
+        "sidebarImage": "instalador/lateral.bmp",
         "uninstallerIcon": "icons/lumbre.ico",
         "installerHooks": "instalador/preguntas.nsh"
       }
