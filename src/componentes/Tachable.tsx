@@ -1,19 +1,6 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { movimientoReducido } from './movimiento'
 import { renglones, tiempos } from './renglones'
-
-/** El visto de la casilla, columna a columna y en el orden en que se dibuja con un lápiz. */
-const COLUMNAS: readonly (readonly [x: number, y: number, alto: number])[] = [[1, 5, 3], [2, 6, 3], [3, 7, 3], [4, 8, 2], [5, 7, 3], [6, 6, 3], [7, 5, 3], [8, 4, 3], [9, 3, 3], [10, 2, 3]]
-
-export function CasillaDibujada({ hecho }: { hecho: boolean }) {
-  return (
-    <span className="casilla casilla-chica casilla-dibujada" data-hecho={hecho}>
-      <svg className="icono" viewBox="0 0 12 12" width="24" height="24" shapeRendering="crispEdges" aria-hidden="true">
-        {COLUMNAS.map(([x, y, alto], i) => <rect key={x} x={x} y={y} width={1} height={alto} style={{ '--i': i } as CSSProperties} />)}
-      </svg>
-    </span>
-  )
-}
 
 /**
  * Tacha su texto poco a poco, renglón a renglón, y al desmarcar lo destacha al revés. Quieto usa el tachado normal,

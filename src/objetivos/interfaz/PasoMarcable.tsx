@@ -1,5 +1,6 @@
 import { useApp } from '../../estado/contexto'
-import { CasillaDibujada, Tachable } from '../../componentes/Tachable'
+import { Casilla } from '../../componentes/Casilla'
+import { Tachable } from '../../componentes/Tachable'
 import { marcarPaso } from '../celebrar'
 import type { Paso } from '../tipos'
 
@@ -15,7 +16,7 @@ export function PasoMarcable({ paso: p, conAviso = false }: { paso: Paso; conAvi
         if (conAviso) avisar({ texto: `Hecho: ${p.texto}.`, deshacer: () => tienda.marcarPaso(p.id, null) })
       }}
     >
-      <CasillaDibujada hecho={hecho} />
+      <Casilla chica hecho={hecho} />
       <Tachable hecho={hecho}>{p.texto}</Tachable>
     </button>
   )

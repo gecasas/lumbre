@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { despedir } from '../componentes/movimiento'
 import { Icono } from './Icono'
 import { Logo } from './Logo'
@@ -55,16 +55,20 @@ export function MenuLateral({ actual, alElegir }: Props) {
         <div className="menu-contenido">
           <p className="menu-marca"><span className="placa-logo"><Logo /></span>Lumbre</p>
           <nav aria-label="Secciones">
-            {SECCIONES.map((s) => (
+            {SECCIONES.map((s, i) => (
               <button
                 key={s.id}
                 className="menu-opcion"
                 aria-current={s.id === actual ? 'page' : undefined}
                 autoFocus={s.id === actual}
-                onClick={() => {
+                style={{ '--i': i } as CSSProperties}
+                onClick={(e) => {
+                  // La copia que se despide se va con lo elegido ya encendido.
+                  const boton = e.currentTarget
+                  boton.dataset.elegida = 'true'
                   cerrar()
+                  delete boton.dataset.elegida
                   alElegir(s.id)
-                  scrollTo(0, 0)
                 }}
               >
                 <Icono id={s.id} />

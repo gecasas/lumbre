@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Plegable } from '../../componentes/Plegable'
-import { CasillaDibujada, Tachable } from '../../componentes/Tachable'
+import { Casilla } from '../../componentes/Casilla'
+import { Tachable } from '../../componentes/Tachable'
 import { useAccion } from '../../componentes/useAccion'
 import { eventoDeLinea, eventoDePendiente } from '../../calendario/agenda'
 import { useApp } from '../../estado/contexto'
@@ -117,7 +118,7 @@ function FilaPendiente({ pendiente: p, hoy }: { pendiente: Pendiente; hoy: Fecha
   return (
     <li>
       <button className="fila-marca" aria-pressed={hecho} onClick={() => cambiar({ ...p, hecho: hecho ? null : hoy })}>
-        <CasillaDibujada hecho={hecho} />
+        <Casilla chica hecho={hecho} />
         <Tachable hecho={hecho}>
           {p.texto}
           {p.fecha && <strong className={p.fecha < hoy && !hecho ? 'pendiente-fecha error' : 'pendiente-fecha'}>{cuando(p.fecha, p.hora, hoy)}</strong>}

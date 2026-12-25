@@ -16,6 +16,8 @@
 .escala button:hover:enabled svg { color: var(--texto-suave); }
 .escala button[aria-pressed='true'] { color: var(--texto); font-weight: 700; box-shadow: inset 0 -3px var(--color); }
 .escala button[aria-pressed='true'] svg { color: var(--color); }
+.cara-ojos, .cara-boca { fill: var(--fondo-alto); }
+.carga[data-llena='false'] { opacity: 0; }
 .escala button:disabled { cursor: default; }
 .escala button:focus-visible { outline-offset: -3px; }
 .animo-grafica { justify-self: end; margin: 0; }

@@ -301,18 +301,31 @@ const DIBUJOS: Record<IdIcono, string> = {
 ........................`,
 }
 
+/** Las piezas que se mueven por su cuenta en Píxel. Lo que no entra en ninguna es la pieza fija. El dibujo no cambia. */
+const en = (x0: number, y0: number, x1: number, y1: number) => (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1
+const PIEZAS: Partial<Record<IdIcono, ((x: number, y: number) => boolean)[]>> = {
+  hoy: [en(2, 3, 9, 8)],
+  calendario: [en(2, 5, 9, 10)],
+  objetivos: [en(3, 0, 11, 9)],
+  album: [en(13, 5, 19, 11)],
+  ajustes: [en(0, 3, 23, 8), en(0, 9, 23, 14), en(0, 15, 23, 20)],
+}
+
 const TRAZOS = Object.fromEntries(
   Object.entries(DIBUJOS).map(([id, dibujo]) => {
     const filas = dibujo.trim().split('\n')
-    return [id, { lado: filas.length, trazo: trazar(filas) }]
+    const piezas = PIEZAS[id as IdIcono] ?? []
+    const solo = (vale: (x: number, y: number) => boolean) => trazar(filas.map((f, y) => [...f].map((c, x) => (c === '#' && vale(x, y) ? '#' : '.')).join('')))
+    return [id, { lado: filas.length, trazos: [solo((x, y) => !piezas.some((p) => p(x, y))), ...piezas.map(solo)] }]
   }),
-) as Record<IdIcono, { lado: number; trazo: string }>
+) as Record<IdIcono, { lado: number; trazos: string[] }>
 
+/** `pieza-0` es la fija; las demás se mueven en `estilos/movimiento.css`, cada icono a su manera. */
 export function Icono({ id }: { id: IdIcono }) {
-  const { lado, trazo } = TRAZOS[id]
+  const { lado, trazos } = TRAZOS[id]
   return (
-    <svg className="icono" viewBox={`0 0 ${lado} ${lado}`} width="24" height="24" shapeRendering="crispEdges" aria-hidden="true">
-      <path d={trazo} fill="currentColor" />
+    <svg className="icono" data-icono={id} viewBox={`0 0 ${lado} ${lado}`} width="24" height="24" shapeRendering="crispEdges" aria-hidden="true">
+      {trazos.map((d, i) => d && <path key={i} className={`pieza-${i}`} d={d} fill="currentColor" />)}
     </svg>
   )
 }

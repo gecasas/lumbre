@@ -29,14 +29,13 @@ button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-en-riesgo { border-bottom: 3px solid var(--peligro); border-image: none; }
 
 .casilla {
-  position: relative; flex: none; display: grid; place-items: center; width: 39px; height: 39px; margin: 3px; background: var(--fondo); color: var(--fondo);
+  position: relative; flex: none; display: grid; place-items: center; width: 39px; height: 39px; margin: 3px; background: var(--fondo); color: var(--color);
   box-shadow: 0 -3px var(--color), 0 3px var(--color), -3px 0 var(--color), 3px 0 var(--color);
 }
-.casilla[data-hecho='true'] { background: var(--color); }
-.casilla[data-hecho='true'] .icono { animation: marcar 0.12s steps(2); }
-@keyframes marcar { from { transform: scale(0.5); } }
 .casilla > .icono[class] { position: relative; }
-.casilla[data-hecho='false'] > .icono { color: var(--color); }
+/* La pieza de lo hecho: relleno y visto van juntos, y así se ponen y se quitan a la vez. */
+.casilla-cuerpo { position: absolute; inset: 0; display: grid; place-items: center; background: var(--color); color: var(--sobre-casilla, var(--fondo)); }
+.casilla[data-hecho='false'] .casilla-cuerpo { opacity: 0; }
 .casilla-nivel { position: absolute; inset: 0; background: var(--color); transform: scaleY(var(--lleno)); transform-origin: bottom; }
 .fila-marca:disabled .casilla, [data-libre='false'] .casilla, .casilla-chica { box-shadow: 0 -3px var(--borde-casilla), 0 3px var(--borde-casilla), -3px 0 var(--borde-casilla), 3px 0 var(--borde-casilla); --borde-casilla: var(--borde-control); }
 button.fila-marca:hover:enabled .casilla[data-hecho='false'] { background: var(--fondo-2); }

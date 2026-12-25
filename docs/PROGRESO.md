@@ -36,7 +36,7 @@ Decisiones de partida:
   - **El Boquerón.** En la pelea colgaba de un punto fijo del cielo. Ahora asoma por un tejado, se engancha a la torre de la Alcazaba y se va por el mismo sitio. `enganches.test.ts` comprueba todos sus eventos a diez anchos.
   - **Mapa mental.** Casilla y tachado animados, los mismos que en la lista.
 - [x] Bloque 2. La marca sale solo por recaídas, también hoy, y no depende del color. En pausa no sale: ahí no se apunta nada.
-- [ ] Bloque 3
+- [x] Bloque 3. Inventario en `docs/ANIMACIONES.md`. Casillas, caras, pilas, escalones e iconos del menú son ahora piezas con partes que se mueven (`Casilla.tsx`, `Nivel.tsx`, `Escalera.tsx`, `Icono.tsx`). Revisado con tiras de fotogramas.
 - [ ] Bloque 4
 - [ ] Bloque 5
 - [ ] Bloque 6

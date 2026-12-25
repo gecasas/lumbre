@@ -30,12 +30,13 @@ import { Hoy } from '../secciones/Hoy'
 import { Objetivos } from '../secciones/Objetivos'
 import { Problema } from '../secciones/Problema'
 import { ElegirCiudad } from '../tiempo/ElegirCiudad'
+import { ContextoEstilo, type IdEstilo } from '../tema/estilo'
 import { Tour } from '../tour/Tour'
 import { contenidoDeEjemplo } from './datosDePrueba'
 
 const nada = () => undefined
 
-export async function pantallas(hoy: Fecha, ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; html: string }[]> {
+export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; html: string }[]> {
   const ahora = new Date(`${hoy}T12:00:00`)
   const crear = async (c: Partial<Contenido>): Promise<Contexto> => {
     const contenido: Contenido = { ...CONTENIDO_VACIO, ...c }
@@ -85,5 +86,5 @@ export async function pantallas(hoy: Fecha, ajustes: readonly (readonly [string,
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
   ]
-  return lista.map(([nombre, contexto, que]) => ({ nombre, html: renderToStaticMarkup(<ContextoApp value={contexto}>{que}</ContextoApp>) }))
+  return lista.map(([nombre, contexto, que]) => ({ nombre, html: renderToStaticMarkup(<ContextoEstilo value={estilo}><ContextoApp value={contexto}>{que}</ContextoApp></ContextoEstilo>) }))
 }

@@ -13,8 +13,7 @@ button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boto
 .flechas button:first-child:hover svg, .boton-icono[aria-label*='anterior']:hover:enabled .icono { transform: translateX(-3px); }
 .flechas button:last-child:hover svg, .boton-icono[aria-label*='siguiente']:hover:enabled .icono { transform: translateX(3px); }
 .flechas button:active svg { transform: scale(0.85); }
-.menu-opcion:hover .icono { transform: translateX(3px); }
-.menu-opcion:active .icono { transform: scale(0.88); }
+.menu-opcion:active .icono { transform: scale(0.8); }
 .etiqueta:hover, .ano-meses button:hover, .dia-cal-mas:hover, .ciudades button:hover { transform: translateX(3px); }
 .etiqueta:active, .ano-meses button:active, .dia-cal-mas:active, .ciudades button:active { transform: translateX(1px); }
 :is(.ano-rejilla, .mes-rejilla) button:active { transform: scale(0.9); }
@@ -22,16 +21,42 @@ button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boto
 .eje-barra span { transition: transform var(--medio) var(--curva); }
 
 /* Lo elegido da un golpecito. */
-.opcion input:checked + span, .escala button[aria-pressed='true'] svg, .casilla-texto input:checked, .secreto-grupo button[aria-pressed='true'] { animation: elegido var(--medio) var(--curva); }
+.opcion input:checked + span, .secreto-grupo button[aria-pressed='true'] { animation: elegido var(--medio) var(--curva); }
 @keyframes elegido { 40% { transform: scale(1.08); } }
+
+/* Los iconos de los botones dicen lo que hacen. */
+:is(.boton, .boton-icono):hover:enabled {
+  [data-icono='mas'] { transform: rotate(90deg); }
+  [data-icono='menos'] { transform: scaleX(0.7); }
+  [data-icono='cerrar'] { transform: rotate(90deg); }
+  [data-icono='editar'] { transform: rotate(-14deg); }
+  [data-icono='deshacer'] { transform: rotate(-35deg); }
+  [data-icono='pausa'] { transform: scale(0.85, 1.12); }
+  [data-icono='arriba'] { transform: translateY(-3px); }
+  [data-icono='abajo'] { transform: translateY(3px); }
+  [data-icono='izquierda'] { transform: translateX(-3px); }
+  [data-icono='derecha'] { transform: translateX(3px); }
+}
+:is(.boton, .boton-icono):active:enabled .icono { transform: scale(0.75); }
+/* Donde se elige un aspecto, la miniatura se hunde y vuelve. */
+.tema-miniatura { transition: transform var(--medio) var(--curva); }
+.tema:active .tema-miniatura { transform: scale(0.95); }
+.dia-cal:active:not(:has(:active)) .dia-cal-numero b, .semana-cal-dia:active b { transform: scale(0.85); }
+.dia-cal-numero b { transition: transform var(--rapido) var(--curva); }
 
 /* Abrir. */
 .dialogo[open], .secreto, .aviso-guardar { animation: abrir var(--medio) var(--curva); }
 .dialogo[open]::backdrop, .menu[open]::backdrop { animation: aclarar var(--medio) linear; }
 .aviso-hecho { animation: abrir var(--medio) var(--curva); }
 .menu[open] { animation: entrar var(--medio) var(--curva); }
+.menu[open] .menu-opcion { animation: opcion-entra var(--medio) var(--curva) calc(var(--i) * 22ms) backwards; }
+@keyframes opcion-entra { from { opacity: 0; translate: -18px 0; } }
 .plegable, .paso-atras-botones, .pendiente-editar, .otro-dia, .franja { animation: desplegar var(--medio) var(--curva); }
-.contenido-seccion { animation: desplegar var(--medio) var(--curva); }
+/* De una sección a otra: entra por el lado hacia el que se ha ido en el menú. Al abrir la app, no. */
+:root[data-sentido='baja'] .contenido { animation: seccion-sube 240ms var(--curva); }
+:root[data-sentido='sube'] .contenido { animation: seccion-baja 240ms var(--curva); }
+@keyframes seccion-sube { from { opacity: 0; translate: 0 42px; } }
+@keyframes seccion-baja { from { opacity: 0; translate: 0 -42px; } }
 /* `translate` va aparte de `transform`: el aviso ya usa el suyo para centrarse. */
 @keyframes abrir { from { opacity: 0; translate: 0 12px; } }
 @keyframes aclarar { from { opacity: 0; } }
@@ -48,11 +73,104 @@ button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boto
 @keyframes replegar { to { opacity: 0; } }
 @keyframes salir { to { transform: translateX(-100%); } }
 
-/* La casilla que se dibuja: cada columna del visto aparece detrás de la anterior, y se borra al revés. */
-.casilla-dibujada .icono { animation: none !important; fill: var(--sobre-casilla, var(--fondo)); }
-.casilla-dibujada[data-hecho='false'] .icono { fill: var(--color); }
-.casilla-dibujada rect { opacity: 0; transition: opacity 1ms linear calc((9 - var(--i)) * 16ms); }
-.casilla-dibujada[data-hecho='true'] rect { opacity: 1; transition-delay: calc(var(--i) * 22ms); }
+/* La elegida se va encendida y con su gesto. */
+.menu-opcion[data-elegida] { background: var(--acento); color: var(--sobre-acento); }
+.menu.se-va:has([data-elegida]) { animation-delay: 110ms !important; }
+.menu:has([data-elegida]) .menu-opcion[aria-current]:not([data-elegida]) { background: none; color: var(--texto); font-weight: 400; }
+
+/* Casilla. Por defecto (Píxel): el relleno crece a golpes, el visto se dibuja columna a columna y saltan chispas. */
+.casilla-cuerpo { transition: transform 110ms steps(3), opacity 1ms linear 110ms; }
+.casilla[data-hecho='true'] .casilla-cuerpo { transition-delay: 0ms; }
+.casilla[data-hecho='false'] .casilla-cuerpo { transform: scale(0.1); }
+.visto rect { opacity: 0; fill: currentColor; transition: opacity 1ms linear calc((9 - var(--i)) * 6ms); }
+[data-hecho='true'] .visto rect { opacity: 1; transition-delay: calc(60ms + var(--i) * 20ms); }
+.casilla-nivel { transition: transform var(--medio) var(--curva); }
+.casilla::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; opacity: 0; pointer-events: none;
+  box-shadow: 0 -24px var(--color), 0 24px var(--color), -24px 0 var(--color), 24px 0 var(--color), 18px -18px var(--color), -18px -18px var(--color), 18px 18px var(--color), -18px 18px var(--color); }
+.casilla[data-gesto='si'] { animation: casilla-si 260ms steps(6); }
+.casilla[data-gesto='si']::after { animation: chispas 380ms steps(6) 60ms; }
+.casilla[data-gesto='no'] { animation: casilla-no 200ms steps(5); }
+.casilla[data-gesto='cae'] { animation: casilla-cae 340ms steps(7); }
+.casilla[data-gesto='cae'] > .icono { animation: cruz-cae 200ms steps(4) backwards; }
+@keyframes casilla-si { 35% { transform: scale(1.18); } 70% { transform: scale(0.95); } }
+@keyframes chispas { 0% { opacity: 1; transform: scale(0.5); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes casilla-no { 30% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
+@keyframes casilla-cae { 25% { transform: translate(-4px, 3px); } 50% { transform: translate(4px, 3px); } 75% { transform: translate(-2px, 0); } }
+@keyframes cruz-cae { from { opacity: 0; transform: translateY(-15px) scale(1.4); } }
+
+/* Interruptores y casillas de los formularios. */
+.casilla-texto input::before { transition: transform var(--medio) steps(4); }
+.casilla-texto input:not(:checked)::before { transform: scale(0); }
+
+/* Ánimo: cada cara, su gesto. La que se quita encoge. */
+.cara, .pila, .cara * { transform-box: fill-box; transform-origin: center; }
+.escala button[data-gesto='no'] svg { animation: nivel-no 160ms steps(4); }
+@keyframes nivel-no { 40% { transform: scale(0.8); } }
+.escala-animo [data-gesto='si'][data-nivel='1'] .cara { animation: cara-mal 620ms steps(10); }
+.escala-animo [data-gesto='si'][data-nivel='2'] .cara { animation: cara-bajo 620ms steps(9); }
+.escala-animo [data-gesto='si'][data-nivel='3'] .cara { animation: cara-normal 480ms steps(6); }
+.escala-animo [data-gesto='si'][data-nivel='3'] .cara-ojos, .escala-animo [data-gesto='si'][data-nivel='1'] .cara-ojos { animation: parpadeo 480ms steps(2); }
+.escala-animo [data-gesto='si'][data-nivel='4'] .cara { animation: cara-bien 520ms steps(8); }
+.escala-animo [data-gesto='si'][data-nivel='5'] .cara { animation: cara-genial 720ms steps(14); }
+.escala-animo [data-gesto='si'][data-nivel='5'] .cara-boca { animation: boca-abre 720ms steps(6); }
+@keyframes cara-mal { 15% { transform: translate(-3px, 3px); } 35% { transform: translate(3px, 6px); } 55% { transform: translate(-3px, 6px); } 75% { transform: translate(3px, 3px); } }
+@keyframes cara-bajo { 30% { transform: scale(1.04, 1.08); } 65% { transform: translateY(6px) scale(1.06, 0.84); } }
+@keyframes cara-normal { 35% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes cara-bien { 25% { transform: translateY(6px); } 50% { transform: none; } 75% { transform: translateY(6px); } }
+@keyframes cara-genial { 12% { transform: scale(1.12, 0.82); } 32% { transform: translateY(-18px) scale(0.94, 1.1); } 50% { transform: scale(1.1, 0.86); } 70% { transform: translateY(-9px); } 88% { transform: scale(1.05, 0.94); } }
+@keyframes parpadeo { 40%, 60% { transform: scaleY(0); } }
+@keyframes boca-abre { 0% { transform: scaleY(0.25); } 40% { transform: scaleY(1.25); } }
+
+/* Pila: se llena o se vacía carga a carga desde lo que había, y al acabar tiembla si es poca o bota si es mucha. */
+[aria-pressed='true'] .carga[data-va='entra'] { animation: carga-entra 110ms steps(3) var(--espera) backwards; }
+[aria-pressed='true'] .carga[data-va='sale'] { animation: carga-sale 110ms steps(3) var(--espera) backwards; }
+@keyframes carga-entra { from { opacity: 0; transform: translateY(-2px); } }
+@keyframes carga-sale { from { opacity: 1; } to { opacity: 0; transform: translateY(1px); } }
+.escala-energia [data-gesto='si'] svg { animation: pila-toca 200ms steps(4); }
+.escala-energia [data-gesto='si']:is([data-nivel='1'], [data-nivel='2']) svg { animation: pila-baja 420ms steps(8) 160ms; }
+.escala-energia [data-gesto='si']:is([data-nivel='4'], [data-nivel='5']) svg { animation: pila-alta 460ms steps(9) 160ms; }
+@keyframes pila-toca { 50% { transform: scale(1.12); } }
+@keyframes pila-baja { 12%, 62% { transform: translateX(-3px); } 37%, 87% { transform: translateX(3px); } 50% { opacity: 0.35; } }
+@keyframes pila-alta { 20% { transform: scale(1.12, 0.86); } 50% { transform: translateY(-12px) scale(0.94, 1.1); } 80% { transform: scale(1.08, 0.92); } }
+
+/* Escalones: el color sube desde el suelo, la flecha salta al que toca, y lo que hay arriba lo celebra. */
+.escalera { overflow: visible; }
+.peldano-hecho { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: transform 240ms steps(6); }
+.peldano[data-estado='hecho'] .peldano-hecho { transform: none; }
+.peldano-aqui { transition: transform 260ms steps(7) 80ms; }
+.peldano-aqui > g { animation: aqui 1.6s steps(2) 2; }
+@keyframes aqui { 50% { transform: translateY(-3px); } }
+.adorno-luz, .meta, .meta-tela, .meta-luz { transform-box: fill-box; transform-origin: center; }
+.adorno-luz { transition: transform 260ms steps(5) 160ms; }
+.adorno[data-hecho='false'] .adorno-luz { transform: scale(0.67); }
+.meta { transform-origin: bottom; transition: transform 300ms steps(6) 140ms; }
+.meta[data-hecho='false'] { transform: scaleY(0.86); }
+.meta-luz { animation: destello 700ms steps(5) 260ms backwards; }
+@keyframes destello { from { opacity: 0; transform: scaleX(0.2); } 60% { opacity: 1; transform: scaleX(1.25); } }
+
+/* Los iconos del menú, cada uno con lo suyo. También al elegirlo y en su copia de despedida. */
+.icono, .icono * { transform-box: fill-box; transform-origin: center; }
+:is(.menu-opcion:hover, .menu-opcion:focus-visible, [data-elegida]) {
+  [data-icono='hoy'] .pieza-0 { animation: gira-rayos 480ms steps(4) !important; }
+  [data-icono='hoy'] .pieza-1 { animation: late 480ms steps(4) !important; }
+  [data-icono='calendario'] .pieza-1 { animation: pasa-hoja 420ms steps(6) !important; transform-origin: top; }
+  [data-icono='habitos'] .pieza-0 { animation: llama 560ms steps(7) !important; transform-origin: bottom; }
+  [data-icono='dinero'] .pieza-0 { animation: moneda 520ms steps(8) !important; }
+  [data-icono='objetivos'] .pieza-1 { animation: ondea 560ms steps(7) !important; transform-origin: left; }
+  [data-icono='album'] .pieza-1 { animation: sol-sale 480ms steps(6) !important; }
+  [data-icono='ajustes'] .pieza-1 { animation: mando 460ms steps(6) !important; }
+  [data-icono='ajustes'] .pieza-2 { animation: mando 460ms steps(6) 60ms reverse !important; }
+  [data-icono='ajustes'] .pieza-3 { animation: mando 460ms steps(6) 120ms !important; }
+}
+@keyframes gira-rayos { 50% { transform: scale(1.22); } }
+@keyframes late { 50% { transform: scale(0.78); } }
+@keyframes pasa-hoja { 40% { transform: scaleY(0); } }
+@keyframes llama { 25% { transform: scale(0.9, 1.12) skewX(5deg); } 50% { transform: scale(1.06, 0.92); } 75% { transform: scale(0.94, 1.08) skewX(-5deg); } }
+@keyframes moneda { 50% { transform: scaleX(0.08); } }
+@keyframes ondea { 30% { transform: skewY(-9deg) scaleX(0.9); } 65% { transform: skewY(8deg); } }
+@keyframes sol-sale { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mando { 35% { transform: translateX(-2px); } 70% { transform: translateX(2px); } }
+
 .tachable { position: relative; display: block; min-width: 0; overflow-wrap: anywhere; }
 .tachable[data-hecho='true'] { color: var(--texto-suave); text-decoration: line-through; text-decoration-thickness: 3px; }
 .tachable[data-hecho='true'] strong { font-weight: 400; }

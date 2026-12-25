@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Opciones } from '../componentes/Opciones'
-import { CasillaDibujada, Tachable } from '../componentes/Tachable'
+import { Casilla } from '../componentes/Casilla'
+import { Tachable } from '../componentes/Tachable'
 import { useApp } from '../estado/contexto'
 import { colorCss } from '../habitos/colores'
 import { Icono } from '../navegacion/Icono'
@@ -112,7 +113,7 @@ function MapaMental({ objetivos }: { objetivos: readonly Objetivo[] }) {
                 </button>
                 {r.pasos.map(({ paso, x, y }) => (
                   <button key={paso.id} className="mapa-paso" aria-pressed={paso.hecho !== null} title={paso.texto} style={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} onClick={() => marcarPaso(tienda, paso.id, paso.hecho ? null : hoy)}>
-                    <CasillaDibujada hecho={paso.hecho !== null} />
+                    <Casilla chica hecho={paso.hecho !== null} />
                     <Tachable hecho={paso.hecho !== null}>{paso.texto}</Tachable>
                   </button>
                 ))}

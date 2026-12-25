@@ -1,4 +1,5 @@
 import { memo, useMemo, type CSSProperties, type ReactNode } from 'react'
+import { Casilla } from '../../componentes/Casilla'
 import type { Tienda } from '../../estado/tienda'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
@@ -38,14 +39,14 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
   const hecho = situacion.estado === 'hecho'
   const poner = (v: number) => tienda.marcar(h.id, dia, v)
   const nota = detalle(h, vista, dia === hoy, config.margen)
-  const estilo = { '--color': colorCss(h.color), '--lleno': Math.min(1, valor / config.meta) } as CSSProperties
+  const estilo = { '--color': colorCss(h.color) } as CSSProperties
   const contable = h.tipo === 'contador' || h.tipo === 'cantidad'
 
   return (
     <li className={situacion.aviso ? 'fila fila-en-riesgo' : 'fila'} style={estilo}>
       {h.tipo === 'si_no' ? (
         <button className="fila-marca" aria-pressed={hecho} disabled={!libre} onClick={() => poner(hecho ? 0 : UNO)}>
-          <span className="casilla" data-hecho={hecho}>{hecho && <Icono id="hecho" />}</span>
+          <Casilla key={dia} hecho={hecho} />
           <span className="fila-texto">
             <span className="fila-nombre">{h.nombre}</span>
             {nota && <span className="fila-nota">{nota}</span>}
@@ -53,10 +54,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
         </button>
       ) : (
         <div className="fila-marca" data-libre={libre}>
-          <span className="casilla" data-hecho={hecho}>
-            {contable && !hecho && <span className="casilla-nivel" />}
-            {hecho ? <Icono id="hecho" /> : h.tipo === 'dejar' && situacion.estado === 'fallo' ? <Icono id="cerrar" /> : null}
-          </span>
+          <Casilla key={dia} hecho={hecho} caido={h.tipo === 'dejar' && situacion.estado === 'fallo'} {...(contable && { lleno: Math.min(1, valor / config.meta) })} />
           <span className="fila-texto">
             <span className="fila-nombre">{h.nombre}</span>
             {contable && <span className="fila-nota">Meta: {mostrar(config.meta)} {h.unidad}</span>}

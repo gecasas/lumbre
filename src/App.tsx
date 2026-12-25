@@ -17,7 +17,7 @@ import { FormularioValor } from './habitos/interfaz/FormularioValor'
 import { FormularioTarjeta } from './hoy/interfaz/FormularioTarjeta'
 import { VaciarCabeza } from './hoy/interfaz/VaciarCabeza'
 import { MenuLateral } from './navegacion/MenuLateral'
-import type { IdSeccion } from './navegacion/secciones'
+import { SECCIONES, type IdSeccion } from './navegacion/secciones'
 import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
 import { alDia, irA } from './reloj/diaVisto'
 import { fechaLocal } from './reloj/fechas'
@@ -32,6 +32,8 @@ import { Hoy } from './secciones/Hoy'
 import { Objetivos } from './secciones/Objetivos'
 import { Problema } from './secciones/Problema'
 import { useTema } from './tema/aplicar'
+import { ContextoEstilo, type IdEstilo } from './tema/estilo'
+import { temaDe } from './tema/temas'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
 const Panel =
@@ -53,6 +55,11 @@ export function App({ tienda }: { tienda: Tienda }) {
     setHecho(!deshacer ? a : { ...a, deshacer: async () => { try { await deshacer() } catch (e) { setHecho({ texto: `No se ha podido deshacer. ${(e as Error).message}` }) } } })
   }, [])
   const irASeccion = useCallback((s: IdSeccion) => {
+    // Al bajar en el menú, la sección entra desde abajo; al subir, desde arriba.
+    const puesto = (id: string | undefined) => SECCIONES.findIndex((x) => x.id === id)
+    const raiz = document.documentElement.dataset
+    raiz.sentido = puesto(s) < puesto(raiz.seccion ?? 'hoy') ? 'sube' : 'baja'
+    raiz.seccion = s
     setSeccion(s)
     scrollTo(0, 0)
   }, [])
@@ -75,6 +82,8 @@ export function App({ tienda }: { tienda: Tienda }) {
   const bienvenida = listo && tocaBienvenida(contenido)
   useTema(listo, contenido.ajustes)
   const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, verTour }), [contenido, tienda, hoy, avisar, irASeccion, verTour])
+  // Mientras se leen los datos manda lo que `tema.js` haya aplicado: así no se ve un estilo y luego otro.
+  const estilo = (listo ? temaDe(contenido.ajustes).estilo : (document.documentElement.dataset.estilo ?? 'pixel')) as IdEstilo
   const cerrar = useCallback(() => setDialogo(null), [])
   const quitarHecho = useCallback(() => setHecho(null), [])
   const id = dialogo && 'id' in dialogo ? dialogo.id : undefined
@@ -86,9 +95,10 @@ export function App({ tienda }: { tienda: Tienda }) {
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
+    <ContextoEstilo value={estilo}>
     <ContextoApp value={contexto}>
       <BarraDesplazamiento />
-      {!bienvenida && <MenuLateral actual={seccion} alElegir={setSeccion} />}
+      {!bienvenida && <MenuLateral actual={seccion} alElegir={irASeccion} />}
       {bienvenida ? (
         <Bienvenida ahora={ahora} />
       ) : seccion === 'hoy' ? (
@@ -130,5 +140,6 @@ export function App({ tienda }: { tienda: Tienda }) {
         </Suspense>
       )}
     </ContextoApp>
+    </ContextoEstilo>
   )
 }

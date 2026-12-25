@@ -1,3 +1,4 @@
+import { Casilla } from '../componentes/Casilla'
 import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { useApp, type Dialogo } from '../estado/contexto'
 import type { Tienda } from '../estado/tienda'
@@ -158,10 +159,7 @@ function Celda({ habito: h, s, hoy, tienda, abrir }: { habito: Habito; s: Situac
       aria-label={`${h.nombre}, ${fechaLarga(s.dia)}: ${recaida ? 'recaída' : ESTADO[s.estado]}`}
       onClick={() => (contable ? abrir({ cual: 'valor', id: h.id, dia: s.dia }) : tienda.marcar(h.id, s.dia, valor ? 0 : UNO))}
     >
-      <span className="casilla casilla-chica" data-hecho={s.estado === 'hecho'} style={{ '--lleno': lleno } as CSSProperties}>
-        {contable && s.estado !== 'hecho' && valor > 0 && <span className="casilla-nivel" />}
-        {s.estado === 'hecho' ? <Icono id="hecho" /> : recaida ? <Icono id="cerrar" /> : s.estado === 'pausa' ? <Icono id="pausa" /> : null}
-      </span>
+      <Casilla chica hecho={s.estado === 'hecho'} caido={recaida} pausa={s.estado === 'pausa'} {...(contable && { lleno })} />
     </button>
   )
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { movimientoReducido } from '../../componentes/movimiento'
 import { Icono } from '../../navegacion/Icono'
 import { leerCantidad, paraEditar } from '../cantidades'
 
@@ -17,6 +18,15 @@ interface Props {
 export function EntradaCantidad({ etiqueta, valor, paso, vacio = false, deshabilitado, alCambiar }: Props) {
   /** Solo mientras se escribe. */
   const [borrador, setBorrador] = useState<string | null>(null)
+  // El número sube o baja con la cantidad. Seguido, el último manda.
+  const campo = useRef<HTMLInputElement>(null)
+  const antes = useRef(valor)
+  useLayoutEffect(() => {
+    if (antes.current === valor) return
+    const lado = valor > antes.current ? 7 : -7
+    antes.current = valor
+    if (!movimientoReducido()) campo.current?.animate([{ transform: `translateY(${lado}px)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' })
+  }, [valor])
   const confirmar = () => {
     const leido = borrador === null ? null : leerCantidad(borrador)
     setBorrador(null)
@@ -28,6 +38,7 @@ export function EntradaCantidad({ etiqueta, valor, paso, vacio = false, deshabil
         <Icono id="menos" />
       </button>
       <input
+        ref={campo}
         inputMode="decimal"
         aria-label={etiqueta}
         disabled={deshabilitado}

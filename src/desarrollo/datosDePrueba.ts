@@ -28,7 +28,9 @@ export async function elegirDatos(): Promise<Datos> {
   if (enTauri && !ejemplo) return crearDatosTauri()
   if (ejemplo === 'vacio') return crearDatosEnMemoria()
   const hoy = p.get('fecha') ?? p.get('reloj')?.slice(0, 10) ?? fechaLocal(new Date())
-  return crearDatosEnMemoria(contenidoDeEjemplo(ejemplo ?? 'normal', hoy))
+  // `&estilo=limpio&colores=cal` abre ya con ese aspecto, para las capturas y las medidas.
+  const ajustes = new Map(['estilo', 'colores'].flatMap((c) => { const v = p.get(c); return v ? [[c, v] as const] : [] }))
+  return crearDatosEnMemoria({ ...contenidoDeEjemplo(ejemplo ?? 'normal', hoy), ajustes })
 }
 export function contenidoDeEjemplo(ejemplo: string, hoy: Fecha): Partial<Contenido> {
   const [habitos, pausas] = ejemplo === 'ano' ? crearAno(hoy) : crearEjemplo(ejemplo, hoy)
