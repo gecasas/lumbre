@@ -93,6 +93,7 @@ if version >= 4:
         ('Aprobar el curso', 'menta', 3, ['Primera evaluación', 'Recuperar Sistemas', 'Apuntarme al proyecto', 'Entregar la práctica de Redes', 'Exámenes de enero', 'Segunda evaluación', 'Presentar el proyecto']),
         ('Correr 10 km', 'coral', 2, ['Correr 2 km sin parar', 'Correr 4 km', 'Correr 6 km', 'Correr 8 km', 'Correr los 10']),
         ('Sacarme el B2 de inglés', 'azul', 0, ['Mirar convocatorias', 'Hacer un simulacro', 'Pagar la matrícula']),
+        ('Hacer el Camino', 'ambar', 6, ['Elegir la ruta', 'Mirar los trenes', 'Reservar los albergues', 'Comprar la mochila', 'Estrenar las botas', 'Andar 10 km', 'Andar 15 km', 'Andar 20 km con peso', 'Sacar la credencial', 'Hacer la lista', 'Preparar el botiquín', 'Llegar a Santiago']),
     ], 1):
         b.execute('INSERT INTO objetivo (id, nombre, color, orden) VALUES (?,?,?,?)', (i, nombre, color, i))
         for k, texto in enumerate(pasos):

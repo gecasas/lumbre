@@ -183,6 +183,8 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 ## 8. Objetivos, rueda y año
 
 - **Objetivos:** divididos en pasos que se marcan. Vista de lista y de mapa mental. Borrar uno con pasos pide confirmación.
+  - Cada objetivo se dibuja como una escalera, con más detalle cuanto más largo: hasta 3 pasos, sencilla; de 4 a 7, con un descansillo y su adorno; desde 8, un recorrido por tramos de cuatro, con un hito en cada descansillo y una meta mayor. Por encima de 24 pasos se agrupan.
+  - Se distingue lo hecho, el siguiente y lo que falta, y el dibujo gana detalle según se avanza. Cada estilo tiene el suyo.
 - **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
   - La nota de un hábito es lo cumplido entre los días que tocaban, sin pausas ni días anteriores a su inicio. Un contador a medias suma su parte.
   - Sin una semana de datos no se da nota. Con menos de 3 ejes se ven barras.

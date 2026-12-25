@@ -113,15 +113,15 @@ function DeLinea({ traza: t, hechos, completa }: PropsPintor) {
         )
       })}
       <g className="meta" data-hecho={completa}>
-        <Diana x={t.meta.x * P + 1} y={y(t.meta.alto) - (t.largo === 'largo' ? 22 : 13)} r={t.largo === 'largo' ? 16 : t.largo === 'medio' ? 10 : 7} aros={t.largo === 'largo' ? 3 : 2} completa={completa} />
+        <Diana x={t.meta.x * P + 1} y={y(t.meta.alto) - (t.largo === 'largo' ? 22 : 13)} r={t.largo === 'largo' ? 16 : t.largo === 'medio' ? 10 : 7} aros={t.largo === 'largo' ? 3 : 2} completa={completa} siguiente={hechos === ultimo} />
         {t.largo === 'largo' && completa && <g className="meta-luz"><path d={Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1.02 + i * 0.12); const [cx, cy] = [t.meta.x * P + 1, y(t.meta.alto) - 22]; return `M${(cx + Math.cos(a) * 20).toFixed(1)} ${(cy + Math.sin(a) * 20).toFixed(1)}L${(cx + Math.cos(a) * 24).toFixed(1)} ${(cy + Math.sin(a) * 24).toFixed(1)}` }).join('')} stroke="var(--color)" strokeWidth="1.6" /></g>}
       </g>
       {toca && hechos < ultimo && <g className="peldano-aqui" style={puesto(medio(hechos), y(toca.alto))}><g><circle r="6" fill="var(--fondo)" stroke="var(--texto)" strokeWidth="2" /><circle r="2" fill="var(--texto)" /></g></g>}
     </g>
   )
 }
-function Diana({ x, y, r, aros, completa }: { x: number; y: number; r: number; aros: number; completa: boolean }) {
-  return <>{Array.from({ length: aros }, (_, i) => <circle key={i} cx={x} cy={y} r={r * (1 - i / aros)} fill={completa && i === aros - 1 ? 'var(--color)' : i === 0 ? 'var(--fondo)' : 'none'} stroke={completa ? 'var(--color)' : 'var(--borde-control)'} strokeWidth={completa ? 2 : 1.2} />)}</>
+function Diana({ x, y, r, aros, completa, siguiente }: { x: number; y: number; r: number; aros: number; completa: boolean; siguiente: boolean }) {
+  return <>{Array.from({ length: aros }, (_, i) => <circle key={i} cx={x} cy={y} r={r * (1 - i / aros)} fill={completa && i === aros - 1 ? 'var(--color)' : i === 0 ? 'var(--fondo)' : 'none'} stroke={completa ? 'var(--color)' : siguiente ? 'var(--texto)' : 'var(--borde-control)'} strokeWidth={completa || siguiente ? 2 : 1.2} />)}</>
 }
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI']
@@ -132,6 +132,7 @@ function DeTinta({ traza: t, hechos, completa }: PropsPintor) {
   const [mx, my] = [t.meta.x * P + 1, y(t.meta.alto)]
   const ultimo = t.peldanos.length - 1
   const estrella = (r: number) => Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; const k = i % 2 ? r * 0.55 : r; return `M${mx + Math.cos(a) * 2} ${my - r - 5 + Math.sin(a) * 2}L${(mx + Math.cos(a) * k).toFixed(1)} ${(my - r - 5 + Math.sin(a) * k).toFixed(1)}` }).join('')
+  const tintaMeta = completa ? 'var(--color)' : hechos === ultimo ? 'var(--texto)' : 'var(--texto-suave)'
   return (
     <g fill="none">
       <path d={`M0 ${t.alto * P - 0.5}H${t.ancho * P}`} stroke="var(--texto-suave)" />
@@ -139,7 +140,7 @@ function DeTinta({ traza: t, hechos, completa }: PropsPintor) {
         const [x0, x1, h] = [p.x * P + 1, (p.x + p.ancho) * P - 1, y(p.alto)]
         return (
           <g key={i} className="peldano" data-estado={estadoDe(i, hechos)}>
-            <path d={`M${x0} ${h}H${x1}`} stroke="var(--texto-suave)" strokeWidth="1" />
+            <path d={`M${x0} ${h}H${x1}`} stroke={i === hechos ? 'var(--texto)' : 'var(--texto-suave)'} strokeWidth={i === hechos ? 2 : 1} />
             {t.largo !== 'corto' && (i % 2 === 0 || t.largo === 'medio') && <path d={`M${x1} ${h}V${t.alto * P - 1}`} stroke="var(--linea)" strokeWidth="1" />}
             <path className="peldano-hecho" d={`M${x0 - 1} ${h + 1}C${x0 + (x1 - x0) * 0.3} ${h - 3.5} ${x0 + (x1 - x0) * 0.7} ${h - 3} ${x1 + 1.5} ${h - 2}L${x1 + 0.5} ${h + 1.8}C${x0 + (x1 - x0) * 0.6} ${h + 1} ${x0 + (x1 - x0) * 0.3} ${h + 2.8} ${x0 - 1} ${h + 1}z`} fill="var(--color)" />
           </g>
@@ -147,12 +148,12 @@ function DeTinta({ traza: t, hechos, completa }: PropsPintor) {
       })}
       {t.adornos.map((a) => (
         <g key={a.en} className="adorno" data-hecho={hechos >= a.en}>
-          <g className="adorno-luz"><text x={a.x * P} y={y(a.alto) - 7} textAnchor="middle" className="escalera-numero" fill={hechos >= a.en ? 'var(--color)' : 'var(--texto-suave)'}>{ROMANOS[a.numero - 1]}</text></g>
+          <g className="adorno-luz"><text x={a.x * P} y={y(a.alto) - 7} textAnchor="middle" className="escalera-numero" fill={hechos >= a.en ? 'var(--color)' : hechos + 1 === a.en ? 'var(--texto)' : 'var(--texto-suave)'}>{ROMANOS[a.numero - 1]}</text></g>
         </g>
       ))}
       <g className="meta" data-hecho={completa}>
-        {t.largo === 'largo' ? <><path d={estrella(18)} stroke={completa ? 'var(--color)' : 'var(--texto-suave)'} strokeWidth={completa ? 2.6 : 1} />{completa && <g className="meta-luz"><path d={`M${mx - 30} ${my + 6}c14-5 40-5 52 0-14 1-38 1-52 0z`} fill="var(--color)" /></g>}</>
-        : <path d={estrella(t.largo === 'medio' ? 11 : 8)} stroke={completa ? 'var(--color)' : 'var(--texto-suave)'} strokeWidth={completa ? 2.4 : 1} />}
+        {t.largo === 'largo' ? <><path d={estrella(18)} stroke={tintaMeta} strokeWidth={completa ? 2.6 : 1} />{completa && <g className="meta-luz"><path d={`M${mx - 30} ${my + 6}c14-5 40-5 52 0-14 1-38 1-52 0z`} fill="var(--color)" /></g>}</>
+        : <path d={estrella(t.largo === 'medio' ? 11 : 8)} stroke={tintaMeta} strokeWidth={completa ? 2.4 : 1} />}
       </g>
       {toca && hechos < ultimo && !t.adornos.some((a) => a.en === hechos + 1) && <g className="peldano-aqui" style={puesto((toca.x + toca.ancho / 2) * P, y(toca.alto) - 6)}><g><path d="M0 0c-1-4-2.5-7-4.5-9.5 3 .8 6 .8 9 0C2.5-7 1-4 0 0z" fill="var(--texto)" /></g></g>}
     </g>

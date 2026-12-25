@@ -41,7 +41,7 @@ Decisiones de partida:
   - Comparados en Hoy, Calendario, Objetivos y Ajustes con el mismo color, también en blanco y negro.
   - El contraste pasa en las 36 combinaciones. A 900, 1180, 1280, 1500 y 1920 px no se sale nada; de paso, el año de Hoy ya cabe entero a 1500.
   - El logo y el icono del tiempo del letrero siguen en pixel art en todos los estilos.
-- [ ] Bloque 5
+- [x] Bloque 5. `escalera.ts` calcula el recorrido y cada estilo lo pinta en `Escalera.tsx`. El siguiente se señala siempre, también si es un descansillo o la meta. Probado de 3 a 40 pasos, con textos de más de cien letras y a 900 y 1280 px. Los datos de prueba llevan ahora un objetivo de doce pasos.
 - [ ] Bloque 6
 
 ## Fase 6A

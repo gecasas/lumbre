@@ -173,6 +173,7 @@ function crearFase4(hoy: Fecha, dias: number): Pick<Contenido, 'eventos' | 'movi
     ob('Correr 10 km', 'coral', 2, ['Correr 2 km sin parar', 'Correr 4 km', 'Correr 6 km', 'Correr 8 km', 'Correr los 10']),
     ob('Sacarme el B2 de inglés', 'azul', 0, ['Mirar convocatorias', 'Hacer un simulacro', 'Pagar la matrícula'], 'La convocatoria suele salir en febrero'),
     ob('Montar el ordenador', 'arena', 3, ['Elegir piezas', 'Comprarlas', 'Montarlo']),
+    ob('Hacer el Camino', 'ambar', 6, ['Elegir la ruta', 'Mirar los trenes', 'Reservar los albergues', 'Comprar la mochila', 'Estrenar las botas', 'Andar 10 km', 'Andar 15 km', 'Andar 20 km con peso', 'Sacar la credencial', 'Hacer la lista', 'Preparar el botiquín', 'Llegar a Santiago']),
   ]
   return { eventos, movimientos, categorias, limites: [{ desde: `${sumarDias(hoy, -dias).slice(0, 7)}-01`, centimos: 75000 }], objetivos }
 }
