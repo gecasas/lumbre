@@ -2,7 +2,7 @@
 
 **Fase actual:** ninguna. La 5 está cerrada y la 6 no se empieza sin el visto bueno de Germán.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
-**Ciudad, tour e instaladores:** en marcha en la rama `instaladores`, sin fusionar.
+**Ciudad, tour e instaladores:** terminado en la rama `instaladores`, sin fusionar. Falta el visto bueno de Germán y probarlo en un Windows de verdad.
 
 **Fase 1:** cerrada con el visto bueno de Germán el 23 de diciembre de 2026.
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
@@ -40,6 +40,19 @@
 - **Qué llevan dentro:** `scripts/instaladores/revisar.py` abre el instalador terminado y busca bases de datos, copias, capturas, claves, correos, rutas y nombres, también en UTF-16. La interfaz va comprimida dentro del programa, así que la prueba la lee además desde la app instalada. `io.github.gecasas.lumbre`, el identificador, lleva el usuario de GitHub: solo se ve como nombre de la carpeta de los datos.
 - **Pruebas en sistemas limpios** (`scripts/instaladores/`), en Windows Server 2022 y 2025, Ubuntu 22.04, 24.04 y 26.04 y Debian 12 y 13: instalar una versión anterior, arrancar vacía, bienvenida, plantilla, tour, faro o atajo, marcar, cerrar, reabrir, instalar encima, comprobar la copia, exportar, desinstalar y volver a instalar. En Windows, además, dos ventanas, minimizar, partir sin WebView2 e instalar con un usuario sin permisos.
 - La herramienta de pruebas de WebKit 2.50 (Ubuntu 22.04 y Debian 12) se cuelga al hacer capturas a mitad del tour. Ahí se prueba todo sin capturas; con capturas de pantalla hechas por fuera de ella, los ocho pasos se ven bien.
+- Minimizar en Windows se prueba con una sola ventana. Al ordenarlo a dos a la vez, Windows dejó una sin minimizar 3 veces de 75; con una, 75 de 75 bien.
+- **Entregados:** los de la etiqueta `instaladores-10`. Lo que cambió después son solo las pruebas de Windows, que se repitieron con esos mismos archivos.
+- **Sin verificar:** Windows 10 y 11 de verdad (Server 2022 y 2025 son sus equivalentes, no lo mismo), el aviso de SmartScreen, el escalado al 125 o 150 %, la CPU y los fps en Windows, abrir el enlace de Open-Meteo con el navegador, la doble pulsación del `.deb` en la tienda de cada sistema y Linux Mint.
+
+### Pruebas manuales en un Windows de verdad
+
+1. Doble clic en el `.exe`. Puede salir «Windows protegió su PC»: «Más información», «Ejecutar de todas formas». Se instala en español y sin pedir contraseña de administrador.
+2. Ábrela desde el menú Inicio. Sale la bienvenida, sin ningún dato, y las letras y los dibujos se ven nítidos, también con la pantalla al 125 o 150 %.
+3. Cambia la ciudad, crea la plantilla y recorre el tour. Con la ventana maximizada, tres clics en el faro abren el panel.
+4. Marca un hábito, cierra y abre. Sigue marcado y no vuelven a salir la bienvenida ni el tour.
+5. Pulsa «Open-Meteo», arriba a la derecha. Se abre en el navegador.
+6. Con el Administrador de tareas abierto, minimiza Lumbre. Su CPU baja casi a 0 y, al restaurarla, el paisaje sigue.
+7. Instala otra vez encima y después desinstala sin marcar nada. Al volver a instalar, todo sigue ahí.
 
 ## Bienvenida
 
