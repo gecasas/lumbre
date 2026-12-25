@@ -10,7 +10,7 @@ const [SUBE, PLANO, BAJA] = [
 ].map((a) => conBorde(dibujo(a, COLORES), '#16364f')) as [ReturnType<typeof dibujo>, ReturnType<typeof dibujo>, ReturnType<typeof dibujo>]
 
 const delfines: Sorpresa = {
-  id: 'delfines', nombre: 'Delfines en la bahía', frecuencia: 'semanal', retrato: PLANO, arriba: 78,
+  id: 'delfines', nombre: 'Delfines en la bahía', nivel: 'raro', retrato: PLANO, arriba: 78,
   puede: (m) => m.tiempo !== 'tormenta',
   montar({ ancho, tinte }) {
     const poses = [SUBE, PLANO, BAJA].map((d) => colorear(d, tinte))

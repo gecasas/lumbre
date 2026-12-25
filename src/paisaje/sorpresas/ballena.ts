@@ -31,7 +31,7 @@ function pintar(p: Punto, x: number, y: number, alza: number, ola: (a: number) =
 }
 
 const ballena: Sorpresa = {
-  id: 'ballena', nombre: 'La ballena voladora', frecuencia: 'mensual', arriba: 0,
+  id: 'ballena', nombre: 'La ballena voladora', nivel: 'muy-raro', arriba: 0,
   retrato: retratar(41, 40, (p) => pintar(p, 0, 25, 0.95, () => 0)),
   puede: (m) => m.tiempo !== 'tormenta' && m.tiempo !== 'niebla',
   montar({ ancho, tinte }) {

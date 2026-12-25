@@ -51,7 +51,7 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
   const ciudad = useCiudad()
   const { parte, fallo } = useTiempo(listo)
   const cielo = simulado.tiempo ?? cieloDe(parte, ahora)
-  const actuacion = useSorpresas(listo, cielo, ciudad)
+  const actuaciones = useSorpresas(listo, cielo, ciudad)
   const enElDibujo = horaDelDibujo(ahora, forzado)
   const noche = alturaSol(enElDibujo, ciudad) < -0.8
   // Sin saber qué tiempo hace no se dice ninguno, aunque el dibujo necesite un cielo.
@@ -77,7 +77,7 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
   return (
     <>
       <header className="cabecera">
-        <Paisaje escena={malaga} ahora={enElDibujo} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} epoca={forzado.epoca} deprisa={hayForzado(forzado)} actuacion={actuacion} alSecreto={alternar} />
+        <Paisaje escena={malaga} ahora={enElDibujo} tiempo={forzado.tiempo ?? cielo} lugar={ciudad} epoca={forzado.epoca} deprisa={hayForzado(forzado)} actuaciones={actuaciones} alSecreto={alternar} />
         {listo && <Fuente ciudad={ciudad.nombre} parte={parte} fallo={fallo} ahora={ahora} />}
         <div className="letrero">
           <div className="letrero-dia">

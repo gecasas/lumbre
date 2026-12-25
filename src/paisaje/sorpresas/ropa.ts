@@ -21,7 +21,7 @@ h...............c.c`,
 )
 
 const ropa: Sorpresa = {
-  id: 'ropa', nombre: 'Alguien tiende la ropa', frecuencia: 'diaria', retrato, arriba: 52,
+  id: 'ropa', nombre: 'Alguien tiende la ropa', nivel: 'cotidiano', zona: 'tejados', retrato, arriba: 52,
   puede: (m) => !m.noche && m.hora >= 9 && ['despejado', 'nuboso'].includes(m.tiempo),
   montar({ origen, tinte, tejado }) {
     const LARGO = 25

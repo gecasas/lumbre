@@ -3,8 +3,7 @@ import { alturaSol, astroVisible, diaDelSol, diaSolar, faseLunar, faseVista, typ
 import { epocaDe, epocaForzada, type Estacion, type Fiesta } from './estacion'
 import type { Ambiente, Escena, Tiempo } from './escena'
 import { luzPorAltura } from './luz'
-import { crearMotor, factorDeEscala, type Motor } from './motor'
-import type { Sorpresa } from './sorpresa'
+import { crearMotor, factorDeEscala, type Actuacion, type Motor } from './motor'
 
 export function calcularAmbiente(ahora: Date, tiempo: Tiempo, lugar: Lugar, epoca = epocaDe(ahora), deprisa = false): Ambiente {
   const altura = alturaSol(ahora, lugar)
@@ -22,15 +21,6 @@ export function calcularAmbiente(ahora: Date, tiempo: Tiempo, lugar: Lugar, epoc
   }
 }
 
-/** Una sorpresa en marcha. Cada lanzamiento es un objeto nuevo, aunque sea la misma. */
-export interface Actuacion {
-  sorpresa: Sorpresa
-  /** Una de sus formas. Sin esto, al azar. */
-  forma?: number | undefined
-  alVer?: () => void
-  alAcabar: () => void
-}
-
 interface Props {
   escena: Escena
   ahora: Date
@@ -41,14 +31,15 @@ interface Props {
   epoca?: Estacion | Fiesta | null
   /** Algo está forzado: la nieve va y viene en segundos. */
   deprisa?: boolean
-  actuacion?: Actuacion | null
+  actuaciones?: readonly Actuacion[]
   /** Tres clics seguidos en el punto secreto de la escena. */
   alSecreto?: () => void
 }
 
 const TRES_CLICS = 1500
+const NADA: readonly Actuacion[] = []
 
-export function Paisaje({ escena, ahora, tiempo, lugar, epoca = null, deprisa = false, actuacion = null, alSecreto }: Props) {
+export function Paisaje({ escena, ahora, tiempo, lugar, epoca = null, deprisa = false, actuaciones = NADA, alSecreto }: Props) {
   const marco = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const motor = useRef<Motor | null>(null)
@@ -65,8 +56,8 @@ export function Paisaje({ escena, ahora, tiempo, lugar, epoca = null, deprisa = 
   }, [escena, instante, tiempo, lugar, epoca, deprisa])
 
   useEffect(() => {
-    motor.current?.lanzar(actuacion?.sorpresa ?? null, actuacion?.alVer, actuacion?.alAcabar, actuacion?.forma)
-  }, [escena, actuacion])
+    motor.current?.lanzar(actuaciones)
+  }, [escena, actuaciones])
 
   const alPulsar = (e: MouseEvent) => {
     const caja = lienzo.current!.getBoundingClientRect()

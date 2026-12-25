@@ -4,6 +4,7 @@ import { Icono } from '../navegacion/Icono'
 import { CATALOGO } from './catalogo'
 import { NOMBRE_TIEMPO, TIEMPOS } from './escena'
 import { ESTACIONES, NOMBRE_EPOCA } from './estacion'
+import { NIVELES, NOMBRE_NIVEL } from './sorpresa'
 import { FuegosDePrueba } from '../fuego/FuegosDePrueba'
 import { alForzar, forzar, hayForzado, lanzar, leerForzado, volverALaRealidad } from './forzado'
 
@@ -36,13 +37,18 @@ export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerra
         <span>Temperatura: <strong>{f.grados === null ? 'la de verdad' : `${f.grados}°`}</strong></span>
         <input type="range" min={-10} max={45} step={1} value={f.grados ?? 20} onChange={(e) => forzar({ grados: Number(e.target.value) })} />
       </label>
-      <div className="secreto-grupo" role="group" aria-label="Sorpresas">
-        {CATALOGO.flatMap((s) => (s.formas ?? [undefined]).map((forma, i) => {
-          const cual = forma === undefined ? undefined : i
-          return <button key={`${s.id}${i}`} aria-pressed={f.sorpresa?.id === s.id && f.sorpresa.forma === cual} onClick={() => lanzar(s.id, cual)}>{s.nombre}{forma && `: ${forma}`}</button>
-        }))}
-      </div>
       <button className="boton boton-principal" disabled={!hayForzado(f)} onClick={volverALaRealidad}>Volver a la realidad</button>
+      {NIVELES.map((nivel) => (
+        <section key={nivel} className="secreto-nivel">
+          <h3>{NOMBRE_NIVEL[nivel]}</h3>
+          <div className="secreto-grupo">
+            {CATALOGO.filter((s) => s.nivel === nivel).flatMap((s) => (s.formas ?? [undefined]).map((forma, i) => {
+              const cual = forma === undefined ? undefined : i
+              return <button key={`${s.id}${i}`} aria-pressed={f.sorpresa?.id === s.id && f.sorpresa.forma === cual} onClick={() => lanzar(s.id, cual)}>{s.nombre}{forma && `: ${forma}`}</button>
+            }))}
+          </div>
+        </section>
+      ))}
       <FuegosDePrueba />
       {quieto && <p className="suave">Tu sistema pide menos movimiento: ni las sorpresas ni los fuegos se animan fuera de aquí.</p>}
     </aside>

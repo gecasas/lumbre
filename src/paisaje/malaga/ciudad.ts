@@ -41,6 +41,30 @@ function sierras(r: Rejilla) {
     r.linea(x, y, x - 3, y + 5, M.sierraSombra)
     r.linea(x + 1, y + 1, x - 2, y + 5, M.sierraSombra)
   }
+  // Molinos de viento en la cresta de atrás, muy lejos y del color de la calima.
+  for (const [i, x] of [104, 115, 125, 302, 312, 728, 738, 747].entries()) {
+    const y = Math.round(lejos(x))
+    r.caja(x, y - 8, 1, 9, M.lejosClaro)
+    for (const [a, b] of i % 2 ? [[0, -3], [-3, 2], [3, 2]] as const : [[0, 3], [-3, -2], [3, -2]] as const) r.linea(x, y - 8, x + a, y - 8 + b, M.lejosClaro)
+  }
+  // Un pueblo blanco en la ladera, con su iglesia, y una torre de vigía.
+  for (const [centro, casas] of [[60, 9], [338, 6], [764, 7]] as const) {
+    for (let i = 0; i < casas; i++) {
+      const x = centro + i * 3 - Math.floor(casas * 1.5)
+      const y = Math.round(cerca(x)) + 1 + Math.floor(suerte(i, centro) * 4)
+      r.caja(x, y, 3, 2, M.lejosClaro)
+      r.caja(x, y - 1, 3, 1, M.lejosOscuro)
+      if (i % 2) r.punto(x + 1, y + 1, M.ventanaPronto)
+    }
+    const y = Math.round(cerca(centro))
+    r.caja(centro, y - 5, 2, 6, M.lejosClaro)
+    r.punto(centro, y - 6, M.lejosOscuro)
+  }
+  for (const x of [196, 700]) {
+    const y = Math.round(cerca(x))
+    r.caja(x, y - 4, 3, 5, M.sierraSombra)
+    r.caja(x - 1, y - 5, 5, 1, M.sierraSombra)
+  }
 }
 
 const FACHADAS = [M.cal, M.crema, M.ocre, M.salmon, M.cal, M.crema]

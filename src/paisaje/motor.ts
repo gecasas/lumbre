@@ -1,11 +1,21 @@
-import type { Ambiente, Aparicion, Escena, EscenaMontada } from './escena'
+import type { Ambiente, EnEscena, Escena, EscenaMontada } from './escena'
 import { alLatirALaVista } from './latido'
 import type { Sorpresa } from './sorpresa'
 
+/** Una sorpresa en marcha. Cada lanzamiento es un objeto nuevo, aunque sea la misma. */
+export interface Actuacion {
+  sorpresa: Sorpresa
+  /** Cuál de sus formas. */
+  forma: number
+  /** Cuando ya se ha visto un momento. */
+  alVer?: () => void
+  alAcabar: () => void
+}
+
 export interface Motor {
   ambiente(a: Ambiente): void
-  /** Saca una sorpresa, o quita la que haya. `alVer` avisa cuando ya se ha visto un momento. */
-  lanzar(sorpresa: Sorpresa | null, alVer?: () => void, alAcabar?: () => void, forma?: number): void
+  /** Lo que tiene que haber en marcha: saca las nuevas, sigue con las que ya estaban y quita las que falten. */
+  lanzar(actuaciones: readonly Actuacion[]): void
   destruir(): void
 }
 
@@ -24,26 +34,26 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
   let montada: EscenaMontada | undefined
   let actual: Ambiente | undefined
   let tic = 0
-  let actuacion: { sorpresa: Sorpresa; como: Aparicion; t: number; dura: number; alVer?: (() => void) | undefined; alAcabar?: (() => void) | undefined } | undefined
+  let enEscena: (EnEscena & { de: Actuacion })[] = []
   let dejarDeLatir: (() => void) | undefined
 
   const pintar = () => {
     if (!montada || !actual) return
     const inicio = performance.now()
-    montada.pintar(ctx, tic, actuacion?.t)
+    montada.pintar(ctx, tic)
     contador.fotogramas++
     contador.msPintando += performance.now() - inicio
   }
-  /** Solo corre mientras el paisaje se ve: si se baja por la página, la sorpresa espera. */
+  /** Solo corre mientras el paisaje se ve: si se baja por la página, las sorpresas esperan. */
   const avanzar = () => {
-    if (!actuacion) return
-    actuacion.t++
-    if (actuacion.t === VISTA) actuacion.alVer?.()
-    if (actuacion.t < actuacion.dura) return
-    const { alAcabar } = actuacion
-    actuacion = undefined
-    montada?.actuar(null)
-    alAcabar?.()
+    const acaban = enEscena.filter((e) => {
+      if (++e.t === VISTA) e.de.alVer?.()
+      return e.t >= e.dura
+    })
+    if (!acaban.length) return
+    enEscena = enEscena.filter((e) => !acaban.includes(e))
+    montada?.actuar(enEscena)
+    for (const e of acaban) e.de.alAcabar()
   }
   const medir = () => {
     const densidad = window.devicePixelRatio || 1
@@ -57,8 +67,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
     lienzo.height = escena.alto
     montada = escena.montar(ancho)
     if (actual) montada.preparar(actual)
-    // Con otro ancho el recorrido es otro: la sorpresa sigue por donde le toque.
-    if (actual && actuacion) actuacion.dura = montada.actuar(actuacion.sorpresa, actuacion.como)
+    // Con otro ancho el recorrido es otro: cada una sigue por donde le toque.
+    if (actual) montada.actuar(enEscena)
     pintar()
   }
 
@@ -78,10 +88,11 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
           pintar()
         })
     },
-    lanzar(sorpresa, alVer, alAcabar, forma) {
-      const como = { semilla: Math.floor(Math.random() * 2 ** 31), forma: forma ?? Math.floor(Math.random() * (sorpresa?.formas?.length ?? 1)) }
-      const dura = (actual && montada?.actuar(sorpresa, como)) ?? 0
-      actuacion = sorpresa && dura ? { sorpresa, como, t: 0, dura, alVer, alAcabar } : undefined
+    lanzar(actuaciones) {
+      const siguen = enEscena.filter((e) => actuaciones.includes(e.de))
+      const nuevas = actuaciones.filter((a) => !siguen.some((e) => e.de === a)).map((de) => ({ de, sorpresa: de.sorpresa, forma: de.forma, semilla: Math.floor(Math.random() * 2 ** 31), t: 0, dura: Infinity }))
+      enEscena = [...siguen, ...nuevas]
+      if (actual) montada?.actuar(enEscena)
     },
     destruir() {
       dejarDeLatir?.()

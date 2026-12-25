@@ -164,6 +164,15 @@ export function crearTemporada(ancho: number, origen: number) {
         }
     },
 
+    /** Quien va por la calle pasa por detrás del puesto y del abeto. */
+    tapar(calle: Uint8Array) {
+      for (const [capa, donde] of [[puesto, PUESTO], [abeto, ABETO]] as const)
+        if (capa) for (let j = 0; j < capa.alto; j++) for (let i = 0; i < capa.ancho; i++) {
+          const x = donde - origen + i
+          if (capa.datos[j * capa.ancho + i] && x >= 0 && x < ancho) calle[(PASEO - capa.alto + 1 + j) * ancho + x] = 1
+        }
+    },
+
     /** La fila más alta que toca cada fotograma. */
     arriba: () => (guirnalda.length ? 79 : Infinity),
 
