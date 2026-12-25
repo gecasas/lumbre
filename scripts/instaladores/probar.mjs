@@ -43,7 +43,7 @@ async function pulsar(selector, contiene = '') {
   })
   await app.clic(sitio.x, sitio.y)
 }
-const captura = (nombre) => app.captura(join(capturas, `${nombre}.png`))
+const captura = async (nombre) => process.env.SIN_CAPTURAS || app.captura(join(capturas, `${nombre}.png`))
 const ir = async (seccion) => { await app.evaluar('scrollTo(0, 0)'); await espera(400); await pulsar('.boton-menu'); await pulsar('.menu-opcion', seccion); await espera(300) }
 
 async function primera() {
@@ -83,8 +83,7 @@ async function primera() {
     titulos.push(await texto('.tour h2'))
     await captura(`1${i}-tour`)
     if (i === 8) break
-    if (process.env.TOUR === 'teclado') await app.tecla('Enter')
-    else await pulsar('.tour .boton-principal', 'Siguiente')
+    await pulsar('.tour .boton-principal', 'Siguiente')
   }
   ok('los ocho pasos del tour', titulos.join() === 'Tu día,Tus hábitos,Cómo estás,Seguimiento,Cuando pueda,Cómo vas,El menú,Un secreto', titulos.join())
   if (await cuantos('.tour-faro')) {

@@ -103,8 +103,7 @@ async function abrirEnLinux() {
       if (r.e) throw new Error(r.e)
       return r.v
     },
-    // Primero al lado: con WebKit 2.50, mover el ratón a donde ya está deja la prueba esperando para siempre.
-    clic: (x, y) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [...[2, 0].map((d) => ({ type: 'pointerMove', x: Math.round(x) + d, y: Math.round(y), duration: 0 })), { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }),
+    clic: (x, y) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }),
     tecla(key, { ctrl = false, mayus = false } = {}) {
       const teclas = [...(ctrl ? ['\uE009'] : []), ...(mayus ? ['\uE008'] : []), { Escape: '\uE00C', Enter: '\uE007' }[key] ?? key]
       return pedir('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'teclado', actions: [...teclas.map((value) => ({ type: 'keyDown', value })), ...teclas.toReversed().map((value) => ({ type: 'keyUp', value }))] }] })

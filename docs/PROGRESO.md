@@ -39,7 +39,7 @@
 - **`.deb`:** compilado en Ubuntu 22.04, la versión más antigua con soporte que tiene el WebKit necesario.
 - **Qué llevan dentro:** `scripts/instaladores/revisar.py` abre el instalador terminado y busca bases de datos, copias, capturas, claves, correos, rutas y nombres, también en UTF-16. La interfaz va comprimida dentro del programa, así que la prueba la lee además desde la app instalada. `io.github.gecasas.lumbre`, el identificador, lleva el usuario de GitHub: solo se ve como nombre de la carpeta de los datos.
 - **Pruebas en sistemas limpios** (`scripts/instaladores/`): instalar una versión anterior, arrancar vacía, bienvenida, plantilla, tour, faro o atajo, marcar, cerrar, reabrir, instalar encima, comprobar la copia, exportar, desinstalar y volver a instalar. En Windows, además, dos ventanas, minimizar, partir sin WebView2 e instalar con un usuario sin permisos.
-- La herramienta de pruebas de WebKit 2.50 (Ubuntu 22.04 y Debian 12) se cuelga con el ratón a mitad del tour. Ahí se recorre con el teclado; con un ratón simulado por fuera de ella, los ocho pasos van bien.
+- La herramienta de pruebas de WebKit 2.50 (Ubuntu 22.04 y Debian 12) se cuelga al hacer capturas a mitad del tour. Ahí se prueba todo sin capturas; con capturas de pantalla hechas por fuera de ella, los ocho pasos se ven bien.
 
 ## Bienvenida
 

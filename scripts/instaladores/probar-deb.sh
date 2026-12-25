@@ -25,12 +25,11 @@ useradd -m prueba; useradd -m otro
 chmod 755 /home/prueba # Lo peor que puede pasar: una carpeta personal abierta a todos.
 mkdir -p "$capturas"; chmod 777 "$capturas"
 node=$(command -v node)
-# La herramienta de WebKit 2.50 se cuelga al segundo clic del tour: ahí se recorre con el teclado. Con el ratón
-# de verdad funciona, y se comprobó aparte.
-tour=raton
-case $(dpkg-query -W -f '${Version}' libwebkit2gtk-4.1-0) in 2.50.*) tour=teclado ;; esac
+# La herramienta de WebKit 2.50 se cuelga al hacer la captura del tercer paso del tour. La app no: se comprobó sin ella.
+sin=
+case $(dpkg-query -W -f '${Version}' libwebkit2gtk-4.1-0) in 2.50.*) sin=si ;; esac
 probar() {
-  runuser -u prueba -- env HOME=/home/prueba LANG=C.UTF-8 TZ=Europe/Madrid GITHUB_ACTIONS=true TOUR=$tour VERSION="$version" WEBKIT_DISABLE_DMABUF_RENDERER=1 \
+  runuser -u prueba -- env HOME=/home/prueba LANG=C.UTF-8 TZ=Europe/Madrid GITHUB_ACTIONS=true SIN_CAPTURAS=$sin VERSION="$version" WEBKIT_DISABLE_DMABUF_RENDERER=1 \
     dbus-run-session -- xvfb-run -a -s '-screen 0 1440x900x24' "$node" "$aqui/probar.mjs" "$1" "$capturas"
 }
 probar primera

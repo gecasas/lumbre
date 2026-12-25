@@ -8,27 +8,6 @@ permissions:
 env:
   TZ: Europe/Madrid
 jobs:
-  probar-windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { sistema: windows-2022, extra: '' }
-    runs-on: ${{ matrix.sistema }}
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 22 }
-      - uses: actions/download-artifact@v8
-        with: { pattern: windows*, path: bajado, run-id: 51702063687, github-token: '${{ github.token }}' }
-      - run: |
-          $v = (Get-Content package.json | ConvertFrom-Json).version
-          ./scripts/instaladores/probar-exe.ps1 (Get-Item bajado/windows-anterior/*.exe) (Get-Item bajado/windows/*.exe) $v "$PWD\capturas" ${{ matrix.extra }}
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: 'capturas-${{ matrix.sistema }}${{ matrix.extra }}', path: capturas, retention-days: 7 }
-
   probar-linux:
     strategy:
       fail-fast: false
