@@ -49,6 +49,14 @@ Decisiones de partida:
   - **Punto ciego del test de contraste, corregido:** en cada grupo de opciones solo medía la primera. Al distinguir elegidas y sin elegir apareció un fallo de Táctil, de 2,51:1 en el contorno de las teclas, ya arreglado.
   - Una base de la versión 7 ya no la abre la versión de diario actual, que solo conoce hasta la 6.
 
+- [x] Mantener pulsado, con la 6A ya aprobada. `src/componentes/mantener.ts` lleva los tiempos y las reglas, sin React; `BotonMantener.tsx` lo usan «He caído», la tabla de Hábitos y los pasos en Hoy, la lista y el mapa. No había diálogos de confirmación que sustituir. El test de contraste mira la barra en las 36 combinaciones.
+
+### Decidido por Germán al revisar los arreglos
+
+- El consumo del dragón y del fénix se queda como está.
+- El cumpleaños del 29 de febrero se marca el 28 los años que no lo tienen.
+- **Pendiente menor:** el paisaje dibuja la feria siempre del 14 al 22 de agosto y el calendario la calcula cada año, así que pueden no coincidir. Se deja así por ahora.
+
 ### CPU de los arreglos
 
 Maximizada a 1920 × 1080, en un escritorio virtual, sumando todos los procesos, a 12 fps. Mismo día y mismas escenas; «antes» es la 6A sin los arreglos.

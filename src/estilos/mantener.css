@@ -1,0 +1,76 @@
+/* Mantener pulsado: la barra se llena sobre el botón mientras se hunde. Los tiempos vienen de `componentes/mantener.ts`. */
+[data-mantener] { --barra: var(--color); position: relative; isolation: isolate; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+[data-mantener].mapa-paso { position: absolute; }
+/* La caída no lleva color: ni alarma ni premio. */
+[data-mantener='caida'] { --barra: var(--texto-suave); }
+
+/* Detrás del texto: un tinte de todo el alto y, abajo, la barra. Entran juntos desde la izquierda. */
+.mantener { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.fila-marca > .mantener { inset: 0 -9px; }
+/* En las filas anchas, desde la casilla: si no, el texto se correría de lado al apretar. */
+.fila-marca[data-mantener] { transform-origin: 20px center; }
+.mantener > span { position: absolute; inset: 0; transform: translateX(-100%); }
+.mantener-tinte { background: color-mix(in srgb, var(--barra) 17%, var(--fondo)); }
+.mantener > .mantener-barra { top: auto; height: 6px; background: var(--barra); }
+[data-fase='llena'] .mantener > span { animation: barra-llena var(--dura) linear both; }
+[data-fase='vacia'] .mantener > span { animation: barra-vacia var(--vaciar) ease-in both; }
+[data-fase='hecha'] .mantener > span { transform: none; }
+[data-fase='hecha'] .mantener { animation: barra-acaba var(--golpe) linear both; }
+@keyframes barra-llena { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes barra-vacia { from { transform: translateX(calc((var(--desde) - 1) * 100%)); } to { transform: translateX(-100%); } }
+@keyframes barra-acaba { 45% { opacity: 1; } to { opacity: 0; } }
+
+/* Píxel: baja a muescas, la barra avanza a bloques y al final tiembla. El golpe es seco. */
+[data-fase='llena'] { animation: aprieta-pixel var(--dura) steps(1) both; }
+[data-fase='llena'][data-mantener='caida'] { animation-name: aprieta-caida; }
+[data-estilo='pixel'] [data-fase='llena'] .mantener > span { animation-timing-function: steps(24); }
+[data-fase='hecha'] { animation: golpe-logro var(--golpe) steps(9); }
+[data-fase='hecha'][data-mantener='meta'] { animation-name: golpe-meta; }
+[data-fase='hecha'][data-mantener='caida'] { animation-name: golpe-caida; }
+@keyframes aprieta-pixel {
+  0% { transform: translateY(2px); } 25% { transform: translateY(3px); } 50% { transform: translateY(4px); } 70% { transform: translateY(5px); }
+  82% { transform: translate(-1px, 6px); } 86% { transform: translate(1px, 6px); } 90% { transform: translate(-1px, 6px); } 94% { transform: translate(1px, 6px); } 98%, 100% { transform: translateY(6px); }
+}
+@keyframes aprieta-caida { 0% { transform: translateY(2px); } 30% { transform: translateY(4px); } 60% { transform: translateY(6px); } 85%, 100% { transform: translateY(8px); } }
+@keyframes golpe-logro { 0% { transform: translateY(9px) scale(0.97); } 35% { transform: translateY(-6px) scale(1.03); } 65% { transform: translateY(3px); } to { transform: none; } }
+@keyframes golpe-meta { 0% { transform: translateY(12px) scale(0.95); } 30% { transform: translateY(-12px) scale(1.05); } 55% { transform: translateY(5px) scale(0.99); } 78% { transform: translateY(-3px); } to { transform: none; } }
+/* Cae a plomo, se queda un momento y vuelve despacio. Sin botes. */
+@keyframes golpe-caida { 0% { transform: translateY(8px); } 12%, 45% { transform: translateY(12px); } to { transform: none; } }
+
+/* Limpio: se encoge poco a poco, como un muelle, y al soltarse la tensión, vuelve. */
+[data-estilo='limpio'] {
+  .fila-marca > .mantener { border-radius: 14px; }
+  .mantener-tinte { border-radius: 0 99px 99px 0; }
+  .mantener > .mantener-barra { height: 3px; border-radius: 99px; }
+  [data-fase='llena'] { animation: aprieta-muelle var(--dura) cubic-bezier(0.15, 0.6, 0.3, 1) both; }
+  [data-fase='hecha'] { animation-timing-function: ease-out; }
+}
+@keyframes aprieta-muelle { to { transform: scale(0.955); } }
+
+/* Editorial: una pincelada que se carga de tinta debajo del texto, y un sello al acabar. */
+[data-estilo='editorial'] {
+  .mantener-tinte { background: color-mix(in srgb, var(--barra) 9%, var(--fondo)); }
+  .mantener > .mantener-barra { height: 9px; clip-path: polygon(0 62%, 6% 30%, 22% 12%, 48% 22%, 74% 0, 93% 18%, 100% 46%, 95% 74%, 70% 100%, 41% 84%, 16% 96%, 3% 82%); }
+  [data-fase='llena'] { animation: aprieta-pluma var(--dura) ease-out both; }
+  [data-fase='hecha']:not([data-mantener='caida']) { animation: golpe-sello var(--golpe) var(--curva); }
+  [data-fase='hecha'][data-mantener='caida'] { animation-timing-function: ease-out; }
+}
+@keyframes aprieta-pluma { to { transform: translateY(4px) scale(0.985); } }
+@keyframes golpe-sello { 0% { transform: scale(1.07) rotate(-0.8deg); } 35% { transform: scale(0.975); } to { transform: none; } }
+
+/* Táctil: la tecla baja hasta el fondo y una pieza corre por su carril hasta encajar. */
+[data-estilo='tactil'] {
+  .fila-marca > .mantener { border-radius: 13px; }
+  .mantener-tinte { border-radius: 0 11px 11px 0; }
+  .mantener > .mantener-barra { height: 8px; border-radius: 0 5px 5px 0; }
+  .boton[data-fase='llena'] { box-shadow: none; }
+  [data-fase='llena'] { animation: aprieta-tecla var(--dura) cubic-bezier(0.1, 0.75, 0.3, 1) both; }
+  [data-fase='hecha'] { animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+}
+@keyframes aprieta-tecla { from { transform: translateY(3px); } to { transform: translateY(8px); } }
+
+/* Sin movimiento, la barra es lo único que se sigue viendo: dice cuánto falta. Nada se hunde, tiembla ni rebota. */
+@media (prefers-reduced-motion: reduce) {
+  [data-fase='llena'] .mantener > span { animation: barra-llena var(--dura) linear both !important; }
+  [data-fase='vacia'] .mantener > span { animation: barra-vacia var(--vaciar) linear both !important; }
+}

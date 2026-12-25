@@ -1,6 +1,8 @@
-import { Casilla } from '../componentes/Casilla'
 import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { useApp, type Dialogo } from '../estado/contexto'
+import { BotonMantener } from '../componentes/BotonMantener'
+import { Casilla } from '../componentes/Casilla'
+import { MANTENER } from '../componentes/mantener'
+import { useApp, type Contexto, type Dialogo } from '../estado/contexto'
 import type { Tienda } from '../estado/tienda'
 import { Fuego } from '../fuego/Fuego'
 import { verHabito } from '../habitos/ayer'
@@ -38,7 +40,7 @@ function resumen(h: Habito, hoy: Fecha): string {
 }
 
 export function Habitos() {
-  const { tienda, habitos, pausas, hoy, abrir } = useApp()
+  const { tienda, habitos, pausas, hoy, abrir, avisar } = useApp()
   const [semanas, setSemanas] = useState(0)
   const cuantas = useSyncExternalStore(alEnsanchar, () => (ANCHA.matches ? 2 : 1))
   const lunes = sumarDias(lunesDe(hoy), (semanas + 1 - cuantas) * 7)
@@ -76,7 +78,7 @@ export function Habitos() {
             </tr>
           </thead>
           <tbody>
-            {activos.map((h) => <FilaSemana key={h.id} habito={h} pausas={pausas} desde={dias[0]!} hasta={dias.at(-1)!} hoy={hoy} tienda={tienda} abrir={abrir} />)}
+            {activos.map((h) => <FilaSemana key={h.id} habito={h} pausas={pausas} desde={dias[0]!} hasta={dias.at(-1)!} hoy={hoy} tienda={tienda} abrir={abrir} avisar={avisar} />)}
           </tbody>
         </table>
       ) : (
@@ -119,9 +121,10 @@ interface PropsFila {
   hoy: Fecha
   tienda: Tienda
   abrir: (d: Dialogo) => void
+  avisar: Contexto['avisar']
 }
 
-const FilaSemana = memo(function FilaSemana({ habito: h, pausas, desde, hasta, hoy, tienda, abrir }: PropsFila) {
+const FilaSemana = memo(function FilaSemana({ habito: h, pausas, desde, hasta, hoy, tienda, abrir, avisar }: PropsFila) {
   const dias = useMemo(() => evaluarRango(h, pausas, desde, hasta, hoy), [h, pausas, desde, hasta, hoy])
   const { situacion, fuego } = useMemo(() => verHabito(h, pausas, hoy, hoy), [h, pausas, hoy])
   return (
@@ -130,7 +133,7 @@ const FilaSemana = memo(function FilaSemana({ habito: h, pausas, desde, hasta, h
         <span className="fila-nombre">{h.nombre}</span>
         <span className="fila-nota">{fuego.pendienteDeAyer ? 'Pendiente de ayer' : resumen(h, hoy)}</span>
       </th>
-      {dias.map((s) => <td key={s.dia}><Celda habito={h} s={s} hoy={hoy} tienda={tienda} abrir={abrir} /></td>)}
+      {dias.map((s) => <td key={s.dia}><Celda habito={h} s={s} hoy={hoy} tienda={tienda} abrir={abrir} avisar={avisar} /></td>)}
       <td><RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={hoy} hoy={hoy} tienda={tienda} /></td>
       <td className="mejor">{situacion.mejor}</td>
       <td>
@@ -145,21 +148,28 @@ const ESTADO: Record<Situacion['estado'], string> = {
   hecho: 'hecho', pendiente: 'sin marcar', fallo: 'sin hacer', libre: 'no toca',
 }
 
-function Celda({ habito: h, s, hoy, tienda, abrir }: { habito: Habito; s: Situacion; hoy: Fecha; tienda: Tienda; abrir: (d: Dialogo) => void }) {
+function Celda({ habito: h, s, hoy, tienda, abrir, avisar }: { habito: Habito; s: Situacion; hoy: Fecha } & Pick<PropsFila, 'tienda' | 'abrir' | 'avisar'>) {
   const valor = h.registros.get(s.dia) ?? 0
   const contable = h.tipo === 'contador' || h.tipo === 'cantidad'
   const lleno = Math.min(1, valor / configVigente(h, s.dia).meta)
   const recaida = h.tipo === 'dejar' && s.estado === 'fallo'
-  return (
-    <button
-      className="celda"
-      data-estado={s.estado}
-      data-hoy={s.dia === hoy}
-      disabled={!sePuedeMarcar(s)}
-      aria-label={`${h.nombre}, ${fechaLarga(s.dia)}: ${recaida ? 'recaída' : ESTADO[s.estado]}`}
-      onClick={() => (contable ? abrir({ cual: 'valor', id: h.id, dia: s.dia }) : tienda.marcar(h.id, s.dia, valor ? 0 : UNO))}
-    >
-      <Casilla chica hecho={s.estado === 'hecho'} caido={recaida} pausa={s.estado === 'pausa'} {...(contable && { lleno })} />
-    </button>
-  )
+  const comun = {
+    className: 'celda', 'data-estado': s.estado, 'data-hoy': s.dia === hoy, disabled: !sePuedeMarcar(s),
+    'aria-label': `${h.nombre}, ${fechaLarga(s.dia)}: ${recaida ? 'recaída' : ESTADO[s.estado]}`,
+  }
+  const casilla = <Casilla chica hecho={s.estado === 'hecho'} caido={recaida} pausa={s.estado === 'pausa'} {...(contable && { lleno })} />
+  const quitar = () => tienda.marcar(h.id, s.dia, 0)
+  if (h.tipo === 'dejar')
+    return (
+      <BotonMantener
+        {...comun} tono="caida" dura={valor ? null : MANTENER.caida} alPulsar={quitar}
+        alLlenar={() => {
+          tienda.marcar(h.id, s.dia, UNO)
+          avisar({ texto: `${h.nombre}: apuntado el ${diaYMesCorto(s.dia)}.`, deshacer: quitar })
+        }}
+      >
+        {casilla}
+      </BotonMantener>
+    )
+  return <button {...comun} onClick={() => (contable ? abrir({ cual: 'valor', id: h.id, dia: s.dia }) : tienda.marcar(h.id, s.dia, valor ? 0 : UNO))}>{casilla}</button>
 }

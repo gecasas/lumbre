@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
 import { Plantilla } from '../bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from '../calendario/interfaz/FormularioEvento'
+import { FaseInicial, Pista } from '../componentes/BotonMantener'
 import { Aviso, AvisoGuardar } from '../componentes/Aviso'
 import { CONTENIDO_VACIO, type Contenido } from '../datos/datos'
 import { crearDatosEnMemoria } from '../datos/memoria'
@@ -88,7 +89,11 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['vacaciones nuevas', ano, <FormularioVacaciones {...cerrar} />],
     ['vacaciones', ano, <FormularioVacaciones vacaciones={ano.vacaciones[0]} {...cerrar} />],
     ['tour', ano, <Tour alAcabar={nada} />],
-    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /></>],
+    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
+    ['hoy, manteniendo', ano, <FaseInicial value="llena">{laHoy(hoy)}</FaseInicial>],
+    ['hábitos, manteniendo', ano, <FaseInicial value="llena"><Habitos /></FaseInicial>],
+    ['objetivos, manteniendo', ano, <FaseInicial value="llena"><Objetivos /></FaseInicial>],
+    ['mapa mental, manteniendo', await con('ano', [['objetivos.vista', 'mapa']]), <FaseInicial value="llena"><Objetivos /></FaseInicial>],
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
   ]

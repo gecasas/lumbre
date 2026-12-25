@@ -1,13 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Opciones } from '../componentes/Opciones'
-import { Casilla } from '../componentes/Casilla'
-import { Tachable } from '../componentes/Tachable'
 import { useApp } from '../estado/contexto'
 import { colorCss } from '../habitos/colores'
 import { Icono } from '../navegacion/Icono'
 import { Escalera } from '../objetivos/interfaz/Escalera'
 import { PasoMarcable } from '../objetivos/interfaz/PasoMarcable'
-import { marcarPaso } from '../objetivos/celebrar'
 import { dibujarMapa, OBJETIVO, PASO } from '../objetivos/mapa'
 import { enOrden, moverPaso, progresoDe } from '../objetivos/progreso'
 import type { Objetivo } from '../objetivos/tipos'
@@ -60,7 +57,7 @@ export function Objetivos() {
                     <button className="boton-icono" aria-label={`Editar ${o.nombre}`} onClick={() => abrir({ cual: 'objetivo', id: o.id })}><Icono id="editar" /></button>
                   </span>
                 </header>
-                {o.pasos.length > 0 && <ol className="pasos">{o.pasos.map((paso) => <li key={paso.id}><PasoMarcable paso={paso} /></li>)}</ol>}
+                {o.pasos.length > 0 && <ol className="pasos">{o.pasos.map((paso) => <li key={paso.id}><PasoMarcable paso={paso} pasos={o.pasos} /></li>)}</ol>}
               </li>
             )
           })}
@@ -85,7 +82,7 @@ export function Objetivos() {
 }
 
 function MapaMental({ objetivos }: { objetivos: readonly Objetivo[] }) {
-  const { tienda, hoy, abrir } = useApp()
+  const { abrir } = useApp()
   const marco = useRef<HTMLDivElement>(null)
   const [ancho, setAncho] = useState(0)
   useLayoutEffect(() => {
@@ -112,10 +109,7 @@ function MapaMental({ objetivos }: { objetivos: readonly Objetivo[] }) {
                   <span>{p.total ? `${p.hechos} de ${p.total}` : 'Sin pasos'}</span>
                 </button>
                 {r.pasos.map(({ paso, x, y }) => (
-                  <button key={paso.id} className="mapa-paso" aria-pressed={paso.hecho !== null} title={paso.texto} style={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} onClick={() => marcarPaso(tienda, paso.id, paso.hecho ? null : hoy)}>
-                    <Casilla chica hecho={paso.hecho !== null} />
-                    <Tachable hecho={paso.hecho !== null}>{paso.texto}</Tachable>
-                  </button>
+                  <PasoMarcable key={paso.id} paso={paso} pasos={r.objetivo.pasos} enMapa={{ left: x, top: y, width: PASO.ancho, height: PASO.alto }} />
                 ))}
               </section>
             )

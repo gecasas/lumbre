@@ -4,7 +4,7 @@ Todo lo que se puede pulsar en la app y cómo responde. Los valores están en `s
 
 ## Reglas
 
-- Solo se animan `transform` y `opacity`. Ningún gesto pasa de 750 ms, y la acción se guarda en el mismo clic: ninguna espera a su animación. Aparte va la señal del escalón siguiente, que al aparecer se repite dos o tres veces y se para.
+- Solo se animan `transform` y `opacity`. Ningún gesto pasa de 750 ms, y la acción se guarda en el mismo clic: ninguna espera a su animación, salvo mantener pulsado (abajo). Aparte va la señal del escalón siguiente, que al aparecer se repite dos o tres veces y se para.
 - Lo que se marca y se desmarca (casillas, escalones, interruptores, tachado) son transiciones: con clics rápidos, dan la vuelta desde donde vayan.
 - Los gestos (caras, pila, iconos) son animaciones que vuelven a empezar con cada clic. `useCambio` hace que salgan al pulsar y no al abrir la pantalla.
 - Con «reducir movimiento» en el sistema, se apagan todas en una sola regla, y queda el estado final.
@@ -24,6 +24,21 @@ La tabla de más abajo describe Píxel. Los demás responden en los mismos sitio
 | Panel izquierdo | Entran por pasos | Entran con curva elástica | Entran como un índice | Salen como teclas |
 | Interruptores | Casilla | Corredera | Casilla con trazo | Corredera con cuerpo |
 
+## Mantener pulsado
+
+La excepción: «He caído» y completar un paso esperan a que se llene la barra. Los tiempos y las reglas están en `src/componentes/mantener.ts`; el aspecto, en `src/estilos/mantener.css`.
+
+| | Píxel | Limpio | Editorial | Táctil |
+|---|---|---|---|---|
+| Al apretar | Baja a muescas y al final tiembla | Se encoge como un muelle | Se apoya, como una pluma | La tecla baja hasta el fondo |
+| La barra | A bloques | Fina y redonda | Una pincelada de tinta | Una pieza que corre por su carril |
+| Al completar un paso | Golpe seco y chispas | Salta con suavidad | Un sello | Salta y encaja |
+
+- El paso que completa el objetivo pega más fuerte. La barra lleva el color del objetivo.
+- «He caído» es serio: barra gris, ni tiembla ni bota. Cae a plomo, se queda un momento y vuelve despacio.
+- Al soltar antes, la barra se vacía en 280 ms desde donde iba.
+- Con «reducir movimiento» solo se ve la barra: es información, no adorno.
+
 ## Lo que se pulsa
 
 | Dónde | Qué | Al pasar | Al pulsar | Al cambiar |
@@ -34,15 +49,16 @@ La tabla de más abajo describe Píxel. Los demás responden en los mismos sitio
 | Toda la app | Cantidades (− y +) | El icono se mueve | Se hunde | El número entra desde abajo al subir y desde arriba al bajar |
 | Toda la app | Diálogos, avisos, plegables | | | Entran, y al cerrar se despide una copia |
 | Hoy, Hábitos | Casilla de un hábito diario | Crece | Encoge | Se rellena, se dibuja el visto y saltan chispas. Al desmarcar se vacía y niega |
-| Hoy, Hábitos | «He caído» y «Deshacer» | Se levanta | Se hunde | La cruz cae de arriba y la casilla tiembla. Al deshacer, se vuelve a rellenar |
+| Hoy, Hábitos | «He caído» (mantener) y «Deshacer» | Se levanta | Se hunde; con «He caído», se llena la barra | La cruz cae de arriba y la casilla tiembla. Al deshacer, se vuelve a rellenar |
 | Hoy, Hábitos | Contadores | | | El nivel sube o baja; al llegar a la meta, como los demás |
 | Hoy | Caras del ánimo | Crece | Encoge | Mal niega cabizbaja, Bajo suspira y se hunde, Normal ladea la cabeza y parpadea, Bien asiente, Genial salta y abre la boca |
 | Hoy | Batería | Crece | Encoge | Se llena o se vacía carga a carga desde lo que había. Baja: tiembla y se apaga un instante. Alta: bota |
-| Hoy | «Cuando pueda», pasos | Crece la casilla | Encoge | Casilla y tachado renglón a renglón, del derecho y del revés |
+| Hoy, Objetivos | Pasos (mantener) | Crece la casilla | Se hunde y se llena la barra | Golpe, casilla y tachado. Desmarcar es un clic |
+| Hoy | «Cuando pueda» | Crece la casilla | Encoge | Casilla y tachado renglón a renglón, del derecho y del revés |
 | Hoy | Año y mes | Contorno | Encoge | |
 | Hoy | Flechas del día | La flecha se mueve a su lado | Encoge | |
 | Objetivos | Escalones | | | El color sube desde el suelo, la flecha salta al siguiente, el farol o el hito crece al alcanzarlo, y al completar luce la meta. Deshacer lo recorre al revés |
-| Objetivos | Mapa mental | Se levanta | Se hunde | Casilla y tachado, como en la lista |
+| Objetivos | Mapa mental | Se levanta | Se hunde; en los pasos, se llena la barra | Casilla y tachado, como en la lista |
 | Calendario | Eventos, «y 2 más» | Se desplazan | Vuelven | |
 | Calendario | Días | Sale el + | El número encoge | |
 | Dinero | Barras de los meses, movimientos | Contorno o fondo | Encoge | |

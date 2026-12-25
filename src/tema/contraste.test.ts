@@ -105,6 +105,19 @@ function pobres(estilo: string): Map<string, string> {
       for (const [estado, e] of estados) {
         const v = ver(n, e)
         if (v.oculto || n.clases.has('oculto') || n.padre?.clases.has('oculto')) continue
+        // Al mantener pulsado, la barra y su tinte pasan por detrás de lo que hay en el botón: se tiene que leer encima.
+        const barra = pulsable?.atributos['data-fase'] === 'llena' && !('disabled' in pulsable.atributos) ? recorrer(pulsable).filter((h) => h.clases.has('mantener-tinte') || h.clases.has('mantener-barra')).map((h) => ver(h, e).fondo) : []
+        if (barra.length) {
+          const [tinte, raya] = barra as [Color, Color]
+          const boton = ver(pulsable!, e)
+          const debajo = JSON.stringify(v.fondo) === JSON.stringify(boton.fondo) ? tinte : v.fondo
+          if (n === pulsable) { conBarra.add(`${estilo} ${c.id}`); pedir(3, 'barra', n, estado, raya, boton.fondo); pedir(3, 'barra sobre su tinte', n, estado, raya, tinte) }
+          if (n.texto.trim()) pedir(4.5, 'texto sobre la barra', n, estado, v.visto(v.color), debajo)
+          if (n.clases.has('casilla')) {
+            const mejor = [...v.contornos('box-shadow', 'border', 'outline').map((x) => v.visto(x, tinte)), v.visto(v.fondo)].sort((a, b) => contraste(b, tinte) - contraste(a, tinte))[0]!
+            pedir(3, 'casilla sobre la barra', n, estado, mejor, tinte)
+          }
+        }
         if (n.texto.trim() && FORMA.has(n.etiqueta) === false) {
           const tinta = ['text', 'tspan'].includes(n.etiqueta) ? v.relleno : v.color
           pedir(4.5, 'texto', n, estado, v.visto(tinta), v.visto(v.fondo))
@@ -138,6 +151,8 @@ function pobres(estilo: string): Map<string, string> {
   }
   return fallos
 }
+/** En qué combinaciones se ha mirado la barra de mantener pulsado. */
+const conBarra = new Set<string>()
 const encimaDe = (c: Color): Color => [c[0], c[1], c[2], 1]
 
 describe('todo se lee y se reconoce, en cualquier estado', () => {
@@ -147,5 +162,6 @@ describe('todo se lee y se reconoce, en cualquier estado', () => {
   })
   it.each(ESTILOS.map((e) => e.id))(`estilo «%s» con los ${COLORES.length} colores`, (estilo) => {
     expect(Object.fromEntries(pobres(estilo))).toEqual({})
+    expect([...conBarra].filter((x) => x.startsWith(estilo))).toHaveLength(COLORES.length)
   }, 60_000)
 })

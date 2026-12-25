@@ -122,7 +122,7 @@ Cada hábito tiene nombre, color, meta y unidad si procede, **días que tocan**,
 - Marcar tarde un día pasado recalcula la racha.
 - Cambiar los días, el margen o la meta solo afecta de ese día en adelante: la configuración lleva fecha de inicio.
 - Archivar congela la racha, que sigue al recuperar el hábito.
-- «Dejar algo» suma cada día sin recaída, incluido hoy. Una recaída la pone a cero. No tiene margen.
+- «Dejar algo» suma cada día sin recaída, incluido hoy. Una recaída la pone a cero. No tiene margen. Apuntarla con «He caído», o en la tabla de Hábitos, se mantiene pulsado (apartado 10); deshacerla es un clic.
 
 ### Casos que deben tener test
 
@@ -192,7 +192,7 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 
 ## 8. Objetivos, rueda y año
 
-- **Objetivos:** divididos en pasos que se marcan. Vista de lista y de mapa mental. Borrar uno con pasos pide confirmación.
+- **Objetivos:** divididos en pasos que se marcan manteniendo pulsado (apartado 10) y se desmarcan con un clic. Vista de lista y de mapa mental. Borrar uno con pasos pide confirmación.
   - Cada objetivo se dibuja como una escalera, con más detalle cuanto más largo: hasta 3 pasos, sencilla; de 4 a 7, con un descansillo y su adorno; desde 8, un recorrido por tramos de cuatro, con un hito en cada descansillo y una meta mayor. Por encima de 24 pasos se agrupan.
   - Se distingue lo hecho, el siguiente y lo que falta, y el dibujo gana detalle según se avanza. Cada estilo tiene el suyo.
 - **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
@@ -285,7 +285,13 @@ Además de lo que hay siempre (gente, ventanas, barcos), un planificador reparte
   - **Editorial:** titulares grandes con el contenido al lado, casi sin cajas, y marcas como trazos de tinta.
   - **Táctil:** controles con cuerpo, teclas que se hunden y piezas que encajan.
   - Quien tuviera un estilo retirado pasa a Píxel.
-- **Microanimaciones:** todo lo que cambia algo o abre un panel responde al pasar por encima, al pulsar, al abrir y al cerrar, con las duraciones y el carácter de cada estilo (inventario en `docs/ANIMACIONES.md`). Nunca retrasan la acción ni bloquean clics, y se apagan con el movimiento reducido.
+- **Microanimaciones:** todo lo que cambia algo o abre un panel responde al pasar por encima, al pulsar, al abrir y al cerrar, con las duraciones y el carácter de cada estilo (inventario en `docs/ANIMACIONES.md`). Nunca retrasan la acción ni bloquean clics, y se apagan con el movimiento reducido. La única excepción es mantener pulsado.
+- **Mantener pulsado:** apuntar una recaída (2 s), completar un paso de un objetivo (1 s) y el paso que completa el objetivo (2 s) cuestan más que un clic, a propósito. Los tiempos están juntos en `src/componentes/mantener.ts`.
+  - Una barra se llena sobre el botón, que se hunde. Se registra una sola vez, justo al llenarse, aunque se siga pulsando; los globos y la fiesta salen en ese momento.
+  - Soltar antes, salir del botón, Escape, desplazar la página o que la ventana pierda el foco lo cancelan: la barra se vacía, no se guarda nada y la siguiente vez empieza de cero.
+  - Un clic corto solo enseña «Mantén pulsado». Con Espacio o Intro funciona igual.
+  - Con el movimiento reducido se sigue viendo la barra, sin nada más.
+  - Los hábitos diarios, «Cuando pueda» y todo lo que deshace siguen con un clic.
 - Todo recurso externo se anota en `CREDITOS.md` con autor, enlace y licencia. Solo licencias que permitan redistribuir.
 - Contraste suficiente, foco visible y zonas de clic cómodas.
 

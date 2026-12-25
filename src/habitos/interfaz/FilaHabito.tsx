@@ -1,5 +1,7 @@
 import { memo, useMemo, type CSSProperties, type ReactNode } from 'react'
+import { BotonMantener } from '../../componentes/BotonMantener'
 import { Casilla } from '../../componentes/Casilla'
+import { MANTENER } from '../../componentes/mantener'
 import type { Tienda } from '../../estado/tienda'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
@@ -64,7 +66,9 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
       )}
       {contable && <EntradaCantidad etiqueta={h.nombre} valor={valor} paso={h.paso} deshabilitado={!libre} alCambiar={poner} />}
       {h.tipo === 'dejar' && libre && (
-        <button className={valor ? 'boton' : 'boton boton-suave'} onClick={() => poner(valor ? 0 : UNO)}>{valor ? <><Icono id="deshacer" />Deshacer</> : 'He caído'}</button>
+        <BotonMantener className={valor ? 'boton' : 'boton boton-suave'} tono="caida" dura={valor ? null : MANTENER.caida} alLlenar={() => poner(UNO)} alPulsar={() => poner(0)}>
+          {valor ? <><Icono id="deshacer" />Deshacer</> : 'He caído'}
+        </BotonMantener>
       )}
       <RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
     </li>
