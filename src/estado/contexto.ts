@@ -34,6 +34,8 @@ export interface Contexto extends Readonly<Contenido> {
   abrir: (dialogo: Dialogo) => void
   avisar: (aviso: Aviso) => void
   irASeccion: (seccion: IdSeccion) => void
+  /** Va a Hoy y lo enseña zona a zona. */
+  verTour: () => void
 }
 
 export const ContextoApp = createContext<Contexto | null>(null)

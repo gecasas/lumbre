@@ -8,7 +8,7 @@ import { useCiudad } from '../tiempo/useCiudad'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 
 export function Ajustes() {
-  const { tienda, ajustes, abrir, avisar } = useApp()
+  const { tienda, ajustes, abrir, avisar, verTour } = useApp()
   const ciudad = useCiudad()
   const [copias, setCopias] = useState<Copia[]>([])
   const [ruta, setRuta] = useState<string | null>(null)
@@ -35,6 +35,8 @@ export function Ajustes() {
       <p>{ciudad.nombre}<span className="suave">{ciudad.detalle && `, ${ciudad.detalle}`}</span></p>
       <p className="suave">De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las de este ordenador.</p>
       <p className="linea"><button className="boton" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar de ciudad</button></p>
+      <h2 className="subtitulo">Ayuda</h2>
+      <p className="linea"><button className="boton" onClick={verTour}>Ver el tour otra vez</button></p>
       <h2 className="subtitulo">Tus datos</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">La última copia automática ha fallado. {estado.avisoCopia}</p>}
       <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas, en este mismo disco. Para estar a salvo de una avería, exporta de vez en cuando y guarda el archivo en otro sitio.</p>

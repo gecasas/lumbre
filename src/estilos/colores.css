@@ -11,6 +11,8 @@
   --acento: #f08a3c;
   --sobre-acento: #1d1420;
   --velo: rgb(10 11 24 / 0.6);
+  /* Más oscuro: lo que no se explica no tiene que distraer. */
+  --velo-tour: rgb(10 11 24 / 0.76);
   --peligro: #ff8570;
   --pausa: #8fb4e6;
   --fondo-pausa: #26355c;

@@ -17,6 +17,7 @@ import './estilos/dinero.css'
 import './estilos/objetivos.css'
 import './estilos/paisaje.css'
 import './estilos/bienvenida.css'
+import './estilos/tour.css'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')

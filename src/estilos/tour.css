@@ -1,0 +1,15 @@
+/* El tour. Cuatro paños oscuros alrededor de lo iluminado: una sombra enorme costaría repintar toda la ventana. */
+.con-tour { overflow: hidden; }
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--texto); }
+.tour::backdrop { background: none; }
+.tour-velo { position: absolute; background: var(--velo-tour); }
+.tour-marco { position: absolute; border: 3px solid var(--acento); animation: tour-luz 0.2s steps(4); }
+.tour-tarjeta { position: absolute; width: min(450px, calc(100vw - 24px)); padding: 18px 21px 15px; background: var(--fondo); border: 3px solid var(--linea); animation: tour-tarjeta 0.2s steps(4); }
+.tour-tarjeta p { margin-top: 9px; }
+.tour-tarjeta footer { display: flex; align-items: center; gap: 6px; margin-top: 15px; }
+.tour-pasos { display: flex; gap: 9px; margin-left: auto; }
+.tour-faro { position: absolute; padding: 0; }
+@keyframes tour-luz { from { opacity: 0; } }
+@keyframes tour-tarjeta { from { opacity: 0; transform: translateY(9px); } }
+@media (prefers-reduced-motion: reduce) { .tour-marco, .tour-tarjeta { animation: none; } }
+.con-tour .barra { visibility: hidden; }

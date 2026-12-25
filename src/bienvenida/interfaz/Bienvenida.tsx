@@ -7,17 +7,17 @@ import { Paisaje } from '../../paisaje/Paisaje'
 import { CLAVE_CIUDAD, escribirCiudad } from '../../tiempo/ciudad'
 import { CLAVE_PARTE } from '../../tiempo/parte'
 import { useCiudad } from '../../tiempo/useCiudad'
-import { CLAVE_BIENVENIDA, CON_AVISO, HECHA } from '../bienvenida'
+import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida'
 
 /** Lo primero que ve quien abre Lumbre sin nada guardado. Sin menú: hasta responder no hay adónde ir. */
 export function Bienvenida({ ahora }: { ahora: Date }) {
-  const { tienda, ajustes, abrir } = useApp()
+  const { tienda, ajustes, abrir, verTour } = useApp()
   const ciudad = useCiudad()
   const archivo = useRef<HTMLInputElement>(null)
   const { ocupado, error, ejecutar } = useAccion()
   const importar = (copia: File) =>
-    ejecutar(() =>
-      tienda.hacer(async (d) => {
+    ejecutar(async () => {
+      await tienda.hacer(async (d) => {
         const elegida = ajustes.get(CLAVE_CIUDAD)
         await d.importar(await copia.text())
         // Una copia de antes de que hubiera ciudades no trae ninguna: vale la que se acaba de elegir aquí.
@@ -26,10 +26,11 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
           await d.ajustar(CLAVE_PARTE, null)
           await d.ajustar(CLAVE_CIUDAD, escribirCiudad(ciudad))
         }
-        // La copia trae sus propios ajustes. Quien la tiene ya conoce la app: sin primeros pasos.
+        // La copia trae sus propios ajustes.
         await d.ajustar(CLAVE_BIENVENIDA, HECHA)
-      }),
-    )
+      })
+      verTour()
+    })
   return (
     <>
       <header className="cabecera cabecera-bienvenida"><Paisaje escena={malaga} ahora={horaDelDibujo(ahora, leerForzado())} tiempo="despejado" lugar={ciudad} /></header>
@@ -42,7 +43,7 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
             <span>Elige hábitos ya preparados y ajústalos a ti.</span>
           </li>
           <li>
-            <button className="boton" disabled={ocupado} onClick={() => tienda.ajustar(CLAVE_BIENVENIDA, CON_AVISO)}>Empezar de cero</button>
+            <button className="boton" disabled={ocupado} onClick={() => { tienda.ajustar(CLAVE_BIENVENIDA, HECHA); verTour() }}>Empezar de cero</button>
             <span>Entras sin nada y creas los tuyos.</span>
           </li>
           <li>

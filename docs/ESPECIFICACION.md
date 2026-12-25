@@ -52,9 +52,19 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - La bienvenida sale solo si no hay nada guardado y nunca se ha respondido. Los ajustes que la app anota sola no cuentan. Es una pantalla, sin menú, con el paisaje arriba, una frase y tres opciones: «Usar una plantilla» (la destacada), «Empezar de cero» y «Ya tengo una copia», que importa un JSON.
 - La plantilla es una lista con casillas. Los días y la meta de cada hábito se cambian ahí mismo. Lo marcado se crea en una sola transacción, todo o nada, desde hoy y con colores distintos mientras queden.
-- Después, en Hoy, un aviso explica cómo marcar un hábito y dónde está el menú. Al cerrarlo no vuelve. Con una copia importada no sale.
+- Debajo de las opciones está la ciudad, con «Cambiar».
+- Al terminar, elija lo que elija, empieza el tour.
 - En Hábitos, «Añadir desde plantilla» abre la misma lista sin lo que ya exista, archivado incluido, y sin nada marcado. Los nombres se comparan sin mayúsculas, tildes ni espacios de más.
 - Los textos son genéricos y sin nada personal.
+
+### Tour
+
+- Ilumina cada zona de Hoy, oscurece el resto y la explica al lado en una o dos frases, sin tapar lo iluminado. Baja solo hasta cada una. Ocho pasos como mucho: cabecera, hábitos, ánimo, seguimiento, Cuando pueda, rueda y año, menú y el secreto del faro.
+- «Atrás», «Siguiente» y «Saltar», con el progreso («2 de 8»). También con las flechas; Escape lo cierra.
+- Lo oculto se salta y no cuenta en el progreso. De lo vacío se dice qué habrá, salvo la rueda y el año, que sin hábitos no están.
+- En el último paso, tres clics en la Farola abren el panel y el tour acaba. Si no cabe en la ventana, dice el atajo.
+- Sale solo una vez, tras la bienvenida, también si se salta. Quien ya tenía datos no lo ve. En Ajustes, «Ver el tour otra vez».
+- No crea ni cambia ningún dato. Si el sistema pide reducir movimiento, no se desliza ni se anima.
 
 ## 4. Hoy
 
@@ -213,7 +223,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
 
 ### Panel secreto (fase 5)
 
-- Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú ni da pistas.
+- Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú. La única pista es el último paso del tour.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
 - Lanza cualquier sorpresa y fuerza la hora y el tiempo del paisaje. «Volver a la realidad» lo restaura todo.
 - Tiene un botón para cada forma de las sorpresas que salen de varias maneras.

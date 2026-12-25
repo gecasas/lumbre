@@ -18,11 +18,17 @@
 - El letrero de Open-Meteo dice de qué ciudad es el tiempo.
 - Comprobado: tests con Tokio, Lima, Fiyi y Tromsø; en Chrome, con la red de verdad y con una falsa, sin conexión, sin resultados, y con el tiempo de la anterior llegando tarde.
 
+### Tour
+
+- Está en `src/tour/`: los textos y la colocación son funciones puras; el componente solo mide y baja por la página. Sustituye al aviso de primeros pasos, que ya no existe.
+- Para saber dónde está el faro, la escena dice su zona: es la misma que abre el panel.
+- Comprobado: tests de los pasos, de la colocación y del faro; 29 comprobaciones en Chrome, a 1280, maximizada y en la ventana mínima, con teclado y con movimiento reducido. Capturas en `capturas/tour/`.
+
 ## Bienvenida
 
 Rama `bienvenida`. Se prueba con `npm run prueba -- bienvenida`: abre la app sin nada guardado, cada vez como si fuera la primera. Lo de la vez anterior se aparta en `.prueba/`.
 
-- La pantalla, la lista de la plantilla, el aviso de primeros pasos y «Añadir desde plantilla» en Hábitos. Las reglas están en `src/bienvenida/` y no tocan ni React ni la base.
+- La pantalla, la lista de la plantilla y «Añadir desde plantilla» en Hábitos. Las reglas están en `src/bienvenida/` y no tocan ni React ni la base.
 - Una orden nueva, `crear_varios`, guarda los hábitos, las tarjetas y la respuesta en una sola transacción. No hay migración: la respuesta es un ajuste, `bienvenida`.
 - **Arreglado de paso:** al cerrar cualquier diálogo se perdía el foco del teclado. Ahora vuelve al botón que lo abrió.
 
@@ -34,10 +40,10 @@ Comprobado: tests de cuándo sale, de la creación, de que no duplica y de que u
 2. Pulsa Intro. Se abre la lista con cinco marcados y el botón «Crear 5 hábitos». Quita uno: «Crear 4 hábitos».
 3. Toca un día de uno sin marcar. Se marca solo y el botón sube.
 4. Pon 0 en la meta de Beber agua. Dice qué falla y no deja crear. Pon 6 y crea.
-5. En Hoy sale el aviso. Pulsa «Entendido», cambia de sección y vuelve: no está.
+5. En Hoy empieza el tour. Recórrelo con «Siguiente» o con las flechas. En el último paso, tres clics en el faro abren el panel.
 6. Hábitos → «Añadir desde plantilla». No están los que ya tienes y no hay nada marcado.
 7. Cierra y repite el comando. Vuelve a salir la bienvenida. Elige «Ya tengo una copia» y abre `capturas/bienvenida/copia-de-ejemplo.json`: entra un año de datos inventados.
-8. Repite el comando y elige «Empezar de cero». Entra sin hábitos y con el aviso de crear el primero.
+8. Repite el comando y elige «Empezar de cero». Entra sin hábitos, y el tour tiene un paso menos.
 
 ## La app de diario
 
@@ -357,7 +363,9 @@ Tomadas sin Germán. Todas se pueden deshacer.
 | Ciudad | El letrero de Open-Meteo dice siempre la ciudad, también con Málaga | El dibujo es Málaga: sin decirlo, con otra ciudad parecería un error |
 | Ciudad | Al importar en la bienvenida una copia antigua, sin ciudad, vale la que se acaba de elegir | Una copia antigua no sabe cuál era |
 | Bienvenida | En «Añadir desde plantilla» no hay nada marcado de entrada | Quien quitó «Leer» en la bienvenida lo crearía sin querer |
-| Bienvenida | Con una copia importada no sale el aviso de primeros pasos | Quien tiene una copia ya conoce la app |
+| Tour | Se da por visto al empezar, no al acabar | «Una sola vez», aunque se cierre la app a mitad |
+| Tour | En el faro hacen falta los tres clics, también dentro del tour | Es el gesto que se está enseñando |
+| Tour | La rueda y el año se iluminan juntos. Si no caben, se ve el final: el año entero y lo que quepa de la rueda | Un paso cada uno pasaría de ocho |
 | Bienvenida | Lo archivado cuenta como existente | Se recupera con su historial, no se crea otro igual |
 | Bienvenida | Tocar los días o la meta de uno sin marcar lo marca | Si se cambia es porque se quiere |
 | Bienvenida | El margen no se ve en cada fila: una frase dice que se puede fallar un día, o dos en algunos | Pediste días y meta. Se cambia después, al editar el hábito |

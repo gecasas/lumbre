@@ -1,8 +1,7 @@
 import type { Contenido } from '../datos/datos'
 
-/** Sin el ajuste no se ha respondido nunca. `aviso`: respondida, con los primeros pasos aún a la vista. */
+/** Sin el ajuste no se ha respondido nunca. Se guarda al responder: ni la bienvenida ni el tour vuelven a salir solos. */
 export const CLAVE_BIENVENIDA = 'bienvenida'
-export const CON_AVISO = 'aviso'
 export const HECHA = 'hecha'
 
 /** Los ajustes no cuentan: la app anota alguno por su cuenta, como el tiempo, sin que nadie haya hecho nada. */
@@ -12,4 +11,3 @@ function vacia(c: Contenido): boolean {
 }
 
 export const tocaBienvenida = (c: Contenido): boolean => !c.ajustes.has(CLAVE_BIENVENIDA) && vacia(c)
-export const tocaAviso = (ajustes: Contenido['ajustes']): boolean => ajustes.get(CLAVE_BIENVENIDA) === CON_AVISO
