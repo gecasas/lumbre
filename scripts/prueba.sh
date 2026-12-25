@@ -1,10 +1,11 @@
 #!/bin/sh
 # Abre una versión guardada con datos inventados, en `.prueba/`. Los tuyos ni se leen.
 #   npm run prueba -- bienvenida  sin nada guardado, como la primera vez; empieza de cero cada vez
-#   npm run prueba            la fase 5; lo que cambies se queda para la próxima vez
+#   npm run prueba            la fase 6A; lo que cambies se queda para la próxima vez
+#   npm run prueba -- 5       la fase 5
 #   npm run prueba -- fuegos  la fase 5, con hábitos a un día de cada fuego nuevo; empieza de cero cada vez
 #   npm run prueba -- 3       la fase 3
-#   npm run prueba -- 5 nuevo otra vez con los datos del principio
+#   npm run prueba -- 6a nuevo  otra vez con los datos del principio
 raiz=$(cd "$(dirname "$0")/.." && pwd)
 if [ "$1" = bienvenida ]; then
   app="$raiz/ejecutables/lumbre-bienvenida"
@@ -15,13 +16,13 @@ if [ "$1" = bienvenida ]; then
   mkdir -p "$datos"
   XDG_DATA_HOME="$datos/sistema" LUMBRE_DATOS="$datos" exec "$app"
 fi
-fase=${1:-5}
+fase=${1:-6a}
 niveles=
 if [ "$fase" = fuegos ]; then fase=5 niveles=niveles; set -- 5 nuevo; fi
 case $fase in
   3) version=3 ;;
-  4|5) version=6 ;;
-  *) echo 'Solo hay fases 3, 4 y 5.'; exit 1 ;;
+  4|5|6a) version=6 ;;
+  *) echo 'Solo hay fases 3, 4, 5 y 6a.'; exit 1 ;;
 esac
 app="$raiz/ejecutables/lumbre-fase-$fase"
 datos="$raiz/.prueba/fase-$fase${niveles:+-fuegos}"

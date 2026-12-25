@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** 6A, en la rama `fase-6a`. La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
+**Fase actual:** 6A, terminada en la rama `fase-6a` y a la espera de las pruebas de Germán. Ni fusionada ni instalada. La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
 
@@ -30,7 +30,40 @@ Decisiones de partida:
 - [x] Bloque 1. Letrero con icono, temperatura y nombre del tiempo (nuevo «viento»: 39 km/h o más); si no se sabe, no se dice nada. Tramos en `src/tiempo/tramos.ts`; en otras ciudades salen de cinco años de Open-Meteo, una vez por ciudad (ajuste `tramos.LAT,LON`). Tachado y casilla que se dibujan (`Tachable.tsx`), placa del logo, microanimaciones en `src/estilos/movimiento.css` y `src/componentes/movimiento.ts` (lo que se cierra es una copia que se desvanece: nada espera) y aspa en el mes con los hábitos fallados. Una recaída en «dejar algo» cuenta como fallo; el margen de descanso, no.
 - [x] Bloque 2. Nueve paletas en `src/estilos/colores.css` y seis estilos, cada uno en `src/estilos/estilo-<id>.css`; la lista está en `src/tema/temas.ts`. `temas.test.ts` lee las paletas y comprueba el contraste de cada pareja que se usa. Las miniaturas del selector (`Miniatura.tsx`) son un trozo de la app con los estilos de verdad, aislado en una sombra del documento. Ajustes `colores` y `estilo`; `public/tema.js` los adelanta al arrancar para que no parpadee. Los tonos 2 y 3 del año pasan del 50 y 74 % al 46 y 80 %, para que el número se lea en todas las paletas.
 - [x] Bloque 3. `src/paisaje/estacion.ts` da el peso de cada estación en una fecha (funciones puras, con tests). La ciudad se vuelve a dibujar solo cuando cambia ese peso: árboles y flores en `ciudad.ts`, puestos, luces, hojas y nieve posada en `temporada.ts`, playa en `playa.ts`, ropa y golondrinas en `vida.ts`. La nieve posada es un número de 0 a 8 que vive en la memoria de la escena: baja al llover y vuelve en unos minutos. El panel secreto ya simula época y temperatura, y `LUMBRE_ESCENA` acepta `epoca`.
-- [ ] Bloque 4
+- [x] Bloque 4. 52 eventos, cada uno en su archivo de `src/paisaje/sorpresas/`; un archivo nuevo sale solo en el álbum, el panel y los tests.
+  - **Reparto:** `cuando.ts` decide (funciones puras) y `frecuencias.ts` tiene todos los números. Lo cotidiano se elige cada 10 s y lo grande cada minuto. Nada sale con el paisaje fuera de la vista ni con movimiento reducido.
+  - **Piezas comunes:** `elenco.ts` (gente a escala), `vehiculos.ts` (coches y helicóptero), `foco.ts` (señales), `cohetes.ts`, `heroina.ts` (La Biznaga) y `pesca/escena.ts`, que comparten el pescador, el tiburón y el calamar.
+  - **Los que van por la calle** pasan por detrás de árboles y farolas y se pierden tras la Farola: a su derecha solo hay mar.
+  - **Objetivos:** `src/objetivos/celebrar.ts`. Lo celebrado se guarda en los ajustes `celebrado.paso.N` y `celebrado.objetivo.N`. Lo que ya estaba hecho antes de esta versión tampoco se celebra al desmarcarlo y volver a marcarlo.
+  - **Fondo:** molinos, pueblos y torres de vigía en la sierra.
+  - **Panel secreto:** queda por debajo del paisaje, para ver lo que se lanza.
+
+### Comprobado
+
+- `npm run check` en verde: 395 tests de la web y 38 de Rust. `cuando.test.ts` vive 30 días minuto a minuto y mira descansos, topes y condiciones. `eventos.test.ts` pinta cada evento con cada forma, a tres anchos, y comprueba que se mueve, que dura lo razonable y que no hay destellos.
+- En la app de verdad (WebKit), con datos inventados: temas, miniaturas, que se recuerdan al reiniciar, letrero con temperatura y la pelea.
+- En Chrome: panel, celebraciones, desmarcar y volver a marcar, y movimiento reducido.
+
+### CPU
+
+Maximizada a 1920 × 1080, en un escritorio virtual, sumando todos los procesos. Tope: 20 %. Siempre a 12 fps.
+
+| Escena | Antes (0.5.1) | Ahora |
+|---|---|---|
+| Calma, dos medidas | 14,5 y 14,4 % | 14,9 y 13,7 % |
+| Lluvia | 13,0 % | 14,4 % |
+| Nieve | 13,0 % | 12,6 % |
+| Dragón | 17,9 % | 16,8 % |
+| Fénix, el que más gasta | – | 18,2 % |
+| Pelea | – | 17,5 % |
+| Calamar con helicóptero | – | 15,1 % |
+
+Los demás medidos (objetivo, persecución, San Juan, crucero, paraguas con lluvia) quedan entre 12,0 y 14,4 %. La app se puede usar entre 1,1 y 1,7 s después de abrirla, y ocupa unos 260 MB (antes, 250).
+
+### Sin comprobar
+
+- Windows, y la app en la sesión de escritorio normal: se ha medido en un escritorio virtual.
+- El paso de las semanas en tiempo real: los cambios de estación y las frecuencias están comprobados con fechas simuladas.
 
 ## Ciudad, tour e instaladores
 
