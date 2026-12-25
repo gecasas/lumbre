@@ -5,7 +5,7 @@ import { Cifras } from '../componentes/Cifras'
 import { BloqueDinero } from '../dinero/interfaz/BloqueDinero'
 import { useApp } from '../estado/contexto'
 import { BloqueHabitos } from '../habitos/interfaz/BloqueHabitos'
-import { enumerar, falladosEl } from '../hoy/ano'
+import { enumerar, recaidasEl } from '../hoy/ano'
 import { claveBloque, visible, type IdBloque } from '../hoy/bloques'
 import { BloqueAnimo } from '../hoy/interfaz/BloqueAnimo'
 import { BloqueAno } from '../hoy/interfaz/BloqueAno'
@@ -107,12 +107,12 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
 
 function OtroDia({ dia, hoy, alVolver }: { dia: Fecha; hoy: Fecha; alVolver: () => void }) {
   const { habitos, pausas } = useApp()
-  const fallados = useMemo(() => falladosEl(habitos, pausas, dia, hoy), [habitos, pausas, dia, hoy])
+  const recaidas = useMemo(() => recaidasEl(habitos, pausas, dia, hoy), [habitos, pausas, dia, hoy])
   return (
     <p className="otro-dia">
       <span>
         {dia < hoy ? 'Estás viendo un día pasado. Puedes corregirlo.' : 'Estás viendo un día que aún no ha llegado.'}
-        {fallados.length > 0 && <strong> Ese día fallaste {enumerar(fallados, 8)}.</strong>}
+        {recaidas.length > 0 && <strong> Ese día recaíste en {enumerar(recaidas, 8)}.</strong>}
       </span>
       <button className="boton" onClick={alVolver}>Volver a hoy</button>
     </p>

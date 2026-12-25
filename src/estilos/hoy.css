@@ -110,8 +110,8 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
 .mes-rejilla button { position: relative; display: flex; justify-content: space-between; align-items: flex-end; min-height: 66px; padding: 6px 9px; line-height: 1; }
 .mes-rejilla b { align-self: flex-start; }
 .mes-rejilla small { font-size: 15px; }
-.marca-falta { flex: none; fill: currentColor; }
-.mes-rejilla .marca-falta { position: absolute; top: 9px; right: 9px; }
+.marca-recaida { flex: none; fill: currentColor; }
+.mes-rejilla .marca-recaida { position: absolute; top: 9px; right: 9px; }
 .mes-rejilla [data-tono='3'], .mes-rejilla [data-tono='4'] { color: var(--sobre-acento); }
 .mes-rejilla [data-clase='futuro'], .mes-rejilla [data-clase='vacio'] { color: var(--texto-suave); }
 .mes-rejilla .icono { width: 18px; height: 18px; }

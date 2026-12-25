@@ -35,7 +35,7 @@ Decisiones de partida:
   - **Mar.** `mar.test.ts` pinta cada evento a diez anchos. Además del barco fantasma, pisaban la playa los delfines (con la ventana estrecha) y la moto de agua.
   - **El Boquerón.** En la pelea colgaba de un punto fijo del cielo. Ahora asoma por un tejado, se engancha a la torre de la Alcazaba y se va por el mismo sitio. `enganches.test.ts` comprueba todos sus eventos a diez anchos.
   - **Mapa mental.** Casilla y tachado animados, los mismos que en la lista.
-- [ ] Bloque 2
+- [x] Bloque 2. La marca sale solo por recaídas, también hoy, y no depende del color. En pausa no sale: ahí no se apunta nada.
 - [ ] Bloque 3
 - [ ] Bloque 4
 - [ ] Bloque 5

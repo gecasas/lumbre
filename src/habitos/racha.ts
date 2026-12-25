@@ -32,8 +32,8 @@ export interface Situacion {
   toca: boolean
   /** Qué parte de la meta se cumplió, de 0 a 1. */
   parte: number
-  /** Un fallo de verdad: tocaba, el día acabó y el margen de descanso ya no lo cubre. */
-  falta: boolean
+  /** Ese día se cayó en algo que se está dejando. Un hábito sin hacer nunca lo es. */
+  recaida: boolean
 }
 
 const toca = (c: Config, dia: number): boolean => ((c.dias >> diaSemana(dia)) & 1) === 1
@@ -66,7 +66,7 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
     let enHoy = false
     let aviso = false
     let leToca = false
-    let falta = false
+    const recaida = dejar && valor > 0 && d <= actual && !enPausa && config !== undefined
     const parte = !config ? 0 : dejar ? (valor > 0 ? 0 : 1) : Math.min(1, valor / config.meta)
 
     if (!config) estado = 'sin_empezar'
@@ -85,7 +85,6 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
       else if (enPausa) estado = 'pausa'
       else if (dejar) {
         estado = valor > 0 ? 'fallo' : 'hecho'
-        falta = valor > 0 && d < actual
         racha = valor > 0 ? 0 : racha + 1
       } else {
         const sePerderia = racha > 0 && (leToca || fallos > 0) && fallos + 1 > config.margen
@@ -102,13 +101,12 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
           // Con la racha ya perdida, un día que no toca no se enseña como fallo.
           estado = leToca || racha > 0 ? 'fallo' : 'libre'
           fallos++
-          falta = leToca && fallos > config.margen
           if (fallos > config.margen) racha = 0
         } else estado = 'libre'
       }
     }
     mejor = Math.max(mejor, racha)
-    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte, falta })
+    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte, recaida })
   }
   return salida
 }

@@ -187,8 +187,8 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
   - La nota de un hábito es lo cumplido entre los días que tocaban, sin pausas ni días anteriores a su inicio. Un contador a medias suma su parte.
   - Sin una semana de datos no se da nota. Con menos de 3 ejes se ven barras.
 - **Año:** al pulsar un día se abre ese día. Ampliable, con vista mensual. El color dice qué parte se cumplió de lo que tocaba. «Dejar algo» no cuenta, salvo que ese día no hubiera otra cosa.
-  - En el mes, una marca con forma propia señala los días en que se falló algún hábito. Al pasar por encima se lee cuáles, y también al abrir ese día.
-  - No son fallos: lo que cabe en el margen de descanso, las pausas, los días que no tocan, los anteriores al inicio del hábito, lo archivado ni hoy. En «dejar algo», una recaída sí lo es. Se calcula del historial, sin guardarlo.
+  - En el mes, una marca con forma propia señala los días en que se recayó en algo que se está dejando. Al pasar por encima se lee en qué, y también al abrir ese día. Es independiente del color: un día con todo hecho puede llevarla.
+  - Un hábito diario sin hacer nunca la pone. Se calcula del historial, sin guardarlo.
 
 ## 9. Paisaje
 

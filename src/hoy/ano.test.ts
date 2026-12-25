@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { TODOS_LOS_DIAS, UNO, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
 import type { Fecha } from '../reloj/fechas'
-import { casillas, enumerar, falladosEl, tono } from './ano'
+import { casillas, enumerar, recaidasEl, tono } from './ano'
 
 const HOY = '2026-12-23'
 function habito(id: number, desde: Fecha, registros: Record<Fecha, number>, tipo: TipoHabito = 'si_no', dias = TODOS_LOS_DIAS): Habito {
@@ -60,23 +60,22 @@ it('el tono más alto es solo para los días completos', () => {
   expect([0, 0.01, 0.33, 0.34, 0.66, 0.67, 0.99, 1].map(tono)).toEqual([0, 1, 1, 2, 2, 3, 3, 4])
 })
 
-it('la marca de fallo dice cuáles, y no cuenta lo que no es un fallo', () => {
-  const con = (h: Habito, cambios: Partial<Habito['configs'][number]>, nombre = h.nombre): Habito => ({ ...h, nombre, configs: [{ ...h.configs[0]!, ...cambios }] })
-  const leer = habito(1, '2026-12-05', { '2026-12-20': UNO })
-  const gimnasio = con(habito(2, '2026-12-01', { '2026-12-20': UNO }), {}, 'Gimnasio')
-  expect(ver([leer, gimnasio], '2026-12-21').fallados).toEqual(['Leer', 'Gimnasio'])
-  expect(ver([leer, gimnasio], '2026-12-20').fallados).toEqual([])
-  expect(ver([leer, gimnasio], '2026-12-03').fallados, 'Leer aún no existía').toEqual(['Gimnasio'])
-  expect(ver([leer], HOY).fallados, 'hoy no ha terminado').toEqual([])
-  expect(ver([leer], '2026-12-24').fallados).toEqual([])
-  expect(ver([leer], '2026-12-10', [pausa]).fallados, 'en pausa').toEqual([])
-  expect(ver([habito(3, '2026-12-01', {}, 'si_no', 1)], '2026-12-15').fallados, 'no tocaba').toEqual([])
-  // Con un día de margen, el primero es descanso y el segundo ya es fallo.
-  const conMargen = con(leer, { margen: 1 })
-  expect([ver([conMargen], '2026-12-21').fallados, ver([conMargen], '2026-12-22').fallados]).toEqual([[], ['Leer']])
-  const dejar = con(habito(4, '2026-12-01', { '2026-12-19': UNO }, 'dejar'), {}, 'Fumar')
-  expect([ver([dejar], '2026-12-19').fallados, ver([dejar], '2026-12-18').fallados]).toEqual([['Fumar'], []])
-  expect([falladosEl([leer, gimnasio], [], '2026-12-21', HOY), falladosEl([leer], [], HOY, HOY)]).toEqual([['Leer', 'Gimnasio'], []])
+it('la marca sale solo por recaer en algo que se deja, y dice en qué', () => {
+  const con = (h: Habito, nombre: string, margen: 0 | 1 = 0): Habito => ({ ...h, nombre, configs: [{ ...h.configs[0]!, margen }] })
+  const leer = habito(1, '2026-12-05', { '2026-12-19': UNO, '2026-12-20': UNO })
+  const fumar = con(habito(4, '2026-12-01', { '2026-12-19': UNO, '2026-12-21': UNO, [HOY]: UNO }, 'dejar'), 'Fumar')
+  const dulces = con(habito(5, '2026-12-01', { '2026-12-19': UNO }, 'dejar'), 'Dulces')
+  // Un hábito diario sin hacer no la pone nunca, con margen o sin él.
+  expect(ver([leer], '2026-12-21').recaidas).toEqual([])
+  expect(ver([con(leer, 'Leer', 1)], '2026-12-22').recaidas).toEqual([])
+  // Va por su lado del color: con todo hecho puede salir, y sin nada hecho puede no salir.
+  expect(ver([leer, fumar, dulces], '2026-12-19')).toMatchObject({ parte: 1, hechos: 1, tocaban: 1, recaidas: ['Fumar', 'Dulces'] })
+  expect(ver([leer, fumar], '2026-12-22')).toMatchObject({ parte: 0, hechos: 0, tocaban: 1, recaidas: [] })
+  expect(ver([leer, fumar], '2026-12-21')).toMatchObject({ parte: 0, recaidas: ['Fumar'] })
+  expect(ver([fumar], HOY).recaidas, 'hoy ya ha pasado').toEqual(['Fumar'])
+  expect(ver([fumar], '2026-12-24').recaidas).toEqual([])
+  expect(ver([con(habito(6, '2026-12-01', { '2026-12-10': UNO }, 'dejar'), 'Fumar')], '2026-12-10', [pausa]).recaidas, 'en pausa').toEqual([])
+  expect([recaidasEl([leer, fumar], [], '2026-12-19', HOY), recaidasEl([leer], [], '2026-12-21', HOY)]).toEqual([['Fumar'], []])
 })
 
 it('los nombres se enumeran como se dirían', () => {
