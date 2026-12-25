@@ -26,14 +26,22 @@ const app = await abrir()
 const cuantos = (selector) => app.evaluar(`document.querySelectorAll(${JSON.stringify(selector)}).length`)
 const texto = (selector) => app.evaluar(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ''`)
 const ver = (selector, ms) => hasta(selector, () => cuantos(selector), ms)
+/** Pulsa en el centro de un elemento, cuando está quieto y dentro de la ventana. */
 async function pulsar(selector, contiene = '') {
-  const sitio = await hasta(`${selector} ${contiene}`, () => app.evaluar(`(() => {
-    const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.includes(${JSON.stringify(contiene)}))
-    if (!e) return null
-    if (!e.closest('.tour')) e.scrollIntoView({ block: 'center', behavior: 'instant' })
-    const c = e.getBoundingClientRect()
-    return { x: c.x + c.width / 2, y: c.y + c.height / 2 }
-  })()`))
+  let antes = ''
+  const sitio = await hasta(`${selector} ${contiene}`, async () => {
+    const c = await app.evaluar(`(() => {
+      const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.includes(${JSON.stringify(contiene)}))
+      if (!e) return null
+      if (!e.closest('.tour')) e.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const c = e.getBoundingClientRect()
+      const [x, y] = [c.x + c.width / 2, c.y + c.height / 2]
+      return x > 0 && y > 0 && x < innerWidth && y < innerHeight ? { x, y } : null
+    })()`)
+    const quieto = c && JSON.stringify(c) === antes
+    antes = JSON.stringify(c)
+    return quieto && c
+  })
   await app.clic(sitio.x, sitio.y)
 }
 const captura = (nombre) => app.captura(join(capturas, `${nombre}.png`))
@@ -78,7 +86,10 @@ async function primera() {
     if (i < 8) await pulsar('.tour .boton-principal', 'Siguiente')
   }
   ok('los ocho pasos del tour', titulos.join() === 'Tu día,Tus hábitos,Cómo estás,Seguimiento,Cuando pueda,Cómo vas,El menú,Un secreto', titulos.join())
-  if (await cuantos('.tour-faro')) for (let i = 0; i < 3; i++) await pulsar('.tour-faro')
+  if (await cuantos('.tour-faro')) {
+    const f = await app.evaluar(`(() => { const c = document.querySelector('.tour-faro').getBoundingClientRect(); return { x: c.x + c.width / 2, y: c.y + c.height / 2 } })()`)
+    for (let i = 0; i < 3; i++) await app.clic(f.x, f.y)
+  }
   else { console.log('      el faro no cabe: con el atajo'); await app.tecla('f', { ctrl: true, mayus: true }) }
   await ver('.secreto')
   ok('el secreto se abre y el tour acaba', !(await cuantos('.tour')))
