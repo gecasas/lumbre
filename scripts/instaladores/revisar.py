@@ -11,9 +11,10 @@ ARCHIVOS_NO = re.compile(r"\.(db|sqlite3?|json|bak|pem|key|p12|env|log|map|ts|ts
 PERMITIDO = re.compile(rb"io\.github\.gecasas\.lumbre")
 DENTRO_NO = {
     # «German» a secas no vale: el diccionario de Brotli, que va dentro del programa, trae «Germany» y «German law».
-    "nombre": rb"germ\xc3\xa1n|german(?=cg|[/\\\\@])|gecasas|casas gil",
-    "correo": rb"[\w.]+@gmail",
+    "nombre": rb"(?i)germ\xc3\xa1n|german(?=cg|[/\\\\@])|gecasas|casas gil",
+    "correo": rb"(?i)[\w.]+@gmail",
     "ruta de un portátil": rb"/home/(?!runner)[a-z]\w+/|proyectos/lumbre",
+    # Las claves sí distinguen mayúsculas: sin eso salta con letras sueltas.
     "clave": rb"-----BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|AKIA[0-9A-Z]{16}",
     "datos de ejemplo": rb"LUMBRE_ESCENA|datosDePrueba",
 }
@@ -31,7 +32,7 @@ for ruta in sorted(p for p in carpeta.rglob("*") if p.is_file()):
     for version in (datos, datos[::2], datos[1::2]):
         limpio = PERMITIDO.sub(b"", version)
         for que, patron in DENTRO_NO.items():
-            for m in list(re.finditer(patron, limpio, re.I))[:3]:
+            for m in list(re.finditer(patron, limpio))[:3]:
                 pegas.append(f"{que}: {limpio[max(0, m.start() - 30):m.end() + 30]!r}")
     for pega in pegas:
         print("  FALLA:", pega)
