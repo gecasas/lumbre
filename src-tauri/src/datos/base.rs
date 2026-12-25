@@ -63,6 +63,8 @@ pub enum ClaseProblema {
     EnUso,
     /// El disco o los permisos no dejan leerla. No significa que esté dañada.
     SinAcceso,
+    /// Está sana, pero no se ha podido pasar a la versión de esta app. Sigue como estaba.
+    SinActualizar,
 }
 
 /// Por qué no se puede usar la base de datos. Mientras dure, no se escribe en ella.

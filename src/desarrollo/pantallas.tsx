@@ -96,6 +96,7 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['mapa mental, manteniendo', await con('ano', [['objetivos.vista', 'mapa']]), <FaseInicial value="llena"><Objetivos /></FaseInicial>],
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
+    ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]
   return lista.map(([nombre, contexto, que]) => ({ nombre, html: renderToStaticMarkup(<ContextoEstilo value={estilo}><ContextoApp value={contexto}>{que}</ContextoApp></ContextoEstilo>) }))
 }

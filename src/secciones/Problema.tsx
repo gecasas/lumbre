@@ -11,6 +11,7 @@ const TEXTOS: Record<ClaseProblema, readonly [titulo: string, explicacion: strin
   mas_nueva: ['Tus datos son de una versión más nueva', 'Lo mejor es abrirlos con esa versión de Lumbre. No he cambiado nada.'],
   en_uso: ['Lumbre ya está abierta', 'Solo una ventana puede usar tus datos a la vez. Cierra esta y sigue en la otra.'],
   sin_acceso: ['No puedo abrir tus datos', 'Puede ser cosa de permisos o del disco. No he cambiado nada.'],
+  sin_actualizar: ['No he podido actualizar tus datos', 'No has perdido nada: siguen como estaban antes de instalar esta versión. Mira si queda sitio en el disco, cierra Lumbre y ábrela otra vez. Si vuelve a salir, avisa a quien te la pasó y no empieces de cero.'],
 }
 
 /** Ocupa el sitio de toda la app: mientras los datos no estén bien, no hay nada que se pueda tocar. */

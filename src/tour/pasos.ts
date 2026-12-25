@@ -31,7 +31,7 @@ export function pasosDelTour({ ajustes, ciudad, hayHabitos, hayTarjetas }: Situa
     { id: 'cabecera', titulo: 'Tu día', texto: `Aquí ves la fecha, la hora y el tiempo que hace en ${ciudad}. Con las flechas pasas a otros días.`, zonas: ['.cabecera'], corte: 'final' },
     se('habitos') && {
       id: 'habitos', titulo: 'Tus hábitos',
-      texto: `${hayHabitos ? 'Cuando cumplas un hábito, pulsa sobre él.' : 'Aquí estarán tus hábitos: cuando cumplas uno, pulsa sobre él.'} Los días seguidos son tu racha y hacen crecer el fuego; el margen de descanso te deja fallar algún día sin perderla.`,
+      texto: `${hayHabitos ? 'Cuando cumplas un hábito, pulsa sobre él; si es algo que quieres dejar y caes, mantén pulsado «He caído».' : 'Aquí estarán tus hábitos: cuando cumplas uno, pulsa sobre él, y si caes en algo que quieres dejar, mantén pulsado «He caído».'} Los días seguidos son tu racha y hacen crecer el fuego; el margen de descanso te deja fallar algún día sin perderla.`,
       zonas: ['section.bloque[aria-label="Hábitos"], .vacio-habitos'], corte: 'principio',
     },
     se('animo') && { id: 'animo', titulo: 'Cómo estás', texto: 'Pulsa una cara para el ánimo y una pila para la energía. Con los días verás en la gráfica cómo cambian.', zonas: ['section[aria-labelledby="t-animo"]'], corte: 'principio' },
@@ -45,7 +45,7 @@ export function pasosDelTour({ ajustes, ciudad, hayHabitos, hayTarjetas }: Situa
       id: 'ano', titulo: 'Cómo vas', texto: [rueda && textoRueda, ano && textoAno].filter(Boolean).join(' '),
       zonas: [...(rueda ? [RUEDA] : []), ...(ano ? [ANO] : [])], corte: ano ? 'final' : 'principio',
     },
-    { id: 'menu', titulo: 'El menú', texto: 'Pulsa la llama para ir a Calendario, Hábitos, Dinero, Objetivos, Álbum y Ajustes. En Ajustes puedes ver este tour otra vez.', zonas: ['.boton-menu'], corte: 'principio' },
+    { id: 'menu', titulo: 'El menú', texto: 'Pulsa la llama para ir al resto: en Calendario salen también tu cumpleaños, tus vacaciones y las fiestas, y en Objetivos cada paso se completa manteniéndolo pulsado. En Ajustes eliges el estilo y los colores, pones esas fechas y puedes ver este tour otra vez.', zonas: ['.boton-menu'], corte: 'principio' },
     { id: 'farola', titulo: 'Un secreto', texto: '', zonas: [], corte: 'principio' },
   ]
   return pasos.filter((p) => p !== false)

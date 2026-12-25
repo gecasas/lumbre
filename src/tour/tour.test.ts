@@ -25,6 +25,13 @@ it('lo oculto se salta, y lo vacío se explica o se salta', () => {
   expect(texto({ ajustes: sin('ano') }, 'ano')).not.toContain('año')
 })
 
+it('cuenta lo que no se descubre solo: mantener pulsado, el estilo y los colores, y las fechas especiales', () => {
+  for (const hayHabitos of [true, false]) {
+    const texto = pasosDelTour({ ...base, hayHabitos }).map((p) => p.texto).join(' ')
+    for (const dicho of ['mantén pulsado «He caído»', 'cada paso se completa manteniéndolo pulsado', 'el estilo y los colores', 'tu cumpleaños, tus vacaciones y las fiestas']) expect(texto).toContain(dicho)
+  }
+})
+
 it('el ejemplo de Cuando pueda se entiende de verdad', () => {
   expect(leerLinea('dentista el jueves 16:30', '2026-12-25')).toMatchObject({ texto: 'dentista', fecha: '2026-12-31', hora: '16:30' })
 })

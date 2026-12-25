@@ -27,7 +27,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
-- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado.
+- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
 - Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
@@ -42,6 +42,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
 - Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.
+- Si al estrenar una versión falla la copia previa o la migración, la base queda como estaba y se dice, sin invitar a empezar de cero.
 - Solo una ventana de la app puede usar los datos a la vez.
 
 ## 3. Navegación
@@ -64,6 +65,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - Ilumina cada zona de Hoy, oscurece el resto y la explica al lado en una o dos frases, sin tapar lo iluminado. Baja solo hasta cada una. Ocho pasos como mucho: cabecera, hábitos, ánimo, seguimiento, Cuando pueda, rueda y año, menú y el secreto del faro.
 - «Atrás», «Siguiente» y «Saltar», con el progreso («2 de 8»). También con las flechas; Escape lo cierra.
+- Cuenta también lo que no se descubre solo: mantener pulsado, el estilo y los colores, y las fechas especiales.
 - Lo oculto se salta y no cuenta en el progreso. De lo vacío se dice qué habrá, salvo la rueda y el año, que sin hábitos no están.
 - En el último paso, tres clics en la Farola abren el panel y el tour acaba. Si no cabe en la ventana, dice el atajo.
 - Sale solo una vez, tras la bienvenida, también si se salta. Quien ya tenía datos no lo ve. En Ajustes, «Ver el tour otra vez».

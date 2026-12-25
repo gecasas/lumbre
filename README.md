@@ -51,10 +51,12 @@ npm test           # solo los tests
 Un `.exe` para Windows 10 y 11 y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Los hace y los prueba GitHub Actions, solo cuando se le pide, y no publica nada:
 
 ```
-git tag instaladores-N && git push origin instaladores-N   # los dos; con -windows o -linux al final, solo uno
-gh run watch                                               # unos 15 minutos
-gh run download -n windows -n linux                        # se guardan 7 días
+gh workflow run instaladores.yml -f que=todo   # o windows, linux y probar (con `-f de=EJECUCIÓN`, sin compilar)
+gh run watch                                   # unos 15 minutos
+gh run download -n windows -n linux            # se guardan 7 días
 ```
+
+Las pruebas actualizan desde la versión que tiene la gente: `ANTERIOR`, en el flujo, dice qué ejecución la hizo.
 
 La versión está en `package.json` y en `src-tauri/Cargo.toml`, y tiene que ser la misma. Los LEEME que los acompañan están en `docs/instaladores/`.
 

@@ -6,7 +6,7 @@ import type { Animo, DatosTarjeta, Pendiente, Tarjeta } from '../hoy/tipos'
 import type { Objetivo, Paso } from '../objetivos/tipos'
 import type { Fecha } from '../reloj/fechas'
 
-export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso'
+export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso' | 'sin_actualizar'
 
 export interface Copia {
   nombre: string

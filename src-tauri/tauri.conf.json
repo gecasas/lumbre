@@ -53,7 +53,8 @@
           "xdg-utils"
         ],
         "section": "utils",
-        "desktopTemplate": "instalador/lumbre.desktop"
+        "desktopTemplate": "instalador/lumbre.desktop",
+        "preInstallScript": "instalador/cerrar.sh"
       }
     },
     "windows": {

@@ -1,19 +1,37 @@
-LUMBRE PARA WINDOWS 10 Y 11 (64 bits)
+LUMBRE 0.6.0 PARA WINDOWS 10 Y 11 (64 bits)
 
 Lumbre es un planificador personal: hábitos, ánimo, calendario, dinero y
 objetivos en una sola pantalla.
 
 
-INSTALAR
+SI YA TIENES LUMBRE: ACTUALIZAR
 
-1. Haz doble clic en el archivo que empieza por «Lumbre» y termina en «.exe».
+1. Cierra Lumbre.
+2. Haz doble clic en el archivo «Lumbre-0.6.0-Windows.exe».
+3. Pulsa «Siguiente» y, al acabar, «Terminar». No desinstales la anterior.
+
+Tus datos se conservan: hábitos, rachas, objetivos y ajustes. Al abrirla por
+primera vez, Lumbre guarda una copia de todo antes de cambiar nada.
+
+Si al abrirla dice «No he podido actualizar tus datos», no has perdido nada.
+Cierra Lumbre y ábrela otra vez. Si sigue igual, no pulses «Empezar de cero» y
+avisa a quien te la pasó.
+
+No se puede volver a la versión anterior sin más: la antigua no abre los datos
+que ya ha usado la nueva. Habría que recuperar la copia que se guarda al
+actualizar, y se perdería lo apuntado después. Si lo necesitas, pide ayuda a
+quien te pasó Lumbre.
+
+
+SI ES LA PRIMERA VEZ: INSTALAR
+
+1. Haz doble clic en el archivo «Lumbre-0.6.0-Windows.exe».
 2. Pulsa «Siguiente» hasta el final. No pide contraseña de administrador.
-3. En la última pantalla puedes elegir si quieres un acceso en el escritorio.
 
 Después la encuentras en el menú Inicio, como «Lumbre».
 
 
-AVISOS QUE PUEDEN SALIR
+SI WINDOWS MUESTRA UN AVISO
 
 - «Windows protegió su PC». Sale porque el programa no lleva una firma de
   pago, no porque se haya encontrado un virus. Si te lo ha dado alguien de
@@ -24,36 +42,43 @@ AVISOS QUE PUEDEN SALIR
   ordenadores ya tienen. Si falta, se descarga sola y hace falta Internet.
 
 
-DÓNDE ESTÁN TUS DATOS
+SI EL PAISAJE SALE QUIETO
 
-Solo en tu ordenador. No hay cuentas y nadie recibe lo que apuntas. Lumbre
-solo se conecta a Open-Meteo para saber el tiempo de la ciudad que elijas.
+Windows tiene las animaciones quitadas. En Windows 11: Configuración,
+Accesibilidad, Efectos visuales, y activa «Efectos de animación». En
+Windows 10: Configuración, Accesibilidad, Pantalla, y activa «Mostrar
+animaciones en Windows». Después cierra Lumbre y ábrela otra vez.
 
-Están en esta carpeta. Para verla, copia la línea en la barra de direcciones
-del Explorador de archivos:
+
+QUÉ HAY DE NUEVO EN LA 0.6.0
+
+- Estilos y colores: en Ajustes puedes elegir entre cuatro estilos y nueve
+  juegos de colores.
+- Fechas especiales: el calendario marca tu cumpleaños, tus vacaciones y las
+  fiestas. El cumpleaños se pregunta una vez, y puedes no ponerlo.
+- Mantener pulsado: «He caído» y los pasos de los objetivos ya no se marcan
+  con un clic, sino manteniendo el botón pulsado. Así no se marcan sin querer.
+- El paisaje cambia con las estaciones, celebra tus objetivos y tiene muchas
+  más sorpresas.
+
+
+TUS DATOS
+
+Están solo en tu ordenador. No hay cuentas y nadie recibe lo que apuntas.
+Lumbre solo se conecta a Open-Meteo para saber el tiempo de tu ciudad.
+
+Cada día se guarda una copia. Para llevarte los datos a otro sitio: Ajustes,
+«Exportar en JSON». El archivo queda en Documentos, en la carpeta «Lumbre»;
+guárdalo también en un USB. En el ordenador nuevo, elige «Ya tengo una copia».
+
+La carpeta de los datos es esta. Para verla, copia la línea en la barra de
+direcciones del Explorador de archivos:
 
   %LOCALAPPDATA%\io.github.gecasas.lumbre
-
-Cada día se guarda una copia dentro, en «copias».
-
-
-LLEVARTE TUS DATOS A OTRO SITIO
-
-En Lumbre: Ajustes, «Exportar en JSON». El archivo queda en Documentos, en la
-carpeta «Lumbre». Guárdalo también en un USB, por si se estropea el ordenador.
-Si tu carpeta Documentos se sube a OneDrive, ese archivo se subirá también.
-
-En el ordenador nuevo, al abrir Lumbre, elige «Ya tengo una copia».
-
-
-ACTUALIZAR
-
-Cierra Lumbre e instala la versión nueva encima. Tus datos se conservan, y
-antes de estrenarla se guarda una copia.
 
 
 DESINSTALAR
 
-Configuración, Aplicaciones, Lumbre, «Desinstalar». Tus datos se quedan en el
-ordenador por si vuelves. Si quieres borrarlos, marca la casilla «Borrar
-también mis datos» y confírmalo. No se pueden recuperar.
+Configuración, Aplicaciones, Lumbre, «Desinstalar». Tus datos se quedan por si
+vuelves. Solo se borran si marcas «Borrar también mis datos», y entonces no se
+pueden recuperar.

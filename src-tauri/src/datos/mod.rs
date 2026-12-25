@@ -152,12 +152,16 @@ impl Almacen {
         }
         let mut conexion = base::abrir_existente(&ruta, self.migraciones.len())?;
         if base::version(&conexion).map_err(sin_acceso)? < self.migraciones.len() {
+            // SQLite añade al motivo la migración entera: en pantalla sobra.
+            let sin_actualizar = |que: &str, e: Fallo| {
+                let motivo = e.0.split(" in --").next().unwrap_or_default();
+                problema(ClaseProblema::SinActualizar, format!("{que} {motivo}"))
+            };
+            // Sin copia no se empieza.
             self.copiar_como(&conexion, "antes-de-migrar")
-                .and_then(|()| base::migrar(&mut conexion, self.migraciones))
-                .map_err(|e| {
-                    let texto = format!("No se ha podido actualizar la base de datos. Hay una copia de como estaba. {e}");
-                    problema(ClaseProblema::SinAcceso, texto)
-                })?;
+                .map_err(|e| sin_actualizar("Ha fallado la copia de antes de actualizar.", e))?;
+            base::migrar(&mut conexion, self.migraciones)
+                .map_err(|e| sin_actualizar("Hay una copia de como estaban.", e))?;
         }
         Ok(conexion)
     }

@@ -773,10 +773,39 @@ fn una_migracion_que_falla_no_cambia_nada() {
     llenar(&mut a);
     let antes = todo(&a);
     drop(a);
-    let a = p.abrir_con(CON_FALLO);
-    assert!(clase(&a).is_some());
+    let bytes = fs::read(p.db()).unwrap();
+    let copias = p.copias().len();
+    let a = p.abrir_version(CON_FALLO, "2.0.0");
+    assert_eq!(clase(&a), Some(SinActualizar));
     drop(a);
+    assert!(fs::read(p.db()).unwrap() == bytes, "ni un byte distinto");
+    assert_eq!(p.copias().len(), copias + 1);
+    assert_eq!(
+        fs::read_to_string(p.carpeta.join("version")).unwrap(),
+        "1.0.0",
+        "se volverá a intentar"
+    );
     assert_eq!(todo(&p.abrir()), antes);
+}
+
+#[test]
+fn sin_copia_previa_no_se_migra() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar(&mut a);
+    drop(a);
+    let bytes = fs::read(p.db()).unwrap();
+    // Donde iría la copia hay una carpeta: no se puede escribir.
+    fs::create_dir(
+        p.carpeta
+            .join("copias/antes-de-migrar-2026-12-23T10-00-00.tmp"),
+    )
+    .unwrap();
+    let a = p.abrir_con(CON_REHACER);
+    assert_eq!(clase(&a), Some(SinActualizar));
+    let detalle = a.conexion.as_ref().err().unwrap().detalle.clone();
+    assert!(detalle.starts_with("Ha fallado la copia"), "{detalle}");
+    assert!(fs::read(p.db()).unwrap() == bytes);
 }
 
 /// La base que dejó la parte A, sin la tabla `no_hecho`.

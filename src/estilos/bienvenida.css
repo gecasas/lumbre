@@ -1,6 +1,6 @@
 /* La primera vez, y la lista de la plantilla. */
 /* Con poca altura se recorta el paisaje, por arriba y por abajo: las tres opciones se ven siempre sin bajar. */
-.cabecera-bienvenida { --alto: calc(100dvh - 426px); max-height: max(132px, var(--alto)); overflow: hidden; border-bottom: var(--borde) solid var(--linea); }
+.cabecera-bienvenida { --alto: calc(100dvh - 444px); max-height: max(132px, var(--alto)); overflow: hidden; border-bottom: var(--borde) solid var(--linea); }
 .cabecera-bienvenida .paisaje { margin-top: min(0px, calc((var(--alto) - 400px) * 0.6)); border-bottom: 0; }
 .bienvenida { max-width: 760px; margin: 0 auto; padding-bottom: 18px; }
 .bienvenida > p { margin-top: 12px; font-size: 19px; }

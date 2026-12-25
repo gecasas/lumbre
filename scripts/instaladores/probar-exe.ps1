@@ -1,4 +1,5 @@
-# En un Windows de usar y tirar: instala la version anterior, usa la app, actualiza, desinstala y comprueba que los datos siguen.
+# En un Windows de usar y tirar: actualiza la version anterior con datos inventados, como lo hara una persona, y comprueba
+# que no falta ni cambia nada. Prueba una migracion que falla, desinstala y estrena la nueva desde cero.
 param([string]$Anterior, [string]$Nueva, [string]$Version, [string]$Capturas, [switch]$SinWebView)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Solo en GitHub Actions: instala y quita programas.' }
@@ -12,7 +13,7 @@ function Bien($que, $si, $detalle = '') { if ($si) { "bien  $que $detalle" } els
 function Instalar($exe) { $p = Start-Process $exe '/S' -Wait -PassThru; if ($p.ExitCode) { throw "El instalador acaba con $($p.ExitCode)" } }
 function Quitar($como) { Start-Process "$env:LOCALAPPDATA\Lumbre\uninstall.exe" $como -Wait; for ($i = 0; $i -lt 60 -and (Test-Path $programa); $i++) { Start-Sleep -Milliseconds 500 } }
 function Probar($fase) {
-  node "$PSScriptRoot\probar.mjs" $fase $Capturas
+  node --no-warnings "$PSScriptRoot\probar.mjs" $fase $Capturas
   if (-not $LASTEXITCODE) { return }
   $script:malas++
   # Por que ha fallado, y la mesa limpia para lo siguiente.
@@ -41,28 +42,47 @@ function Pantalla($nombre) {
   [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $b.Size); $i.Save("$Capturas\$nombre.png")
 }
 $raton = Add-Type -PassThru -Name R -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'
-$p = Start-Process $Anterior -PassThru
-Start-Sleep 5
-foreach ($n in 1..4) {
-  $p.Refresh(); $raton::SetForegroundWindow($p.MainWindowHandle) | Out-Null
-  Start-Sleep 1; Pantalla "instalador-$n"
-  if ($n -eq 4) { break }
-  [Windows.Forms.SendKeys]::SendWait('{ENTER}')
-  if ($n -eq 2) { for ($i = 0; $i -lt 240 -and -not (Test-Path $menu); $i++) { Start-Sleep 1 }; Start-Sleep 5 } else { Start-Sleep 2 }
-}
-Stop-Process $p -ErrorAction SilentlyContinue
-Get-Process lumbre -ErrorAction SilentlyContinue | Stop-Process
+function Tecla($p, $que) { $p.Refresh(); $raton::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait($que) }
+function Accesos { @(Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu", "$env:USERPROFILE\Desktop", "$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Start Menu" -Recurse -Filter '*umbre*.lnk' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName) }
+
+Instalar $Anterior
 Bien 'instala el programa en la carpeta del usuario' (Test-Path $programa)
 Bien 'acceso en el menu Inicio' (Test-Path $menu)
 Bien 'sale en Aplicaciones instaladas' (Test-Path $ficha) "$((Get-ItemProperty $ficha).DisplayName) $((Get-ItemProperty $ficha).DisplayVersion), de $((Get-ItemProperty $ficha).Publisher)"
 Bien 'WebView2' (VersionWebView) "$(VersionWebView)"
+$accesos = Accesos
+Probar vieja
+$antigua = "$env:TEMP\antigua"; Copy-Item $datos $antigua -Recurse
 
-Probar primera
-Probar segunda
-Instalar $Nueva
+# La nueva encima, con sus ventanas y con Lumbre abierta.
+$abierta = Start-Process node "--no-warnings `"$PSScriptRoot\probar.mjs`" abierta `"$Capturas`"" -PassThru -NoNewWindow
+$null = $abierta.Handle # Sin esto, PowerShell no sabe despues como ha acabado.
+for ($i = 0; $i -lt 60 -and -not (Test-Path "$Capturas\abierta.txt"); $i++) { Start-Sleep 1 }
+$p = Start-Process $Nueva -PassThru
+Start-Sleep 4; Tecla $p ''; Pantalla 'actualizar-1'
+Tecla $p '{ENTER}'; Start-Sleep 3; Pantalla 'actualizar-2-abierta'
+Bien 'antes de cerrar Lumbre, pregunta' (-not $abierta.HasExited -and (Get-Process lumbre -ErrorAction SilentlyContinue))
+[Windows.Forms.SendKeys]::SendWait('{ENTER}')
+for ($i = 0; $i -lt 60 -and (Get-ItemProperty $ficha).DisplayVersion -ne $Version; $i++) { Start-Sleep 1 }
+Start-Sleep 3; Pantalla 'actualizar-3'
+Tecla $p '{ENTER}'; Start-Sleep 2; Pantalla 'actualizar-4'
+# Sin abrirla al terminar: lo hace la prueba.
+[Windows.Forms.SendKeys]::SendWait(' '); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+Bien 'el instalador termina' $p.HasExited
+if (-not $p.HasExited) { Pantalla 'actualizar-5'; Stop-Process $p }
+Bien 'la que estaba abierta se cierra' ($abierta.WaitForExit(30000) -and $abierta.ExitCode -eq 0)
 Bien 'version nueva' ((Get-ItemProperty $ficha).DisplayVersion -eq $Version)
+Bien 'los mismos accesos directos que antes' (((Accesos) -join '|') -eq ($accesos -join '|')) ((Accesos) -join ', ')
+Bien 'una sola vez en Aplicaciones instaladas' (@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.GetValue('DisplayName') -eq 'Lumbre' }).Count -eq 1)
+Get-Process lumbre -ErrorAction SilentlyContinue | Stop-Process -Force
 Probar actualizada
+Probar otra-vez
 Probar ventanas
+
+# La base de antes con una tabla que estorba a la migracion: tiene que avisar y no tocarla.
+node --no-warnings -e "new (require('node:sqlite').DatabaseSync)(process.argv[1]).exec('CREATE TABLE vacaciones (x)')" "$antigua\lumbre.db"
+Copy-Item "$antigua\lumbre.db" "$antigua\original.db"
+$env:LUMBRE_DATOS = $antigua; Probar sin-migrar; Remove-Item Env:LUMBRE_DATOS
 
 $permisos = (icacls $datos | Out-String); $permisos
 Bien 'los demas usuarios no pueden leer los datos' ($permisos -notmatch 'Everyone|BUILTIN\\Users|Authenticated Users')
@@ -71,9 +91,23 @@ Quitar '/S'
 Bien 'desinstalar quita el programa y sus accesos' (-not (Test-Path $programa) -and -not (Test-Path $menu) -and -not (Test-Path $ficha))
 Bien 'y deja los datos' ((Get-FileHash "$datos\lumbre.db").Hash -eq $antes)
 Instalar $Nueva
-Probar segunda
+Probar otra-vez
 Quitar '/S /DELETEAPPDATA'
 Bien 'los borra solo si se pide' (-not (Test-Path $datos))
+
+# Desde cero, con sus ventanas.
+$p = Start-Process $Nueva -PassThru
+Start-Sleep 4
+foreach ($n in 1..4) {
+  Tecla $p ''; Pantalla "instalador-$n"
+  if ($n -eq 4) { break }
+  [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  if ($n -eq 2) { for ($i = 0; $i -lt 120 -and -not (Test-Path $menu); $i++) { Start-Sleep 1 }; Start-Sleep 3 } else { Start-Sleep 2 }
+}
+Stop-Process $p -ErrorAction SilentlyContinue
+Bien 'desde cero se instala' ((Test-Path $programa) -and (Test-Path $menu))
+Probar primera
+Probar segunda
 
 # Con un usuario que no es administrador.
 $clave = "Aa1!$([guid]::NewGuid())".Substring(0, 24)

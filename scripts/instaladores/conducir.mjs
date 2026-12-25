@@ -40,8 +40,11 @@ async function conectar(pagina) {
     pendientes.get(m.id)?.(m)
     pendientes.delete(m.id)
   }
+  // Si la app se cierra, quien esperaba una respuesta se entera.
+  ws.onclose = () => { for (const avisar of pendientes.values()) avisar({ error: { message: 'La app se ha cerrado' } }) }
   let n = 0
   const pedir = (method, params = {}) => new Promise((bien, mal) => {
+    if (ws.readyState !== WebSocket.OPEN) return mal(new Error('La app se ha cerrado'))
     // Una ventana escondida nunca contesta a la captura.
     setTimeout(() => mal(new Error(`${method} no contesta`)), 30000).unref()
     pendientes.set(++n, (m) => (m.error ? mal(new Error(m.error.message)) : bien(m.result)))
@@ -55,6 +58,11 @@ async function conectar(pagina) {
     },
     async clic(x, y) {
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await pedir('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+    },
+    async mantener(x, y, ms) {
+      for (const type of ['mouseMoved', 'mousePressed']) await pedir('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+      await espera(ms)
+      await pedir('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 })
     },
     async tecla(key, { ctrl = false, mayus = false } = {}) {
       const modifiers = (ctrl ? 2 : 0) + (mayus ? 8 : 0)
@@ -77,6 +85,7 @@ async function abrirEnWindows() {
       lanzar()
       return conectar(await hasta('la segunda ventana', async () => (await paginas()).find((p) => !antes.has(p.id))))
     },
+    abandonar: () => pagina.soltar(),
     async cerrar() {
       pagina.soltar()
       ventana('cerrar')
@@ -87,7 +96,7 @@ async function abrirEnWindows() {
 }
 
 async function abrirEnLinux() {
-  const puerto = 4444
+  const puerto = Number(process.env.PUERTO ?? 4444)
   const conductor = spawn('WebKitWebDriver', [`--port=${puerto}`], { env: { ...process.env, TAURI_WEBVIEW_AUTOMATION: 'true', TAURI_AUTOMATION: 'true' }, stdio: 'inherit' })
   const pedir = async (metodo, ruta, cuerpo) => {
     const r = await (await fetch(`http://127.0.0.1:${puerto}${ruta}`, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo), signal: AbortSignal.timeout(30000) }).catch((e) => { throw new Error(`${ruta.split('/').slice(3).join('/')}: ${e.message}`) })).json()
@@ -104,11 +113,14 @@ async function abrirEnLinux() {
       return r.v
     },
     clic: (x, y) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }),
+    mantener: (x, y, ms) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }] }] }),
     tecla(key, { ctrl = false, mayus = false } = {}) {
       const teclas = [...(ctrl ? ['\uE009'] : []), ...(mayus ? ['\uE008'] : []), { Escape: '\uE00C', Enter: '\uE007' }[key] ?? key]
       return pedir('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'teclado', actions: [...teclas.map((value) => ({ type: 'keyDown', value })), ...teclas.toReversed().map((value) => ({ type: 'keyUp', value }))] }] })
     },
     captura: async (ruta) => writeFileSync(ruta, Buffer.from(await pedir('GET', `${s}/screenshot`), 'base64')),
+    /** Cuando a la app la ha cerrado otro. */
+    abandonar: () => conductor.kill(),
     async cerrar() {
       await pedir('DELETE', s)
       conductor.kill()
