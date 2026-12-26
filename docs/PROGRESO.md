@@ -10,6 +10,18 @@
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
 
+## Marcar en pausa
+
+Arreglo pedido por Germán el 26 de diciembre de 2026, fuera de fase.
+
+- **Dónde se bloqueaba:** en `sePuedeMarcar` (`src/habitos/racha.ts`), que usan la lista de Hoy, las tarjetas y la tabla de Hábitos. Además, el cálculo ignoraba lo marcado en pausa.
+- **Ahora** lo hecho en pausa es un día hecho en todas las vistas. Lo demás, como antes. Las reglas están en el apartado 5 de la especificación.
+- **Sin migración:** no cambia nada de lo guardado.
+- **Decidido por Germán:** las marcas que ya había dentro de una pausa también cuentan. Una racha con marcas así sube al instalar; ninguna baja.
+- La rueda sigue sin contar las pausas, tampoco lo hecho en ellas.
+- **Comprobado:** tests de rachas, contador del día, color del mes y animaciones; y en Chromium, con datos de ejemplo y en los cuatro estilos, marcar, desmarcar y apuntar vasos.
+- **Sin verificar:** en WebKit, que es donde corre la app, y con los datos reales.
+
 ## Instaladores 0.6.0
 
 Llevan la 6A a quien tiene la 0.5.1. Actualizar es instalar encima.

@@ -146,13 +146,17 @@ Hábito diario, margen 0: fallar un día la pierde. Añadir también casos de pa
 - Vacaciones, viaje, enfermedad u otro motivo, por rango de fechas y sin límite. También hacia atrás.
 - Puede quedar abierta, sin fecha de fin. Mientras dure una pausa, Hoy muestra un aviso con un botón para terminarla. El día en que se termina ya cuenta.
 - Las pausas que se solapan cuentan como una sola.
-- En pausa no se puede marcar. Lo ya marcado se conserva, pero no suma.
-- La racha se congela: no avanza ni se pierde. Tampoco avanza la cuenta de fallos.
-- Se ven en otro color en el calendario y en el año. No cuentan en la rueda.
+- En pausa se puede marcar y desmarcar, y apuntar contadores y cantidades, también en días pasados. Hacerlo no quita la pausa.
+- Lo hecho en pausa es un día hecho: suma a la racha, enciende el fuego y pone a cero la cuenta de fallos. Da igual si se marcó antes o después de poner la pausa.
+- Lo que no se hace no rompe la racha, no es un fallo y no gasta margen. Un contador que no llega a la meta se guarda, pero cuenta como no hecho.
+- En Hoy, los hábitos en pausa salen algo más apagados y con la etiqueta «En pausa». Se pulsan igual.
+- En el contador del día y en el color del año y del mes, un hábito en pausa solo entra si se ha hecho. Un día en pausa sin nada hecho se ve en el color de las pausas.
+- «Dejar algo» se congela: en pausa no suma, no se pierde y no se apuntan recaídas.
+- Se ven en otro color en el calendario. No cuentan en la rueda, ni siquiera lo hecho.
 
 ### Fuego
 
-Pixel art, con niveles a los 1, 3, 7, 14, 30, 100 y 365 días. Cada nivel es mayor, más detallado y de otro color. Si hoy toca y falta por marcar, se ve apagado. En pausa se queda quieto y en azul grisáceo.
+Pixel art, con niveles a los 1, 3, 7, 14, 30, 100 y 365 días. Cada nivel es mayor, más detallado y de otro color. Si hoy toca y falta por marcar, se ve apagado. En pausa y sin hacer se queda quieto y en azul grisáceo; hecho, arde como cualquier día.
 
 Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada nivel:
 
@@ -169,7 +173,7 @@ Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada 
 - **Encender:** al marcar hoy, o al llegar a la meta en contadores y cantidades. **Apagar:** al desmarcar, la llama se encoge y queda humo.
 - **Forma nueva:** el día en que la racha llega a otro nivel, el fuego anterior se transforma en el nuevo, con «Nuevo fuego: 7 días». Sustituye a la de encender. Una vez por nivel y racha. En «dejar algo» sale la primera vez que se ve ese día.
 - La marca se guarda y se ve al instante. Duran de medio segundo a dos. No mueven el contenido ni bloquean clics, y la última sustituye a la anterior sin saltos.
-- No salen al abrir la app, al cambiar de día, en pausa ni al editar días pasados, salvo la forma nueva de «dejar algo». Con el movimiento reducido, el cambio es directo.
+- No salen al abrir la app, al cambiar de día, al empezar o terminar una pausa ni al editar días pasados, salvo la forma nueva de «dejar algo». Con el movimiento reducido, el cambio es directo.
 
 ## 6. Calendario
 

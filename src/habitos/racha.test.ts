@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
 import { cambiarConfig } from './cambios'
-import { evaluar, evaluarRango, nivelFuego, sePuedeMarcar } from './racha'
+import { contarDia, evaluar, evaluarRango, nivelFuego, sePuedeMarcar, type Situacion } from './racha'
 import { TODOS_LOS_DIAS, UNO, type Config, type Historial, type Margen, type Pausa, type TipoHabito } from './tipos'
 
 const LABORABLES = 0b0011111
@@ -82,7 +82,7 @@ describe('días que no tocan', () => {
   it('cumplir uno también suma', () => expect(racha(laborable(LUN, MAR, MIE, JUE, VIE, SAB), SAB)).toBe(11))
   it('se puede marcar aunque no salga en Hoy', () => {
     const s = evaluar(laborable(LUN, MAR, MIE, JUE, VIE), [], SAB, SAB)
-    expect([s.enHoy, sePuedeMarcar(s)]).toEqual([false, true])
+    expect([s.enHoy, sePuedeMarcar(s, 'si_no')]).toEqual([false, true])
   })
   it('con la racha ya perdida no aparece ni se enseña como fallo', () => {
     const h = habito(config(LUN, LABORABLES, 1), [LUN])
@@ -111,7 +111,7 @@ describe('contador, cantidad y «dejar algo»', () => {
 })
 
 describe('pausas', () => {
-  it('congela la racha: no suma ni se pierde', () => {
+  it('sin hacer nada congela la racha: no suma ni se pierde', () => {
     const h = habito(config(LUN, TODOS_LOS_DIAS, 0), [LUN, MAR, LUN2])
     const p = [pausa(MIE, DOM)]
     expect(evaluar(h, p, SAB, LUN2)).toMatchObject({ estado: 'pausa', racha: 2 })
@@ -127,14 +127,64 @@ describe('pausas', () => {
     expect(racha(h, VIE)).toBe(1)
     expect(racha(h, VIE, [pausa(MIE, JUE)])).toBe(3)
   })
-  it('lo marcado en pausa se conserva pero no suma, y no se puede marcar', () => {
-    const h = habito(config(LUN, TODOS_LOS_DIAS, 0), [LUN, MAR, MIE])
-    const s = evaluar(h, [pausa(MAR, MAR)], MAR, MIE)
-    expect([s.racha, sePuedeMarcar(s)]).toEqual([1, false])
-    expect(racha(h, MIE, [pausa(MAR, MAR)])).toBe(2)
-    expect(racha(h, MIE)).toBe(3)
+  it('hecho en pausa es un día hecho más; desmarcarlo lo deja como si nada', () => {
+    const p = [pausa(MIE, VIE)]
+    const sin = habito(config(LUN, TODOS_LOS_DIAS, 0), [LUN, MAR])
+    const con = habito(config(LUN, TODOS_LOS_DIAS, 0), [LUN, MAR, JUE])
+    expect(evaluar(sin, p, JUE, JUE)).toMatchObject({ estado: 'pausa', racha: 2, enPausa: true, enHoy: true })
+    expect(evaluar(con, p, JUE, JUE)).toMatchObject({ estado: 'hecho', racha: 3, mejor: 3, enPausa: true, enHoy: true })
+    for (const h of [sin, con]) expect(sePuedeMarcar(evaluar(h, p, JUE, JUE), 'si_no')).toBe(true)
+    // Lo mismo si se apunta después, mirando un día pasado.
+    expect(evaluar(con, p, JUE, VIE)).toMatchObject({ estado: 'hecho', racha: 3 })
+    expect(sePuedeMarcar(evaluar(sin, p, MIE, VIE), 'si_no')).toBe(true)
   })
-  it('todo marcado y una pausa de los últimos cuatro días: cada tipo de hábito pierde justo lo de dentro', () => {
+  it('al empezar y al acabar la pausa la racha sigue donde estaba, más lo hecho dentro', () => {
+    const p = [pausa(MIE, VIE)]
+    const rachas = (...dentro: Fecha[]) => evaluarRango(habito(config(LUN, TODOS_LOS_DIAS, 0), [LUN, MAR, ...dentro, SAB]), p, MAR, DOM, DOM).map((s) => s.racha)
+    //                          mar mié jue vie sáb dom
+    expect(rachas()).toEqual([2, 2, 2, 2, 3, 3])
+    expect(rachas(MIE)).toEqual([2, 3, 3, 3, 4, 4])
+    expect(rachas(VIE)).toEqual([2, 2, 2, 3, 4, 4])
+    expect(rachas(MIE, JUE, VIE)).toEqual([2, 3, 4, 5, 6, 6])
+    // Y fuera de la pausa, un fallo la rompe igual que siempre.
+    expect(racha(habito(config(LUN, TODOS_LOS_DIAS, 0), [LUN, MAR, JUE]), DOM, p)).toBe(0)
+  })
+  it('un contador a medias en pausa se guarda sin contar como fallo, y al llegar a la meta suma', () => {
+    const agua = (v: number): Historial => ({ tipo: 'contador', configs: [config(LUN, TODOS_LOS_DIAS, 0, { meta: 800 })], registros: new Map([[LUN, 800], [MAR, v]]) })
+    const ver = (v: number) => evaluar(agua(v), [pausa(MAR, null)], MAR, MIE)
+    expect(ver(300)).toMatchObject({ estado: 'pausa', racha: 1, fallos: 0, parte: 0.375 })
+    expect(ver(800)).toMatchObject({ estado: 'hecho', racha: 2 })
+    expect(sePuedeMarcar(ver(300), 'contador')).toBe(true)
+  })
+  it('hacerlo en pausa cierra los fallos de antes, y no hacerlo no gasta margen', () => {
+    const p = [pausa(VIE, DOM)]
+    expect(evaluar(laborable(LUN, MAR, MIE), p, DOM, DOM)).toMatchObject({ racha: 8, fallos: 1 })
+    expect(evaluar(laborable(LUN, MAR, MIE, SAB), p, DOM, DOM)).toMatchObject({ racha: 9, fallos: 0 })
+  })
+  it('un día que no toca se puede marcar en pausa, y suma', () => {
+    const h = laborable(LUN, MAR, MIE, JUE, VIE, SAB)
+    const s = evaluar(h, [pausa(SAB, DOM)], SAB, SAB)
+    expect(s).toMatchObject({ estado: 'hecho', racha: 11 })
+    expect(sePuedeMarcar(evaluar(h, [pausa(SAB, DOM)], DOM, DOM), 'si_no')).toBe(true)
+  })
+  it('un día futuro sigue sin poder marcarse, y «dejar algo» en pausa tampoco', () => {
+    const p = [pausa(MIE, null)]
+    const h = habito(config(LUN, TODOS_LOS_DIAS, 0), [])
+    expect(evaluar(h, p, VIE, JUE)).toMatchObject({ estado: 'futuro', enPausa: false })
+    expect(sePuedeMarcar(evaluar(h, p, VIE, JUE), 'si_no')).toBe(false)
+    const dejar = habito(config(LUN, TODOS_LOS_DIAS, 0), [], 'dejar')
+    expect(sePuedeMarcar(evaluar(dejar, p, JUE, JUE), 'dejar')).toBe(false)
+    expect(sePuedeMarcar(evaluar(dejar, p, MAR, JUE), 'dejar')).toBe(true)
+  })
+  it('en el contador del día, uno en pausa solo entra si está hecho', () => {
+    const p = [pausa(MIE, null)]
+    const [hecho, sin] = [[MIE], []].map((f) => evaluar(habito(config(LUN, TODOS_LOS_DIAS, 0), f), p, MIE, MIE)) as [Situacion, Situacion]
+    expect(contarDia([sin, sin])).toEqual({ hechos: 0, cuentan: 0 })
+    expect(contarDia([hecho, sin])).toEqual({ hechos: 1, cuentan: 1 })
+    const [bien, mal] = [[MIE], []].map((f) => evaluar(habito(config(LUN, TODOS_LOS_DIAS, 0), f), [], MIE, MIE)) as [Situacion, Situacion]
+    expect(contarDia([bien, mal])).toEqual({ hechos: 1, cuentan: 2 })
+  })
+  it('todo marcado y una pausa de los últimos cuatro días: lo hecho sigue sumando y «dejar algo» pierde lo de dentro', () => {
     // El caso de la captura: pausa abierta el domingo 20 de diciembre y mirando el miércoles 23.
     const [hoy, inicio] = ['2026-12-23', '2026-12-20']
     const p = [pausa(inicio, null)]
@@ -143,7 +193,7 @@ describe('pausas', () => {
     const laborables = habito(config('2026-12-14', LABORABLES, 2), marcados.filter((f) => f !== '2026-12-19' && f !== '2026-12-20'))
     const dejar = habito(config('2026-12-14', TODOS_LOS_DIAS, 0), [], 'dejar')
     expect([diario, laborables, dejar].map((h) => racha(h, hoy))).toEqual([9, 7, 10])
-    expect([diario, laborables, dejar].map((h) => racha(h, hoy, p))).toEqual([6, 5, 6])
+    expect([diario, laborables, dejar].map((h) => racha(h, hoy, p))).toEqual([9, 7, 6])
   })
   it('una recaída en pausa no rompe «dejar algo»', () => {
     expect(racha(habito(config(LUN, TODOS_LOS_DIAS, 0), [MIE], 'dejar'), VIE, [pausa(MIE, MIE)])).toBe(4)
@@ -231,11 +281,11 @@ describe('otros días', () => {
   it('un día futuro no se marca ni cambia la racha', () => {
     const s = evaluar(h, [], VIE, MIE)
     expect(s).toMatchObject({ estado: 'futuro', racha: 3 })
-    expect(sePuedeMarcar(s)).toBe(false)
+    expect(sePuedeMarcar(s, 'si_no')).toBe(false)
   })
   it('antes de empezar no hay nada que marcar', () => {
     const s = evaluar(h, [], SEMANA_ANTERIOR[0]!, MIE)
-    expect([s.estado, s.enHoy, sePuedeMarcar(s)]).toEqual(['sin_empezar', false, false])
+    expect([s.estado, s.enHoy, sePuedeMarcar(s, 'si_no')]).toEqual(['sin_empezar', false, false])
   })
 })
 

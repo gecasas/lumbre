@@ -7,7 +7,7 @@ import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
 import { ayerSinMarcar } from '../ayer'
 import { pausasDe, terminarPausas } from '../pausas'
-import { evaluar, sePuedeMarcar } from '../racha'
+import { contarDia, evaluar } from '../racha'
 import { FilaHabito } from './FilaHabito'
 import { FranjaAyer } from './FranjaAyer'
 import { motivo, periodo } from './textosPausa'
@@ -21,7 +21,7 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
   const visibles = situaciones.filter(({ s }) => s.enHoy)
   const hacer = visibles.filter(({ h }) => h.tipo !== 'dejar')
   const dejar = visibles.filter(({ h }) => h.tipo === 'dejar')
-  const hechos = hacer.filter(({ s }) => s.estado === 'hecho').length
+  const { hechos, cuentan } = contarDia(hacer.map(({ s }) => s))
   const deAyer = dia === hoy ? habitos.filter((h) => ayerSinMarcar(h, pausas, hoy)) : []
   const fila = ({ h }: (typeof visibles)[number]) => <FilaHabito key={h.id} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
 
@@ -32,7 +32,7 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
     <section className="bloque" aria-label="Hábitos">
       <header className="bloque-titulo">
         <h2>Hábitos</h2>
-        {hacer.some(({ s }) => sePuedeMarcar(s)) && <span className="suave">{hechos} de {hacer.length}</span>}
+        {dia <= hoy && cuentan > 0 && <span className="suave">{hechos} de {cuentan}</span>}
         <span className="bloque-acciones">
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'pausas' })}><Icono id="pausa" />Pausas</button>
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />Añadir</button>
@@ -75,7 +75,7 @@ function FranjaPausa({ dia }: { dia: Fecha }) {
       <Icono id="pausa" />
       <p>
         <strong>En pausa. {activas.map((p) => `${motivo(p)}, ${periodo(p)}`).join(' · ')}</strong>
-        <span className="suave">Las rachas ni avanzan ni se pierden.</span>
+        <span className="suave">Lo que no hagas no rompe la racha. Lo que hagas, suma.</span>
         {error && <span role="alert" className="error">{error}</span>}
       </p>
       {dia === hoy && (

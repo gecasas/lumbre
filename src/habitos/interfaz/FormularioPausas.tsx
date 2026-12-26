@@ -33,7 +33,7 @@ export function FormularioPausas({ alCerrar }: { alCerrar: () => void }) {
 
   return (
     <Dialogo titulo="Pausas" alCerrar={alCerrar}>
-      <p className="suave">Para vacaciones, viajes o enfermedad, también en días que ya pasaron. Las rachas se congelan: ni avanzan ni se pierden.</p>
+      <p className="suave">Para vacaciones, viajes o enfermedad, también en días que ya pasaron. Lo que no hagas no rompe la racha, y lo que hagas suma igual.</p>
       <form
         className="formulario"
         onSubmit={(e) => {

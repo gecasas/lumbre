@@ -26,6 +26,10 @@ button.fila-marca:focus-visible { outline-offset: -3px; }
 .fila-nota { color: var(--texto-suave); font-size: 16px; font-weight: 400; line-height: 1.35; }
 .fila-riesgo { display: flex; align-items: center; gap: 6px; color: var(--peligro); font-weight: 700; }
 .fila-riesgo .icono { width: 18px; height: 18px; flex: none; }
+.en-pausa { display: flex; align-items: center; gap: 6px; }
+.en-pausa .icono { width: 18px; height: 18px; flex: none; color: var(--pausa); }
+/* Más apagado, pero sin opacidad: se tiene que leer y se puede pulsar. */
+[data-pausado] :is(.fila-nombre, h3) { color: var(--texto-suave); }
 .fila-en-riesgo { border-bottom: 3px solid var(--peligro); border-image: none; }
 
 .casilla {

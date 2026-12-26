@@ -32,14 +32,16 @@ export function nivelEstrenado({ racha, modo }: FuegoVisto): number {
 
 export function queAnimar(antes: Instante | null, ahora: Instante, tipo: Habito['tipo'], yaVisto: boolean): Animacion | null {
   const { dia, hoy, valor, fuego } = ahora
-  if (dia !== hoy || fuego.modo === 'pausa') return null
+  if (dia !== hoy) return null
   const hasta = nivelFuego(fuego.racha)
   const estrena = !yaVisto && nivelEstrenado(fuego) > 0
   const nuevo: Animacion = { escena: 'nuevo', desde: hasta - 1, hasta, prendido: tipo === 'dejar' }
   // Recién abierto o recién llegado a hoy: solo lo que se cumple sin marcar nada.
   if (!antes || antes.dia !== dia || antes.hoy !== hoy) return tipo === 'dejar' && estrena ? nuevo : null
-  if (antes.valor === valor || antes.fuego.modo === fuego.modo || antes.fuego.modo === 'pausa') return null
+  // Empezar o terminar una pausa no cambia lo apuntado: no anima. Marcar durante una, sí.
+  if (antes.valor === valor || antes.fuego.modo === fuego.modo) return null
   if (fuego.modo === 'encendido') return estrena ? nuevo : { escena: 'encender', desde: nivelFuego(antes.fuego.racha), hasta, prendido: false }
+  if (antes.fuego.modo !== 'encendido') return null
   return { escena: 'apagar', desde: nivelFuego(antes.fuego.racha), hasta, prendido: true }
 }
 

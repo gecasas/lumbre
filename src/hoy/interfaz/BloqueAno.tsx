@@ -16,7 +16,7 @@ const dos = (n: number) => String(n).padStart(2, '0')
 const finDeMes = (ano: number, mes: number): Fecha => sumarDias(mes === 12 ? `${ano + 1}-01-01` : `${ano}-${dos(mes + 1)}-01`, -1)
 
 const contar = (c: Casilla): string =>
-  c.clase === 'pausa' ? 'en pausa' : c.clase === 'futuro' ? 'aún no ha llegado' : `${c.clase === 'vacio' ? 'nada que cumplir' : `${c.hechos} de ${c.tocaban} cumplidos`}${c.recaidas.length ? `. Recaíste en ${enumerar(c.recaidas)}` : ''}`
+  c.clase === 'pausa' ? 'en pausa' : c.clase === 'futuro' ? 'aún no ha llegado' : `${c.clase === 'vacio' ? 'nada que cumplir' : `${c.enPausa ? 'en pausa, ' : ''}${c.hechos} de ${c.tocaban} cumplidos`}${c.recaidas.length ? `. Recaíste en ${enumerar(c.recaidas)}` : ''}`
 
 export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => void }) {
   const { habitos, pausas, hoy } = useApp()

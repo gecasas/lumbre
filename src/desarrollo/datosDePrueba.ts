@@ -100,7 +100,7 @@ function crearEjemplo(ejemplo: string, hoy: Fecha): [Habito[], Pausa[]] {
     case 'ayer':
       return [crear([{ ...gimnasio, dias: TODOS_LOS_DIAS, margen: 0, racha: 32, fallos: 1, hoy: 0 }, estudiar, estirar, { ...agua, racha: 15, fallos: 1 }, sueno, lectura, bolleria]), []]
     case 'pausa':
-      // El mismo historial que un día normal: lo marcado desde que empezó la pausa se conserva, pero no suma.
+      // El mismo historial que un día normal: lo marcado desde que empezó la pausa sigue sumando.
       return [crear(base.map((r) => ({ ...r, hoy: 0 }))), [pausa(-3, null, 'viaje', 'Viaje a Granada'), pausa(-90, -80, 'vacaciones')]]
     case 'pocos':
       return [crear([{ ...estirar, racha: 2 }, { ...agua, racha: 3 }]).map((h) => ({ ...h, configs: [{ ...h.configs[0]!, desde: sumarDias(hoy, -3) }] })), []]

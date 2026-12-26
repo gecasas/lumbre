@@ -107,24 +107,25 @@ const TarjetaHabito = memo(function TarjetaHabito({ habito: h, pausas, dia, hoy,
       evaluarRango(h, pausas, sumarDias(dia, 1 - DIAS), dia, hoy).map((x): Barra => {
         const valor = h.registros.get(x.dia) ?? null
         const meta = configVigente(h, x.dia).meta
-        const pausa = x.estado === 'pausa'
-        return { dia: x.dia, valor, meta, pausa, texto: `${x.dia === hoy ? 'Hoy' : diaCorto(x.dia)}: ${pausa ? 'en pausa' : x.estado === 'sin_empezar' ? 'aún no había empezado' : `${mostrar(valor ?? 0)} de ${mostrar(meta)} ${h.unidad}`.trim()}` }
+        // Con algo apuntado se ve la barra, aunque no llegue a la meta.
+        const pausa = x.enPausa && !valor
+        return { dia: x.dia, valor, meta, pausa, texto: `${x.dia === hoy ? 'Hoy' : diaCorto(x.dia)}: ${pausa ? 'en pausa' : x.estado === 'sin_empezar' ? 'aún no había empezado' : `${mostrar(valor ?? 0)} de ${mostrar(meta)} ${h.unidad}`.trim() + (x.enPausa ? ', en pausa' : '')}` }
       }),
     [h, pausas, dia, hoy],
   )
   const { meta } = configVigente(h, dia)
   const [mirada, setMirada] = useState<string | null>(null)
   return (
-    <li className="tarjeta" style={{ '--color': colorCss(h.color) } as CSSProperties}>
+    <li className="tarjeta" data-pausado={s.enPausa || undefined} style={{ '--color': colorCss(h.color) } as CSSProperties}>
       <div className="tarjeta-texto">
         <h3>{h.nombre}</h3>
         <p className={mirada ? 'fila-nota leido' : s.aviso ? 'fila-riesgo' : 'fila-nota'}>
-          {mirada ? mirada : s.aviso ? <><Icono id="aviso" />Hoy toca o pierdes la racha</> : fuego.pendienteDeAyer ? 'Pendiente de ayer' : s.estado === 'libre' ? `Hoy no toca. Meta: ${mostrar(meta)} ${h.unidad}` : `Meta: ${mostrar(meta)} ${h.unidad}`}
+          {mirada ? mirada : s.enPausa ? <span className="en-pausa"><Icono id="pausa" />{fuego.pendienteDeAyer ? 'En pausa, pendiente de ayer' : `En pausa. Meta: ${mostrar(meta)} ${h.unidad}`}</span> : s.aviso ? <><Icono id="aviso" />Hoy toca o pierdes la racha</> : fuego.pendienteDeAyer ? 'Pendiente de ayer' : s.estado === 'libre' ? `Hoy no toca. Meta: ${mostrar(meta)} ${h.unidad}` : `Meta: ${mostrar(meta)} ${h.unidad}`}
         </p>
       </div>
       <RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
       <Barras14 barras={barras} etiqueta={h.nombre} alMirar={setMirada} />
-      {acciones || <EntradaCantidad etiqueta={h.nombre} valor={h.registros.get(dia) ?? 0} paso={h.paso} deshabilitado={!sePuedeMarcar(s)} alCambiar={(v) => tienda.marcar(h.id, dia, v)} />}
+      {acciones || <EntradaCantidad etiqueta={h.nombre} valor={h.registros.get(dia) ?? 0} paso={h.paso} deshabilitado={!sePuedeMarcar(s, h.tipo)} alCambiar={(v) => tienda.marcar(h.id, dia, v)} />}
     </li>
   )
 })
