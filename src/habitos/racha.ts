@@ -1,10 +1,11 @@
 import { aFecha, aNumero, diaSemana, type Fecha } from '../reloj/fechas'
 import { unirPausas } from './pausas'
-import type { Config, Historial, Pausa } from './tipos'
+import type { Config, Historial, Pausa, TipoHabito } from './tipos'
 
 export type EstadoDia =
   | 'sin_empezar'
   | 'archivado'
+  /** En pausa y sin hacer: ni suma ni es un fallo. Lo hecho en pausa es `hecho`, como cualquier otro día. */
   | 'pausa'
   | 'futuro'
   /** Cumplido, o sin recaída en «dejar algo». */
@@ -34,6 +35,8 @@ export interface Situacion {
   parte: number
   /** Ese día se cayó en algo que se está dejando. Un hábito sin hacer nunca lo es. */
   recaida: boolean
+  /** Ese día, que ya ha llegado, cae en una pausa, se haya hecho o no. */
+  enPausa: boolean
 }
 
 const toca = (c: Config, dia: number): boolean => ((c.dias >> diaSemana(dia)) & 1) === 1
@@ -82,7 +85,14 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
       leToca = dejar || toca(config, d)
       enHoy = leToca
       if (d > actual) estado = 'futuro'
-      else if (enPausa) estado = 'pausa'
+      else if (enPausa) {
+        estado = 'pausa'
+        if (!dejar && valor >= config.meta) {
+          estado = 'hecho'
+          racha++
+          fallos = 0
+        }
+      }
       else if (dejar) {
         estado = valor > 0 ? 'fallo' : 'hecho'
         racha = valor > 0 ? 0 : racha + 1
@@ -106,7 +116,7 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
       }
     }
     mejor = Math.max(mejor, racha)
-    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte, recaida })
+    if (d >= primero) salida.push({ dia: aFecha(d), estado, racha, mejor, fallos, enHoy, aviso, toca: leToca, parte, recaida, enPausa: enPausa && d <= actual })
   }
   return salida
 }
@@ -114,7 +124,15 @@ export function evaluarRango(h: Historial, pausas: readonly Pausa[], desde: Fech
 export const evaluar = (h: Historial, pausas: readonly Pausa[], dia: Fecha, hoy: Fecha): Situacion =>
   evaluarRango(h, pausas, dia, dia, hoy)[0]!
 
-export const sePuedeMarcar = (s: Situacion): boolean => !['sin_empezar', 'archivado', 'pausa', 'futuro'].includes(s.estado)
+/** En pausa también, salvo en «dejar algo»: ahí no hay nada que hacer, y una recaída en pausa no cuenta. */
+export const sePuedeMarcar = (s: Situacion, tipo: TipoHabito): boolean =>
+  !['sin_empezar', 'archivado', 'futuro'].includes(s.estado) && !(tipo === 'dejar' && s.enPausa)
+
+/** «3 de 5»: uno en pausa solo entra si se ha hecho, para que no baje el resultado. */
+export function contarDia(situaciones: readonly Situacion[]): { hechos: number; cuentan: number } {
+  const cuentan = situaciones.filter((s) => s.estado !== 'pausa')
+  return { hechos: cuentan.filter((s) => s.estado === 'hecho').length, cuentan: cuentan.length }
+}
 
 export const NIVELES_FUEGO = [1, 3, 7, 14, 30, 100, 365] as const
 /** De 1 a 7, o 0 si no hay racha. */

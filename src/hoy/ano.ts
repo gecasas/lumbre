@@ -14,6 +14,8 @@ export interface Casilla {
   tocaban: number
   /** En qué se recayó ese día, de lo que se está dejando. No depende de lo cumplido: un día entero puede tener una. */
   recaidas: readonly string[]
+  /** El día cae en una pausa. Si se hizo algo, la clase es `dia` y solo cuenta eso. */
+  enPausa: boolean
 }
 const NINGUNO: readonly string[] = []
 
@@ -39,9 +41,9 @@ export function casillas(habitos: readonly Habito[], pausas: readonly Pausa[], d
   return Array.from({ length: aNumero(hasta) - primero + 1 }, (_, i) => {
     const n = primero + i
     const dia = aFecha(n)
-    const casilla: Casilla = { dia, clase: 'vacio', parte: 0, hechos: 0, tocaban: 0, recaidas: NINGUNO }
+    const enPausa = dia <= hoy && tramos.some(([a, b]) => a <= n && n <= b)
+    const casilla: Casilla = { dia, clase: enPausa ? 'pausa' : 'vacio', parte: 0, hechos: 0, tocaban: 0, recaidas: NINGUNO, enPausa }
     if (dia > hoy) return { ...casilla, clase: 'futuro' }
-    if (tramos.some(([a, b]) => a <= n && n <= b)) return { ...casilla, clase: 'pausa' }
     const cuentan = porHabito.filter(({ dias }) => dias[i]!.estado === 'hecho' || (dias[i]!.toca && ['pendiente', 'fallo'].includes(dias[i]!.estado)))
     const activos = cuentan.filter((c) => !c.dejar)
     const mirados = activos.length ? activos : cuentan
@@ -49,7 +51,7 @@ export function casillas(habitos: readonly Habito[], pausas: readonly Pausa[], d
     const recaidas = caidas.length ? caidas : NINGUNO
     if (!mirados.length) return { ...casilla, recaidas }
     const suma = mirados.reduce((a, { dias }) => a + dias[i]!.parte, 0)
-    return { dia, clase: 'dia', parte: suma / mirados.length, hechos: mirados.filter(({ dias }) => dias[i]!.estado === 'hecho').length, tocaban: mirados.length, recaidas }
+    return { ...casilla, clase: 'dia', parte: suma / mirados.length, hechos: mirados.filter(({ dias }) => dias[i]!.estado === 'hecho').length, tocaban: mirados.length, recaidas }
   })
 }
 

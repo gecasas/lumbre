@@ -30,10 +30,23 @@ it('cada día dice qué parte se cumplió de lo que tocaba', () => {
 })
 
 it('las pausas van aparte y el futuro queda vacío, aunque haya una pausa prevista', () => {
-  const si = habito(1, '2026-12-01', { '2026-12-10': UNO })
-  expect(ver([si], '2026-12-10', [pausa])).toMatchObject({ clase: 'pausa' })
+  const si = habito(1, '2026-12-01', {})
+  expect(ver([si], '2026-12-10', [pausa])).toMatchObject({ clase: 'pausa', enPausa: true })
   expect(ver([si], '2026-12-12', [pausa])).toMatchObject({ clase: 'dia' })
   expect(ver([si], '2026-12-24', [{ ...pausa, hasta: null }])).toMatchObject({ clase: 'futuro' })
+})
+
+it('en pausa solo entra lo hecho, y lo demás no baja el color', () => {
+  const PAUSADO = '2026-12-10'
+  const leer = habito(1, '2026-12-01', { [PAUSADO]: UNO })
+  const correr = habito(2, '2026-12-01', {})
+  const agua = (v: number) => habito(3, '2026-12-01', { [PAUSADO]: v }, 'contador')
+  const dejar = habito(4, '2026-12-01', { [PAUSADO]: UNO }, 'dejar')
+  expect(ver([leer, correr, dejar], PAUSADO, [pausa])).toMatchObject({ clase: 'dia', parte: 1, hechos: 1, tocaban: 1, recaidas: [], enPausa: true })
+  expect(ver([leer, agua(400)], PAUSADO, [pausa]), 'un contador a medias no baja nada').toMatchObject({ parte: 1, hechos: 1, tocaban: 1 })
+  expect(ver([leer, agua(800)], PAUSADO, [pausa])).toMatchObject({ parte: 1, hechos: 2, tocaban: 2 })
+  expect(ver([correr, agua(400), dejar], PAUSADO, [pausa])).toMatchObject({ clase: 'pausa' })
+  expect(ver([leer, correr], PAUSADO), 'sin pausa, como siempre').toMatchObject({ parte: 0.5, hechos: 1, tocaban: 2, enPausa: false })
 })
 
 it('un día que no toca no cuenta en contra, pero hacerlo cuenta a favor', () => {
@@ -53,7 +66,8 @@ it('al cambiar un hábito, su casilla cambia aunque los demás salgan de lo ya c
   const [a, b] = [habito(1, '2026-12-01', {}), habito(2, '2026-12-01', { '2026-12-21': UNO })]
   expect(ver([a, b], '2026-12-21').parte).toBe(0.5)
   expect(ver([{ ...a, registros: new Map([['2026-12-21', UNO]]) }, b], '2026-12-21').parte).toBe(1)
-  expect(ver([a, b], '2026-12-21', [{ ...pausa, hasta: null }]).clase).toBe('pausa')
+  expect(ver([a, b], '2026-12-21', [{ ...pausa, hasta: null }])).toMatchObject({ parte: 1, tocaban: 1 })
+  expect(ver([a, b], '2026-12-22', [{ ...pausa, hasta: null }]).clase).toBe('pausa')
 })
 
 it('el tono más alto es solo para los días completos', () => {

@@ -154,8 +154,8 @@ function Celda({ habito: h, s, hoy, tienda, abrir, avisar }: { habito: Habito; s
   const lleno = Math.min(1, valor / configVigente(h, s.dia).meta)
   const recaida = h.tipo === 'dejar' && s.estado === 'fallo'
   const comun = {
-    className: 'celda', 'data-estado': s.estado, 'data-hoy': s.dia === hoy, disabled: !sePuedeMarcar(s),
-    'aria-label': `${h.nombre}, ${fechaLarga(s.dia)}: ${recaida ? 'recaída' : ESTADO[s.estado]}`,
+    className: 'celda', 'data-estado': s.estado, 'data-hoy': s.dia === hoy, disabled: !sePuedeMarcar(s, h.tipo),
+    'aria-label': `${h.nombre}, ${fechaLarga(s.dia)}: ${recaida ? 'recaída' : ESTADO[s.estado]}${s.enPausa && s.estado === 'hecho' ? ', en pausa' : ''}`,
   }
   const casilla = <Casilla chica hecho={s.estado === 'hecho'} caido={recaida} pausa={s.estado === 'pausa'} {...(contable && { lleno })} />
   const quitar = () => tienda.marcar(h.id, s.dia, 0)

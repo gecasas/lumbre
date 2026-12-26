@@ -24,6 +24,7 @@ interface Props {
 }
 
 function detalle(h: Habito, { situacion: s, fuego }: Vista, esHoy: boolean, margen: number): ReactNode {
+  if (s.enPausa && h.tipo !== 'dejar') return <span className="en-pausa"><Icono id="pausa" />{fuego.pendienteDeAyer ? 'En pausa, pendiente de ayer' : 'En pausa'}</span>
   if (s.aviso) return <span className="fila-riesgo"><Icono id="aviso" />Hoy toca o pierdes la racha</span>
   if (fuego.pendienteDeAyer) return 'Pendiente de ayer'
   if (h.tipo === 'dejar') return s.estado === 'fallo' ? (esHoy ? 'Hoy has caído' : 'Ese día caíste') : null
@@ -37,7 +38,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
   const { situacion, fuego } = vista
   const config = configVigente(h, dia)
   const valor = h.registros.get(dia) ?? 0
-  const libre = sePuedeMarcar(situacion)
+  const libre = sePuedeMarcar(situacion, h.tipo)
   const hecho = situacion.estado === 'hecho'
   const poner = (v: number) => tienda.marcar(h.id, dia, v)
   const nota = detalle(h, vista, dia === hoy, config.margen)
@@ -45,7 +46,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
   const contable = h.tipo === 'contador' || h.tipo === 'cantidad'
 
   return (
-    <li className={situacion.aviso ? 'fila fila-en-riesgo' : 'fila'} style={estilo}>
+    <li className={situacion.aviso ? 'fila fila-en-riesgo' : 'fila'} data-pausado={(situacion.enPausa && h.tipo !== 'dejar') || undefined} style={estilo}>
       {h.tipo === 'si_no' ? (
         <button className="fila-marca" aria-pressed={hecho} disabled={!libre} onClick={() => poner(hecho ? 0 : UNO)}>
           <Casilla key={dia} hecho={hecho} />

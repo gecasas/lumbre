@@ -72,6 +72,25 @@ describe('al marcar', () => {
   })
 })
 
+describe('al marcar en pausa', () => {
+  const pausa: Pausa[] = [{ id: 1, desde: sumarDias(HOY, -1), hasta: null, motivo: 'viaje', nota: '' }]
+  const en = (h: Habito) => ver(h, HOY, HOY, pausa)
+  it('enciende, estrena y apaga como cualquier otro día', () => {
+    const h = habito(9)
+    const hecho = con(h, HOY, UNO)
+    expect([en(h).fuego.modo, en(hecho).fuego.modo]).toEqual(['pausa', 'encendido'])
+    expect(escena(en(h), en(hecho), hecho)).toBe('encender 3-3')
+    expect(escena(en(hecho), en(h), h)).toBe('apagar 3-3')
+    const seis = habito(6)
+    expect(escena(en(seis), en(con(seis, HOY, UNO)), con(seis, HOY, UNO))).toBe('nuevo 2-3')
+  })
+  it('un contador a medias no anima nada', () => {
+    const h = habito(9, { tipo: 'contador' }, 800)
+    expect(escena(en(h), en(con(h, HOY, 400)), con(h, HOY, 400))).toBeNull()
+    expect(escena(en(con(h, HOY, 400)), en(con(h, HOY, 800)), con(h, HOY, 800))).toBe('encender 3-3')
+  })
+})
+
 describe('no sale', () => {
   const h = habito(6)
   const hecho = con(h, HOY, UNO)
@@ -87,11 +106,12 @@ describe('no sale', () => {
     expect(escena(ver(hueco), ver(hecho), hecho)).toBeNull()
     expect(escena(ver(hueco, AYER), ver(hecho, AYER), hecho)).toBeNull()
   })
-  it('en pausa, ni al empezarla ni al terminarla', () => {
+  it('al empezar una pausa ni al terminarla', () => {
     const pausa: Pausa[] = [{ id: 1, desde: AYER, hasta: null, motivo: 'viaje' } as unknown as Pausa]
-    expect(ver(hecho, HOY, HOY, pausa).fuego.modo).toBe('pausa')
-    expect(escena(ver(h), ver(hecho, HOY, HOY, pausa), hecho)).toBeNull()
-    expect(escena(ver(h, HOY, HOY, pausa), ver(hecho), hecho)).toBeNull()
+    for (const x of [h, hecho]) {
+      expect(escena(ver(x), ver(x, HOY, HOY, pausa), x)).toBeNull()
+      expect(escena(ver(x, HOY, HOY, pausa), ver(x), x)).toBeNull()
+    }
   })
 })
 
