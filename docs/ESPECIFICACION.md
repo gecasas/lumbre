@@ -150,9 +150,9 @@ Hábito diario, margen 0: fallar un día la pierde. Añadir también casos de pa
 - Lo hecho en pausa es un día hecho: suma a la racha, enciende el fuego y pone a cero la cuenta de fallos. Da igual si se marcó antes o después de poner la pausa.
 - Lo que no se hace no rompe la racha, no es un fallo y no gasta margen. Un contador que no llega a la meta se guarda, pero cuenta como no hecho.
 - En Hoy, los hábitos en pausa salen algo más apagados y con la etiqueta «En pausa». Se pulsan igual.
-- En el contador del día y en el color del año y del mes, un hábito en pausa solo entra si se ha hecho. Un día en pausa sin nada hecho se ve en el color de las pausas.
+- En el contador del día, en el color del año y del mes y en la rueda, un hábito en pausa solo entra si se ha hecho. Un día en pausa sin nada hecho se ve en el color de las pausas.
 - «Dejar algo» se congela: en pausa no suma, no se pierde y no se apuntan recaídas.
-- Se ven en otro color en el calendario. No cuentan en la rueda, ni siquiera lo hecho.
+- Se ven en otro color en el calendario.
 
 ### Fuego
 
@@ -201,8 +201,8 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 - **Objetivos:** divididos en pasos que se marcan manteniendo pulsado (apartado 10) y se desmarcan con un clic. Vista de lista y de mapa mental. Borrar uno con pasos pide confirmación.
   - Cada objetivo se dibuja como una escalera, con más detalle cuanto más largo: hasta 3 pasos, sencilla; de 4 a 7, con un descansillo y su adorno; desde 8, un recorrido por tramos de cuatro, con un hito en cada descansillo y una meta mayor. Por encima de 24 pasos se agrupan.
   - Se distingue lo hecho, el siguiente y lo que falta, y el dibujo gana detalle según se avanza. Cada estilo tiene el suyo.
-- **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
-  - La nota de un hábito es lo cumplido entre los días que tocaban, sin pausas ni días anteriores a su inicio. Un contador a medias suma su parte.
+- **Rueda:** qué hábitos y estadísticas van mejor y peor en los últimos 30 días, sin contar pausas, salvo los hábitos que se hayan hecho en ellas. Incluye ánimo y dinero, y cada eje se puede quitar. No hay familia, amigos ni pareja.
+  - La nota de un hábito es lo cumplido entre los días que tocaban, sin días anteriores a su inicio. Un día en pausa entra solo si se hizo. Un contador a medias suma su parte.
   - Sin una semana de datos no se da nota. Con menos de 3 ejes se ven barras.
 - **Año:** al pulsar un día se abre ese día. Ampliable, con vista mensual. El color dice qué parte se cumplió de lo que tocaba. «Dejar algo» no cuenta, salvo que ese día no hubiera otra cosa.
   - En el mes, una marca con forma propia señala los días en que se recayó en algo que se está dejando. Al pasar por encima se lee en qué, y también al abrir ese día. Es independiente del color: un día con todo hecho puede llevarla.

@@ -41,7 +41,8 @@ function ejeHabito(h: Habito, pausas: readonly Pausa[], hoy: Fecha): EjeSuelto {
   let suma = 0
   for (const s of evaluarRango(h, pausas, sumarDias(hoy, 1 - DIAS_RUEDA), hoy, hoy)) {
     // Hoy, mientras falte por cumplir, todavía no cuenta en contra.
-    if (s.enPausa || ['sin_empezar', 'archivado', 'pendiente'].includes(s.estado)) continue
+    // Lo que no se hizo en pausa, tampoco; lo hecho llega aquí como `hecho` y entra.
+    if (['sin_empezar', 'archivado', 'pausa', 'pendiente'].includes(s.estado)) continue
     transcurridos++
     if (s.toca) {
       tocaban++
