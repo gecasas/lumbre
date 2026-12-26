@@ -31,10 +31,17 @@ describe('un hábito en la rueda', () => {
     expect(valor(habito(dias(60, 30)))).toBe(0)
     expect(valor(habito(dias(10, 1)))).toBeCloseTo(10 / 29)
   })
-  it('no cuenta los días en pausa, ni a favor ni en contra', () => {
+  it('en pausa entra solo lo hecho: lo demás no cuenta ni baja la nota', () => {
     const p = [pausa(hace(20), hace(11))]
     expect(valor(habito([...dias(29, 21), ...dias(10, 1)]), p)).toBe(1)
-    expect(valor(habito(dias(29, 11)), p)).toBeCloseTo(9 / 19)
+    expect(valor(habito(dias(29, 21)), p)).toBeCloseTo(9 / 19)
+    // Tres de los diez días de la pausa, hechos: suman y cuentan; los otros siete, no.
+    expect(valor(habito([...dias(29, 21), ...dias(20, 18)]), p)).toBeCloseTo(12 / 22)
+    // Un contador a medias en pausa es no hecho: fuera de ella bajaría la nota.
+    const agua = habito([...dias(29, 21), ...dias(10, 1)], { meta: 800 }, 'contador', 800)
+    const medio = { ...agua, registros: new Map([...agua.registros, [hace(15), 400] as const]) }
+    expect(valor(medio, p)).toBe(1)
+    expect(valor(medio)).toBeLessThan(1)
   })
   it('no cuenta los días anteriores a su inicio', () => {
     expect(valor(habito(dias(10, 1), { desde: hace(10) }))).toBe(1)
@@ -60,7 +67,9 @@ describe('un hábito en la rueda', () => {
     // Solo los lunes y empezó hace 15 días: dos lunes no dicen nada.
     expect(valor(habito([], { desde: hace(15), dias: 1 }))).toBeNull()
     // Un mes entero en pausa tampoco.
-    expect(valor(habito(dias(29, 0)), [pausa(hace(40), null)])).toBeNull()
+    expect(valor(habito([]), [pausa(hace(40), null)])).toBeNull()
+    // Salvo que se haya seguido haciendo.
+    expect(valor(habito(dias(29, 0)), [pausa(hace(40), null)])).toBe(1)
   })
 })
 

@@ -18,7 +18,7 @@ Arreglo pedido por Germán el 26 de diciembre de 2026, fuera de fase.
 - **Ahora** lo hecho en pausa es un día hecho en todas las vistas. Lo demás, como antes. Las reglas están en el apartado 5 de la especificación.
 - **Sin migración:** no cambia nada de lo guardado.
 - **Decidido por Germán:** las marcas que ya había dentro de una pausa también cuentan. Una racha con marcas así sube al instalar; ninguna baja.
-- La rueda sigue sin contar las pausas, tampoco lo hecho en ellas.
+- La rueda sigue la misma regla que el contador del día: en pausa, un hábito entra solo si se ha hecho. Ánimo, energía y dinero, como estaban.
 - **Comprobado:** tests de rachas, contador del día, color del mes y animaciones; y en Chromium, con datos de ejemplo y en los cuatro estilos, marcar, desmarcar y apuntar vasos.
 - **Sin verificar:** en WebKit, que es donde corre la app, y con los datos reales.
 
