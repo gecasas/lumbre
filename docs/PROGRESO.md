@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** ninguna en marcha. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). La 6B (Google Calendar y segunda carpeta de copias) no se empieza sin el visto bueno de Germán.
+**Fase actual:** camino a la 1.0, parte 1 (Listas), en la rama `listas`. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -9,6 +9,34 @@
 **Fase 2:** cerrada el 23 de diciembre de 2026 (etiqueta `fase-2`). Germán dio por bueno el diseño y pidió los cambios de abajo. Falta que haga sus pruebas manuales.
 **Fases 3 y 4:** cerradas con el visto bueno de Germán el 24 de diciembre de 2026 (etiquetas `fase-3` y `fase-4`), con los ajustes de `ajustes-4` incluidos. Están en `main`.
 **Fase 5:** cerrada con el visto bueno de Germán el 24 de diciembre de 2026 (etiqueta `fase-5`), con la rueda «telaraña», el logo «llama», los iconos nuevos, las dos rondas de retoques y las decisiones anotadas. Está en `main`.
+
+## Camino a la 1.0
+
+Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una espera su visto bueno.
+
+1. **Listas.** En marcha, en la rama `listas`.
+2. **Trofeos y álbum por rareza.**
+3. **Google Calendar** de solo lectura, segunda carpeta de copias y retoques.
+4. **Instaladores 1.0 y README.**
+
+### Parte 1: Listas
+
+Plan, por pasos. Cada uno se cierra con `npm run check` en verde, commit, rama subida y este apartado al día.
+
+- [ ] 1. Datos: migración 8, que solo añade tablas, copias, exportar e importar.
+- [ ] 2. Reglas, en funciones puras con tests: campos, plantillas, buscar, ordenar, filtrar, duplicados, pegar, resumen, elegir al azar, CSV y enlaces.
+- [ ] 3. Iconos en los cuatro estilos, la sección, la portada y crear una lista.
+- [ ] 4. Dentro de una lista: añadir, pegar, las dos vistas, el detalle, mover, ordenar y borrar.
+- [ ] 5. Resumen, «Elige por mí», buscar en todas, CSV y la línea del calendario.
+- [ ] 6. Los cuatro estilos, animaciones, teclado y contraste en las 36 combinaciones.
+- [ ] 7. Datos de `npm run prueba`, ensayo de la migración desde la versión instalada, rendimiento con 1.000 elementos y capturas.
+
+Decisiones de partida:
+
+- Lo de siempre (nota, estado, precio…) son columnas del elemento, y qué se usa en cada lista va aparte: desactivar un campo no toca lo escrito.
+- La nota se guarda de 0 a 100. Las estrellas y el 0 a 10 son dos formas de ver el mismo número, así que cambiar de una a otra no pierde nada.
+- El estado son tres sitios con nombre propio: pendiente, a medias (opcional) y hecho. Así «Elige por mí» y el resumen saben cuál es cuál.
+- Los números de listas, campos y elementos no se reutilizan nunca: «Deshacer» devuelve lo borrado a su sitio exacto.
 
 ## Marcar en pausa
 
