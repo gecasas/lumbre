@@ -93,6 +93,16 @@ Decisiones de partida:
 - **Salir y verse son cosas distintas.** `salida.<id>` recuerda cuándo salió algo grande, para que el reparto siga igual aunque no se haya visto. Al álbum solo llega lo que se ha visto: se miden los píxeles suyos que quedan en pantalla (`src/paisaje/mirada.ts`, `src/trofeos/reconocer.ts`).
 - El pescador conserva su ficha de siempre, con sus veces. Sus capturas empiezan por descubrir, porque hasta ahora no se apuntaba qué sacaba. Con los colores del dragón pasa lo mismo.
 
+**La miniatura del dragón se montaba sobre la de al lado** porque el álbum tenía un tamaño mínimo de tres píxeles por píxel, aunque no cupiera: el dragón mide 150 de ancho y salía a 450 en un hueco de 210. Ahora el tamaño sale del hueco, para todas (`src/trofeos/medidas.ts`), y el dragón se ha redibujado enroscado.
+
+Comprobado el 29 de diciembre de 2026:
+
+- **Miniaturas en Chrome:** las 55, en los cuatro estilos, a 720 y 1920 px y a escala 100, 125 y 150 %. Ninguna se sale, se solapa ni deforma sus píxeles. Miradas una a una, ampliadas; en claro, tres necesitaban contorno.
+- **Avisos en Chrome:** cinco segundos, de uno en uno, sin tomar el foco. Con el ratón encima esperan, y con «reducir movimiento» no hay ninguna animación. Con un «Deshacer» a la vez, no lo tapan ni a 720 × 480.
+- **Lo forzado no cuenta:** el autobús lanzado desde el panel no avisa ni entra en el álbum; cuando después pasa solo, avisa como la primera vez. Un paso cumplido mientras se simula espera a la vuelta.
+- **Actualizar** desde una copia del programa instalado (`fase-6a-17-g6c66ff0`), con datos inventados: el álbum y el resto de tablas quedan iguales, sin ningún aviso en cola. La versión instalada sigue abriendo esos datos.
+- **CPU,** 1920 × 1080 y lluvia: 18 % sin nada y 15 % con avisos. Con el dragón, 20 y 21 %, con aviso o sin él; `main` da 21 % en la misma prueba.
+
 ## Marcar en pausa
 
 Arreglo pedido por Germán el 26 de diciembre de 2026, fuera de fase.

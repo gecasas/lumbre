@@ -135,6 +135,8 @@ if version >= 8:
     lista('Lugares y viajes', 'maleta', 'cielo', ('Quiero ir', '', 'He ido'), CAMPOS + ['ubicacion', 'enlace'], None, [])
     lista('Ideas sueltas del verano', 'bombilla', 'arena', ('Pendiente', '', 'Hecho'), ['comentario'], None, [falta('Un nombre para el proyecto', 90)], archivada=1)
 if sys.argv[3:] in (['trofeos'], ['album']):
+    # Con la pregunta del cumpleaños abierta, los avisos esperarían detrás.
+    b.execute("INSERT INTO ajuste VALUES ('cumpleanos.preguntado', 'si')")
     rareza = (pathlib.Path(__file__).parent.parent / 'src/trofeos/rareza.ts').read_text(encoding='utf-8').split('CLASIFICACION')[1]
     clases = {r: re.findall(r"'([\w.-]+)'", re.search(rf'  {r}: \[(.*?)\]', rareza, re.S)[1]) for r in ('bronce', 'plata', 'oro', 'diamante', 'rubi')}
     pendientes = ['autobus', 'delfines', 'tiburon', 'dragon', 'ovni']
