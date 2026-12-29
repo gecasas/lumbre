@@ -30,7 +30,7 @@ export function PegarVarias({ lista, texto: inicial, alCerrar }: { lista: Lista;
   })
   return (
     <Dialogo titulo="Pegar varias" alCerrar={alCerrar}>
-      <form className="formulario pegar de-listas" style={{ '--color': colorCss(lista.color) } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (elegidas.length && tranquilo === texto) guardar() }}>
+      <form className="formulario pegar" style={{ '--color': colorCss(lista.color) } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (elegidas.length && tranquilo === texto) guardar() }}>
         <label className="campo campo-ancho">Una por línea<textarea data-foco rows={lineas.length > 4 ? 4 : 7} value={texto} placeholder={'- La primera\n- La segunda'} onChange={(e) => setTexto(e.target.value)} /></label>
         {lineas.length > 0 && (
           <div className="campo campo-ancho">

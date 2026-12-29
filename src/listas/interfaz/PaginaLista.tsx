@@ -1,6 +1,7 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Opciones } from '../../componentes/Opciones'
 import { Plegable } from '../../componentes/Plegable'
+import { useReordenar } from '../../componentes/useReordenar'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
@@ -14,7 +15,6 @@ import { filtrar, hayFiltro, ordenar, ordenesDe, ordenVisible, repetido, SIN_FIL
 import { DibujoLista } from './DibujoLista'
 import { Ficha, Renglon } from './Filas'
 import { corta } from './textos'
-import { useReordenar } from './useReordenar'
 
 export function PaginaLista({ lista }: { lista: Lista }) {
   const { tienda, elementos, abrir, abrirLista } = useApp()
@@ -73,13 +73,17 @@ export function PaginaLista({ lista }: { lista: Lista }) {
 
 const Cuantos = ({ nombre, n }: { nombre: string; n: number }) => <span className="cuantos">{nombre}<small>{n}</small></span>
 
+const mayor = (es: readonly Elemento[]): number => es.reduce((a, e) => Math.max(a, e.id), 0)
+
 const TANDA = 60
+/** Pocas cada vez y sin prisa: si no, la página da un tirón mientras se desplaza o se lleva algo en la mano. */
+const TANDA_CORTA = 24
 /** Una lista larga entra por tandas: la siguiente se prepara antes de que se vea el final. */
 function Elementos({ lista, visibles, entera }: { lista: Lista; visibles: readonly Elemento[]; entera: boolean }) {
   const { tienda, hoy, abrir } = useApp()
   const [cuantos, setCuantos] = useState(TANDA)
   // Los que ya estaban al abrir no entran como nuevos.
-  const [conocido] = useState(() => visibles.reduce((a, e) => Math.max(a, e.id), 0))
+  const [conocido, setConocido] = useState(() => mayor(visibles))
   // Al abrir y al cambiar de vista entran una detrás de otra. Al buscar o filtrar, no: haría esperar.
   const [entrando, setEntrando] = useState(true)
   useEffect(() => {
@@ -90,20 +94,19 @@ function Elementos({ lista, visibles, entera }: { lista: Lista; visibles: readon
   const quedan = visibles.length > cuantos
   useEffect(() => {
     if (!quedan) return
-    const ojo = new IntersectionObserver((v) => v.some((x) => x.isIntersecting) && setCuantos((n) => n + TANDA * 2), { rootMargin: '1500px' })
+    const ojo = new IntersectionObserver((v) => v.some((x) => x.isIntersecting) && startTransition(() => setCuantos((n) => n + TANDA_CORTA)), { rootMargin: '1500px' })
     ojo.observe(fin.current!)
     return () => ojo.disconnect()
   }, [quedan, cuantos])
   const propio = ordenVisible(lista) === 'propio' && !lista.alReves && entera
-  const { vista, llevando, asa } = useReordenar(useMemo(() => visibles.map((e) => e.id), [visibles]), (ids) => tienda.ordenarElementos(ids))
-  const porId = useMemo(() => new Map(visibles.map((e) => [e.id, e])), [visibles])
+  const { mandos } = useReordenar(useMemo(() => visibles.map((e) => e.id), [visibles]), tienda.ordenarElementos, {
+    // Al cambiar de sitio, una entrada a medias volvería a empezar.
+    alCoger: () => { setConocido(mayor(visibles)); setEntrando(false) },
+  })
   const Uno = lista.vista === 'fichas' ? Ficha : Renglon
   return (
-    <ul className={lista.vista === 'fichas' ? 'fichas' : 'renglones'} data-entra={entrando} data-arrastrando={llevando !== null || undefined}>
-      {vista.slice(0, cuantos).map((id, i) => {
-        const e = porId.get(id)
-        return e && <Uno key={id} lista={lista} elemento={e} hoy={hoy} tienda={tienda} abrir={abrir} mandos={propio ? asa(id) : undefined} llevando={llevando === id} turno={Math.min(i, 14)} nuevo={id > conocido} />
-      })}
+    <ul className={lista.vista === 'fichas' ? 'fichas' : 'renglones'} data-entra={entrando} {...(propio && mandos)}>
+      {visibles.slice(0, cuantos).map((e, i) => <Uno key={e.id} lista={lista} elemento={e} hoy={hoy} tienda={tienda} abrir={abrir} conAsa={propio} turno={Math.min(i, 14)} nuevo={e.id > conocido} />)}
       {quedan && <li ref={fin} className="lista-fin" aria-hidden="true" />}
     </ul>
   )
@@ -182,7 +185,7 @@ function Filtros({ lista, suyos, filtro, alFiltrar, alCambiar }: { lista: Lista;
             <Opciones nombre="orden-lista" etiqueta="Ordenar por" valor={orden} opciones={ordenesDe(lista)} alCambiar={(ordenar) => alCambiar({ ordenar, alReves: false })} />
             {orden !== 'propio' && <button type="button" className="boton boton-suave" aria-pressed={lista.alReves} onClick={() => alCambiar({ alReves: !lista.alReves })}><Icono id={lista.alReves ? 'arriba' : 'abajo'} />Al revés</button>}
           </span>
-          {orden === 'propio' && <small>Arrastra cada uno por su asa, o usa las flechas del teclado. Se ordena con la lista entera a la vista.</small>}
+          {orden === 'propio' && <small>Coge cualquiera y llévalo a su sitio, o usa las flechas del teclado en su asa. Se ordena con la lista entera a la vista.</small>}
         </div>
         {usa(lista, 'nota') && (
           <div className="campo">

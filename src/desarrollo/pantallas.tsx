@@ -1,11 +1,13 @@
 /** Todas las pantallas de la app como HTML, para los tests. Una pantalla o un diálogo nuevos se añaden aquí. */
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
 import { Plantilla } from '../bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from '../calendario/interfaz/FormularioEvento'
+import { ABRIENDO, Abierto } from '../componentes/abrirFuera'
 import { FaseInicial, Pista } from '../componentes/BotonMantener'
 import { Aviso, AvisoGuardar } from '../componentes/Aviso'
+import { Dialogo } from '../componentes/Dialogo'
 import { CONTENIDO_VACIO, type Contenido } from '../datos/datos'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { FormularioCategorias } from '../dinero/interfaz/FormularioCategorias'
@@ -15,6 +17,7 @@ import { ContextoApp, type Contexto } from '../estado/contexto'
 import { crearTienda } from '../estado/tienda'
 import { FormularioCumple } from '../fechas/interfaz/FormularioCumple'
 import { FormularioVacaciones } from '../fechas/interfaz/FormularioVacaciones'
+import { colorCss } from '../habitos/colores'
 import { FormularioHabito } from '../habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from '../habitos/interfaz/FormularioPausas'
 import { FormularioValor } from '../habitos/interfaz/FormularioValor'
@@ -23,6 +26,7 @@ import { VaciarCabeza } from '../hoy/interfaz/VaciarCabeza'
 import { DelDia } from '../listas/interfaz/DelDia'
 import { DetalleElemento } from '../listas/interfaz/DetalleElemento'
 import { ElegirPorMi } from '../listas/interfaz/ElegirPorMi'
+import { Ficha, Renglon } from '../listas/interfaz/Filas'
 import { FormularioLista } from '../listas/interfaz/FormularioLista'
 import { PegarVarias } from '../listas/interfaz/PegarVarias'
 import { Hallazgos } from '../listas/interfaz/Portada'
@@ -62,6 +66,7 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
   const cerrar = { alCerrar: nada }
   const [cine, comer, , , regalos, vacia] = ano.listas as [Lista, Lista, Lista, Lista, Lista, Lista]
   const de = (l: Lista, nombre: string) => ano.elementos.find((e) => e.listaId === l.id && e.nombre.startsWith(nombre))!
+  const enMano = { lista: cine, elemento: de(cine, 'Volver'), hoy, tienda: ano.tienda, abrir: nada, conAsa: true, turno: 0, nuevo: false }
   const enLista = async (cambio: Partial<Lista>) => crear({ ...contenidoDeEjemplo('ano', hoy), listas: ano.listas.map((l) => ({ ...l, ...cambio })), ajustes: new Map(ajustes) })
   const lista: [string, Contexto, ReactNode][] = [
     ['menú', ano, <MenuLateral actual="hoy" alElegir={nada} />],
@@ -113,6 +118,8 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['elemento', ano, <DetalleElemento lista={cine} elemento={de(cine, 'Volver')} {...cerrar} />],
     ['elemento con enlace', ano, <DetalleElemento lista={regalos} elemento={de(regalos, 'Taza')} {...cerrar} />],
     ['elemento con mapa', ano, <DetalleElemento lista={comer} elemento={de(comer, 'La freiduría')} {...cerrar} />],
+    ['página abierta', ano, <Dialogo titulo="La freiduría" {...cerrar}><Abierto como="abierto" direccion="https://a.es/" /><Abierto como="fallo" direccion="https://a.es/" /></Dialogo>],
+    ['en la mano', ano, <div className="seccion-listas" style={{ '--color': colorCss(cine.color) } as CSSProperties}><ul className="renglones en-mano"><Renglon {...enMano} /></ul><ul className="fichas en-mano"><Ficha {...enMano} /></ul></div>],
     ['editar elemento', ano, <DetalleElemento lista={cine} elemento={de(cine, 'Volver')} editar="nombre" {...cerrar} />],
     ['editar elemento sobre diez', ano, <DetalleElemento lista={comer} elemento={de(comer, 'La freiduría')} editar="nombre" {...cerrar} />],
     ['elegir plantilla', ano, <FormularioLista {...cerrar} />],
@@ -124,7 +131,7 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['elige por mí', ano, <ElegirPorMi lista={cine} {...cerrar} />],
     ['en tus listas', ano, <DelDia dia={sumarDias(hoy, -3)} {...cerrar} />],
     ['tour', ano, <Tour alAcabar={nada} />],
-    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
+    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><Aviso aviso={{ texto: ABRIENDO.abierto, enlace: 'https://a.es/' }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
     ['hoy, manteniendo', ano, <FaseInicial value="llena">{laHoy(hoy)}</FaseInicial>],
     ['hábitos, manteniendo', ano, <FaseInicial value="llena"><Habitos /></FaseInicial>],
     ['objetivos, manteniendo', ano, <FaseInicial value="llena"><Objetivos /></FaseInicial>],

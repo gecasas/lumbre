@@ -1,16 +1,16 @@
 import { useDeferredValue, useMemo, useState, type CSSProperties } from 'react'
+import { Asa } from '../../componentes/Asa'
 import { Cifras } from '../../componentes/Cifras'
+import { useReordenar } from '../../componentes/useReordenar'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
 import { plural } from '../../reloj/textos'
 import { PLANTILLAS } from '../plantillas'
 import { buscarEnTodas, repartir, ultimo } from '../ver'
-import { Asa } from './Asa'
 import { DibujoLista } from './DibujoLista'
 import { Nota } from './Nota'
 import { datosDe } from './textos'
-import { useReordenar } from './useReordenar'
 import { usa } from '../campos'
 
 export function Portada() {
@@ -20,8 +20,8 @@ export function Portada() {
   const visibles = useMemo(() => listas.filter((l) => !l.archivada), [listas])
   const archivadas = listas.filter((l) => l.archivada)
   const porLista = useMemo(() => repartir(elementos), [elementos])
-  const { vista, llevando, asa } = useReordenar(visibles.map((l) => l.id), (ids) => tienda.ordenarListas([...ids, ...archivadas.map((l) => l.id)]))
-  const enOrden = vista.flatMap((id) => visibles.find((l) => l.id === id) ?? [])
+  const { mandos } = useReordenar(visibles.map((l) => l.id), (ids) => tienda.ordenarListas([...ids, ...archivadas.map((l) => l.id)]))
+  const enMano = organizando && visibles.length > 1
   return (
     <main className="contenido contenido-seccion seccion-listas" key="portada">
       <header className="bloque-titulo">
@@ -42,14 +42,14 @@ export function Portada() {
             </label>
           )}
           {texto.trim() ? <Hallazgos texto={texto} /> : (
-            <ul className="listas" data-organizando={organizando && visibles.length > 1}>
-              {enOrden.map((l) => {
+            <ul className="listas" data-organizando={enMano} {...(enMano && mandos)}>
+              {visibles.map((l) => {
                 const suyos = porLista.get(l.id) ?? []
                 const nuevo = ultimo(suyos)
                 return (
-                  <li key={l.id} data-orden={l.id} data-llevando={llevando === l.id} style={{ '--color': colorCss(l.color) } as CSSProperties}>
-                    {organizando && visibles.length > 1 && <Asa id={l.id} nombre={l.nombre} mandos={asa(l.id)} />}
-                    <button className="lista-portada" onClick={() => abrirLista(l.id)}>
+                  <li key={l.id} data-orden={l.id} style={{ '--color': colorCss(l.color) } as CSSProperties}>
+                    {enMano && <Asa nombre={l.nombre} />}
+                    <button className="lista-portada" data-coger="" onClick={() => abrirLista(l.id)}>
                       <span className="lista-icono"><DibujoLista icono={l.icono} /></span>
                       <span className="lista-texto">
                         <strong>{l.nombre}</strong>

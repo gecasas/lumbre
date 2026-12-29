@@ -71,10 +71,10 @@ La excepción: «He caído» y completar un paso esperan a que se llene la barra
 | Listas | Nota | Las estrellas crecen y enseñan la nota que se pondría | Encogen | Se encienden una detrás de otra desde la que había, y se apagan al revés |
 | Listas | Favorito | Crece | Encoge | Late al marcarlo y suspira al quitarlo |
 | Listas | Compacta y fichas | Se levanta | Se hunde | Entran una detrás de otra. Al buscar o filtrar, no: haría esperar |
-| Listas | Cambiar el orden | Se aclara el asa | Se agarra | Los demás se apartan mientras se arrastra |
+| Listas, Objetivos y Hoy | Cambiar el orden | Se aclara el asa | Se levanta y va pegado al puntero | Los demás se apartan y se ve el hueco. Al soltar cae en él. Píxel: a saltos y golpe seco. Limpio: se desliza. Editorial: se ladea como un recorte. Táctil: pieza gorda que rebota |
 | Listas | «Elige por mí» | El dado gira | Se hunde | Pasan nombres durante 0,6 s y cae el elegido, que ya estaba decidido. Los botones sirven desde el principio |
 | Listas | Resumen | | | Las barras suben |
-| Listas | Mapa y enlace | La chincheta salta, la flecha se va | Se hunde | |
+| Listas | Mapa y enlace | La chincheta salta, la flecha se va | Se hunde | Aviso con «Copiar enlace» |
 | Panel izquierdo | Botón del logo | Crece | Encoge | El panel entra y sus opciones, una detrás de otra |
 | Panel izquierdo | Hoy | Los rayos se abren y el sol late | Encoge | Se va encendido, con su gesto |
 | | Calendario | Pasa la hoja | | |

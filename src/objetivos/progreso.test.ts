@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { enOrden, moverPaso, problemaObjetivo, progresoDe } from './progreso'
+import { enOrden, problemaObjetivo, progresoDe } from './progreso'
 import type { Objetivo } from './tipos'
 
 const o = (id: number, hechos: boolean[], archivado = false): Objetivo => ({
@@ -13,9 +13,6 @@ it('el siguiente paso es el primero sin hacer, aunque haya otros hechos después
 it('sin pasos no está completado', () => expect(progresoDe(o(1, []))).toEqual({ hechos: 0, total: 0, parte: 0, siguiente: null, completado: false }))
 it('lo completado va al final y lo archivado no sale', () => {
   expect(enOrden([o(1, [true]), o(2, [false]), o(3, [false], true), o(4, [])]).map((x) => x.id)).toEqual([2, 4, 1])
-})
-it('mover un paso no pierde ninguno', () => {
-  expect([moverPaso([1, 2, 3], 0, 2), moverPaso([1, 2, 3], 2, 0), moverPaso([1, 2, 3], 0, 3)]).toEqual([[2, 3, 1], [3, 1, 2], [1, 2, 3]])
 })
 it('dice qué falta para guardar', () => {
   expect(problemaObjetivo({ nombre: 'Aprobar', pasos: [] })).toBeNull()

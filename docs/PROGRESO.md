@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0, parte 1 (Listas), terminada en la rama `listas` y a la espera del visto bueno de Germán. Sin fusionar ni instalar. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0, parte 1 (Listas), con el visto bueno de Germán del 29 de diciembre de 2026 y sus arreglos hechos en la rama `listas`. Falta ver abrirse el mapa en su sesión para fusionar e instalar. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -14,7 +14,7 @@
 
 Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una espera su visto bueno.
 
-1. **Listas.** Terminada el 29 de diciembre de 2026 en la rama `listas`; falta el visto bueno.
+1. **Listas.** Aprobada el 29 de diciembre de 2026, con arreglos.
 2. **Trofeos y álbum por rareza.**
 3. **Google Calendar** de solo lectura, segunda carpeta de copias y retoques.
 4. **Instaladores 1.0 y README.**
@@ -46,15 +46,33 @@ Comprobado el 29 de diciembre de 2026:
 - **Hoy,** con las listas de ejemplo: 14 % de un núcleo a 12 fps, y se puede usar en 1,6 s.
 - **Uso completo en Chrome de pruebas,** con teclado y ratón, con «reducir movimiento» y a 800 × 600. Contraste en las 36 combinaciones, que ahora mira también las estrellas y los campos de buscar.
 
-Decisiones tomadas por el camino, a confirmar por Germán:
+Decisiones confirmadas por Germán:
 
 - El calendario no tiene un panel de detalle del día: pulsar un día abre Hoy en esa fecha. La línea de las listas va ahí, y otra más corta en «Todo el día» de la semana.
-- El mapa se abre en Google Maps. Cambiarlo es una línea, en `src/listas/enlaces.ts`.
+- El mapa se abre en Google Maps, directamente (`src/listas/enlaces.ts`).
 - El CSV lleva solo los campos que la lista enseña.
 
-Sin comprobar: Windows, un lector de pantalla de verdad y que el navegador se abra al pulsar un enlace en la app compilada (sí está probado qué direcciones se aceptan).
+#### Arreglos del 29 de diciembre de 2026
 
-Pendiente de decidir: en los estilos modernos, el pie fijo de los diálogos largos deja asomar unos píxeles de texto por debajo. En los de Listas está arreglado (`.de-listas`); los demás no se han tocado.
+**El mapa no se abría.** Dos causas:
+
+- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir Zen desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregla reiniciando `xdg-document-portal` o volviendo a entrar.
+- **Lo que hacía parecer que no pasaba nada:** Lumbre no miraba el resultado ni avisaba. Y no basta con mirarlo: KDE responde que todo va bien aunque el navegador falle.
+
+**Ahora:** el mapa, los enlaces y Open-Meteo pasan por el mismo sitio y siempre sale un aviso con «Copiar enlace». El mapa busca nombre y ubicación; antes, solo la ubicación. El navegador ya no hereda las variables que Lumbre se pone.
+
+**Arrastrar para ordenar,** rehecho y usado en las dos vistas de Listas, la portada, los campos propios, los objetivos, sus pasos y las tarjetas de Hoy. Del calendario no se aprovecha el gesto, que va por casillas y horas.
+
+**Pie de los diálogos,** arreglado en los tres estilos modernos y en todas las secciones.
+
+Comprobado:
+
+- **App compilada, con ratón y teclado simulados y datos de prueba, en un escritorio aislado:** arrastrar, Escape, desplazarse solo y soltar. Mapa, enlace y Open-Meteo, con un navegador de mentira que abre y otro que falla: la dirección llega bien escrita y «Copiar enlace» la copia entera.
+- **Importar y restaurar desde los botones de Ajustes:** tras importar lo exportado, las 22 tablas son idénticas; tras restaurar la copia, también.
+- **Con 1.000 elementos:** 60 fotogramas por segundo al arrastrar y al desplazarse. Responde en 57 ms al coger y en 53 al soltar. Con cientos de filas cargadas hay una pausa de unos 120 ms cuando la pieza ya ha caído y nada se mueve; no se ha encontrado la causa.
+- **En Chrome de pruebas:** las dos vistas en los cuatro estilos, teclado, «reducir movimiento» y el resto de sitios donde se ordena.
+
+Sin comprobar: Windows (usa el mismo camino, con `rundll32`), el `.deb` instalado y un lector de pantalla de verdad.
 
 ## Marcar en pausa
 

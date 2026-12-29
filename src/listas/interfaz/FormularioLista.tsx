@@ -1,12 +1,13 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { Dialogo } from '../../componentes/Dialogo'
+import { Asa } from '../../componentes/Asa'
 import { ElegirColor } from '../../componentes/ElegirColor'
 import { Opciones } from '../../componentes/Opciones'
 import { useAccion } from '../../componentes/useAccion'
+import { useReordenar } from '../../componentes/useReordenar'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
-import { moverPaso } from '../../objetivos/progreso'
 import { plural } from '../../reloj/textos'
 import { limpios, nombreDeCopia, NOMBRES_CAMPO, NOMBRES_TIPO, problemaLista, ultimoOrden } from '../campos'
 import { aCsv } from '../csv'
@@ -64,7 +65,7 @@ function Formulario({ inicial, lista, alCerrar }: { inicial: ListaGuardada; list
   if (lista && borrando) return <Borrar lista={lista} suyos={suyos} alCerrar={alCerrar} alVolver={() => setBorrando(false)} />
   return (
     <Dialogo titulo={lista ? 'Editar lista' : 'Nueva lista'} alCerrar={alCerrar}>
-      <form className="formulario formulario-lista de-listas" style={{ '--color': colorCss(l.color) } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!problema) guardar() }}>
+      <form className="formulario formulario-lista" style={{ '--color': colorCss(l.color) } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!problema) guardar() }}>
         <label className="campo campo-ancho">Nombre<input data-foco value={l.nombre} maxLength={60} placeholder="Mi lista" onChange={(e) => cambiar({ nombre: e.target.value })} /></label>
         <div className="campo campo-ancho">
           Icono
@@ -187,6 +188,7 @@ const TIPOS = Object.entries(NOMBRES_TIPO) as [TipoCampo, string][]
 function CamposPropios({ campos, suyos, alCambiar, nuevaClave }: { campos: readonly Borrador[]; suyos: readonly Elemento[]; alCambiar: (campos: Borrador[]) => void; nuevaClave: () => number }) {
   const [quitando, setQuitando] = useState<number | null>(null)
   const poner = (clave: number, cambio: Partial<Borrador>) => alCambiar(campos.map((c) => (c.clave === clave ? { ...c, ...cambio } : c)))
+  const { mandos, mover } = useReordenar(campos.map((c) => c.clave), (claves) => alCambiar(claves.map((k) => campos.find((c) => c.clave === k)!)), { soloAsa: true })
   const quitar = (clave: number) => {
     setQuitando(null)
     alCambiar(campos.filter((c) => c.clave !== clave))
@@ -194,16 +196,17 @@ function CamposPropios({ campos, suyos, alCambiar, nuevaClave }: { campos: reado
   return (
     <fieldset className="campo-ancho lista-campos">
       <legend>Campos tuyos</legend>
-      <ul className="campos-propios">
+      <ul className="campos-propios" {...mandos}>
         {campos.map((c, i) => {
           const escritos = c.id === null ? 0 : suyos.filter((e) => e.valores[c.id!] !== undefined).length
           return (
-            <li key={c.clave} data-activo={c.activo}>
+            <li key={c.clave} data-orden={c.clave} data-activo={c.activo}>
               <div className="campo-propio">
+                {campos.length > 1 && <Asa nombre={c.nombre || 'el campo'} />}
                 <label className="campo"><span className="oculto">Nombre del campo {i + 1}</span><input value={c.nombre} maxLength={40} placeholder="Nombre del campo" onChange={(e) => poner(c.clave, { nombre: e.target.value })} /></label>
                 {c.id !== null && <span className="suave">{NOMBRES_TIPO[c.tipo]}{!c.activo && ', oculto'}</span>}
-                <button type="button" className="boton-icono" aria-label={`Subir ${c.nombre || 'el campo'}`} disabled={i === 0} onClick={() => alCambiar(moverPaso(campos, i, i - 1))}><Icono id="arriba" /></button>
-                <button type="button" className="boton-icono" aria-label={`Bajar ${c.nombre || 'el campo'}`} disabled={i === campos.length - 1} onClick={() => alCambiar(moverPaso(campos, i, i + 1))}><Icono id="abajo" /></button>
+                <button type="button" className="boton-icono" aria-label={`Subir ${c.nombre || 'el campo'}`} disabled={i === 0} onClick={() => mover(c.clave, i - 1)}><Icono id="arriba" /></button>
+                <button type="button" className="boton-icono" aria-label={`Bajar ${c.nombre || 'el campo'}`} disabled={i === campos.length - 1} onClick={() => mover(c.clave, i + 1)}><Icono id="abajo" /></button>
                 {c.id !== null && <button type="button" className="boton boton-suave" aria-label={`${c.activo ? 'Ocultar' : 'Mostrar'} ${c.nombre}`} onClick={() => poner(c.clave, { activo: !c.activo })}>{c.activo ? 'Ocultar' : 'Mostrar'}</button>}
                 <button type="button" className="boton-icono" aria-label={`Quitar ${c.nombre || 'el campo'}`} onClick={() => (escritos ? setQuitando(c.clave) : quitar(c.clave))}><Icono id="cerrar" /></button>
               </div>

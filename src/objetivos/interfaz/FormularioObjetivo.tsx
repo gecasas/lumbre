@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react'
+import { Asa } from '../../componentes/Asa'
 import { Dialogo } from '../../componentes/Dialogo'
 import { ElegirColor } from '../../componentes/ElegirColor'
 import { useAccion } from '../../componentes/useAccion'
+import { useReordenar } from '../../componentes/useReordenar'
 import { useApp } from '../../estado/contexto'
 import { COLORES } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
 import { plural } from '../../reloj/textos'
-import { moverPaso, problemaObjetivo } from '../progreso'
+import { problemaObjetivo } from '../progreso'
 import type { Objetivo } from '../tipos'
 
 interface Borrador { clave: number; id: number | null; texto: string; hecho: Fecha | null }
@@ -21,6 +23,7 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
   const crear = (texto = ''): Borrador => ({ clave: --siguiente.current, id: null, texto, hecho: null })
   const [pasos, setPasos] = useState<Borrador[]>(() => [...(objetivo?.pasos ?? []).map((p) => ({ ...p, clave: p.id })), { clave: 0, id: null, texto: '', hecho: null }])
   const [foco, setFoco] = useState<number | null>(null)
+  const { mandos, mover } = useReordenar(pasos.map((p) => p.clave), (claves) => setPasos(claves.map((c) => pasos.find((p) => p.clave === c)!)), { soloAsa: true })
   const [borrando, setBorrando] = useState(false)
   const { ocupado, error, ejecutar } = useAccion()
 
@@ -83,9 +86,10 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
         <label className="campo campo-ancho">Qué quieres conseguir<input value={nombre} maxLength={120} placeholder="Aprobar el curso" onChange={(e) => setNombre(e.target.value)} /></label>
         <div className="campo campo-ancho">
           Pasos, en orden
-          <ol className="editar-pasos">
+          <ol className="editar-pasos" {...mandos}>
             {pasos.map((p, i) => (
-              <li key={p.clave}>
+              <li key={p.clave} data-orden={p.clave}>
+                {pasos.length > 1 && <Asa nombre={`el paso ${i + 1}`} />}
                 <input
                   value={p.texto} maxLength={200} aria-label={`Paso ${i + 1}`} placeholder={i === pasos.length - 1 ? 'Siguiente paso' : ''} data-hecho={p.hecho !== null}
                   ref={(e) => {
@@ -112,8 +116,8 @@ export function FormularioObjetivo({ objetivo, alCerrar }: { objetivo?: Objetivo
                     insertar(p.texto ? i + 1 : i, lineas)
                   }}
                 />
-                <button type="button" className="boton-icono" aria-label={`Subir el paso ${i + 1}`} disabled={i === 0} onClick={() => setPasos(moverPaso(pasos, i, i - 1))}><Icono id="arriba" /></button>
-                <button type="button" className="boton-icono" aria-label={`Bajar el paso ${i + 1}`} disabled={i === pasos.length - 1} onClick={() => setPasos(moverPaso(pasos, i, i + 1))}><Icono id="abajo" /></button>
+                <button type="button" className="boton-icono" aria-label={`Subir el paso ${i + 1}`} disabled={i === 0} onClick={() => mover(p.clave, i - 1)}><Icono id="arriba" /></button>
+                <button type="button" className="boton-icono" aria-label={`Bajar el paso ${i + 1}`} disabled={i === pasos.length - 1} onClick={() => mover(p.clave, i + 1)}><Icono id="abajo" /></button>
                 <button type="button" className="boton-icono" aria-label={`Quitar el paso ${i + 1}`} disabled={pasos.length === 1 && !p.texto} onClick={() => quitar(i)}><Icono id="cerrar" /></button>
               </li>
             ))}

@@ -1,5 +1,5 @@
 import type { Evento } from '../calendario/tipos'
-import type { Apertura, Contenido, Datos } from '../datos/datos'
+import type { Apertura, Contenido, Datos, EnTarjetas } from '../datos/datos'
 import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista } from '../listas/tipos'
@@ -27,6 +27,8 @@ export interface Tienda {
   /** Cómo se ve una lista que ya existe: vista, orden, archivada… */
   cambiarLista: (l: Lista) => void
   ordenarListas: (ids: number[]) => void
+  ordenarObjetivos: (ids: number[]) => void
+  ordenarTarjetas: (orden: EnTarjetas[]) => void
   cambiarElementos: (es: Elemento[]) => void
   borrarElementos: (ids: number[]) => void
   /** Con ese orden, del primero al último. */
@@ -153,6 +155,18 @@ export function crearTienda(datos: Datos): Tienda {
       const sitio = new Map(ids.map((id, i) => [id, i + 1]))
       alInstante(({ listas }) => ({ listas: listas.map((l) => ({ ...l, orden: sitio.get(l.id) ?? l.orden })).sort((a, b) => a.orden - b.orden || a.id - b.id) }), () => datos.ordenarListas(ids))
     },
+    ordenarObjetivos(ids) {
+      const sitio = new Map(ids.map((id, i) => [id, i]))
+      alInstante(({ objetivos }) => ({ objetivos: [...objetivos].sort((a, b) => (sitio.get(a.id) ?? ids.length) - (sitio.get(b.id) ?? ids.length)) }), () => datos.ordenarObjetivos(ids))
+    },
+    ordenarTarjetas(orden) {
+      const habito = new Map(orden.flatMap((x, i) => ('habito' in x ? [[x.habito, i + 1] as const] : [])))
+      const suelta = new Map(orden.flatMap((x, i) => ('suelta' in x ? [[x.suelta, i + 1] as const] : [])))
+      alInstante(
+        ({ habitos, tarjetas }) => ({ habitos: habitos.map((h) => (habito.has(h.id) ? { ...h, sitio: habito.get(h.id)! } : h)), tarjetas: tarjetas.map((t) => (suelta.has(t.id) ? { ...t, orden: suelta.get(t.id)! } : t)) }),
+        () => datos.ordenarTarjetas(orden),
+      )
+    },
     abrirEnlace: (direccion) => datos.abrirEnlace(direccion),
     exportarCsv: (lista, texto) => datos.exportarCsv(lista, texto),
     cambiarElementos(es) {
@@ -165,7 +179,7 @@ export function crearTienda(datos: Datos): Tienda {
     },
     ordenarElementos(ids) {
       const sitio = new Map(ids.map((id, i) => [id, i + 1]))
-      alInstante(({ elementos }) => ({ elementos: elementos.map((e) => (sitio.has(e.id) ? { ...e, orden: sitio.get(e.id)! } : e)) }), () => datos.ordenarElementos(ids))
+      alInstante(({ elementos }) => ({ elementos: elementos.map((e) => ((sitio.get(e.id) ?? e.orden) === e.orden ? e : { ...e, orden: sitio.get(e.id)! })) }), () => datos.ordenarElementos(ids))
     },
     reponerElementos(es) {
       alInstante(({ elementos }) => ({ elementos: juntar(elementos, es) }), () => datos.reponer(null, es))

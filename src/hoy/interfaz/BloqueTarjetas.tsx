@@ -1,4 +1,6 @@
 import { memo, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Asa } from '../../componentes/Asa'
+import { useReordenar } from '../../componentes/useReordenar'
 import { useApp, type Dialogo } from '../../estado/contexto'
 import type { Tienda } from '../../estado/tienda'
 import { verHabito } from '../../habitos/ayer'
@@ -21,6 +23,9 @@ const pieDe = (dia: Fecha, hoy: Fecha) => (dia === hoy ? 'Últimos 14 días' : `
 type Vista = { orden: number; habito: Habito } | { orden: number; suelta: Tarjeta }
 const seVe = (v: Vista, dia: Fecha): boolean => ('habito' in v ? v.habito.configs.at(-1)!.activo && v.habito.configs[0]!.desde <= dia : !v.suelta.archivada)
 
+/** Hábitos y tarjetas sueltas comparten la rejilla y pueden tener el mismo número: pares unos e impares las otras. */
+const claveDe = (v: { habito: Habito } | { suelta: Tarjeta }): number => ('habito' in v ? v.habito.id * 2 : v.suelta.id * 2 + 1)
+
 export function BloqueTarjetas({ dia }: { dia: Fecha }) {
   const { tienda, habitos, pausas, tarjetas, hoy, abrir } = useApp()
   const [organizando, setOrganizando] = useState(false)
@@ -34,14 +39,13 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
   )
   const vistas = useMemo(() => todas.filter((v) => seVe(v, dia)), [todas, dia])
   const archivadas = tarjetas.filter((t) => t.archivada)
-  const mover = (i: number, salto: number) => {
-    // Se numeran todas, también las que hoy no se ven: así ninguna acaba en el sitio de otra.
-    const [quien, vecina] = [vistas[i]!, vistas[i + salto]!]
-    const destino = todas.indexOf(vecina)
-    const nuevo = todas.filter((v) => v !== quien)
-    nuevo.splice(destino, 0, quien)
-    tienda.intentar((d) => d.ordenarTarjetas(nuevo.map((v) => ('habito' in v ? { habito: v.habito.id } : { suelta: v.suelta.id }))))
-  }
+  const { mandos, mover } = useReordenar(vistas.map(claveDe), (claves) => {
+    // Se numeran todas, también las que hoy no se ven: esas se quedan en su puesto y ninguna acaba en el de otra.
+    const enOrden = claves.map((c) => vistas.find((v) => claveDe(v) === c)!)
+    const nuevo = todas.map((v) => (seVe(v, dia) ? enOrden.shift()! : v))
+    tienda.ordenarTarjetas(nuevo.map((v) => ('habito' in v ? { habito: v.habito.id } : { suelta: v.suelta.id })))
+  })
+  const enMano = organizando && vistas.length > 1
   return (
     <section className="bloque" aria-labelledby="t-tarjetas">
       <header className="bloque-titulo">
@@ -53,13 +57,14 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
         </span>
       </header>
       {vistas.length > 0 ? (
-        <ul className="tarjetas">
+        <ul className="tarjetas" {...(enMano && mandos)}>
           {vistas.map((v, i) => {
             const nombre = 'habito' in v ? v.habito.nombre : v.suelta.nombre
             const acciones = organizando && (
               <span className="tarjeta-organizar">
-                <button className="boton-icono" aria-label={`Adelantar ${nombre}`} disabled={i === 0} onClick={() => mover(i, -1)}><Icono id="izquierda" /></button>
-                <button className="boton-icono" aria-label={`Retrasar ${nombre}`} disabled={i === vistas.length - 1} onClick={() => mover(i, 1)}><Icono id="derecha" /></button>
+                {enMano && <Asa nombre={nombre} />}
+                <button className="boton-icono" aria-label={`Adelantar ${nombre}`} disabled={i === 0} onClick={() => mover(claveDe(v), i - 1)}><Icono id="izquierda" /></button>
+                <button className="boton-icono" aria-label={`Retrasar ${nombre}`} disabled={i === vistas.length - 1} onClick={() => mover(claveDe(v), i + 1)}><Icono id="derecha" /></button>
                 <button className="boton-icono" aria-label={`Editar ${nombre}`} onClick={() => abrir('habito' in v ? { cual: 'habito', id: v.habito.id } : { cual: 'tarjeta', id: v.suelta.id })}><Icono id="editar" /></button>
               </span>
             )
@@ -116,7 +121,7 @@ const TarjetaHabito = memo(function TarjetaHabito({ habito: h, pausas, dia, hoy,
   const { meta } = configVigente(h, dia)
   const [mirada, setMirada] = useState<string | null>(null)
   return (
-    <li className="tarjeta" data-pausado={s.enPausa || undefined} style={{ '--color': colorCss(h.color) } as CSSProperties}>
+    <li className="tarjeta" data-orden={claveDe({ habito: h })} data-pausado={s.enPausa || undefined} style={{ '--color': colorCss(h.color) } as CSSProperties}>
       <div className="tarjeta-texto">
         <h3>{h.nombre}</h3>
         <p className={mirada ? 'fila-nota leido' : s.aviso ? 'fila-riesgo' : 'fila-nota'}>
@@ -144,7 +149,7 @@ const TarjetaSuelta = memo(function TarjetaSuelta({ tarjeta: t, dia, hoy, tienda
   const valor = t.apuntes.get(dia)
   const [mirada, setMirada] = useState<string | null>(null)
   return (
-    <li className="tarjeta" style={{ '--color': colorCss(t.color) } as CSSProperties}>
+    <li className="tarjeta" data-orden={claveDe({ suelta: t })} style={{ '--color': colorCss(t.color) } as CSSProperties}>
       <div className="tarjeta-texto">
         <h3>{t.nombre}</h3>
         <p className={mirada ? 'fila-nota leido' : 'fila-nota'}>{mirada ? mirada : media === null ? 'Sin meta, solo para apuntar' : `Media de ${mostrar(media)} ${t.unidad} al día`}</p>

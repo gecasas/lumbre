@@ -1,0 +1,72 @@
+/*
+ * Coger algo y llevarlo a otro sitio (`src/componentes/coger.ts`). Lo de la mano va pegado al puntero; los demás se
+ * apartan en `--aparta` y al soltarlo cae en `--cae`. Cada estilo tiene su peso.
+ */
+:root { --aparta: 150ms; --aparta-curva: steps(5); --cae: 130ms; --cae-curva: steps(5); }
+.asa { display: grid; place-items: center; flex: none; width: 36px; height: 42px; padding: 0; color: var(--texto-suave); cursor: grab; touch-action: none; }
+.asa:hover { color: var(--texto); }
+.asa .icono { transition: transform var(--rapido) var(--curva); }
+.asa:hover .icono { transform: scale(1.15); }
+[data-cogible] > [data-orden] { cursor: grab; user-select: none; -webkit-user-select: none; }
+.lamina { position: fixed; inset: 0; z-index: 6; cursor: grabbing; }
+
+.en-mano { position: fixed !important; z-index: 6; inset: 0 auto auto 0; display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; pointer-events: none; will-change: transform; }
+.en-mano > * { width: 100%; height: 100%; margin: 0 !important; background: var(--fondo); transition: none; }
+.en-mano .asa { color: var(--texto); }
+
+/* El hueco: el sitio sigue ahí, sin nada dentro. */
+[data-hueco] { position: relative; background: none !important; box-shadow: none !important; transform: none !important; }
+[data-hueco] > * { opacity: 0 !important; }
+[data-hueco]::after { content: ''; position: absolute; inset: 3px; border: 3px dashed var(--borde-control); pointer-events: none; }
+
+/* Píxel: una ficha de plástico. Salta a la mano, los demás se apartan a pasos y cae con un golpe seco. */
+.en-mano > * { box-shadow: 0 0 0 3px var(--color, var(--acento)), 9px 9px 0 3px var(--linea); animation: coger-pixel 120ms steps(3); }
+.listas.en-mano > * { background: none; box-shadow: none; }
+.listas.en-mano .lista-portada { box-shadow: none; transform: none; }
+.en-mano[data-cae] > * { box-shadow: 0 0 0 3px var(--color, var(--acento)), 3px 3px 0 3px var(--linea); }
+.listas.en-mano[data-cae] > * { box-shadow: none; }
+[data-encaja] { animation: encaja-pixel 140ms steps(3) !important; }
+@keyframes coger-pixel { 50% { transform: translateY(-9px); } }
+@keyframes encaja-pixel { 30% { transform: translateY(6px); } 65% { transform: translateY(-3px); } }
+
+/* Limpio: una hoja que casi no pesa. Flota un poco y todo se desliza. */
+[data-estilo='limpio'] {
+  --aparta: 280ms; --aparta-curva: cubic-bezier(0.2, 0.8, 0.3, 1); --cae: 260ms; --cae-curva: cubic-bezier(0.2, 0.9, 0.3, 1);
+  .asa { border-radius: 99px; }
+  .en-mano > * { padding-inline: 12px; margin-left: -12px !important; width: calc(100% + 24px); border: 0; border-radius: 16px; background: var(--fondo); box-shadow: 0 0 0 1px var(--borde-control); transform: scale(1.02); animation: coger-limpio 200ms var(--curva); }
+  .en-mano > .ficha { height: calc(100% + 15px); }
+  .en-mano[data-cae] > * { transform: none; transition: transform 260ms var(--curva); }
+  [data-hueco]::after { inset: 6px 0; border: 1px dashed var(--borde-control); border-radius: 14px; }
+  [data-encaja] { animation: none !important; }
+}
+@keyframes coger-limpio { from { transform: none; } }
+
+/* Editorial: un recorte de papel. Se ladea al cogerlo, y su sitio lo guarda una raya de tinta. */
+[data-estilo='editorial'] {
+  --aparta: 300ms; --aparta-curva: cubic-bezier(0.65, 0, 0.2, 1); --cae: 240ms; --cae-curva: cubic-bezier(0.5, 0, 0.2, 1);
+  .en-mano > * { border: 0; background: var(--fondo); box-shadow: 0 0 0 1px var(--texto), 5px 5px 0 0 var(--linea); transform: rotate(-1deg); animation: coger-editorial 220ms var(--pluma); }
+  .en-mano[data-cae] > * { transform: none; transition: transform 240ms var(--pluma); }
+  [data-hueco]::after { inset: 0; border: 0; border-left: 5px solid var(--acento); }
+  [data-encaja] { animation: none !important; }
+}
+@keyframes coger-editorial { from { transform: none; } }
+
+/* Táctil: una pieza gorda. Se levanta con todo su canto, deja el agujero, y al caer se hunde y rebota. */
+[data-estilo='tactil'] {
+  --aparta: 240ms; --aparta-curva: cubic-bezier(0.3, 1.35, 0.5, 1); --cae: 200ms; --cae-curva: cubic-bezier(0.55, 0, 0.9, 0.6);
+  .asa { border-radius: 11px; }
+  .en-mano > * { border-radius: 20px; background: var(--fondo-2); box-shadow: 0 13px 0 var(--canto); transform: scale(1.03); animation: coger-tactil 240ms var(--muelle); }
+  .en-mano > .ficha { box-shadow: 0 14px 0 var(--color); }
+  .listas.en-mano > * { background: none; box-shadow: none; }
+  .listas.en-mano .lista-portada { box-shadow: 0 16px 0 color-mix(in srgb, var(--color) 58%, black); }
+  .en-mano[data-cae] > * { transform: none; transition: transform 200ms ease-in; }
+  [data-hueco] { border-radius: 20px; }
+  [data-hueco]::after { inset: 0; border: 0; border-radius: inherit; background: var(--fondo-2); box-shadow: inset 0 5px 0 var(--linea); }
+  [data-encaja] { animation: encaja 260ms ease-out !important; }
+}
+@keyframes coger-tactil { from { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .en-mano > * { transform: none !important; }
+}

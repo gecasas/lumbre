@@ -114,3 +114,25 @@ it('lo hecho o cambiado de día en «Se te pasó» deja de salir, y el evento si
   tienda.cambiarEvento(e!)
   expect(pasadas(ver(), HOY, '10:00')).toHaveLength(1)
 })
+
+it('el orden nuevo de objetivos y tarjetas se ve sin esperar, y si no se guarda vuelve el de antes', async () => {
+  const objetivo = (id: number) => ({ id, nombre: `O${id}`, color: 'menta', nota: '', archivado: false, pasos: [] })
+  const suelta = { id: 1, orden: 2, nombre: 'Agua', color: 'cielo', unidad: '', paso: UNO, archivada: false, apuntes: new Map() }
+  const datos = crearDatosEnMemoria({ habitos: [{ ...habito, sitio: 1, enTarjeta: true }], tarjetas: [suelta], objetivos: [1, 2, 3].map(objetivo) })
+  const tienda = crearTienda(datos)
+  await tienda.recargar()
+  const ver = () => {
+    const e = tienda.leer()
+    if (e.clase !== 'lista') throw new Error(e.clase)
+    return { objetivos: e.objetivos.map((o) => o.id), habito: e.habitos[0]!.sitio, suelta: e.tarjetas[0]!.orden }
+  }
+  tienda.ordenarObjetivos([3, 1, 2])
+  tienda.ordenarTarjetas([{ suelta: 1 }, { habito: 1 }])
+  expect(ver()).toEqual({ objetivos: [3, 1, 2], habito: 2, suelta: 1 })
+  await tienda.recargar()
+  expect(ver()).toEqual({ objetivos: [3, 1, 2], habito: 2, suelta: 1 })
+  datos.ordenarObjetivos = () => Promise.reject(new Error('Disco lleno'))
+  tienda.ordenarObjetivos([1, 2, 3])
+  await vi.waitFor(() => expect(ver().objetivos).toEqual([3, 1, 2]))
+  expect(tienda.leerAviso()).toContain('Disco lleno')
+})

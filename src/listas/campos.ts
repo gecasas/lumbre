@@ -141,6 +141,10 @@ export function mover(e: Elemento, desde: Pick<Lista, 'propios'>, hasta: Pick<Li
   return { ...e, listaId: hasta.id, orden, valores }
 }
 
+/** Si solo cambia el puesto, en pantalla no cambia nada. */
+export const igualSalvoOrden = (a: Elemento, b: Elemento): boolean =>
+  a === b || (Object.keys(b) as (keyof Elemento)[]).every((k) => k === 'orden' || a[k] === b[k])
+
 /** El sitio del siguiente: al final. */
 export const ultimoOrden = (cosas: readonly { orden: number }[]): number => cosas.reduce((a, x) => Math.max(a, x.orden), 0) + 1
 /** «Libros (copia)», «Libros (copia 2)»… sin repetir ninguno ni pasarse de largo. */

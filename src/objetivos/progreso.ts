@@ -25,15 +25,6 @@ export function enOrden(objetivos: readonly Objetivo[]): Objetivo[] {
   return [...vivos.filter((o) => !progresoDe(o).completado), ...vivos.filter((o) => progresoDe(o).completado)]
 }
 
-/** Cambia un paso de sitio. Fuera de la lista no se mueve. */
-export function moverPaso<T>(pasos: readonly T[], desde: number, hasta: number): T[] {
-  const nuevos = [...pasos]
-  if (desde < 0 || desde >= pasos.length || hasta < 0 || hasta >= pasos.length) return nuevos
-  const [paso] = nuevos.splice(desde, 1)
-  nuevos.splice(hasta, 0, paso!)
-  return nuevos
-}
-
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaObjetivo(o: { nombre: string; pasos: readonly { texto: string }[] }): string | null {
   if (!o.nombre.trim()) return 'Ponle un nombre.'

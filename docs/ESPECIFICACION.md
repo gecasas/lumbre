@@ -39,7 +39,8 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
 - Los datos están en una carpeta del usuario que los demás usuarios normales no pueden leer. Desinstalar no los borra sin preguntar.
 - La única conexión que hace la app es con Open-Meteo: envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. Ajustes lo explica.
-- Los enlaces y el mapa de las listas se abren en el navegador, solo al pulsarlos y solo si son http o https.
+- Los enlaces, el mapa de las listas y la página de Open-Meteo se abren en el navegador predeterminado, solo al pulsarlos y solo si son http o https. Siempre sale un aviso con «Copiar enlace», también cuando parece que ha ido bien: el sistema puede decir que sí sin que se abra nada.
+- El mapa es Google Maps y busca el nombre del sitio y su ubicación.
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
 - Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.
@@ -214,6 +215,7 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
 Para guardar lo que se quiera recordar: películas, sitios, libros, regalos. Apuntar algo cuesta un nombre e Intro.
 
 - **Una lista** tiene nombre, icono y color, y sale de una plantilla: Películas, Series, Libros, Videojuegos, Sitios para comer, Lugares y viajes, Ideas de regalo o En blanco. Se puede ordenar, archivar, duplicar y borrar con «Deshacer».
+- **Cambiar el orden,** aquí y en toda la app: se coge el elemento y va pegado al puntero desde el punto por el que se cogió, los demás se apartan y dejan ver el hueco, y al soltar cae en él. Escape lo devuelve a su sitio. Junto al borde, la página se desplaza sola. Con teclado, las flechas en el asa: arriba y abajo cambian de fila.
 - **Campos,** a elegir en cada lista: estado, nota, fecha en que lo hice, favorito, comentario, ubicación, precio, enlace y etiquetas. Además, hasta 20 propios: texto, número, fecha, sí o no, u opciones. El día en que se apunta se guarda siempre solo.
 - **Quitar un campo de la lista solo lo esconde:** lo escrito vuelve al ponerlo. Lo único que borra es quitar un campo propio, y si tiene algo escrito se avisa y se ofrece ocultarlo. El tipo de un campo propio no se cambia una vez creado.
 - **Nota:** cinco estrellas con medias, o de 0 a 10 con un decimal. Por dentro es la misma, de 0 a 100: cambiar de una a otra no pierde nada.

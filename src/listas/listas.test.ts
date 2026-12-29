@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { crearTienda } from '../estado/tienda'
-import { cambiarEstado, elementoNuevo, estadosDe, fechaHecho, leerEtiquetas, leerNota, leerPrecio, leerValor, limpios, llano, mostrarMedia, mostrarNota, mostrarValor, mover, nombreDeCopia, paraEditarValor, problemaElemento, problemaLista } from './campos'
+import { cambiarEstado, elementoNuevo, estadosDe, fechaHecho, igualSalvoOrden, leerEtiquetas, leerNota, leerPrecio, leerValor, limpios, llano, mostrarMedia, mostrarNota, mostrarValor, mover, nombreDeCopia, paraEditarValor, problemaElemento, problemaLista } from './campos'
 import { aCsv } from './csv'
 import { enElMapa, leerEnlace, sitioDe } from './enlaces'
 import { leerPegado, sonVarias } from './pegar'
@@ -101,6 +101,10 @@ describe('ver', () => {
     expect(con({ favoritos: true })).toEqual(['Volver'])
     expect(con({ favoritos: true, nota: 80, estado: 'hecho' }, { ...cine, campos: [] })).toHaveLength(3)
   })
+  it('sabe si solo ha cambiado el puesto', () => {
+    expect(igualSalvoOrden(pelis[0]!, { ...pelis[0]!, orden: 99 })).toBe(true)
+    expect(igualSalvoOrden(pelis[0]!, { ...pelis[0]!, orden: 99, favorito: false })).toBe(false)
+  })
   it('ordena, y lo que no tiene el dato va al final también al revés', () => {
     const de = (ordenarPor: Lista['ordenar'], alReves = false) => nombres(ordenar({ ...cine, ordenar: ordenarPor, alReves }, pelis))
     expect(de('apuntado')).toEqual(['Campeones', 'Ágora', 'Volver'])
@@ -177,7 +181,15 @@ describe('enlaces y CSV', () => {
     expect(leerEnlace('https://a.es/niño?q=a|b')).toBe('https://a.es/ni%C3%B1o?q=a%7Cb')
     for (const malo of ['', 'javascript:alert(1)', 'file:///etc/passwd', 'data:text/html,x', 'mailto:a@b.es', 'volver', 'a b.es', '/etc/passwd', 'localhost:3000']) expect(leerEnlace(malo), malo).toBeNull()
     expect(sitioDe('https://www.a.es/b')).toBe('a.es')
-    expect(enElMapa('El Pimpi, Málaga & más')).toBe('https://www.google.com/maps/search/?api=1&query=El%20Pimpi%2C%20M%C3%A1laga%20%26%20m%C3%A1s')
+  })
+  it('el mapa busca el nombre y la ubicación, bien escritos', () => {
+    const busca = (nombre: string, ubicacion: string) => new URL(enElMapa(nombre, ubicacion)).searchParams.get('query')
+    expect(enElMapa('Café Ñu', 'C/ Peña, 3 & 5')).toBe('https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20%C3%91u%2C%20C%2F%20Pe%C3%B1a%2C%203%20%26%205')
+    expect(busca(' La freiduría del puerto ', 'Paseo marítimo, Málaga')).toBe('La freiduría del puerto, Paseo marítimo, Málaga')
+    expect(busca('El Pimpi', 'el pimpi, Málaga')).toBe('el pimpi, Málaga')
+    expect(busca("«O'Clock» 100% (bar) 🍺 + #1", 'Cádiz')).toBe("«O'Clock» 100% (bar) 🍺 + #1, Cádiz")
+    // Rust solo abre direcciones ya codificadas.
+    expect(enElMapa("«O'Clock» {a|b} <c> \\ ^ ` \"", 'Cádiz')).toMatch(/^[!#$%&'*+,\-./0-9:;=?@A-Z_a-z~()[\]]+$/)
   })
   it('el CSV lleva lo que se ve y no ejecuta nada', () => {
     const texto = aCsv(cine, [peli(1, '=1+1', { nota: 85, estado: 'hecho', hecho: HOY, comentario: 'Dijo «sí»; y "no"\nfin', etiquetas: ['a', 'b'], precio: 100, valores: { 10: 'En casa' } })])
