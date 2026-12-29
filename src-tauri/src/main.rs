@@ -27,10 +27,8 @@ fn recolectar_con_un_hilo() {
     }
 }
 
-/// El enlace a la fuente del tiempo, en el navegador de siempre. La dirección es fija: la página no puede
-/// pedir que se abra otra cosa.
-#[tauri::command(async)]
-fn abrir_open_meteo() -> Result<(), String> {
+/// Abre una dirección en el navegador de siempre. La ventana de la app no navega.
+fn en_el_navegador(direccion: &str) -> Result<(), String> {
     let (programa, antes): (&str, &[&str]) = if cfg!(windows) {
         ("rundll32", &["url.dll,FileProtocolHandler"])
     } else {
@@ -38,10 +36,37 @@ fn abrir_open_meteo() -> Result<(), String> {
     };
     std::process::Command::new(programa)
         .args(antes)
-        .arg("https://open-meteo.com/")
+        .arg(direccion)
         .status()
         .map(|_| ())
         .map_err(|e| e.to_string())
+}
+
+/// El enlace a la fuente del tiempo.
+#[tauri::command(async)]
+fn abrir_open_meteo() -> Result<(), String> {
+    en_el_navegador("https://open-meteo.com/")
+}
+
+/// Solo páginas de internet, y ya codificadas: nada que abra un archivo, un programa o lleve órdenes dentro.
+fn es_pagina(direccion: &str) -> bool {
+    let sitio = direccion
+        .strip_prefix("https://")
+        .or_else(|| direccion.strip_prefix("http://"));
+    sitio.is_some_and(|s| s.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '['))
+        && direccion.len() <= 6000
+        && direccion
+            .chars()
+            .all(|c| c.is_ascii_graphic() && !"\"<>\\^`{|}".contains(c))
+}
+
+/// Un enlace de una lista, o la búsqueda de una ubicación en el mapa. Solo al pulsarlo.
+#[tauri::command(async)]
+fn abrir_enlace(direccion: String) -> Result<(), String> {
+    if !es_pagina(&direccion) {
+        return Err("Solo se abren enlaces que empiezan por http o https.".into());
+    }
+    en_el_navegador(&direccion)
 }
 
 /// En Windows, la página no se entera de que la ventana está minimizada, y el paisaje seguiría gastando.
@@ -115,12 +140,22 @@ fn main() {
         ordenes::borrar_objetivo,
         ordenes::ordenar_objetivos,
         ordenes::marcar_paso,
+        ordenes::guardar_lista,
+        ordenes::borrar_lista,
+        ordenes::ordenar_listas,
+        ordenes::duplicar_lista,
+        ordenes::guardar_elementos,
+        ordenes::borrar_elementos,
+        ordenes::ordenar_elementos,
+        ordenes::reponer,
+        ordenes::exportar_csv,
         ordenes::listar_copias,
         ordenes::restaurar_copia,
         ordenes::exportar,
         ordenes::importar,
         ordenes::empezar_de_cero,
         abrir_open_meteo,
+        abrir_enlace,
         #[cfg(feature = "medir")]
         medir::escena,
         #[cfg(feature = "medir")]
@@ -134,4 +169,37 @@ fn main() {
     })
     .run(tauri::generate_context!())
     .expect("no se pudo arrancar Lumbre");
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::es_pagina;
+
+    #[test]
+    fn solo_se_abren_paginas() {
+        for buena in [
+            "https://www.filmaffinity.com/es/film1.html?a=1&b=2#x",
+            "http://a.es",
+            "https://xn--caf-dma.es/%C3%B1",
+        ] {
+            assert!(es_pagina(buena), "{buena}");
+        }
+        for mala in [
+            "",
+            "https://",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "HTTPS://a.es",
+            "ftp://a.es",
+            "--help",
+            "https://-a",
+            "https://a.es/ b",
+            "https://a.es/\"&calc",
+            "https://a.es/ñ",
+            "https://a.es/\n",
+            "\\\\servidor\\carpeta",
+        ] {
+            assert!(!es_pagina(mala), "{mala}");
+        }
+    }
 }

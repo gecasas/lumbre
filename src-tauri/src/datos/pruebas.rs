@@ -4,6 +4,7 @@ use super::{base::ClaseProblema::*, habitos::*, hoy::*, *};
 use super::{
     calendario::{Evento, Vacaciones},
     dinero::*,
+    listas::{Campo, Elemento, Lista},
     objetivos::{Objetivo, Paso},
 };
 use std::{
@@ -331,6 +332,10 @@ fn el_esquema_rechaza_lo_invalido() {
         "INSERT INTO vacaciones (nombre, desde, hasta) VALUES ('x', '2026-12-09', '2026-12-08')".into(),
         "INSERT INTO vacaciones (nombre, desde, hasta) VALUES ('x', '2026-02-30', '2026-12-08')".into(),
         "INSERT INTO vacaciones (nombre, desde) VALUES ('x', '2026-12-09')".into(),
+        "INSERT INTO lista (nombre, icono, color, orden, creada, estado_pendiente, estado_hecho) VALUES (' ', 'cine', 'rosa', 1, '2026-12-09', 'a', 'b')".into(),
+        "INSERT INTO lista (nombre, icono, color, orden, creada, estado_pendiente, estado_hecho) VALUES ('x', 'cine', '#fff', 1, '2026-12-09', 'a', 'b')".into(),
+        "INSERT INTO lista (nombre, icono, color, orden, creada, estado_pendiente, estado_hecho) VALUES ('x', 'cine', 'rosa', 1, 'ayer', 'a', 'b')".into(),
+        "INSERT INTO elemento (lista_id, nombre, orden, apuntado) VALUES (99, 'x', 1, '2026-12-09')".into(),
         "INSERT INTO movimiento (fecha, concepto, centimos) VALUES ('2026-12-09', 'x', 0)".into(),
         "INSERT INTO movimiento (fecha, concepto, centimos) VALUES ('2026-12-09', 'x', 1.5)".into(),
         "INSERT INTO movimiento (fecha, concepto, centimos, categoria_id) VALUES ('2026-12-09', 'x', 5, 99)".into(),
@@ -729,6 +734,7 @@ const CON_REHACER: &[&str] = &[
     MIGRACIONES[4],
     MIGRACIONES[5],
     MIGRACIONES[6],
+    MIGRACIONES[7],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -744,6 +750,7 @@ const CON_FALLO: &[&str] = &[
     MIGRACIONES[4],
     MIGRACIONES[5],
     MIGRACIONES[6],
+    MIGRACIONES[7],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -1146,7 +1153,7 @@ fn la_version_6_gana_las_vacaciones_sin_que_cambie_nada_mas() {
     let vieja = todo(&a);
     drop(a);
 
-    let mut a = p.abrir();
+    let mut a = p.abrir_con(&MIGRACIONES[..7]);
     assert_eq!(version(&a), 7);
     let copia = p
         .carpeta
@@ -1288,6 +1295,10 @@ fn se_entiende_lo_que_manda_la_interfaz() {
     serde_json::from_str::<Limite>(r#"{"desde":"2026-12-01","centimos":null}"#).unwrap();
     let o: Objetivo = serde_json::from_str(r#"{"id":null,"nombre":"x","color":"menta","nota":"","archivado":false,"pasos":[{"id":null,"texto":"a","hecho":null}]}"#).unwrap();
     assert_eq!(o.pasos.len(), 1);
+    let l: Lista = serde_json::from_str(r#"{"id":null,"nombre":"x","icono":"cine","color":"menta","orden":1,"archivada":false,"creada":"2026-12-23","escala":"diez","estadoPendiente":"a","estadoCurso":"","estadoHecho":"b","alAnadir":"hecho","vista":"fichas","ordenar":"nota","alReves":true,"campos":["nota"],"propios":[{"id":null,"nombre":"y","tipo":"si_no","opciones":[],"activo":true}]}"#).unwrap();
+    assert_eq!((l.propios.len(), l.al_reves), (1, true));
+    let e: Elemento = serde_json::from_str(r#"{"id":null,"listaId":1,"nombre":"x","orden":0,"apuntado":"2026-12-23","comentario":"","nota":null,"estado":"curso","hecho":null,"ubicacion":"","precio":null,"enlace":"","etiquetas":[],"favorito":false,"valores":{"4":"si"}}"#).unwrap();
+    assert_eq!(e.valores[&4], "si");
 }
 
 #[test]
@@ -1379,6 +1390,284 @@ fn un_objetivo_se_guarda_con_sus_pasos_o_no_se_guarda() {
     assert_eq!(contar(&a, "paso"), 1);
 }
 
+// --- Listas
+
+fn lista(nombre: &str, propios: &[(Option<i64>, &str, &str)]) -> Lista {
+    Lista {
+        id: None,
+        nombre: nombre.into(),
+        icono: "cine".into(),
+        color: "coral".into(),
+        orden: 1,
+        archivada: false,
+        creada: "2026-12-23".into(),
+        escala: "estrellas".into(),
+        estado_pendiente: "Quiero verla".into(),
+        estado_curso: "".into(),
+        estado_hecho: "Vista".into(),
+        al_anadir: "pendiente".into(),
+        vista: "compacta".into(),
+        ordenar: "apuntado".into(),
+        al_reves: false,
+        campos: vec!["estado".into(), "nota".into()],
+        propios: propios
+            .iter()
+            .map(|(id, nombre, tipo)| Campo {
+                id: *id,
+                nombre: (*nombre).into(),
+                tipo: (*tipo).into(),
+                opciones: if *tipo == "opciones" {
+                    vec!["En el cine".into(), "En casa".into()]
+                } else {
+                    vec![]
+                },
+                activo: true,
+            })
+            .collect(),
+    }
+}
+fn elemento(lista_id: i64, nombre: &str, valores: &[(i64, &str)]) -> Elemento {
+    Elemento {
+        id: None,
+        lista_id,
+        nombre: nombre.into(),
+        orden: 1,
+        apuntado: "2026-12-20".into(),
+        comentario: "Con «comillas»;\ny dos líneas".into(),
+        nota: Some(85),
+        estado: "hecho".into(),
+        hecho: Some("2026-10-01".into()),
+        ubicacion: "Málaga".into(),
+        precio: Some(1250),
+        enlace: "https://ejemplo.es/a".into(),
+        etiquetas: vec!["drama".into(), "de mi madre".into()],
+        favorito: true,
+        valores: valores.iter().map(|(c, v)| (*c, (*v).into())).collect(),
+    }
+}
+fn las_listas(a: &Almacen) -> Vec<Lista> {
+    listas::leer(a.base().unwrap()).unwrap()
+}
+fn los_elementos(a: &Almacen) -> Vec<Elemento> {
+    listas::leer_elementos(a.base().unwrap()).unwrap()
+}
+/// Una lista con dos campos propios y dos elementos.
+fn llenar_listas(a: &mut Almacen) {
+    a.escribir(|tx| {
+        listas::guardar(
+            tx,
+            &lista(
+                "Películas",
+                &[(None, "Con quién", "texto"), (None, "Dónde", "opciones")],
+            ),
+        )?;
+        listas::guardar_elementos(
+            tx,
+            &[
+                elemento(1, "Volver 🎬", &[(1, "Marta"), (2, "En casa")]),
+                elemento(1, "Campeones", &[]),
+            ],
+        )
+    })
+    .unwrap();
+}
+
+/// La 8 solo añade tablas, y antes deja una copia de como estaba todo.
+#[test]
+fn la_version_7_gana_las_listas_sin_que_cambie_nada_mas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..7]);
+    llenar(&mut a);
+    let vieja = todo(&a);
+    drop(a);
+
+    let mut a = p.abrir();
+    assert_eq!(version(&a), 8);
+    let copia = p
+        .carpeta
+        .join("copias/antes-de-migrar-2026-12-23T10-00-00.db");
+    let copia = base::abrir_existente(&copia, 7).unwrap();
+    assert_eq!(json::escribir(&copia, "").unwrap(), vieja);
+
+    // Quitando las tablas nuevas, vacías, y el número de versión, queda exactamente lo de antes.
+    let mut nueva = todo(&a).replace("\"version\": 8", "\"version\": 7");
+    for tabla in ["lista", "lista_campo", "campo", "elemento", "valor"] {
+        let vacia = format!(",\n\"{tabla}\": []");
+        assert!(nueva.contains(&vacia), "{tabla}");
+        nueva = nueva.replace(&vacia, "");
+    }
+    assert_eq!(nueva, vieja);
+
+    // Una exportación de la versión 7 entra igual.
+    let entera = todo(&a);
+    a.importar(&vieja).unwrap();
+    assert_eq!(todo(&a), entera);
+}
+
+#[test]
+fn las_listas_entran_en_exportar_importar_y_restaurar() {
+    let (p, q) = (Prueba::nueva(), Prueba::nueva());
+    let mut a = p.abrir();
+    llenar_listas(&mut a);
+    p.es("2026-12-24");
+    let (listas, elementos, texto) = (las_listas(&a), los_elementos(&a), todo(&a));
+    assert_eq!(elementos[0].etiquetas, ["drama", "de mi madre"]);
+    assert_eq!(elementos[0].valores[&2], "En casa");
+    let mut b = q.abrir();
+    b.importar(&texto).unwrap();
+    assert_eq!((las_listas(&b), los_elementos(&b)), (listas, elementos));
+
+    // La copia del día nuevo sale antes del borrado, y trae la lista entera.
+    a.escribir(|tx| listas::borrar(tx, 1)).unwrap();
+    assert_eq!(contar(&a, "valor") + contar(&a, "elemento"), 0);
+    a.restaurar("diaria-2026-12-24.db").unwrap();
+    assert_eq!(todo(&a), texto);
+}
+
+#[test]
+fn quitar_un_campo_de_siempre_no_borra_lo_escrito_y_borrar_uno_propio_si() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar_listas(&mut a);
+    let antes = los_elementos(&a);
+    let mut l = las_listas(&a).remove(0);
+    l.campos = vec![];
+    l.propios[0].activo = false;
+    a.escribir(|tx| listas::guardar(tx, &l)).unwrap();
+    assert_eq!(los_elementos(&a), antes);
+    assert_eq!(las_listas(&a), std::slice::from_ref(&l));
+    l.propios.remove(0);
+    a.escribir(|tx| listas::guardar(tx, &l)).unwrap();
+    assert_eq!(los_elementos(&a)[0].valores, [(2, "En casa".into())].into());
+}
+
+#[test]
+fn deshacer_un_borrado_lo_devuelve_exacto_aunque_se_haya_anadido_algo_despues() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar_listas(&mut a);
+    let elementos = los_elementos(&a);
+    a.escribir(|tx| listas::borrar_elementos(tx, &[2])).unwrap();
+    let nuevo = a
+        .escribir(|tx| listas::guardar_elementos(tx, &[elemento(1, "Otra", &[])]))
+        .unwrap();
+    assert_eq!(nuevo, [3], "el número del borrado no se reutiliza");
+    a.escribir(|tx| listas::reponer(tx, None, &elementos[1..]))
+        .unwrap();
+    assert_eq!(los_elementos(&a)[..2], elementos[..]);
+
+    let texto = todo(&a);
+    let (l, elementos) = (las_listas(&a).remove(0), los_elementos(&a));
+    a.escribir(|tx| listas::borrar(tx, 1)).unwrap();
+    a.escribir(|tx| listas::reponer(tx, Some(&l), &elementos))
+        .unwrap();
+    assert_eq!(todo(&a), texto);
+}
+
+#[test]
+fn duplicar_copia_los_campos_y_cada_valor_va_al_suyo() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar_listas(&mut a);
+    a.escribir(|tx| listas::duplicar(tx, 1, "Copia", "2026-12-24", true))
+        .unwrap();
+    a.escribir(|tx| listas::duplicar(tx, 1, "Vacía", "2026-12-24", false))
+        .unwrap();
+    let listas = las_listas(&a);
+    let nombres: Vec<_> = listas.iter().map(|l| l.nombre.as_str()).collect();
+    assert_eq!(nombres, ["Películas", "Copia", "Vacía"]);
+    let elementos = los_elementos(&a);
+    let copiado = elementos
+        .iter()
+        .find(|e| e.lista_id == 2 && e.nombre == "Volver 🎬")
+        .unwrap();
+    let campo = listas[1].propios[1].id.unwrap();
+    assert_ne!(campo, 2);
+    assert_eq!(copiado.valores[&campo], "En casa");
+    assert_eq!((elementos.len(), copiado.valores.len()), (4, 2));
+    // Borrar la copia no toca la original.
+    a.escribir(|tx| listas::borrar(tx, 2)).unwrap();
+    assert_eq!(los_elementos(&a), elementos[..2]);
+}
+
+#[test]
+fn los_elementos_entran_todos_o_ninguno() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir();
+    llenar_listas(&mut a);
+    let antes = todo(&a);
+    let bueno = elemento(1, "Buena", &[]);
+    let malos = [
+        Elemento {
+            enlace: "file:///etc/passwd".into(),
+            ..bueno.clone()
+        },
+        Elemento {
+            enlace: "javascript:alert(1)".into(),
+            ..bueno.clone()
+        },
+        Elemento {
+            nota: Some(101),
+            ..bueno.clone()
+        },
+        Elemento {
+            precio: Some(-1),
+            ..bueno.clone()
+        },
+        Elemento {
+            hecho: Some("2026-02-30".into()),
+            ..bueno.clone()
+        },
+        Elemento {
+            nombre: "  ".into(),
+            ..bueno.clone()
+        },
+        Elemento {
+            lista_id: 9,
+            ..bueno.clone()
+        },
+        Elemento {
+            id: Some(99),
+            ..bueno.clone()
+        },
+        elemento(1, "Campo de nadie", &[(77, "x")]),
+    ];
+    for malo in malos {
+        assert!(a
+            .escribir(|tx| listas::guardar_elementos(tx, &[bueno.clone(), malo]))
+            .is_err());
+    }
+    assert!(a
+        .escribir(|tx| listas::ordenar_elementos(tx, &[2, 1, 99]))
+        .is_err());
+    assert_eq!(todo(&a), antes);
+    a.escribir(|tx| listas::ordenar_elementos(tx, &[2, 1]))
+        .unwrap();
+    assert_eq!(los_elementos(&a)[1].orden, 1);
+}
+
+#[test]
+fn el_csv_no_se_sale_de_su_carpeta_ni_pisa_otro() {
+    let p = Prueba::nueva();
+    let a = p.abrir();
+    let carpeta = p.carpeta.join("exportaciones");
+    let nombre = |lista: &str| {
+        let ruta = a.exportar_csv(&carpeta, lista, "a;b").unwrap();
+        assert_eq!(ruta.parent().unwrap(), carpeta);
+        ruta.file_name().unwrap().to_str().unwrap().to_string()
+    };
+    assert_eq!(
+        nombre("Sitios para comer"),
+        "Sitios-para-comer-2026-12-23.csv"
+    );
+    assert_eq!(
+        nombre("Sitios para comer"),
+        "Sitios-para-comer-2026-12-23-2.csv"
+    );
+    assert_eq!(nombre("../../etc/passwd"), "etc-passwd-2026-12-23.csv");
+    assert_eq!(nombre("🎬"), "lista-2026-12-23.csv");
+}
+
 // --- JSON
 
 #[test]
@@ -1388,7 +1677,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 7"));
+    assert!(texto.contains("\"version\": 8"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -1408,9 +1697,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 7", "\"version\": 8", "versión 8"),
-        ("\"version\": 7", "\"version\": 0", "qué versión"),
-        ("\"version\": 7", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 8", "\"version\": 9", "versión 9"),
+        ("\"version\": 8", "\"version\": 0", "qué versión"),
+        ("\"version\": 8", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",
