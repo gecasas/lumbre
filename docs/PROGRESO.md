@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0, parte 1 (Listas), con el visto bueno de Germán del 29 de diciembre de 2026 y sus arreglos hechos en la rama `listas`. Falta ver abrirse el mapa en su sesión para fusionar e instalar. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 no está empezada: espera a que Germán la pida. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -56,7 +56,7 @@ Decisiones confirmadas por Germán:
 
 **El mapa no se abría.** Dos causas:
 
-- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir Zen desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregla reiniciando `xdg-document-portal` o volviendo a entrar.
+- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir Zen desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregló reiniciando `xdg-document-portal`, con permiso de Germán.
 - **Lo que hacía parecer que no pasaba nada:** Lumbre no miraba el resultado ni avisaba. Y no basta con mirarlo: KDE responde que todo va bien aunque el navegador falle.
 
 **Ahora:** el mapa, los enlaces y Open-Meteo pasan por el mismo sitio y siempre sale un aviso con «Copiar enlace». El mapa busca nombre y ubicación; antes, solo la ubicación. El navegador ya no hereda las variables que Lumbre se pone.
@@ -68,6 +68,7 @@ Decisiones confirmadas por Germán:
 Comprobado:
 
 - **App compilada, con ratón y teclado simulados y datos de prueba, en un escritorio aislado:** arrastrar, Escape, desplazarse solo y soltar. Mapa, enlace y Open-Meteo, con un navegador de mentira que abre y otro que falla: la dirección llega bien escrita y «Copiar enlace» la copia entera.
+- **En la sesión de Germán, con la app compilada y datos de prueba:** el mapa, un enlace de una lista y Open-Meteo se abren en Zen, su navegador predeterminado.
 - **Importar y restaurar desde los botones de Ajustes:** tras importar lo exportado, las 22 tablas son idénticas; tras restaurar la copia, también.
 - **Con 1.000 elementos:** 60 fotogramas por segundo al arrastrar y al desplazarse. Responde en 57 ms al coger y en 53 al soltar. Con cientos de filas cargadas hay una pausa de unos 120 ms cuando la pieza ya ha caído y nada se mueve; no se ha encontrado la causa.
 - **En Chrome de pruebas:** las dos vistas en los cuatro estilos, teclado, «reducir movimiento» y el resto de sitios donde se ordena.
