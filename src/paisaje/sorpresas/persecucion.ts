@@ -1,14 +1,15 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { CALZADA, paleta, persona, SUELO, tramo } from '../elenco'
 import { suerte } from '../rejilla'
+import { PERSECUCION } from '../retratos'
 import { seco, type Sorpresa } from '../sorpresa'
-import { arteCoche, coche, crearHelicoptero, rodar } from '../vehiculos'
+import { coche, crearHelicoptero, rodar } from '../vehiculos'
 
 /** Las luces cambian de lado cada diez fotogramas: poco más de un ciclo cada segundo y medio. */
 const LUZ = 10
 
 const persecucion: Sorpresa = {
-  id: 'persecucion', nombre: 'La persecución', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: conBorde(arteCoche('turismo', '#2f5f9f', '#fbf3e6')), arriba: 0,
+  id: 'persecucion', nombre: 'La persecución', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: PERSECUCION, arriba: 0,
   puede: (m) => seco(m) && m.hora >= 9,
   montar(l) {
     const furgo = coche(l, 'furgoneta', '#7a5a48', '#e2b25e')

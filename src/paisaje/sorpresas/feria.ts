@@ -1,5 +1,5 @@
-import type { Dibujo } from '../dibujos'
 import { empaquetar, hex } from '../rejilla'
+import { NORIA } from '../retratos'
 import { presencia, type Sorpresa } from '../sorpresa'
 
 const TONOS = ['#ff6f6a', '#ffd35c', '#6fe0a8', '#7fc4ff', '#ff9ad0', '#fff2c0']
@@ -7,17 +7,9 @@ const cabinas = (radio: number, giro: number) => Array.from({ length: 10 }, (_, 
   const a = (i / 10) * 2 * Math.PI + giro
   return [Math.cos(a) * radio, Math.sin(a) * radio] as const
 })
-/** La noria en pequeño, para el álbum. */
-const retrato: Dibujo = (() => {
-  const filas = Array.from({ length: 23 }, () => Array<string>(21).fill('.'))
-  for (const [x, y] of cabinas(9, 0.3)) for (let k = 0; k <= 9; k++) filas[Math.round(10 + (y * k) / 9)]![Math.round(10 + (x * k) / 9)] = 'h'
-  for (let y = 10; y < 23; y++) for (const lado of [-1, 1]) filas[y]![Math.round(10 + lado * (y - 10) * 0.5)] = 'm'
-  cabinas(9, 0.3).forEach(([x, y], i) => { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) filas[Math.min(22, Math.round(10 + y) + b)]![Math.min(20, Math.round(10 + x) + a)] = 'ABCDEF'[i % 6]! })
-  return { ancho: 21, alto: 23, filas: filas.map((f) => f.join('')), colores: { h: hex('#c9ced8'), m: hex('#7d8496'), ...Object.fromEntries(TONOS.map((c, i) => ['ABCDEF'[i]!, hex(c)])) } }
-})()
 
 const feria: Sorpresa = {
-  id: 'feria', nombre: 'La feria de agosto', nivel: 'fecha', retrato, arriba: 24,
+  id: 'feria', nombre: 'La feria de agosto', nivel: 'fecha', retrato: NORIA, arriba: 24,
   // Aproximado: la feria de Málaga cambia de días cada año, hacia mediados de agosto.
   puede: (m) => m.mes === 8 && m.dia >= 14 && m.dia <= 22 && m.noche,
   montar({ ancho, origen, tinte }) {

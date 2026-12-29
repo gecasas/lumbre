@@ -1,5 +1,6 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { marLibre, paleta, salpica, tramo } from '../elenco'
+import { GAVIOTA } from '../retratos'
 import { deDia, seco, type Sorpresa } from '../sorpresa'
 
 const COLORES = { g: '#fbf7ea', d: '#7d8c9a', n: '#2c3448', o: '#e8a03c', f: '#8fb2c9' }
@@ -8,7 +9,7 @@ const FLOTA = dibujo('...gg.\nn.ggoo\nddggg.\n.gggg.', COLORES)
 const PICA = dibujo('n..n\ndgg.\n.ggd\n..gn\n...o', COLORES)
 
 const gaviotas: Sorpresa = {
-  id: 'gaviotas', nombre: 'Gaviotas de pesca', nivel: 'cotidiano', zona: 'mar', retrato: conBorde(FLOTA, '#16364f'), arriba: 44,
+  id: 'gaviotas', nombre: 'Gaviotas de pesca', nivel: 'cotidiano', zona: 'mar', retrato: GAVIOTA, arriba: 44,
   puede: (m) => deDia(m) && seco(m),
   montar(l) {
     const vuela = VUELA.map((d) => [false, true].map((r) => colorear(d, l.tinte, r)))

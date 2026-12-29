@@ -1,17 +1,69 @@
-import { useRef, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { Plegable } from '../componentes/Plegable'
 import { useDespedida } from '../componentes/movimiento'
 import { Icono } from '../navegacion/Icono'
-import { CATALOGO } from './catalogo'
+import { buscarEventos, type Lanzable } from '../trofeos/buscar'
+import { Trofeo } from '../trofeos/interfaz/Trofeo'
+import { NOMBRE_RAREZA, RAREZAS, type Rareza } from '../trofeos/rareza'
 import { NOMBRE_TIEMPO, TIEMPOS } from './escena'
 import { ESTACIONES, NOMBRE_EPOCA } from './estacion'
-import { NIVELES, NOMBRE_NIVEL } from './sorpresa'
 import { FuegosDePrueba } from '../fuego/FuegosDePrueba'
-import { alForzar, forzar, hayForzado, lanzar, leerForzado, volverALaRealidad } from './forzado'
+import { alForzar, forzar, hayForzado, lanzar, leerForzado, volverALaRealidad, type Forzado } from './forzado'
 
 const EPOCAS = [...ESTACIONES, 'navidad', 'feria'] as const
 const texto = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
-/** Todo lo que hace es de mentira y solo en el dibujo. La lista sale del catálogo: una sorpresa nueva aparece sola. */
+type Pedida = Forzado['sorpresa']
+function EventosDe({ rareza, eventos, buscando, pedida }: { rareza: Rareza; eventos: readonly Lanzable[]; buscando: boolean; pedida: Pedida }) {
+  const [abierta, setAbierta] = useState(false)
+  // Al buscar se abre lo que tenga algo.
+  const seVe = buscando || abierta
+  return (
+    <section className="secreto-nivel">
+      <h3>
+        <button className="secreto-plegar" aria-expanded={seVe} disabled={buscando} onClick={() => setAbierta(!abierta)}>
+          <Trofeo rareza={rareza} lado={21} /><span>{NOMBRE_RAREZA[rareza]}</span><span className="suave">{eventos.length}</span><Icono id={seVe ? 'arriba' : 'abajo'} />
+        </button>
+      </h3>
+      {seVe && (
+        <Plegable>
+          <ul className="secreto-lista">
+            {eventos.map(({ ficha, variantes }) => {
+              const { id } = ficha.sorpresa
+              return (
+                <li key={ficha.id}>
+                  {variantes[0]!.nombre && <span>{ficha.titulo}</span>}
+                  <div className="secreto-grupo">
+                    {variantes.map(({ forma, nombre }) => (
+                      <button key={forma ?? 0} aria-pressed={pedida?.id === id && pedida.forma === forma} onClick={() => lanzar(id, forma)}>{nombre ? nombre[0]!.toUpperCase() + nombre.slice(1) : ficha.titulo}</button>
+                    ))}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </Plegable>
+      )}
+    </section>
+  )
+}
+
+/** Todos los eventos, de bronce a rubí. */
+function EventosPorTrofeo({ pedida }: { pedida: Pedida }) {
+  const [texto, setTexto] = useState('')
+  const grupos = RAREZAS.map((rareza) => ({ rareza, eventos: buscarEventos(texto, rareza) })).filter((g) => g.eventos.length > 0)
+  return (
+    <section className="secreto-eventos" aria-label="Eventos">
+      <label className="campo">Buscar un evento
+        <input type="search" value={texto} maxLength={60} placeholder="dragón, lluvia, pez…" onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape' && texto) { e.stopPropagation(); setTexto('') } }} />
+      </label>
+      {grupos.map((g) => <EventosDe key={g.rareza} {...g} buscando={texto.trim() !== ''} pedida={pedida} />)}
+      {grupos.length === 0 && <p className="suave">Ningún evento se llama así.</p>}
+    </section>
+  )
+}
+
+/** Todo lo que hace es de mentira y solo en el dibujo. Nada de lo que sale aquí llega al álbum. La lista sale del catálogo: un evento nuevo aparece solo. */
 export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerrar: () => void }) {
   const f = useSyncExternalStore(alForzar, leerForzado)
   const caja = useRef<HTMLElement>(null)
@@ -23,6 +75,7 @@ export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerra
         <h2>Detrás del paisaje</h2>
         <button className="boton-icono boton-discreto" autoFocus aria-label="Cerrar" onClick={alCerrar}><Icono id="cerrar" /></button>
       </div>
+      <EventosPorTrofeo pedida={f.sorpresa} />
       <label className="secreto-hora">
         <span>Hora del dibujo: <strong>{f.minutos === null ? 'la de verdad' : texto(f.minutos)}</strong></span>
         <input type="range" min={0} max={1435} step={5} value={f.minutos ?? ahora.getHours() * 60 + ahora.getMinutes()} onChange={(e) => forzar({ minutos: Number(e.target.value) })} />
@@ -38,17 +91,6 @@ export default function PanelSecreto({ ahora, alCerrar }: { ahora: Date; alCerra
         <input type="range" min={-10} max={45} step={1} value={f.grados ?? 20} onChange={(e) => forzar({ grados: Number(e.target.value) })} />
       </label>
       <button className="boton boton-principal" disabled={!hayForzado(f)} onClick={volverALaRealidad}>Volver a la realidad</button>
-      {NIVELES.map((nivel) => (
-        <section key={nivel} className="secreto-nivel">
-          <h3>{NOMBRE_NIVEL[nivel]}</h3>
-          <div className="secreto-grupo">
-            {CATALOGO.filter((s) => s.nivel === nivel).flatMap((s) => (s.formas ?? [undefined]).map((forma, i) => {
-              const cual = forma === undefined ? undefined : i
-              return <button key={`${s.id}${i}`} aria-pressed={f.sorpresa?.id === s.id && f.sorpresa.forma === cual} onClick={() => lanzar(s.id, cual)}>{s.nombre}{forma && `: ${forma}`}</button>
-            }))}
-          </div>
-        </section>
-      ))}
       <FuegosDePrueba />
       {quieto && <p className="suave">Tu sistema pide menos movimiento: ni las sorpresas ni los fuegos se animan fuera de aquí.</p>}
     </aside>

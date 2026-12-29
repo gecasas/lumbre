@@ -33,6 +33,8 @@ export type Dialogo =
   | { cual: 'elegir'; id: number }
   /** Lo que se hizo o se apuntó ese día en las listas. */
   | { cual: 'del-dia'; dia: Fecha }
+  /** Un evento del paisaje ya visto, en el álbum. */
+  | { cual: 'ficha'; ficha: string }
 
 /** Lo que se acaba de hacer, con la forma de volver atrás. */
 export interface Aviso {

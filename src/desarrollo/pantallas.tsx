@@ -48,9 +48,16 @@ import { Problema } from '../secciones/Problema'
 import { ElegirCiudad } from '../tiempo/ElegirCiudad'
 import { ContextoEstilo, type IdEstilo } from '../tema/estilo'
 import { Tour } from '../tour/Tour'
+import { FICHA } from '../trofeos/fichas'
+import { AvisoLogro } from '../trofeos/interfaz/AvisoLogro'
+import { FichaAlbum } from '../trofeos/interfaz/FichaAlbum'
+import { CLASIFICACION, RAREZAS } from '../trofeos/rareza'
+import { albumDePrueba } from './albumDePrueba'
 import { contenidoDeEjemplo } from './datosDePrueba'
 
 const nada = () => undefined
+/** Una de cada trofeo. */
+const CLASIFICADAS = RAREZAS.map((r) => CLASIFICACION[r][0]!)
 
 export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; html: string }[]> {
   const ahora = new Date(`${hoy}T12:00:00`)
@@ -66,6 +73,7 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
   const cerrar = { alCerrar: nada }
   const [cine, comer, , , regalos, vacia] = ano.listas as [Lista, Lista, Lista, Lista, Lista, Lista]
   const de = (l: Lista, nombre: string) => ano.elementos.find((e) => e.listaId === l.id && e.nombre.startsWith(nombre))!
+  const completo = await crear({ ajustes: new Map([...ajustes, ...albumDePrueba('completo')]) })
   const enMano = { lista: cine, elemento: de(cine, 'Volver'), hoy, tienda: ano.tienda, abrir: nada, conAsa: true, turno: 0, nuevo: false }
   const enLista = async (cambio: Partial<Lista>) => crear({ ...contenidoDeEjemplo('ano', hoy), listas: ano.listas.map((l) => ({ ...l, ...cambio })), ajustes: new Map(ajustes) })
   const lista: [string, Contexto, ReactNode][] = [
@@ -85,6 +93,10 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['objetivos', ano, <Objetivos />],
     ['mapa mental', await con('ano', [['objetivos.vista', 'mapa']]), <Objetivos />],
     ['álbum', ano, <Album />],
+    ['álbum a medias', await crear({ ajustes: new Map([...ajustes, ...albumDePrueba('medias')]) }), <Album />],
+    ['álbum completo', completo, <Album />],
+    ['ficha del dragón', completo, <FichaAlbum id="dragon" {...cerrar} />],
+    ['trofeos conseguidos', ano, <>{CLASIFICADAS.map((id) => <AvisoLogro key={id} ficha={FICHA.get(id)!} alAcabar={nada} alAbrir={nada} />)}</>],
     ['ajustes', ano, <Ajustes />],
     ['bienvenida', await crear({}), <Bienvenida ahora={ahora} />],
     ['plantilla', await crear({}), <Plantilla primeraVez {...cerrar} />],

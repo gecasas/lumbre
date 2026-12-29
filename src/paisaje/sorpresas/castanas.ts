@@ -1,12 +1,11 @@
-import { conBorde, dibujo } from '../dibujos'
 import { paleta, paso, persona, pisar, SUELO, vecino } from '../elenco'
 import { PUESTO } from '../malaga/temporada'
+import { CASTANAS } from '../retratos'
 import { seco, type Sorpresa } from '../sorpresa'
 
-const RETRATO = conBorde(dibujo('..h....h...\n.h....h....\n..h....h...\n...........\n..kkk.kk...\n.kkwkkkwkk.\nccccccccccc\n.cnnnccccc.\n..ccccncc..\n..cnnccnc..\n...ccccc...\n...cncc....\n....cc.....', { h: '#c9ced8', k: '#7a4326', w: '#e6cc96', c: '#f0e2c0', n: '#b9a47c' }))
 
 const castanas: Sorpresa = {
-  id: 'castanas', nombre: 'Cola para las castañas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: RETRATO, arriba: 80,
+  id: 'castanas', nombre: 'Cola para las castañas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: CASTANAS, arriba: 80,
   puede: (m) => m.estacion === 'otono' && seco(m) && m.hora >= 11 && m.hora < 22,
   montar(l) {
     const color = paleta(l)

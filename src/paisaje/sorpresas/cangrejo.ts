@@ -1,5 +1,6 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { orillaPlaya } from '../malaga/playa'
+import { CANGREJO } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const COLORES = { r: '#d8483f', k: '#1d1a24', o: '#f0784f' }
@@ -7,7 +8,7 @@ const ANDA = ['r.k.k.r\nrrrrrrr\n.ooooo.\nr.r.r.r', '.rk.kr.\n.rrrrr.\n.ooooo.\n
 const PINZAS = dibujo('r.....r\nr.k.k.r\nrrrrrrr\n.ooooo.\nr.r.r.r', COLORES)
 
 const cangrejo: Sorpresa = {
-  id: 'cangrejo', nombre: 'Un cangrejo en la orilla', nivel: 'cotidiano', zona: 'playa', retrato: conBorde(PINZAS), arriba: 84,
+  id: 'cangrejo', nombre: 'Un cangrejo en la orilla', nivel: 'cotidiano', zona: 'playa', retrato: CANGREJO, arriba: 84,
   puede: (m) => !['tormenta', 'nieve'].includes(m.tiempo),
   montar(l) {
     const anda = ANDA.map((d) => colorear(d, l.tinte))

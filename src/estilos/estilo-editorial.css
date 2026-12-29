@@ -210,7 +210,6 @@
   .tema:hover .tema-miniatura { box-shadow: 0 0 0 1px var(--texto-suave); }
   .tema input:checked + .tema-miniatura { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--acento); }
   .tour-tarjeta { border: 0; border-top: 6px solid var(--acento); }
-  .album li > div { background: none; border: 0; border-bottom: 1px solid var(--texto-suave); }
 }
 @media (min-width: 1180px) {
   [data-estilo='editorial'] .contenido:not(.contenido-seccion) > .bloque:not(.empezar) {

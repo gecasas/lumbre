@@ -1,6 +1,7 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { paleta, SUELO, pisar } from '../elenco'
 import { suerte } from '../rejilla'
+import { BARRENDERO } from '../retratos'
 import { deDia, seco, type Sorpresa } from '../sorpresa'
 
 const COLORES = { g: '#2f8f5a', p: '#c98d66', v: '#e2d24e', b: '#33415c', m: '#a8703c', e: '#d9b56a' }
@@ -8,7 +9,7 @@ const BARRE = ['.gg.....\n.pp.....\nvvvp....\nvvv.m...\nbbb..m..\nb.b..eee', '.g
 const HOJAS = ['#d99a34', '#c0562e', '#f0c04e', '#a8622c']
 
 const barrendero: Sorpresa = {
-  id: 'barrendero', nombre: 'El barrendero y las hojas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: conBorde(BARRE[1]!), arriba: 80,
+  id: 'barrendero', nombre: 'El barrendero y las hojas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: BARRENDERO, arriba: 80,
   puede: (m) => m.estacion === 'otono' && deDia(m) && seco(m),
   montar(l) {
     const capas = BARRE.map((d) => colorear(d, l.tinte))

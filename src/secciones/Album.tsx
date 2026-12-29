@@ -1,50 +1,75 @@
-import { useEffect, useRef } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { Opciones } from '../componentes/Opciones'
 import { useApp } from '../estado/contexto'
-import { CATALOGO } from '../paisaje/catalogo'
-import { leerHistorial } from '../paisaje/cuando'
-import { colorear, silueta, type Dibujo } from '../paisaje/dibujos'
-import { hex } from '../paisaje/rejilla'
-import type { Nivel } from '../paisaje/sorpresa'
-import { diaYMes, plural } from '../reloj/textos'
+import { fechaCorta, vistoVeces } from '../trofeos/fechas'
+import { cuentaDe, FICHAS, leerVisto, type Cuenta, type Ficha, type Visto } from '../trofeos/fichas'
+import { Retrato } from '../trofeos/interfaz/Retrato'
+import { Trofeo } from '../trofeos/interfaz/Trofeo'
+import { NOMBRE_RAREZA, RAREZAS, type Rareza } from '../trofeos/rareza'
 
-const PISTA: Record<Nivel, string> = {
-  cotidiano: 'Sale a menudo', raro: 'Sale de vez en cuando', 'muy-raro': 'Sale muy pocas veces', fecha: 'Sale en unos días señalados', logro: 'Hay que ganársela',
+type Filtro = 'todos' | 'conseguidos' | 'faltan'
+const FILTROS = [['todos', 'Todos'], ['conseguidos', 'Conseguidos'], ['faltan', 'Por descubrir']] as const
+
+const Barra = ({ hay, de }: Cuenta) => <span className="album-barra" aria-hidden="true"><i style={{ '--parte': hay / de } as CSSProperties} /></span>
+
+function Pieza({ ficha: f, visto }: { ficha: Ficha; visto: Visto }) {
+  const { abrir } = useApp()
+  const salida = visto.get(f.id)
+  const dentro = (
+    <>
+      <Retrato dibujo={f.retrato} descubierta={!!salida} hueco="album" />
+      <span className="pieza-titulo"><Trofeo rareza={f.rareza} lado={21} /><strong>{salida ? f.titulo : 'Por descubrir'}</strong></span>
+      {salida ? <><span className="suave">Primera vez, {fechaCorta(salida.primera)}</span><span className="suave">Visto {vistoVeces(f, salida)}</span></> : <span className="suave">{f.pista}</span>}
+    </>
+  )
+  return <li>{salida ? <button className="pieza" onClick={() => abrir({ cual: 'ficha', ficha: f.id })}>{dentro}</button> : <div className="pieza">{dentro}</div>}</li>
 }
 
-function Retrato({ dibujo, descubierta }: { dibujo: Dibujo; descubierta: boolean }) {
-  const lienzo = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const sombra = hex(getComputedStyle(document.documentElement).getPropertyValue('--linea').trim())
-    lienzo.current!.getContext('2d')!.putImageData((descubierta ? colorear(dibujo) : silueta(dibujo, sombra)).imagen, 0, 0)
-  }, [dibujo, descubierta])
-  // Siempre a un número entero de píxeles, y tan grande como quepa.
-  const escala = Math.max(3, Math.min(6, Math.floor(168 / dibujo.ancho), Math.floor(108 / dibujo.alto)))
-  return <canvas ref={lienzo} width={dibujo.ancho} height={dibujo.alto} style={{ width: dibujo.ancho * escala, height: dibujo.alto * escala }} aria-hidden="true" />
+function Grupo({ rareza, filtro, visto }: { rareza: Rareza; filtro: Filtro; visto: Visto }) {
+  const cuenta = cuentaDe(visto, rareza)
+  const suyas = FICHAS.filter((f) => f.rareza === rareza && (filtro === 'todos' || visto.has(f.id) === (filtro === 'conseguidos')))
+  return (
+    <section id={`album-${rareza}`} className="album-grupo" data-trofeo={rareza}>
+      <header className="album-cabecera" data-completa={cuenta.completa}>
+        <Trofeo rareza={rareza} lado={82} />
+        <div>
+          <h2>{NOMBRE_RAREZA[rareza]}</h2>
+          <p>{cuenta.completa ? `Colección completa: ${cuenta.de} de ${cuenta.de}` : `${cuenta.hay} de ${cuenta.de}`}</p>
+          <Barra {...cuenta} />
+        </div>
+      </header>
+      {suyas.length > 0 ? <ul className="album">{suyas.map((f) => <Pieza key={f.id} ficha={f} visto={visto} />)}</ul> : <p className="vacio">{filtro === 'faltan' ? 'Aquí ya no queda nada por descubrir.' : 'Todavía ninguno.'}</p>}
+    </section>
+  )
 }
 
 export function Album() {
   const { ajustes } = useApp()
-  const historial = leerHistorial(ajustes)
-  const vistas = CATALOGO.filter((s) => historial.has(s.id)).length
+  const [filtro, setFiltro] = useState<Filtro>('todos')
+  const visto = leerVisto(ajustes)
+  const total = cuentaDe(visto)
   return (
     <main className="contenido contenido-seccion">
       <header className="bloque-titulo">
         <h1>Álbum</h1>
-        <span className="suave">{vistas} de {CATALOGO.length}</span>
+        <span className="suave">{total.hay} de {total.de} trofeos</span>
       </header>
-      <p className="suave">{vistas === 0 ? 'A veces pasa algo en el paisaje de Hoy. Lo que veas se queda aquí.' : 'Lo que has visto pasar por el paisaje de Hoy.'}</p>
-      <ul className="album">
-        {CATALOGO.map((s) => {
-          const salida = historial.get(s.id)
+      <p className="suave">{total.hay === 0 ? 'A veces pasa algo en el paisaje de Hoy. Lo que veas se queda aquí, con su trofeo.' : 'Lo que has visto pasar por el paisaje de Hoy, de lo más fácil de ver a lo más raro.'}</p>
+      <div className="album-total" data-trofeo="oro"><Barra {...total} /></div>
+      <ul className="album-indice">
+        {RAREZAS.map((r) => {
+          const { hay, de, completa } = cuentaDe(visto, r)
           return (
-            <li key={s.id}>
-              <div><Retrato dibujo={s.retrato} descubierta={!!salida} /></div>
-              <strong>{salida ? s.nombre : 'Por descubrir'}</strong>
-              <span className="suave">{salida ? `${s.nivel === 'cotidiano' ? plural(salida.veces, 'día', 'días') : plural(salida.veces, 'vez', 'veces')} · la primera, el ${diaYMes(salida.primera.slice(0, 10))}` : PISTA[s.nivel]}</span>
+            <li key={r}>
+              <button className="boton boton-suave" data-completa={completa} aria-label={`${NOMBRE_RAREZA[r]}: ${hay} de ${de}`} onClick={() => document.getElementById(`album-${r}`)?.scrollIntoView()}>
+                <Trofeo rareza={r} lado={21} />{hay}/{de}
+              </button>
             </li>
           )
         })}
       </ul>
+      <Opciones nombre="album-filtro" etiqueta="Qué se ve" valor={filtro} opciones={FILTROS} alCambiar={setFiltro} />
+      {RAREZAS.map((r) => <Grupo key={r} rareza={r} filtro={filtro} visto={visto} />)}
     </main>
   )
 }

@@ -80,11 +80,11 @@ Sin comprobar: Windows (usa el mismo camino, con `rundll32`), el `.deb` instalad
 Pedida por Germán el 29 de diciembre de 2026. Rama `trofeos`. Al acabar no se fusiona ni se instala.
 
 - [x] 1. Clasificación medida con una simulación, fichas, textos y cuándo se reconoce cada evento.
-- [ ] 2. Miniaturas: arreglar el tamaño, revisarlas todas y rehacer las que no se entienden.
-- [ ] 3. Los cinco trofeos, en píxel y en los tres estilos modernos.
-- [ ] 4. El aviso de logro.
-- [ ] 5. El álbum y su ficha.
-- [ ] 6. El panel secreto.
+- [x] 2. Miniaturas: arreglar el tamaño, revisarlas todas y rehacer las que no se entienden.
+- [x] 3. Los cinco trofeos, en píxel y en los tres estilos modernos.
+- [x] 4. El aviso de logro.
+- [x] 5. El álbum y su ficha.
+- [x] 6. El panel secreto.
 - [ ] 7. `npm run prueba -- trofeos`, contraste, CPU, ensayo desde la versión instalada y capturas.
 
 Decisiones de partida:

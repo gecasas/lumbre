@@ -1,13 +1,14 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { marLibre, paleta, salpica } from '../elenco'
 import { suerte } from '../rejilla'
+import { PEZ_SALTA } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const COLORES = { a: '#5f86a8', w: '#e6f0f4', k: '#1d2b3a' }
 const [SUBE, LLANO, BAJA] = ['...aa\n..awk\naaww.\na.w..', 'a.aaa.\n.aawka\na.www.', 'a.a..\naaaw.\n..awk\n...aa'].map((a) => dibujo(a, COLORES)) as [ReturnType<typeof dibujo>, ReturnType<typeof dibujo>, ReturnType<typeof dibujo>]
 
 const peces: Sorpresa = {
-  id: 'peces', nombre: 'Peces que saltan', nivel: 'cotidiano', zona: 'mar', retrato: conBorde(LLANO, '#16364f'), arriba: 84,
+  id: 'peces', nombre: 'Peces que saltan', nivel: 'cotidiano', zona: 'mar', retrato: PEZ_SALTA, arriba: 84,
   puede: (m) => m.tiempo !== 'tormenta',
   montar(l) {
     const poses = [SUBE, LLANO, BAJA].map((d) => [false, true].map((r) => colorear(d, l.tinte, r)))

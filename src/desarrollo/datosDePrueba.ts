@@ -4,6 +4,7 @@
  *
  * `?ejemplo=normal|ano|mil|riesgo|ayer|pausa|fuegos|niveles|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
  */
+import { albumDePrueba } from './albumDePrueba'
 import type { Evento } from '../calendario/tipos'
 import type { Contenido, Datos } from '../datos/datos'
 import { crearDatosEnMemoria } from '../datos/memoria'
@@ -33,6 +34,9 @@ export async function elegirDatos(): Promise<Datos> {
   // `&preguntar=si` deja sin contestar la pregunta del cumpleaños.
   const ajustes = new Map([['cumpleanos', '12-17'], ...['estilo', 'colores'].flatMap((c) => { const v = p.get(c); return v ? [[c, v] as [string, string]] : [] })] as [string, string][])
   if (p.get('preguntar')) ajustes.delete('cumpleanos')
+  // `&album=medias` trae cinco avisos pendientes; `&album=completo`, todo visto.
+  const album = p.get('album')
+  if (album === 'medias' || album === 'completo') for (const [c, v] of albumDePrueba(album)) ajustes.set(c, v)
   return crearDatosEnMemoria({ ...contenidoDeEjemplo(ejemplo ?? 'normal', hoy), ajustes })
 }
 export function contenidoDeEjemplo(ejemplo: string, hoy: Fecha): Partial<Contenido> {

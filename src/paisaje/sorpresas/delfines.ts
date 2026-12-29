@@ -1,6 +1,7 @@
 import { PLAYA } from '../elenco'
 import { colorear, conBorde, dibujo } from '../dibujos'
 import { empaquetar, hex } from '../rejilla'
+import { DELFIN } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const COLORES = { d: '#8fb2c9', w: '#d6e6ea', k: '#1d2b3a' }
@@ -11,7 +12,7 @@ const [SUBE, PLANO, BAJA] = [
 ].map((a) => conBorde(dibujo(a, COLORES), '#16364f')) as [ReturnType<typeof dibujo>, ReturnType<typeof dibujo>, ReturnType<typeof dibujo>]
 
 const delfines: Sorpresa = {
-  id: 'delfines', nombre: 'Delfines en la bahía', nivel: 'raro', retrato: PLANO, arriba: 78,
+  id: 'delfines', nombre: 'Delfines en la bahía', nivel: 'raro', retrato: DELFIN, arriba: 78,
   puede: (m) => m.tiempo !== 'tormenta',
   montar({ ancho, origen, tinte }) {
     const poses = [SUBE, PLANO, BAJA].map((d) => colorear(d, tinte))

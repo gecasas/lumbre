@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { factorDeEscala } from './motor'
 
 let factor = 3
@@ -21,3 +22,6 @@ export function alEscalar(avisar: () => void): () => void {
   oyentes.add(avisar)
   return () => oyentes.delete(avisar)
 }
+
+/** La densidad de la pantalla, al día: 1,25 y 1,5 son las escalas del sistema. */
+export const useDensidad = (): number => useSyncExternalStore(alEscalar, () => globalThis.devicePixelRatio || 1, () => 1)

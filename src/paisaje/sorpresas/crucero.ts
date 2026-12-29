@@ -1,5 +1,6 @@
 import { colorear, dibujo } from '../dibujos'
 import { paleta } from '../elenco'
+import { CRUCERO } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const FILAS = [
@@ -21,7 +22,7 @@ const FILAS = [
 const barco = (luces: boolean) => dibujo(FILAS, { w: '#f6f4ec', v: luces ? '#ffd98a' : '#5f7f95', V: '#ffd98a', k: '#2c3f54', r: '#d8483f', s: '#c9d2d8', o: '#e8923c', a: '#2f5f8f', b: '#a83a34', m: '#8d99a6' })
 
 const crucero: Sorpresa = {
-  id: 'crucero', nombre: 'Un crucero entra en el puerto', nivel: 'raro', retrato: barco(false), arriba: 84,
+  id: 'crucero', nombre: 'Un crucero entra en el puerto', nivel: 'raro', retrato: CRUCERO, arriba: 84,
   puede: (m) => m.tiempo !== 'tormenta' && m.tiempo !== 'niebla',
   montar(l) {
     const capa = colorear(barco(l.noche), l.tinte)

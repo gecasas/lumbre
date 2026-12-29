@@ -5,7 +5,7 @@ import { presencia, type Sorpresa } from '../sorpresa'
 const COLORES = { p: '#6b4630', c: '#e8b48c', t: '#5f8f6a', b: '#33415c', v: '#c9507a', h: '#e9dcc0', a: '#f4efe2', d: '#e2b25e', e: '#6fa8c9', f: '#d9705a' }
 const VECINA = ['.pp.\n.cc.\ntttc\nttt.\nvvv.\nvvv.\nc.c.', '.ppc\n.ccc\nttt.\nttt.\nvvv.\nvvv.\nc.c.'].map((a) => conBorde(dibujo(a, COLORES)))
 const PRENDAS = ['aaaa\naaaa\naaaa\naaaa', 'd.d\nddd\n.d.\n.d.', 'eee\ne.e\ne.e\ne.e\ne.e', 'ffff\n.ff.\n.ff.\n.ff.', 'aa\naa\n.a'].map((a) => dibujo(a, COLORES))
-const retrato = dibujo(
+const retrato = conBorde(dibujo(
   `
 h.................h
 hhhhhhhhhhhhhhhhhhh
@@ -18,7 +18,7 @@ h...............vvh
 h...............vvh
 h...............c.c`,
   COLORES,
-)
+))
 
 const ropa: Sorpresa = {
   id: 'ropa', nombre: 'Alguien tiende la ropa', nivel: 'cotidiano', zona: 'tejados', retrato, arriba: 52,

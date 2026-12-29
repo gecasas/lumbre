@@ -1,11 +1,9 @@
-import { conBorde, dibujo } from '../dibujos'
 import { paso, persona, pisar, vecino } from '../elenco'
+import { CORREDOR } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
-const RETRATO = conBorde(dibujo('...pp...\n...cc...\n.c.tt...\n.ctttcc.\n...tt.c.\n...bb...\n..b..b..\n.z....b.\n......z.', { p: '#a34a2e', c: '#e8b48c', t: '#f0c04e', b: '#33415c', z: '#fbf3e6' }))
-
 const corredores: Sorpresa = {
-  id: 'corredores', nombre: 'Gente que sale a correr', nivel: 'cotidiano', zona: 'paseo', arriba: 88, retrato: RETRATO,
+  id: 'corredores', nombre: 'Gente que sale a correr', nivel: 'cotidiano', zona: 'paseo', arriba: 88, retrato: CORREDOR,
   puede: (m) => m.hora >= 7 && m.hora < 23 && !['tormenta', 'nieve'].includes(m.tiempo),
   montar(l) {
     const hacia = l.semilla % 2 ? 1 : -1

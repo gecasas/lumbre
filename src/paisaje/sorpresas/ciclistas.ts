@@ -1,5 +1,6 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { pisar, vecino } from '../elenco'
+import { CICLISTAS } from '../retratos'
 import { seco, type Sorpresa } from '../sorpresa'
 
 const BICI = ['...p.....\n...c.....\n..tttc...\n..tt..h..\n.abbhhha.\na.ab.ha.a\n.a.b...a.', '...p.....\n...c.....\n..tttc...\n..tt..h..\n.abbhhha.\na.ah.ba.a\n.a.....a.']
@@ -8,7 +9,7 @@ const BICIS = ['#d8483f', '#2f8f8a', '#f0c04e']
 
 const ciclistas: Sorpresa = {
   id: 'ciclistas', nombre: 'Ciclistas por el paseo', nivel: 'cotidiano', zona: 'paseo', arriba: 88,
-  retrato: conBorde(con({ p: '#d8483f', c: '#e8b48c', t: '#3f6f9a', b: '#33415c' }, '#f0c04e')[0]!),
+  retrato: CICLISTAS,
   puede: (m) => seco(m) && m.hora >= 7 && m.hora < 23,
   montar(l) {
     const alReves = l.semilla % 2 === 0

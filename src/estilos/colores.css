@@ -266,3 +266,10 @@
 
 /* El contorno de lo que se pulsa o se rellena. Sale de cada paleta y llega a 3:1 sobre todos sus fondos: `--linea` es solo para separar. */
 [data-colores] { --borde-control: color-mix(in srgb, var(--texto-suave) var(--fuerza-borde), var(--fondo)); }
+/* Los metales de los trofeos, iguales con los 9 colores: cada uno lleva el borde oscuro y la luz clara, así que se recorta
+   sobre cualquier fondo. Lo comprueba `tema/contraste.test.ts`. */
+[data-trofeo='bronce'] { --t-borde: #3a1d10; --t-sombra: #8f4f28; --t-medio: #c77b45; --t-luz: #eaa878; --t-brillo: #ffe6cc; --t-base-sombra: #8f4f28; --t-base-medio: #c77b45; --t-base-luz: #eaa878; --t-peana: #5b3a26; --t-peana-luz: #8a6244; --t-hoja: #8f4f28; --t-hoja-luz: #eaa878; --t-tinta: var(--texto); }
+[data-trofeo='plata'] { --t-borde: #262c38; --t-sombra: #66728a; --t-medio: #a3b0c2; --t-luz: #d8e1ec; --t-brillo: #ffffff; --t-base-sombra: #66728a; --t-base-medio: #a3b0c2; --t-base-luz: #d8e1ec; --t-peana: #3b4354; --t-peana-luz: #66728a; --t-hoja: #66728a; --t-hoja-luz: #d8e1ec; --t-tinta: var(--texto); }
+[data-trofeo='oro'] { --t-borde: #3d2605; --t-sombra: #a3640e; --t-medio: #e3a524; --t-luz: #ffd75e; --t-brillo: #fff6c8; --t-base-sombra: #a3640e; --t-base-medio: #e3a524; --t-base-luz: #ffd75e; --t-peana: #5a2f1c; --t-peana-luz: #8f5434; --t-hoja: #a3640e; --t-hoja-luz: #ffd75e; --t-tinta: var(--texto); }
+[data-trofeo='diamante'] { --t-borde: #10283f; --t-sombra: #2b78a6; --t-medio: #5cb9e0; --t-luz: #b0eafa; --t-brillo: #ffffff; --t-base-sombra: #66728a; --t-base-medio: #a3b0c2; --t-base-luz: #d8e1ec; --t-peana: #2c3a54; --t-peana-luz: #566a8c; --t-hoja: #2f7d52; --t-hoja-luz: #6cc48c; --t-tinta: var(--texto); }
+[data-trofeo='rubi'] { --t-borde: #33060f; --t-sombra: #8a0f30; --t-medio: #d42148; --t-luz: #ff7088; --t-brillo: #ffe4e8; --t-base-sombra: #a3640e; --t-base-medio: #e3a524; --t-base-luz: #ffd75e; --t-peana: #4a1a22; --t-peana-luz: #84323c; --t-hoja: #8a0f30; --t-hoja-luz: #ff7088; --t-tinta: var(--texto); }

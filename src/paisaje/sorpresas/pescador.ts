@@ -2,6 +2,7 @@ import { colorear, conBorde, dibujo, type Dibujo } from '../dibujos'
 import { pisar, salpica, SUELO, tramo } from '../elenco'
 import { AGUA, crearPescador, TIRA } from '../pesca/escena'
 import { empaquetar, hex } from '../rejilla'
+import { BOTA as BOTA_GRANDE, DORADO as DORADO_GRANDE, PEZ as PEZ_GRANDE } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const BOTA = '.kkk.\n.bbb.\n.bbb.\nbbbbb\nbbbbb\nkkkkk'
@@ -12,9 +13,9 @@ const RETRATO = conBorde(dibujo('...ppp.......\n..ppppp.....m\n...ccc.....m.\n..
 const [NADA, LA_BOTA, PESCADO, DORADO] = [0, 1, 2, 3]
 /** Lo que saca tiene su propia ficha en el álbum. No sacar nada, no. */
 export const CAPTURAS: readonly { id: string; forma: number; titulo: string; retrato: Dibujo }[] = [
-  { id: 'pescador.pez', forma: PESCADO, titulo: 'Un pez de verdad', retrato: conBorde(PIEZAS[PESCADO]!) },
-  { id: 'pescador.bota', forma: LA_BOTA, titulo: 'Una bota vieja', retrato: conBorde(PIEZAS[LA_BOTA]!) },
-  { id: 'pescador.dorado', forma: DORADO, titulo: 'El pez dorado', retrato: conBorde(PIEZAS[DORADO]!) },
+  { id: 'pescador.pez', forma: PESCADO, titulo: 'Un pez de verdad', retrato: PEZ_GRANDE },
+  { id: 'pescador.bota', forma: LA_BOTA, titulo: 'Una bota vieja', retrato: BOTA_GRANDE },
+  { id: 'pescador.dorado', forma: DORADO, titulo: 'El pez dorado', retrato: DORADO_GRANDE },
 ]
 /** Fotograma en que ya está fuera del agua y se ve qué es. */
 export const FUERA = TIRA + 34
