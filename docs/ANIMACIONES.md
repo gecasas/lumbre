@@ -36,7 +36,9 @@ Están en `src/estilos/trofeos.css`. Duran 5 segundos a la vista, y nada espera 
 | Plata | Cae de arriba y se asienta | Un brillo más ancho | Coge impulso y sube |
 | Oro | La copa salta y el panel se despliega desde ella | Dos brillos y tres chispas | El panel se recoge en la copa |
 | Diamante | La piedra gira mientras el panel se talla | Dos brillos y cinco destellos, de uno en uno | Gira y se cierra |
-| Rubí | Cae solo, aterriza, y de él sale una línea que se abre | Rayos que giran despacio, pavesas y dos brillos | El panel se cierra en una línea y el trofeo asciende |
+| Rubí | Cae solo, aterriza, y de él sale una línea que se abre | Rayos que giran despacio, pavesas y dos brillos, en los primeros cuatro segundos | El panel se cierra en una línea y el trofeo asciende |
+
+Se mueven con el reloj del paisaje, a 12 fps (`alRitmo.ts`): sueltos, triplicaban la CPU. En los modernos, la entrada y la salida van fluidas.
 
 Píxel va a saltos; Limpio apenas se desplaza y rebota un poco; Editorial se imprime y se retira, sin rebote; Táctil encaja con un muelle. Con «reducir movimiento» aparece y desaparece sin moverse.
 

@@ -85,7 +85,7 @@ Pedida por Germán el 29 de diciembre de 2026. Rama `trofeos`. Al acabar no se f
 - [x] 4. El aviso de logro.
 - [x] 5. El álbum y su ficha.
 - [x] 6. El panel secreto.
-- [ ] 7. `npm run prueba -- trofeos`, contraste, CPU, ensayo desde la versión instalada y capturas.
+- [x] 7. `npm run prueba -- trofeos`, contraste, CPU, ensayo desde la versión instalada y capturas.
 
 Decisiones de partida:
 
@@ -101,7 +101,9 @@ Comprobado el 29 de diciembre de 2026:
 - **Avisos en Chrome:** cinco segundos, de uno en uno, sin tomar el foco. Con el ratón encima esperan, y con «reducir movimiento» no hay ninguna animación. Con un «Deshacer» a la vez, no lo tapan ni a 720 × 480.
 - **Lo forzado no cuenta:** el autobús lanzado desde el panel no avisa ni entra en el álbum; cuando después pasa solo, avisa como la primera vez. Un paso cumplido mientras se simula espera a la vuelta.
 - **Actualizar** desde una copia del programa instalado (`fase-6a-17-g6c66ff0`), con datos inventados: el álbum y el resto de tablas quedan iguales, sin ningún aviso en cola. La versión instalada sigue abriendo esos datos.
-- **CPU,** 1920 × 1080 y lluvia: 18 % sin nada y 15 % con avisos. Con el dragón, 20 y 21 %, con aviso o sin él; `main` da 21 % en la misma prueba.
+- **CPU,** app compilada, 1920 × 1080 y lluvia. Sin avisos gasta lo mismo que `main`: 15 % enchufado. Con el dragón, unos 18 a 21 %, igual que `main`.
+- **CPU con un aviso a la vista:** pasa del 20 %, unos segundos. La primera versión llegaba al 50 %, porque una animación suelta obliga a presentar la ventana 60 veces por segundo. Ahora se mueven con el reloj del paisaje (`src/trofeos/interfaz/alRitmo.ts`). Medido con batería, donde todo sube: en Píxel, de 20 a 29 % con rubíes y a 25 con bronce y plata; en Limpio, de 27 a 46; en Táctil, de 19 a 39, por la entrada y la salida fluidas. **Pendiente de Germán:** dejarlo así o pasar también los modernos a 12 fps.
+- **En la app compilada:** los cinco avisos en los cuatro estilos, y dos eventos naturales que se apuntan y avisan solos.
 
 ## Marcar en pausa
 

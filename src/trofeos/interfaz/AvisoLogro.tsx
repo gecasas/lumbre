@@ -7,6 +7,7 @@ import { CLAVE_AVISAR, porAvisar, sinAviso } from '../avisos'
 import { dondeCabe, MARGEN } from '../colocar'
 import { FICHA, type Ficha } from '../fichas'
 import { NOMBRE_RAREZA, type Rareza } from '../rareza'
+import { alRitmo } from './alRitmo'
 import { Trofeo } from './Trofeo'
 
 /** Lo que se queda a la vista, y lo que descansa entre uno y otro. */
@@ -15,7 +16,7 @@ const DESCANSO = 700
 const PASO = 100
 /** Lo que tarda en irse cada uno. Lo mismo que en `trofeos.css`. */
 const SALE: Record<Rareza, number> = { bronce: 320, plata: 400, oro: 480, diamante: 580, rubi: 700 }
-const CHISPAS: Record<Rareza, number> = { bronce: 0, plata: 0, oro: 3, diamante: 5, rubi: 8 }
+const CHISPAS: Record<Rareza, number> = { bronce: 0, plata: 0, oro: 3, diamante: 5, rubi: 5 }
 const PULSABLE = 'a[href], button, input, textarea, select, label, [role="button"], .fuente, .aviso-hecho, .aviso-guardar, .secreto'
 
 interface Props { ficha: Ficha; alAcabar: () => void; alAbrir: () => void }
@@ -46,6 +47,9 @@ export function AvisoLogro({ ficha, alAcabar, alAbrir }: Props) {
     addEventListener('resize', luego)
     return () => { clearTimeout(espera); clearInterval(repaso); removeEventListener('scroll', luego); removeEventListener('resize', luego) }
   }, [])
+
+  // La salida trae animaciones nuevas.
+  useLayoutEffect(() => alRitmo(caja.current!, pixel), [pixel, sale])
 
   // El tiempo solo corre si se está viendo: ni con el ratón encima, ni tapado, ni con la ventana escondida.
   useEffect(() => {
