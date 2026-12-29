@@ -1,3 +1,5 @@
+import { llano } from './campos'
+
 /**
  * La dirección lista para guardar y abrir, o `null` si no es una página de internet. Solo http y https: ni archivos ni
  * programas. Rust lo comprueba otra vez al abrirla.
@@ -22,5 +24,9 @@ export function leerEnlace(texto: string): string | null {
 export const sitioDe = (enlace: string): string => {
   try { return new URL(enlace).hostname.replace(/^www\./, '') } catch { return enlace }
 }
-/** La búsqueda de una ubicación. Solo se abre al pulsar su botón. */
-export const enElMapa = (ubicacion: string): string => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ubicacion.trim())}`
+/** El sitio en Google Maps, por su nombre y su ubicación. Solo se abre al pulsar su botón. */
+export function enElMapa(nombre: string, ubicacion: string): string {
+  const [n, u] = [nombre.trim(), ubicacion.trim()]
+  const busca = llano(u).includes(llano(n)) ? u : `${n}, ${u}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(busca.replace(/\p{Cs}/gu, '')).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`
+}

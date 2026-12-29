@@ -38,6 +38,8 @@ export type Dialogo =
 export interface Aviso {
   texto: string
   deshacer?: () => Promise<unknown> | void
+  /** Una página que quizá no se haya abierto: ofrece copiar su dirección. */
+  enlace?: string
 }
 
 export interface Contexto extends Readonly<Contenido> {

@@ -15,3 +15,9 @@ it('guarda en el orden en que se pide, aunque la primera tarde más, y un fallo 
   expect(hechas).toEqual([100, 300])
   expect(segunda).toMatchObject({ status: 'rejected', reason: new Error('Base de datos: no') })
 })
+
+it('abrir una página no hace esperar a lo que se guarda', async () => {
+  const datos = crearDatosTauri(<T>(orden: string) => (orden === 'abrir_enlace' ? new Promise<T>(() => {}) : Promise.resolve(undefined as T)))
+  void datos.abrirEnlace('https://a.es/')
+  await expect(datos.marcar(1, '2026-12-23', 100)).resolves.toBeUndefined()
+})

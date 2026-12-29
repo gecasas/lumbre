@@ -22,12 +22,11 @@ type AperturaRecibida =
 export function crearDatosTauri(invocar: Invocar = invoke): Datos {
   let cola: Promise<unknown> = Promise.resolve()
   // De una en una y en orden: si no, dos toques rápidos podrían guardarse al revés.
+  const sinCola = <T>(orden: string, datos?: Record<string, unknown>): Promise<T> => invocar<T>(orden, datos).catch((e: unknown) => {
+    throw e instanceof Error ? e : new Error(String(e))
+  })
   function pedir<T>(orden: string, datos?: Record<string, unknown>): Promise<T> {
-    const turno = cola.then(() =>
-      invocar<T>(orden, datos).catch((e: unknown) => {
-        throw e instanceof Error ? e : new Error(String(e))
-      }),
-    )
+    const turno = cola.then(() => sinCola<T>(orden, datos))
     cola = turno.catch(() => undefined)
     return turno
   }
@@ -84,7 +83,8 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     ordenarElementos: (orden) => pedir('ordenar_elementos', { orden }),
     reponer: (lista, elementos) => pedir('reponer', { lista, elementos }),
     exportarCsv: (lista, texto) => pedir('exportar_csv', { lista, texto }),
-    abrirEnlace: (direccion) => pedir('abrir_enlace', { direccion }),
+    // No toca los datos y puede tardar: lo que se guarde mientras tanto no lo espera.
+    abrirEnlace: (direccion) => sinCola('abrir_enlace', { direccion }),
     listarCopias: () => pedir('listar_copias'),
     restaurarCopia: (nombre) => pedir('restaurar_copia', { nombre }),
     exportar: () => pedir('exportar'),

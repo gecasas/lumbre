@@ -1,9 +1,9 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Abierto, useAbrirFuera } from '../../componentes/abrirFuera'
 import { Dialogo } from '../../componentes/Dialogo'
 import { despedir } from '../../componentes/movimiento'
 import { Opciones } from '../../componentes/Opciones'
 import { Plegable } from '../../componentes/Plegable'
-import { useAccion } from '../../componentes/useAccion'
 import { mostrarEuros, paraEditarEuros } from '../../dinero/euros'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
@@ -30,14 +30,13 @@ export function DetalleElemento({ lista, elemento, editar, alCerrar }: Props) {
 function Leer({ lista: l, elemento: e, alEditar, alCerrar }: { lista: Lista; elemento: Elemento; alEditar: (campo: string) => void; alCerrar: () => void }) {
   const { tienda, hoy, avisar } = useApp()
   const [moviendo, setMoviendo] = useState(false)
-  const { error, ejecutar } = useAccion()
-  const abrirFuera = (direccion: string) => void ejecutar(() => tienda.abrirEnlace(direccion))
+  const [abierto, abrirFuera] = useAbrirFuera(tienda.abrirEnlace)
   const hecho = fechaHecho(l, e)
   const datos: [string, ReactNode][] = []
   const faltan: [string, string][] = []
   const poner = (campo: string, nombre: string, hay: unknown, que: ReactNode) => { if (hay) datos.push([nombre, que]); else faltan.push([campo, nombre]) }
   if (usa(l, 'hecho') && (!usa(l, 'estado') || estadoVisible(l, e) === 'hecho')) poner('hecho', usa(l, 'estado') ? l.estadoHecho : 'Hecho', hecho, hecho && entera(hecho))
-  if (usa(l, 'ubicacion')) poner('ubicacion', 'Ubicación', e.ubicacion, <>{e.ubicacion}<button type="button" className="boton boton-suave" onClick={() => abrirFuera(enElMapa(e.ubicacion))}><Icono id="sitio" />Buscar en el mapa</button></>)
+  if (usa(l, 'ubicacion')) poner('ubicacion', 'Ubicación', e.ubicacion, <>{e.ubicacion}<button type="button" className="boton boton-suave" onClick={() => abrirFuera(enElMapa(e.nombre, e.ubicacion))}><Icono id="sitio" />Buscar en el mapa</button></>)
   if (usa(l, 'precio')) poner('precio', 'Precio', e.precio !== null, e.precio === 0 ? 'Gratis' : mostrarEuros(e.precio ?? 0))
   for (const c of propiosActivos(l)) poner(`propio${c.id}`, c.nombre, e.valores[c.id], mostrarValor(c.tipo, e.valores[c.id] ?? '', entera))
   if (usa(l, 'enlace')) poner('enlace', 'Enlace', e.enlace, <button type="button" className="boton boton-suave detalle-enlace" title={e.enlace} onClick={() => abrirFuera(e.enlace)}><Icono id="enlace" />{sitioDe(e.enlace)}</button>)
@@ -68,9 +67,9 @@ function Leer({ lista: l, elemento: e, alEditar, alCerrar }: { lista: Lista; ele
         )}
         {usa(l, 'comentario') && e.comentario && <p className="detalle-comentario">{e.comentario}</p>}
         {datos.length > 0 && <dl className="detalle-datos">{datos.map(([nombre, que]) => <div key={nombre}><dt>{nombre}</dt><dd>{que}</dd></div>)}</dl>}
+        {abierto && <Abierto {...abierto} />}
         {faltan.length > 0 && <p className="detalle-faltan">{faltan.map(([campo, nombre]) => <button key={campo} type="button" className="boton boton-suave" onClick={() => alEditar(campo)}><Icono id="mas" />{nombre}</button>)}</p>}
         {moviendo && <Mover lista={l} elemento={e} alCerrar={alCerrar} />}
-        {error && <p role="alert" className="error">{error}</p>}
         <footer className="dialogo-pie">
           <button type="button" className="boton boton-principal" data-foco onClick={() => alEditar('nombre')}><Icono id="editar" />Editar</button>
           <button type="button" className="boton" onClick={alCerrar}>Cerrar</button>
@@ -135,7 +134,7 @@ function Editar({ lista: l, elemento: e, foco, alTerminar, alCerrar }: { lista: 
   }
   return (
     <Dialogo titulo="Editar" alCerrar={alCerrar}>
-      <form className="formulario de-listas" style={{ '--color': colorCss(l.color) } as CSSProperties} onSubmit={(x) => { x.preventDefault(); if (!problema) guardar() }}>
+      <form className="formulario" style={{ '--color': colorCss(l.color) } as CSSProperties} onSubmit={(x) => { x.preventDefault(); if (!problema) guardar() }}>
         <label className="campo campo-ancho">Nombre<input {...en('nombre')} value={b.nombre} maxLength={200} onChange={(x) => cambiar({ nombre: x.target.value })} />{ya && <small>Ya hay otro que se llama así.</small>}</label>
         {usa(l, 'estado') && <div className="campo campo-ancho">Estado<Opciones nombre="estado-editar" etiqueta="Estado" valor={b.estado} opciones={estadosDe(l)} alCambiar={(estado) => setB(cambiarEstado(b, estado, hoy))} /></div>}
         {usa(l, 'nota') && <div className="campo">Nota<ElegirNota nota={b.nota} escala={l.escala} etiqueta="Nota" alCambiar={(nota) => cambiar({ nota })} /></div>}
