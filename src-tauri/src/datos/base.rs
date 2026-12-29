@@ -20,6 +20,7 @@ pub const MIGRACIONES: &[&str] = &[
     include_str!("006_se_te_paso.sql"),
     include_str!("007_vacaciones.sql"),
     include_str!("008_listas.sql"),
+    include_str!("009_google.sql"),
 ];
 /// «LUMB»: distingue nuestros archivos de cualquier otro SQLite.
 const ID_APP: u32 = 0x4C55_4D42;
@@ -84,9 +85,15 @@ pub fn problema(problema: ClaseProblema, detalle: impl Into<String>) -> Problema
 /// Lee la versión de los bytes del archivo, sin que SQLite llegue a abrirlo.
 pub fn leer_version(ruta: &Path, maxima: usize) -> Result<usize, Problema> {
     use ClaseProblema::*;
+    let archivo = File::open(ruta).map_err(|e| problema(SinAcceso, e.to_string()))?;
+    version_de(archivo, maxima)
+}
+
+fn version_de(mut origen: impl Read, maxima: usize) -> Result<usize, Problema> {
+    use ClaseProblema::*;
     let mut cabecera = [0; 100];
-    File::open(ruta)
-        .and_then(|mut f| f.read_exact(&mut cabecera))
+    origen
+        .read_exact(&mut cabecera)
         .map_err(|e| match e.kind() {
             io::ErrorKind::UnexpectedEof => problema(Danada, "El archivo está vacío o cortado."),
             _ => problema(SinAcceso, e.to_string()),
@@ -121,6 +128,21 @@ pub fn abrir_existente(ruta: &Path, maxima: usize) -> Result<Connection, Problem
         Connection::open_with_flags(ruta, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(clasificar)?;
     configurar(&base).map_err(clasificar)?;
     match revisar(&base).map_err(clasificar)? {
+        None => Ok(base),
+        Some(defecto) => Err(problema(ClaseProblema::Danada, defecto)),
+    }
+}
+
+/// Lo mismo con una copia de otra carpeta, sin que SQLite toque ese disco: en uno de red o en un USB, sus bloqueos
+/// pueden fallar. Se abre y se comprueba entera, en memoria.
+pub fn abrir_bytes(bytes: &[u8], maxima: usize) -> Result<Connection, Problema> {
+    version_de(bytes, maxima)?;
+    let danada = |e: rusqlite::Error| problema(ClaseProblema::Danada, e.to_string());
+    let mut base = Connection::open_in_memory().map_err(danada)?;
+    base.deserialize_read_exact("main", bytes, bytes.len(), false)
+        .map_err(danada)?;
+    configurar(&base).map_err(danada)?;
+    match revisar(&base).map_err(danada)? {
         None => Ok(base),
         Some(defecto) => Err(problema(ClaseProblema::Danada, defecto)),
     }

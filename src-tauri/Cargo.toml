@@ -8,10 +8,21 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-rusqlite = { version = "0.44", default-features = false, features = ["bundled", "backup"] }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "backup", "serialize"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tauri = { version = "2", features = [] }
+
+# El enlace secreto de Google Calendar, en el llavero de Linux o de Windows.
+keyring = "4.2.0"
+
+# Las dos siguientes ya vienen dentro de Tauri. Aquí solo se nombran para poder usarlas.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19.0"
+soup3 = "0.9.0"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
 
 [features]
 # Compilación de producción que además anota fps y arranque. Nunca en la app final.

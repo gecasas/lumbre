@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 no está empezada. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está en marcha, en la rama `calendario-copias`. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -112,6 +112,25 @@ Pedido por Germán el 30 de diciembre de 2026, para ver los avisos cuando quiera
 - **Cola aparte y solo en memoria** (`src/trofeos/probar.ts`). La de verdad sigue en su ajuste y espera a que acaben las muestras.
 - «Parar» sale en una barra al pie del panel mientras quede alguna: así está a mano aunque se haya bajado por la lista.
 - **Comprobado:** un test prueba los 55 avisos y compara todo lo guardado antes y después. En Chrome, con clics, en los cuatro estilos y de 720 a 1920 px: cinco segundos cada uno, de uno en uno, sin tomar el foco; «Parar» deja intactos los reales pendientes; lanzar el dragón no avisa; con «reducir movimiento» no se mueven.
+
+### Parte 3: Google Calendar y segunda carpeta
+
+Pedida el 30 de diciembre de 2026. Rama `calendario-copias`, sin fusionar ni instalar.
+
+- [x] 1. Rust: migración 9, el enlace en el llavero, la descarga y la segunda carpeta de copias, con tests.
+- [x] 2. Leer el iCal, en funciones puras con tests: repeticiones, excepciones, zonas, cambio de hora y contenido hostil.
+- [ ] 3. Los eventos en el calendario, en Hoy y en «Por delante», y su detalle.
+- [ ] 4. Ajustes: conectar, editar, quitar, ocultos y las dos carpetas de copias.
+- [ ] 5. Los cuatro estilos, animaciones y contraste en las 36 combinaciones.
+- [ ] 6. Calendarios inventados para probar, ensayo de la migración, rendimiento, búsqueda del enlace y capturas.
+
+Decisiones de partida:
+
+- **El enlace** vive solo en el llavero, con una clave al azar que no es secreta y que sí está en la base. Si el llavero falla, no se guarda en ningún otro sitio.
+- **Los eventos descargados** están en la carpeta `google/`, fuera de la base: ni copias ni exportaciones los llevan.
+- **La segunda carpeta** se apunta en `segunda.json`, también fuera de la base: hace falta justo cuando la base no se puede abrir.
+- **Lleva una marca** (`lumbre-copias.txt`). Sin ella, Lumbre no escribe: así no llena por error el sitio donde se monta un USB que no está puesto.
+- **Dependencias nuevas:** `keyring` (el llavero) e `ical.js` (leer iCal). `gtk`, `soup3` y `windows` se nombran ahora en `Cargo.toml`, pero Tauri ya las traía.
 
 ## Marcar en pausa
 
