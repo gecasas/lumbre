@@ -1,4 +1,4 @@
-import { colorear, dibujo } from '../dibujos'
+import { conBorde, colorear, dibujo } from '../dibujos'
 import { empaquetar, umbral } from '../rejilla'
 import { presencia, type Sorpresa } from '../sorpresa'
 
@@ -29,7 +29,7 @@ hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...
 )
 
 const barcoFantasma: Sorpresa = {
-  id: 'barco-fantasma', nombre: 'El barco fantasma', nivel: 'muy-raro', retrato: galeon, arriba: 84,
+  id: 'barco-fantasma', nombre: 'El barco fantasma', nivel: 'muy-raro', retrato: conBorde(galeon), arriba: 84,
   puede: (m) => m.noche,
   montar({ ancho }) {
     // Brilla por sí mismo: no lleva la luz de la hora.

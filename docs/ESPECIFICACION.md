@@ -50,7 +50,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 ## 3. Navegación
 
 - Menú desplegable a la izquierda, cerrado por defecto. Se abre con el logo de Lumbre, que es también el icono de la app. Al pasar el ratón pone «Menú».
-- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos, Listas, Álbum (las sorpresas del paisaje) y Ajustes.
+- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos, Listas, Álbum (los eventos del paisaje y sus trofeos) y Ajustes.
 - El botón se aparta al bajar por la página y vuelve al subir. Su fondo es distinto del de la app, y destaca con cualquier color.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
@@ -283,16 +283,26 @@ Además de lo que hay siempre (gente, ventanas, barcos), un planificador reparte
   - **Vigía:** asoma en lo alto de la Farola, mira a los lados, se agacha, se sienta a pescar y al rato se va balanceándose.
   - Se mueve con peso: acelera al bajar, frena al subir y se suelta arriba. El sedal sale de la caña y se engancha en un punto real del dibujo. No repite recorrido ni pausas.
 - Nunca más de un evento grande a la vez. Cada uno tarda en repetirse y se recuerda cuándo salió.
-- Un álbum guarda las descubiertas. Las que faltan se ven como siluetas.
 - Añadir una sorpresa es añadir un archivo, sin tocar el motor.
 - Todos los personajes y símbolos son originales. Nada que se reconozca como Spider-Man, Batman u otra marca.
 - Si el sistema pide reducir movimiento, la escena queda quieta.
+
+### Trofeos y álbum (camino a la 1.0, parte 2)
+
+- Cada evento tiene un trofeo: bronce, plata, oro, diamante o rubí. Son una pirámide, y se clasifican por lo que cuesta verlos de verdad, medido con una simulación. A igual dificultad, el más espectacular sube. La tabla con los motivos está en `docs/TROFEOS.md` y la clasificación, en `src/trofeos/rareza.ts`. No cambia la frecuencia con la que salen.
+- Cada captura del pescador es una ficha. El dragón es una sola, que colecciona sus ocho colores.
+- **Solo cuenta lo que se ha visto:** la ventana y el paisaje a la vista, nada tapándolo y bastante del dibujo en pantalla durante algo más de un segundo, desde que se reconoce. Si no, queda para la próxima.
+- **Aviso:** la primera vez que se ve algo sale un panel arriba a la derecha con su trofeo, su título y su categoría. Dura 5 segundos. De uno en uno. Con el ratón encima espera, y al pulsarlo abre la ficha. No toma el foco, no tapa nada que se pueda pulsar y espera si hay un formulario abierto. En rachas y objetivos sale al acabar la celebración. Si la app se cierra antes, sale al volver.
+- Lo ya visto antes de haber trofeos conserva fechas y veces, y no avisa.
+- **Lo forzado no cuenta:** ni lo que se lanza desde el panel secreto ni nada de lo que pase mientras se simula hora, tiempo, época o temperatura.
+- **Álbum:** por trofeo, con el progreso de cada categoría y el total, y filtros. Lo conseguido enseña miniatura, título, primera vez y veces, y se abre en grande con un texto. Lo que falta, silueta y una pista que no lo desvela. Una categoría completa cambia su cabecera para siempre.
+- Las miniaturas se dibujan a un número entero de píxeles de la pantalla y siempre caben en su hueco.
 
 ### Panel secreto (fase 5)
 
 - Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú. La única pista es el último paso del tour.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
-- Lanza cualquier evento, agrupados por nivel, y simula estación, tiempo, hora y temperatura. «Volver a la realidad» lo restaura todo.
+- Lanza cualquier evento, agrupados por trofeo en secciones plegables y con buscador, y simula estación, tiempo, hora y temperatura. «Volver a la realidad» lo restaura todo.
 - Tiene un botón para cada forma de las que salen de varias maneras: cada captura del pescador, cada color del dragón.
 - Enseña encender, apagar y forma nueva de cada nivel en un fuego de prueba.
 - Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.

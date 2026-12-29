@@ -337,7 +337,7 @@ const senal = (disco: string, haz: string, figura: (l: Lapiz) => void) => dibuja
   l.elipse(26, 10, 17, 10, disco)
   figura(l)
   l.caja(1, 30, 6, 4, '#8d99a6')
-}, null)
+})
 export const SENAL_BOQUERON = senal('#fff2b8', '#8f8a78', (l) => l.arte(15, 6, `
 .......ddddd.........d
 ....ddddddddddd....ddd
