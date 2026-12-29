@@ -303,6 +303,8 @@ Además de lo que hay siempre (gente, ventanas, barcos), un planificador reparte
 - Está también en la app final. Se abre con tres clics seguidos en la Farola o con Ctrl+Mayús+F. No aparece en el menú. La única pista es el último paso del tour.
 - Una sorpresa nueva aparece sola en el panel. Al cerrar la app también se restaura todo.
 - Lanza cualquier evento, agrupados por trofeo en secciones plegables y con buscador, y simula estación, tiempo, hora y temperatura. «Volver a la realidad» lo restaura todo.
+- **Probar logros:** un botón por categoría, otro que enseña las cinco seguidas y, en cada evento de la lista, uno pequeño con su trofeo que enseña su aviso sin lanzar el evento. El aviso es el mismo que el de verdad. Es una muestra: no entra en el álbum, no suma veces y no gasta el aviso real. Salen de uno en uno, por delante de los de verdad que haya pendientes, y también mientras se simula. «Parar» quita la que esté saliendo y vacía las demás, sin perder ninguno real. Al pulsar una se abre su ficha; si aún no se ha conseguido, solo el álbum.
+- Lanzar un evento no enseña su aviso.
 - Tiene un botón para cada forma de las que salen de varias maneras: cada captura del pescador, cada color del dragón.
 - Enseña encender, apagar y forma nueva de cada nivel en un fuego de prueba.
 - Es solo visual: no toca fechas, hábitos, contadores de sorpresas ni álbum. La hora forzada es la del dibujo, nunca la de la app.

@@ -38,7 +38,9 @@ Están en `src/estilos/trofeos.css`. Duran 5 segundos a la vista, y nada espera 
 | Diamante | La piedra gira mientras el panel se talla | Dos brillos y cinco destellos, de uno en uno | Gira y se cierra |
 | Rubí | Cae solo, aterriza, y de él sale una línea que se abre | Rayos que giran despacio, pavesas y dos brillos, en los primeros cuatro segundos | El panel se cierra en una línea y el trofeo asciende |
 
-Se mueven con el reloj del paisaje, a 12 fps (`alRitmo.ts`): sueltos, triplicaban la CPU. En los modernos, la entrada y la salida van fluidas.
+Se mueven con el reloj del paisaje, a 12 fps (`alRitmo.ts`): sueltos, triplicaban la CPU. En los modernos, la entrada y la salida van fluidas, y Germán acepta lo que gastan.
+
+Para verlos cuando se quiera: «Probar logros», en el panel secreto. Usa el mismo componente que los de verdad. «Parar» hace que el que está a la vista se vaya con su salida.
 
 Píxel va a saltos; Limpio apenas se desplaza y rebota un poco; Editorial se imprime y se retira, sin rebote; Táctil encaja con un muelle. Con «reducir movimiento» aparece y desaparece sin moverse.
 

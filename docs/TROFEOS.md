@@ -11,6 +11,10 @@ Cada evento del paisaje tiene un trofeo. La clasificación se cambia en `src/tro
 | Rubí | 4 |
 | Total | 55 |
 
+## Ver los avisos
+
+En el panel secreto (Ctrl+Mayús+F), «Probar logros» enseña el aviso de cada categoría o los cinco seguidos. El ejemplo de cada una es el primero de su lista en `rareza.ts`. En la lista de eventos, el trofeo pequeño enseña el aviso de ese evento. Son muestras, en memoria (`src/trofeos/probar.ts`): no se guarda nada y el aviso de verdad sigue pendiente.
+
 ## Cómo se ha medido
 
 `node scripts/simular-paisaje.mjs 30 4` vive 240 años delante del paisaje: 60 personas inventadas, cuatro años cada una, con el tiempo que hizo de verdad en Málaga, hora a hora, de 2022 a 2025 (Open-Meteo). La hora del sol, la estación y las fechas son las de la app, y el reparto es el mismo código que decide qué sale.

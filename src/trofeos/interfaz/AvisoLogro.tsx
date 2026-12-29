@@ -3,9 +3,10 @@ import { movimientoReducido } from '../../componentes/movimiento'
 import { useApp, type Contexto } from '../../estado/contexto'
 import { alForzar, hayForzado, leerForzado } from '../../paisaje/forzado'
 import { useEstilo } from '../../tema/estilo'
-import { CLAVE_AVISAR, porAvisar, sinAviso } from '../avisos'
+import { porAvisar } from '../avisos'
 import { dondeCabe, MARGEN } from '../colocar'
-import { FICHA, type Ficha } from '../fichas'
+import { FICHA, leerVisto, type Ficha } from '../fichas'
+import { alProbar, leerPruebas, terminar, type Turno } from '../probar'
 import { NOMBRE_RAREZA, type Rareza } from '../rareza'
 import { alRitmo } from './alRitmo'
 import { Trofeo } from './Trofeo'
@@ -19,13 +20,14 @@ const SALE: Record<Rareza, number> = { bronce: 320, plata: 400, oro: 480, diaman
 const CHISPAS: Record<Rareza, number> = { bronce: 0, plata: 0, oro: 3, diamante: 5, rubi: 5 }
 const PULSABLE = 'a[href], button, input, textarea, select, label, [role="button"], .fuente, .aviso-hecho, .aviso-guardar, .secreto'
 
-interface Props { ficha: Ficha; alAcabar: () => void; alAbrir: () => void }
-export function AvisoLogro({ ficha, alAcabar, alAbrir }: Props) {
+interface Props { ficha: Ficha; /** Que se vaya ya, con su salida. */ fuera?: boolean; alAcabar: () => void; alAbrir: () => void }
+export function AvisoLogro({ ficha, fuera = false, alAcabar, alAbrir }: Props) {
   const { rareza } = ficha
   const pixel = useEstilo() === 'pixel'
   const caja = useRef<HTMLDivElement>(null)
   const encima = useRef(false)
-  const [sale, setSale] = useState(false)
+  const [cumplido, setCumplido] = useState(false)
+  const sale = cumplido || fuera
   const [sitio, setSitio] = useState<{ y: number; libre: boolean }>({ y: MARGEN, libre: true })
 
   // Baja lo justo para no tapar nada que se pueda pulsar; si no hay hueco, los clics lo atraviesan.
@@ -62,7 +64,7 @@ export function AvisoLogro({ ficha, alAcabar, alAbrir }: Props) {
       const ahora = performance.now()
       if (!encima.current && !document.hidden && !document.querySelector('dialog[open]')) queda -= Math.min(ahora - antes, PASO * 2)
       antes = ahora
-      if (queda <= 0) setSale(true)
+      if (queda <= 0) setCumplido(true)
     }, PASO)
     return () => clearInterval(reloj)
   }, [sale, rareza, alAcabar])
@@ -84,37 +86,51 @@ export function AvisoLogro({ ficha, alAcabar, alAbrir }: Props) {
   )
 }
 
-/** Enseña los pendientes de uno en uno. No sale nada sobre un formulario, el tour ni lo que se fuerza desde el panel. */
+/**
+ * Enseña los pendientes de uno en uno. No sale nada sobre un formulario ni el tour. Mientras se fuerza algo desde el
+ * panel esperan los de verdad, pero no las muestras, que van por su cuenta (`probar.ts`).
+ */
 export function Logros({ tour }: { tour: boolean }) {
   const { ajustes, tienda, abrir, irASeccion } = useApp()
   const forzado = useSyncExternalStore(alForzar, leerForzado)
-  const [actual, setActual] = useState<string | null>(null)
+  const pruebas = useSyncExternalStore(alProbar, leerPruebas)
+  const [actual, setActual] = useState<Turno | null>(null)
   // Si no se pudiera guardar que ya ha salido, al menos no sale otra vez en esta sesión.
   const vistos = useRef(new Set<string>())
-  const espera = !tour && !hayForzado(forzado)
-  const cola = porAvisar(ajustes).join()
+  const ultimo = useRef(-DESCANSO)
+  const cola = tour || hayForzado(forzado) ? '' : porAvisar(ajustes).join()
+  const prueba = tour ? undefined : pruebas[0]
   useEffect(() => {
-    if (actual || !espera || !cola) return
+    if (actual || (!prueba && !cola)) return
+    const desde = performance.now()
     const reloj = setInterval(() => {
-      const siguiente = cola.split(',').find((id) => !vistos.current.has(id))
-      if (siguiente && !document.hidden && !document.querySelector('dialog[open]')) setActual(siguiente)
-    }, DESCANSO)
+      const ahora = performance.now()
+      if (document.hidden || document.querySelector('dialog[open]') || ahora - ultimo.current < DESCANSO) return
+      // La muestra sale en cuanto se pide; el de verdad deja antes un respiro.
+      const id = prueba || ahora - desde < DESCANSO ? undefined : cola.split(',').find((x) => !vistos.current.has(x))
+      const siguiente = prueba ?? (id && { id })
+      if (siguiente) setActual(siguiente)
+    }, PASO / 2)
     return () => clearInterval(reloj)
-  }, [actual, espera, cola])
+  }, [actual, prueba, cola])
   const acabar = useCallback(() => {
     if (!actual) return
-    vistos.current.add(actual)
-    tienda.ajustar(CLAVE_AVISAR, sinAviso(ajustesDe(tienda), actual))
+    ultimo.current = performance.now()
+    if (actual.vez === undefined) vistos.current.add(actual.id)
+    terminar(actual, ajustesDe(tienda), (clave, valor) => tienda.ajustar(clave, valor))
     setActual(null)
   }, [actual, tienda])
   const abrirla = () => {
     if (!actual) return
     acabar()
     irASeccion('album')
-    abrir({ cual: 'ficha', ficha: actual })
+    // Una muestra puede ser de algo aún por descubrir, que no tiene ficha que abrir.
+    if (leerVisto(ajustes).has(actual.id)) abrir({ cual: 'ficha', ficha: actual.id })
   }
-  const ficha = actual && !tour ? FICHA.get(actual) : undefined
-  return ficha ? <AvisoLogro key={ficha.id} ficha={ficha} alAcabar={acabar} alAbrir={abrirla} /> : null
+  const ficha = actual && !tour ? FICHA.get(actual.id) : undefined
+  if (!actual || !ficha) return null
+  const parada = actual.vez !== undefined && !pruebas.some((p) => p.vez === actual.vez)
+  return <AvisoLogro key={actual.vez ?? actual.id} ficha={ficha} fuera={parada} alAcabar={acabar} alAbrir={abrirla} />
 }
 const ajustesDe = (tienda: Contexto['tienda']): ReadonlyMap<string, string> => {
   const e = tienda.leer()

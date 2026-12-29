@@ -34,7 +34,7 @@ import { ResumenLista } from '../listas/interfaz/ResumenLista'
 import type { Lista } from '../listas/tipos'
 import { MenuLateral } from '../navegacion/MenuLateral'
 import { FormularioObjetivo } from '../objetivos/interfaz/FormularioObjetivo'
-import PanelSecreto from '../paisaje/PanelSecreto'
+import PanelSecreto, { PararPruebas } from '../paisaje/PanelSecreto'
 import { sumarDias, type Fecha } from '../reloj/fechas'
 import { Ajustes } from '../secciones/Ajustes'
 import { Album } from '../secciones/Album'
@@ -149,6 +149,7 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['objetivos, manteniendo', ano, <FaseInicial value="llena"><Objetivos /></FaseInicial>],
     ['mapa mental, manteniendo', await con('ano', [['objetivos.vista', 'mapa']]), <FaseInicial value="llena"><Objetivos /></FaseInicial>],
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],
+    ['panel secreto, probando logros', ano, <aside className="secreto"><PararPruebas quedan={2} alParar={nada} /></aside>],
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
     ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]

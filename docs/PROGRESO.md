@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está en marcha en la rama `trofeos`. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 no está empezada. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -15,7 +15,7 @@
 Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una espera su visto bueno.
 
 1. **Listas.** Aprobada el 29 de diciembre de 2026, con arreglos.
-2. **Trofeos y álbum por rareza.**
+2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura, segunda carpeta de copias y retoques.
 4. **Instaladores 1.0 y README.**
 
@@ -77,7 +77,7 @@ Sin comprobar: Windows (usa el mismo camino, con `rundll32`), el `.deb` instalad
 
 ### Parte 2: trofeos y álbum por rareza
 
-Pedida por Germán el 29 de diciembre de 2026. Rama `trofeos`. Al acabar no se fusiona ni se instala.
+Pedida por Germán el 29 de diciembre de 2026. Rama `trofeos`. Aprobada el 30 de diciembre; la tabla de rarezas se queda como está.
 
 - [x] 1. Clasificación medida con una simulación, fichas, textos y cuándo se reconoce cada evento.
 - [x] 2. Miniaturas: arreglar el tamaño, revisarlas todas y rehacer las que no se entienden.
@@ -102,8 +102,16 @@ Comprobado el 29 de diciembre de 2026:
 - **Lo forzado no cuenta:** el autobús lanzado desde el panel no avisa ni entra en el álbum; cuando después pasa solo, avisa como la primera vez. Un paso cumplido mientras se simula espera a la vuelta.
 - **Actualizar** desde una copia del programa instalado (`fase-6a-17-g6c66ff0`), con datos inventados: el álbum y el resto de tablas quedan iguales, sin ningún aviso en cola. La versión instalada sigue abriendo esos datos.
 - **CPU,** app compilada, 1920 × 1080 y lluvia. Sin avisos gasta lo mismo que `main`: 15 % enchufado. Con el dragón, unos 18 a 21 %, igual que `main`.
-- **CPU con un aviso a la vista:** pasa del 20 %, unos segundos. La primera versión llegaba al 50 %, porque una animación suelta obliga a presentar la ventana 60 veces por segundo. Ahora se mueven con el reloj del paisaje (`src/trofeos/interfaz/alRitmo.ts`). Medido con batería, donde todo sube: en Píxel, de 20 a 29 % con rubíes y a 25 con bronce y plata; en Limpio, de 27 a 46; en Táctil, de 19 a 39, por la entrada y la salida fluidas. **Pendiente de Germán:** dejarlo así o pasar también los modernos a 12 fps.
+- **CPU con un aviso a la vista:** pasa del 20 %, unos segundos. La primera versión llegaba al 50 %, porque una animación suelta obliga a presentar la ventana 60 veces por segundo. Ahora se mueven con el reloj del paisaje (`src/trofeos/interfaz/alRitmo.ts`). Medido con batería, donde todo sube: en Píxel, de 20 a 29 % con rubíes y a 25 con bronce y plata; en Limpio, de 27 a 46; en Táctil, de 19 a 39, por la entrada y la salida fluidas. **Aceptado por Germán** el 30 de diciembre de 2026: la entrada y la salida se quedan fluidas en los modernos.
 - **En la app compilada:** los cinco avisos en los cuatro estilos, y dos eventos naturales que se apuntan y avisan solos.
+
+#### Probar logros
+
+Pedido por Germán el 30 de diciembre de 2026, para ver los avisos cuando quiera desde el panel secreto.
+
+- **Cola aparte y solo en memoria** (`src/trofeos/probar.ts`). La de verdad sigue en su ajuste y espera a que acaben las muestras.
+- «Parar» sale en una barra al pie del panel mientras quede alguna: así está a mano aunque se haya bajado por la lista.
+- **Comprobado:** un test prueba los 55 avisos y compara todo lo guardado antes y después. En Chrome, con clics, en los cuatro estilos y de 720 a 1920 px: cinco segundos cada uno, de uno en uno, sin tomar el foco; «Parar» deja intactos los reales pendientes; lanzar el dragón no avisa; con «reducir movimiento» no se mueven.
 
 ## Marcar en pausa
 
