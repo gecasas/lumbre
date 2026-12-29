@@ -1,5 +1,6 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { paleta, persona, pisar, SUELO, vecino } from '../elenco'
+import { PERRO as RETRATO } from '../retratos'
 import { deDia, seco, type Sorpresa } from '../sorpresa'
 
 const COLORES = { f: '#a8703c', k: '#33242a', w: '#f0dcb8' }
@@ -7,7 +8,7 @@ const PERRO = ['f....ff.\n.ffffffk\n.fffff..\nf.f..f.f', 'f....ff.\n.ffffffk\n.f
 const SENTADO = dibujo('...ff.\n...ffk\n..fff.\nf.fff.\n.ffff.', COLORES)
 
 const perro: Sorpresa = {
-  id: 'perro', nombre: 'Un perro con su pelota', nivel: 'cotidiano', zona: 'paseo', arriba: 74, retrato: conBorde(SENTADO),
+  id: 'perro', nombre: 'Un perro con su pelota', nivel: 'cotidiano', zona: 'paseo', arriba: 74, retrato: RETRATO,
   puede: (m) => deDia(m) && seco(m),
   montar(l) {
     const amo = persona(l, vecino(l, 1))

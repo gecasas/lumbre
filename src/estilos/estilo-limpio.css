@@ -187,7 +187,6 @@
   .tour-tarjeta { border: 1px solid var(--borde-control); border-radius: 20px; }
   .tour-marco { border-width: 2px; border-radius: 14px; }
   .secreto { border-radius: 20px; }
-  .album li > div { border: 0; border-radius: 20px; }
 }
 /* La raya crece desde su principio: las dos piernas del visto, una detrás de otra. */
 [data-estilo]:not([data-estilo='pixel']) .visto {

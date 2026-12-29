@@ -1,11 +1,12 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { paleta, paso, persona, pisar, SUELO, vecino } from '../elenco'
+import { GLOBO as RETRATO } from '../retratos'
 import { deDia, seco, type Sorpresa } from '../sorpresa'
 
 export const GLOBO = '.rrr.\nrrwrr\nrrrwr\nrrrrr\n.rrr.\n..r..'
 
 const globo: Sorpresa = {
-  id: 'globo-perdido', nombre: 'Un globo que se escapa', nivel: 'cotidiano', zona: 'cielo', retrato: conBorde(dibujo(GLOBO, { r: '#e0483f', w: '#ffb0a0' })), arriba: 0,
+  id: 'globo-perdido', nombre: 'Un globo que se escapa', nivel: 'cotidiano', zona: 'cielo', retrato: RETRATO, arriba: 0,
   puede: (m) => deDia(m) && seco(m),
   montar(l) {
     const capa = colorear(dibujo(GLOBO, { r: '#e0483f', w: '#ffb0a0' }), l.tinte)

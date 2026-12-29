@@ -1,12 +1,14 @@
-"""Crea una base de datos inventada, con un año de historia: datos_de_prueba.py carpeta [versión] [niveles|mil].
+"""Crea una base de datos inventada, con un año de historia: datos_de_prueba.py carpeta [versión] [niveles|mil|trofeos|album].
 
 Con `niveles`, los hábitos están a un día de cada fuego nuevo. Con `mil`, la lista de películas tiene 1.000.
+Con `trofeos`, medio álbum y cinco avisos pendientes, uno de cada categoría. Con `album`, el álbum completo.
 
 No abre ninguna base que ya exista. La carpeta la elige `scripts/prueba.sh`, nunca la de los datos de verdad.
 """
 import datetime as d
 import pathlib
 import random
+import re
 import sqlite3
 import sys
 
@@ -132,5 +134,18 @@ if version >= 8:
         falta('Taza de cerámica azul', 55, 'curso', precio=1800, propio='Mamá'), falta('Entradas para un concierto', 25, precio=4500, propio='Marta'), falta('Vale por una tarde de bricolaje', 11, precio=0, propio='El abuelo')])
     lista('Lugares y viajes', 'maleta', 'cielo', ('Quiero ir', '', 'He ido'), CAMPOS + ['ubicacion', 'enlace'], None, [])
     lista('Ideas sueltas del verano', 'bombilla', 'arena', ('Pendiente', '', 'Hecho'), ['comentario'], None, [falta('Un nombre para el proyecto', 90)], archivada=1)
+if sys.argv[3:] in (['trofeos'], ['album']):
+    # Con la pregunta del cumpleaños abierta, los avisos esperarían detrás.
+    b.execute("INSERT INTO ajuste VALUES ('cumpleanos.preguntado', 'si')")
+    rareza = (pathlib.Path(__file__).parent.parent / 'src/trofeos/rareza.ts').read_text(encoding='utf-8').split('CLASIFICACION')[1]
+    clases = {r: re.findall(r"'([\w.-]+)'", re.search(rf'  {r}: \[(.*?)\]', rareza, re.S)[1]) for r in ('bronce', 'plata', 'oro', 'diamante', 'rubi')}
+    pendientes = ['autobus', 'delfines', 'tiburon', 'dragon', 'ovni']
+    colores = [f'dragon.{t}' for t in ('despejado', 'nuboso', 'cubierto', 'lluvia', 'tormenta', 'niebla')]
+    if sys.argv[3] == 'album': vistos = sum(clases.values(), []) + colores
+    else: vistos = clases['bronce'] + clases['plata'][1:9] + clases['oro'][:4] + ['dragon', 'reyes', 'ovni'] + colores[:2]
+    for i, cual in enumerate(dict.fromkeys(vistos)):
+        veces, primera = max(1, 60 - i * 2), f'{f(330 - i * 5)}T{9 + i % 12:02}:{i * 13 % 60:02}'
+        b.execute('INSERT INTO ajuste VALUES (?, ?)', (f'sorpresa.{cual}', f"{veces}|{primera}|{f(i % 20 + 1) + 'T18:30' if veces > 1 else primera}"))
+    if sys.argv[3] == 'trofeos': b.execute("INSERT INTO ajuste VALUES ('trofeos.avisar', ?)", (','.join(pendientes),))
 b.commit()
 print(f'Datos de prueba creados en {archivo}.')

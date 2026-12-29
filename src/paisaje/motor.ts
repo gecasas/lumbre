@@ -1,5 +1,6 @@
 import type { Ambiente, EnEscena, Escena, EscenaMontada } from './escena'
 import { alLatirALaVista } from './latido'
+import { crearMirada, MIRAR, type Mirada, type Senal } from './mirada'
 import type { Sorpresa } from './sorpresa'
 
 /** Una sorpresa en marcha. Cada lanzamiento es un objeto nuevo, aunque sea la misma. */
@@ -7,8 +8,12 @@ export interface Actuacion {
   sorpresa: Sorpresa
   /** Cuál de sus formas. */
   forma: number
-  /** Cuando ya se ha visto un momento. */
-  alVer?: () => void
+  /** Cuando lleva un momento en marcha, se vea o no. */
+  alSalir?: () => void
+  /** Lo que se consigue al verla, y cómo se sabe que ya se reconoce. */
+  senales?: readonly Senal[]
+  /** Se ha visto de verdad y ya se reconoce: una vez por cada señal. */
+  alVer?: (id: string) => void
   alAcabar: () => void
 }
 
@@ -26,15 +31,15 @@ export const contador = { fotogramas: 0, msPintando: 0 }
 export const factorDeEscala = (densidad: number, anchoCss: number): number =>
   Math.max(1, Math.round((anchoCss >= 2400 ? 4 : 3) * densidad))
 
-/** Tres segundos en pantalla: ya cuenta como vista. */
-const VISTA = 36
+/** Tres segundos en marcha: ya cuenta para que la siguiente se espere. */
+const SALIDA = 36
 
 export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena: Escena): Motor {
   const ctx = lienzo.getContext('2d', { alpha: false })!
   let montada: EscenaMontada | undefined
   let actual: Ambiente | undefined
   let tic = 0
-  let enEscena: (EnEscena & { de: Actuacion })[] = []
+  let enEscena: (EnEscena & { de: Actuacion; mirada: Mirada })[] = []
   let dejarDeLatir: (() => void) | undefined
 
   const pintar = () => {
@@ -44,10 +49,20 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
     contador.fotogramas++
     contador.msPintando += performance.now() - inicio
   }
+  /** Las filas del dibujo que se están viendo, o nada si algo lo tapa. */
+  const filasALaVista = (): readonly [number, number] | null => {
+    if (document.hidden || document.querySelector('dialog[open]')) return null
+    const { top, height } = lienzo.getBoundingClientRect()
+    const pixel = height / escena.alto
+    const [desde, hasta] = [Math.max(0, Math.ceil(-top / pixel)), Math.min(escena.alto, Math.floor((innerHeight - top) / pixel))]
+    return hasta > desde ? [desde, hasta] : null
+  }
   /** Solo corre mientras el paisaje se ve: si se baja por la página, las sorpresas esperan. */
   const avanzar = () => {
     const acaban = enEscena.filter((e) => {
-      if (++e.t === VISTA) e.de.alVer?.()
+      if (e.medir) for (const id of e.mirada.mirar(e.t, e.aLaVista ?? 0)) e.de.alVer?.(id)
+      if (++e.t === SALIDA) e.de.alSalir?.()
+      e.medir = e.t % MIRAR === 0 && e.mirada.falta(e.t) ? filasALaVista() : null
       return e.t >= e.dura
     })
     if (!acaban.length) return
@@ -90,7 +105,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, marco: HTMLElement, escena
     },
     lanzar(actuaciones) {
       const siguen = enEscena.filter((e) => actuaciones.includes(e.de))
-      const nuevas = actuaciones.filter((a) => !siguen.some((e) => e.de === a)).map((de) => ({ de, sorpresa: de.sorpresa, forma: de.forma, semilla: Math.floor(Math.random() * 2 ** 31), t: 0, dura: Infinity }))
+      const nuevas = actuaciones.filter((a) => !siguen.some((e) => e.de === a)).map((de) => ({ de, sorpresa: de.sorpresa, forma: de.forma, semilla: Math.floor(Math.random() * 2 ** 31), t: 0, dura: Infinity, mirada: crearMirada(de.senales ?? []) }))
       enEscena = [...siguen, ...nuevas]
       if (actual) montada?.actuar(enEscena)
     },

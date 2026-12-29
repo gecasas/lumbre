@@ -27,6 +27,7 @@ import './estilos/fechas.css'
 import './estilos/mantener.css'
 import './estilos/listas.css'
 import './estilos/ordenar.css'
+import './estilos/trofeos.css'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')

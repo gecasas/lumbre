@@ -4,7 +4,7 @@ Todo lo que se puede pulsar en la app y cómo responde. Los valores están en `s
 
 ## Reglas
 
-- Solo se animan `transform` y `opacity`. Ningún gesto pasa de 750 ms, y la acción se guarda en el mismo clic: ninguna espera a su animación, salvo mantener pulsado (abajo). Aparte va la señal del escalón siguiente, que al aparecer se repite dos o tres veces y se para.
+- Solo se animan `transform` y `opacity`. Ningún gesto pasa de 750 ms, salvo los avisos de trofeo, y la acción se guarda en el mismo clic: ninguna espera a su animación, salvo mantener pulsado (abajo). Aparte va la señal del escalón siguiente, que al aparecer se repite dos o tres veces y se para.
 - Lo que se marca y se desmarca (casillas, escalones, interruptores, tachado) son transiciones: con clics rápidos, dan la vuelta desde donde vayan.
 - Los gestos (caras, pila, iconos) son animaciones que vuelven a empezar con cada clic. `useCambio` hace que salgan al pulsar y no al abrir la pantalla.
 - Con «reducir movimiento» en el sistema, se apagan todas en una sola regla, y queda el estado final.
@@ -25,6 +25,24 @@ La tabla de más abajo describe Píxel. Los demás responden en los mismos sitio
 | Estrellas de la nota | Crecen a saltos, una detrás de otra | Giran y encajan con un muelle | Caen como un sello | Caen en su hueco y encajan |
 | «Elige por mí» | Una tragaperras a saltos | Los nombres corren y el dibujo gira | Los nombres pasan como un titular | El dibujo da una vuelta de campana |
 | Interruptores | Casilla | Corredera | Casilla con trazo | Corredera con cuerpo |
+
+## Avisos de trofeo
+
+Están en `src/estilos/trofeos.css`. Duran 5 segundos a la vista, y nada espera por ellos. El brillo es una franja plana y lenta que cruza por detrás del texto: nunca parpadea. Sin sonido.
+
+| | Entrada | Mientras está | Salida |
+|---|---|---|---|
+| Bronce | Entra de lado, 0,4 s | Un brillo | Se va por donde vino |
+| Plata | Cae de arriba y se asienta | Un brillo más ancho | Coge impulso y sube |
+| Oro | La copa salta y el panel se despliega desde ella | Dos brillos y tres chispas | El panel se recoge en la copa |
+| Diamante | La piedra gira mientras el panel se talla | Dos brillos y cinco destellos, de uno en uno | Gira y se cierra |
+| Rubí | Cae solo, aterriza, y de él sale una línea que se abre | Rayos que giran despacio, pavesas y dos brillos, en los primeros cuatro segundos | El panel se cierra en una línea y el trofeo asciende |
+
+Se mueven con el reloj del paisaje, a 12 fps (`alRitmo.ts`): sueltos, triplicaban la CPU. En los modernos, la entrada y la salida van fluidas, y Germán acepta lo que gastan.
+
+Para verlos cuando se quiera: «Probar logros», en el panel secreto. Usa el mismo componente que los de verdad. «Parar» hace que el que está a la vista se vaya con su salida.
+
+Píxel va a saltos; Limpio apenas se desplaza y rebota un poco; Editorial se imprime y se retira, sin rebote; Táctil encaja con un muelle. Con «reducir movimiento» aparece y desaparece sin moverse.
 
 ## Mantener pulsado
 
@@ -88,6 +106,8 @@ La excepción: «He caído» y completar un paso esperan a que se llene la barra
 | Ajustes | Miniaturas de color y estilo | Se levanta | Se hunde | |
 | Calendario | Franja de vacaciones | Se aclara; sale su nombre | | |
 | Calendario | Día con fecha especial | Sale su nombre en un globo | | |
-| Álbum | Paisajes | No se pulsan | | |
+| Álbum | Eventos conseguidos | La miniatura se levanta | Se hunde | Se abre su ficha |
+| Álbum | Eventos por descubrir | No se pulsan | | |
+| Álbum | Cabecera completa | | | Al entrar, el trofeo baja a su placa |
 
 La rueda de hábitos, las gráficas y los campos de texto no tienen gesto propio: no son botones, o moverse mientras se escribe estorba.

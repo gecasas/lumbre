@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 no está empezada: espera a que Germán la pida. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 no está empezada. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -15,7 +15,7 @@
 Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una espera su visto bueno.
 
 1. **Listas.** Aprobada el 29 de diciembre de 2026, con arreglos.
-2. **Trofeos y álbum por rareza.**
+2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura, segunda carpeta de copias y retoques.
 4. **Instaladores 1.0 y README.**
 
@@ -74,6 +74,44 @@ Comprobado:
 - **En Chrome de pruebas:** las dos vistas en los cuatro estilos, teclado, «reducir movimiento» y el resto de sitios donde se ordena.
 
 Sin comprobar: Windows (usa el mismo camino, con `rundll32`), el `.deb` instalado y un lector de pantalla de verdad.
+
+### Parte 2: trofeos y álbum por rareza
+
+Pedida por Germán el 29 de diciembre de 2026. Rama `trofeos`. Aprobada el 30 de diciembre; la tabla de rarezas se queda como está.
+
+- [x] 1. Clasificación medida con una simulación, fichas, textos y cuándo se reconoce cada evento.
+- [x] 2. Miniaturas: arreglar el tamaño, revisarlas todas y rehacer las que no se entienden.
+- [x] 3. Los cinco trofeos, en píxel y en los tres estilos modernos.
+- [x] 4. El aviso de logro.
+- [x] 5. El álbum y su ficha.
+- [x] 6. El panel secreto.
+- [x] 7. `npm run prueba -- trofeos`, contraste, CPU, ensayo desde la versión instalada y capturas.
+
+Decisiones de partida:
+
+- **Sin migración.** Todo cabe en los ajustes, que ya entran en copias, exportar, importar y restaurar: `sorpresa.<id>` es lo visto, como hasta ahora; se añaden las capturas (`sorpresa.pescador.bota`), los colores del dragón (`sorpresa.dragon.lluvia`) y los avisos pendientes (`trofeos.avisar`).
+- **Salir y verse son cosas distintas.** `salida.<id>` recuerda cuándo salió algo grande, para que el reparto siga igual aunque no se haya visto. Al álbum solo llega lo que se ha visto: se miden los píxeles suyos que quedan en pantalla (`src/paisaje/mirada.ts`, `src/trofeos/reconocer.ts`).
+- El pescador conserva su ficha de siempre, con sus veces. Sus capturas empiezan por descubrir, porque hasta ahora no se apuntaba qué sacaba. Con los colores del dragón pasa lo mismo.
+
+**La miniatura del dragón se montaba sobre la de al lado** porque el álbum tenía un tamaño mínimo de tres píxeles por píxel, aunque no cupiera: el dragón mide 150 de ancho y salía a 450 en un hueco de 210. Ahora el tamaño sale del hueco, para todas (`src/trofeos/medidas.ts`), y el dragón se ha redibujado enroscado.
+
+Comprobado el 29 de diciembre de 2026:
+
+- **Miniaturas en Chrome:** las 55, en los cuatro estilos, a 720 y 1920 px y a escala 100, 125 y 150 %. Ninguna se sale, se solapa ni deforma sus píxeles. Miradas una a una, ampliadas; en claro, tres necesitaban contorno.
+- **Avisos en Chrome:** cinco segundos, de uno en uno, sin tomar el foco. Con el ratón encima esperan, y con «reducir movimiento» no hay ninguna animación. Con un «Deshacer» a la vez, no lo tapan ni a 720 × 480.
+- **Lo forzado no cuenta:** el autobús lanzado desde el panel no avisa ni entra en el álbum; cuando después pasa solo, avisa como la primera vez. Un paso cumplido mientras se simula espera a la vuelta.
+- **Actualizar** desde una copia del programa instalado (`fase-6a-17-g6c66ff0`), con datos inventados: el álbum y el resto de tablas quedan iguales, sin ningún aviso en cola. La versión instalada sigue abriendo esos datos.
+- **CPU,** app compilada, 1920 × 1080 y lluvia. Sin avisos gasta lo mismo que `main`: 15 % enchufado. Con el dragón, unos 18 a 21 %, igual que `main`.
+- **CPU con un aviso a la vista:** pasa del 20 %, unos segundos. La primera versión llegaba al 50 %, porque una animación suelta obliga a presentar la ventana 60 veces por segundo. Ahora se mueven con el reloj del paisaje (`src/trofeos/interfaz/alRitmo.ts`). Medido con batería, donde todo sube: en Píxel, de 20 a 29 % con rubíes y a 25 con bronce y plata; en Limpio, de 27 a 46; en Táctil, de 19 a 39, por la entrada y la salida fluidas. **Aceptado por Germán** el 30 de diciembre de 2026: la entrada y la salida se quedan fluidas en los modernos.
+- **En la app compilada:** los cinco avisos en los cuatro estilos, y dos eventos naturales que se apuntan y avisan solos.
+
+#### Probar logros
+
+Pedido por Germán el 30 de diciembre de 2026, para ver los avisos cuando quiera desde el panel secreto.
+
+- **Cola aparte y solo en memoria** (`src/trofeos/probar.ts`). La de verdad sigue en su ajuste y espera a que acaben las muestras.
+- «Parar» sale en una barra al pie del panel mientras quede alguna: así está a mano aunque se haya bajado por la lista.
+- **Comprobado:** un test prueba los 55 avisos y compara todo lo guardado antes y después. En Chrome, con clics, en los cuatro estilos y de 720 a 1920 px: cinco segundos cada uno, de uno en uno, sin tomar el foco; «Parar» deja intactos los reales pendientes; lanzar el dragón no avisa; con «reducir movimiento» no se mueven.
 
 ## Marcar en pausa
 

@@ -43,6 +43,8 @@ import { Listas } from './secciones/Listas'
 import { Objetivos } from './secciones/Objetivos'
 import { Problema } from './secciones/Problema'
 import { useTema } from './tema/aplicar'
+import { Logros } from './trofeos/interfaz/AvisoLogro'
+import { FichaAlbum } from './trofeos/interfaz/FichaAlbum'
 import { ContextoEstilo, type IdEstilo } from './tema/estilo'
 import { temaDe } from './tema/temas'
 
@@ -170,7 +172,9 @@ export function App({ tienda }: { tienda: Tienda }) {
       {dialogo?.cual === 'resumen' && lista && <ResumenLista lista={lista} alCerrar={cerrar} />}
       {dialogo?.cual === 'elegir' && lista && <ElegirPorMi lista={lista} alCerrar={cerrar} />}
       {dialogo?.cual === 'del-dia' && <DelDia dia={dialogo.dia} alCerrar={cerrar} />}
+      {dialogo?.cual === 'ficha' && <FichaAlbum id={dialogo.ficha} alCerrar={cerrar} />}
       {preguntar && <FormularioCumple primeraVez alCerrar={() => tienda.ajustar(CLAVE_PREGUNTADO, 'si')} />}
+      {listo && !bienvenida && <Logros tour={tour} />}
       {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}
       {aviso && (
         <AvisoGuardar texto={aviso} alQuitar={() => tienda.quitarAviso()} />

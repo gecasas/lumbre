@@ -29,7 +29,7 @@ const PULSABLES = new Set(['button', 'a', 'input', 'textarea', 'label'])
 /** Los controles que solo se reconocen por su contorno: sin él no hay nada que ver. */
 const esCajaVacia = (n: Nodo) =>
   (n.etiqueta === 'input' && !['radio', 'file', 'range'].includes(n.atributos.type ?? '') && !n.padre!.clases.has('opcion')) || n.etiqueta === 'textarea' || n.clases.has('casilla') || n.clases.has('tema-miniatura') || (n.etiqueta === 'span' && !!n.padre?.clases.has('opcion'))
-const esDibujo = (n: Nodo) => n.etiqueta === 'svg' && (['icono', 'marca-clase', 'marca-recaida', 'escala-dibujo', 'estrella'].some((c) => n.clases.has(c)) || !!n.padre?.padre?.clases.has('escala'))
+const esDibujo = (n: Nodo) => n.etiqueta === 'svg' && (['icono', 'marca-clase', 'marca-recaida', 'escala-dibujo', 'estrella', 'trofeo'].some((c) => n.clases.has(c)) || !!n.padre?.padre?.clases.has('escala'))
 /** Los números grandes dibujados son texto. */
 const esCifra = (n: Nodo) => n.etiqueta === 'svg' && !n.clases.size && n.atributos.role === 'img' && /^[\d\s.,:€-]+$/.test(n.atributos['aria-label'] ?? '')
 const FORMA = new Set(['path', 'rect', 'circle', 'line', 'polyline', 'ellipse'])

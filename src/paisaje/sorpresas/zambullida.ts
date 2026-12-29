@@ -1,12 +1,12 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, dibujo } from '../dibujos'
 import { paleta, persona, pisar, salpica, SUELO, vecino } from '../elenco'
+import { ZAMBULLIDA } from '../retratos'
 import { buenTiempo, deDia, type Sorpresa } from '../sorpresa'
 
 const BOMBA = '.pp.\ncccc\ncbbc\n.cc.'
-const RETRATO = conBorde(dibujo('...ppp...\n..ppppp..\n..ccccc..\n.cckckcc.\nccccccccc\ncbbbbbbbc\ncbbbbbbbc\n.ccc.ccc.\n..cc.cc..', { p: '#3b2a26', c: '#c98d66', b: '#d8483f', k: '#1d1a24' }))
 
 const zambullida: Sorpresa = {
-  id: 'zambullida', nombre: 'Al agua desde el muelle', nivel: 'cotidiano', zona: 'mar', deTemporada: true, retrato: RETRATO, arriba: 70,
+  id: 'zambullida', nombre: 'Al agua desde el muelle', nivel: 'cotidiano', zona: 'mar', deTemporada: true, retrato: ZAMBULLIDA, arriba: 70,
   puede: (m) => m.estacion === 'verano' && deDia(m) && buenTiempo(m) && m.hora >= 10 && m.hora < 21,
   montar(l) {
     const color = paleta(l)

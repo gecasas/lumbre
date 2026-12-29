@@ -28,7 +28,7 @@
 
 ## Rendimiento
 - Respuesta visible en menos de 100 ms. Arranque en frío hasta usar Hoy en menos de 2 s.
-- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. El dragón y el fénix lo rozan, y Germán lo acepta. Parado si la ventana no se ve.
+- Paisaje a unos 12 fps con un máximo del 20 % de un núcleo, sumando todos los procesos, en todas las fases. El dragón y el fénix lo rozan, y los avisos de trofeo lo pasan unos segundos: Germán lo acepta. Parado si la ventana no se ve.
 - Prohibido `backdrop-filter`, `filter: blur` y sombras animadas. Solo se animan `transform` y `opacity`.
 
 ## Aspecto
@@ -44,6 +44,8 @@
 ## Reglas que no se ven en el código
 - Las reglas de negocio son funciones puras: ni React ni base de datos, y la fecha actual entra como parámetro.
 - Las páginas de fuera se abren con `useAbrirFuera`, que avisa y deja copiar el enlace. Que `xdg-open` devuelva 0 no significa que se haya abierto.
+- Cada evento nuevo del paisaje necesita rareza (`src/trofeos/rareza.ts`), textos, miniatura, cuándo se reconoce y su fila en `docs/TROFEOS.md`. Un test falla si falta algo.
+- Al álbum solo llega lo visto de forma natural. Nada del panel secreto guarda nada: ni lanzar, ni simular, ni «Probar logros» (`src/trofeos/probar.ts`).
 - Las pruebas sin pantalla usan su propio `XDG_RUNTIME_DIR`. Con el de Germán rompen su sesión.
 - La interfaz nunca usa SQL directo. Fechas `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
 - Nunca subas claves, bases de datos, copias de seguridad ni correos personales.

@@ -1,13 +1,13 @@
-import { conBorde } from '../dibujos'
 import { CALZADA, paleta, persona, pisar, SUELO, suave, tramo, vecino } from '../elenco'
 import { azar } from '../rejilla'
+import { CARRERA } from '../retratos'
 import { seco, type Sorpresa } from '../sorpresa'
-import { arteCoche, coche, crearHelicoptero, rodar } from '../vehiculos'
+import { coche, crearHelicoptero, rodar } from '../vehiculos'
 
 const COLORES = ['#d8483f', '#2f7fd6', '#f0c04e', '#3fa860']
 
 const carrera: Sorpresa = {
-  id: 'carrera', nombre: 'Una carrera por el paseo', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: conBorde(arteCoche('deportivo', COLORES[0]!)), arriba: 0,
+  id: 'carrera', nombre: 'Una carrera por el paseo', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: CARRERA, arriba: 0,
   puede: (m) => seco(m) && m.hora >= 10,
   montar(l) {
     const coches = COLORES.map((c) => coche(l, 'deportivo', c))

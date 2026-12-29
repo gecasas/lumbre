@@ -1684,6 +1684,60 @@ fn exportar_e_importar_en_otro_equipo() {
     assert_eq!(todo(&b), todo(&a));
 }
 
+/// El álbum, los trofeos y los avisos pendientes son ajustes: viajan con lo demás.
+#[test]
+fn el_album_entra_en_exportar_importar_y_restaurar() {
+    let album = |a: &Almacen| -> Vec<(String, String)> {
+        let mut c = a
+            .base()
+            .unwrap()
+            .prepare("SELECT clave, valor FROM ajuste WHERE clave LIKE 'sorpresa%' OR clave LIKE 'salida.%' OR clave LIKE 'trofeos.%' ORDER BY clave")
+            .unwrap();
+        let filas = c.query_map([], |f| Ok((f.get(0)?, f.get(1)?))).unwrap();
+        filas.map(Result::unwrap).collect()
+    };
+    let (p, q) = (Prueba::nueva(), Prueba::nueva());
+    let mut a = p.abrir();
+    a.escribir(|tx| {
+        for (clave, valor) in [
+            ("sorpresa.gato", "12|2026-12-23T10:00|2026-12-28T18:30"),
+            (
+                "sorpresa.pescador.dorado",
+                "1|2026-12-24T09:15|2026-12-24T09:15",
+            ),
+            (
+                "sorpresa.dragon.lluvia",
+                "1|2026-12-24T11:00|2026-12-24T11:00",
+            ),
+            ("salida.ovni", "2026-12-25T22:00"),
+            ("trofeos.avisar", "dragon,pescador.dorado"),
+        ] {
+            ajustar(tx, clave, Some(valor))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let antes = album(&a);
+    assert_eq!(antes.len(), 5);
+    let texto = fs::read_to_string(a.exportar(&p.carpeta).unwrap()).unwrap();
+    let mut b = q.abrir();
+    b.importar(&texto).unwrap();
+    assert_eq!(album(&b), antes);
+
+    p.es("2026-12-29");
+    a.copia_diaria();
+    a.escribir(|tx| {
+        for (clave, _) in &antes {
+            ajustar(tx, clave, None)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert!(album(&a).is_empty());
+    a.restaurar("diaria-2026-12-29.db").unwrap();
+    assert_eq!(album(&a), antes);
+}
+
 #[test]
 fn importar_mal_no_cambia_nada() {
     let p = Prueba::nueva();

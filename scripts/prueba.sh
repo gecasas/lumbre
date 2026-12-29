@@ -2,6 +2,8 @@
 # Abre una versión guardada con datos inventados, en `.prueba/`. Los tuyos ni se leen.
 #   npm run prueba -- bienvenida  sin nada guardado, como la primera vez; empieza de cero cada vez
 #   npm run prueba            las Listas; lo que cambies se queda para la próxima vez
+#   npm run prueba -- trofeos  los cinco avisos seguidos y un álbum a medias; empieza de cero cada vez
+#   npm run prueba -- album    el álbum completo; empieza de cero cada vez
 #   npm run prueba -- mil     las Listas, con una de 1.000 películas
 #   npm run prueba -- 6a      la fase 6A, como estaba antes de las Listas
 #   npm run prueba -- 5       la fase 5
@@ -22,14 +24,15 @@ fase=${1:-listas}
 niveles=
 if [ "$fase" = fuegos ]; then fase=5 niveles=niveles; set -- 5 nuevo; fi
 if [ "$fase" = mil ]; then fase=listas niveles=mil; fi
+case $fase in trofeos|album) niveles=$fase; fase=trofeos; set -- trofeos nuevo ;; esac
 case $fase in
   3) version=3 ;;
   4|5|6a) version=6 ;;
-  listas) version=8 ;;
-  *) echo 'Solo hay listas, mil, 3, 4, 5, 6a, fuegos y bienvenida.'; exit 1 ;;
+  listas|trofeos) version=8 ;;
+  *) echo 'Solo hay trofeos, album, listas, mil, 3, 4, 5, 6a, fuegos y bienvenida.'; exit 1 ;;
 esac
 app="$raiz/ejecutables/lumbre-fase-$fase"
-[ "$fase" = listas ] && app="$raiz/ejecutables/lumbre-listas"
+case $fase in listas|trofeos) app="$raiz/ejecutables/lumbre-$fase" ;; esac
 case $niveles in
   niveles) datos="$raiz/.prueba/fase-$fase-fuegos" ;;
   *) datos="$raiz/.prueba/fase-$fase${niveles:+-$niveles}" ;;

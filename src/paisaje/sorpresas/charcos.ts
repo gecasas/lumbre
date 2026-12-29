@@ -1,11 +1,10 @@
-import { conBorde, dibujo } from '../dibujos'
 import { paleta, persona, pisar, salpica, SUELO, vecino } from '../elenco'
+import { CHARCOS } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
-const RETRATO = conBorde(dibujo('...aaa...\n..aaaaa..\n...ccc...\n..aaaaa..\n.caaaaac.\n..aaaaa..\n...r.r...\n...r.r...\n.eeeeeee.', { a: '#f0c04e', c: '#e8b48c', r: '#d8483f', e: '#8fc4d8' }))
 
 const charcos: Sorpresa = {
-  id: 'charcos', nombre: 'Saltar en los charcos', nivel: 'cotidiano', zona: 'paseo', arriba: 80, retrato: RETRATO,
+  id: 'charcos', nombre: 'Saltar en los charcos', nivel: 'cotidiano', zona: 'paseo', arriba: 80, retrato: CHARCOS,
   puede: (m) => m.tiempo === 'lluvia' && !m.noche && m.hora >= 8,
   montar(l) {
     // Chubasquero amarillo y botas rojas.

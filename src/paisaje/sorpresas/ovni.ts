@@ -1,5 +1,6 @@
 import { colorear, dibujo } from '../dibujos'
 import { umbral } from '../rejilla'
+import { OVNI } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const PLATO = `
@@ -17,7 +18,7 @@ const OVEJA = dibujo('.www.k\nwwwwkk\nwwwww.\n.k.k..', { w: '#f7f3e6', k: '#3330
 const RAYO = new Uint32Array(new Uint8ClampedArray([206, 246, 150, 255]).buffer)[0]!
 
 const ovni: Sorpresa = {
-  id: 'ovni', nombre: 'Un ovni despistado', nivel: 'muy-raro', retrato: LUCES[0]!, arriba: 0,
+  id: 'ovni', nombre: 'Un ovni despistado', nivel: 'muy-raro', retrato: OVNI, arriba: 0,
   puede: (m) => m.noche && m.tiempo !== 'niebla' && m.tiempo !== 'tormenta',
   montar({ ancho, origen, tinte }) {
     // De noche el metal refleja sus propias luces: no se oscurece tanto como la ciudad.

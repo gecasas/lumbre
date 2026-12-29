@@ -168,6 +168,8 @@ function montar(ancho: number): EscenaMontada {
 
   /** Lo que hay en marcha, ya colocado. Cada uno guarda cuándo salió: si se vuelve a montar a medias, los barcos cuentan igual. */
   let numeros: { e: EnEscena; salida: number; numero: Numero }[] = []
+  /** El cuadro de antes de pintar un evento, para medirlo. Solo existe si hace falta. */
+  let antesDe: Uint32Array | undefined
   /** Hasta dónde llegó lo pintado por encima en el fotograma anterior: hay que limpiarlo. */
   let sucio = Infinity
   let ultimo = 0
@@ -319,7 +321,19 @@ function montar(ancho: number): EscenaMontada {
       playa.pintar(pincel, cuadro, tic)
       if (hayFocos(ambiente)) farola(tic)
       const actuan = (porLaCalle: boolean) => {
-        for (const { e, numero } of numeros) if (!!e.sorpresa.porLaCalle === porLaCalle) numero.pintar(porLaCalle ? pincelCalle : pincel, e.t)
+        for (const { e, numero } of numeros) {
+          if (!!e.sorpresa.porLaCalle !== porLaCalle) continue
+          const pintar = () => numero.pintar(porLaCalle ? pincelCalle : pincel, e.t)
+          if (!e.medir) { pintar(); continue }
+          // Lo que cambia al pintarlo es lo que se ve de él: ni lo que tapa la sierra ni lo que cae fuera.
+          const [desde, hasta] = [e.medir[0] * ancho, e.medir[1] * ancho]
+          antesDe ??= new Uint32Array(cuadro.datos.length)
+          antesDe.set(cuadro.datos)
+          pintar()
+          let n = 0
+          for (let i = desde; i < hasta; i++) if (cuadro.datos[i] !== antesDe[i]) n++
+          e.aLaVista = n
+        }
       }
       actuan(true)
       vida.pintar(pincel, tic)
