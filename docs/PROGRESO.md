@@ -25,10 +25,10 @@ Plan, por pasos. Cada uno se cierra con `npm run check` en verde, commit, rama s
 
 - [x] 1. Datos: migración 8, que solo añade tablas, copias, exportar e importar.
 - [x] 2. Reglas, en funciones puras con tests: campos, plantillas, buscar, ordenar, filtrar, duplicados, pegar, resumen, elegir al azar, CSV y enlaces.
-- [ ] 3. Iconos en los cuatro estilos, la sección, la portada y crear una lista.
-- [ ] 4. Dentro de una lista: añadir, pegar, las dos vistas, el detalle, mover, ordenar y borrar.
-- [ ] 5. Resumen, «Elige por mí», buscar en todas, CSV y la línea del calendario.
-- [ ] 6. Los cuatro estilos, animaciones, teclado y contraste en las 36 combinaciones.
+- [x] 3. Iconos en los cuatro estilos, la sección, la portada y crear una lista.
+- [x] 4. Dentro de una lista: añadir, pegar, las dos vistas, el detalle, mover, ordenar y borrar.
+- [x] 5. Resumen, «Elige por mí», buscar en todas, CSV y la línea del calendario.
+- [x] 6. Los cuatro estilos, animaciones, teclado y contraste en las 36 combinaciones.
 - [ ] 7. Datos de `npm run prueba`, ensayo de la migración desde la versión instalada, rendimiento con 1.000 elementos y capturas.
 
 Decisiones de partida:

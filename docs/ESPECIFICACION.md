@@ -38,7 +38,8 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
 - Los datos están en una carpeta del usuario que los demás usuarios normales no pueden leer. Desinstalar no los borra sin preguntar.
-- La única conexión es con Open-Meteo: envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. Ajustes lo explica.
+- La única conexión que hace la app es con Open-Meteo: envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. Ajustes lo explica.
+- Los enlaces y el mapa de las listas se abren en el navegador, solo al pulsarlos y solo si son http o https.
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
 - Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.
@@ -48,7 +49,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 ## 3. Navegación
 
 - Menú desplegable a la izquierda, cerrado por defecto. Se abre con el logo de Lumbre, que es también el icono de la app. Al pasar el ratón pone «Menú».
-- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos, Álbum (las sorpresas del paisaje) y Ajustes.
+- Contiene Hoy, Calendario, Hábitos, Dinero, Objetivos, Listas, Álbum (las sorpresas del paisaje) y Ajustes.
 - El botón se aparta al bajar por la página y vuelve al subir. Su fondo es distinto del de la app, y destaca con cualquier color.
 - Se cierra con Escape, al pulsar fuera y al elegir. Uso completo con teclado.
 
@@ -208,6 +209,24 @@ Ingresos y gastos con concepto, categoría y fecha. Balance del mes, evolución 
   - En el mes, una marca con forma propia señala los días en que se recayó en algo que se está dejando. Al pasar por encima se lee en qué, y también al abrir ese día. Es independiente del color: un día con todo hecho puede llevarla.
   - Un hábito diario sin hacer nunca la pone. Se calcula del historial, sin guardarlo.
 
+### Listas
+
+Para guardar lo que se quiera recordar: películas, sitios, libros, regalos. Apuntar algo cuesta un nombre e Intro.
+
+- **Una lista** tiene nombre, icono y color, y sale de una plantilla: Películas, Series, Libros, Videojuegos, Sitios para comer, Lugares y viajes, Ideas de regalo o En blanco. Se puede ordenar, archivar, duplicar y borrar con «Deshacer».
+- **Campos,** a elegir en cada lista: estado, nota, fecha en que lo hice, favorito, comentario, ubicación, precio, enlace y etiquetas. Además, hasta 20 propios: texto, número, fecha, sí o no, u opciones. El día en que se apunta se guarda siempre solo.
+- **Quitar un campo de la lista solo lo esconde:** lo escrito vuelve al ponerlo. Lo único que borra es quitar un campo propio, y si tiene algo escrito se avisa y se ofrece ocultarlo. El tipo de un campo propio no se cambia una vez creado.
+- **Nota:** cinco estrellas con medias, o de 0 a 10 con un decimal. Por dentro es la misma, de 0 a 100: cambiar de una a otra no pierde nada.
+- **Estado:** pendiente, a medias (opcional) y hecho, con los nombres que quiera cada lista. Al pasar algo a hecho se apunta la fecha de hoy si no tenía. Al añadirlo ya hecho no se inventa ninguna.
+- **Añadir:** los repetidos se avisan y no se impiden. Al pegar varias líneas se enseña antes qué va a entrar, con los repetidos sin marcar.
+- **Ver:** compacta o en fichas. Se busca en una lista o en todas, sin mirar tildes. Se ordena por lo último apuntado, fecha, nota, nombre u orden propio, y se filtra por estado, etiqueta, nota y favoritos.
+- **Mover** a otra lista conserva todo, también lo que la otra no enseña.
+- **Resumen:** total, nota media, mejores, por mes, dinero y etiquetas. Solo lo que tenga sentido con los campos de la lista.
+- **«Elige por mí»** saca uno al azar de los pendientes y no repite el anterior.
+- **En el calendario:** una línea discreta al abrir un día que no es hoy y otra en «Todo el día» de la semana. No toca hábitos, rachas ni el color del mes.
+- **CSV:** una lista, con sus campos visibles. Separado por punto y coma y con coma decimal, para abrirlo tal cual en una hoja de cálculo en español.
+- Sin fotos en esta versión.
+
 ## 9. Paisaje
 
 Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su única torre, Farola, puerto y mar. Debe sentirse viva y detallada, nunca un fondo vacío. Más adelante, un segundo escenario de campo fantástico: la escena se diseña como módulo intercambiable.
@@ -312,7 +331,8 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 5. **Paisaje vivo.** Tiempo real, gente, sorpresas y álbum.
 6. **Estilos y pulido**, en dos partes:
    - **6A.** Interfaz, colores y estilos, estaciones, paisaje vivo, fechas especiales y mantener pulsado. Cerrada.
-   - **6B.** Sin empezar. Google Calendar en solo lectura y una segunda carpeta para las copias automáticas, por si falla el disco.
+   - **6B.** Es ahora la parte 3 del camino a la 1.0.
+7. **Camino a la 1.0,** en cuatro partes: Listas; trofeos y álbum por rareza; Google Calendar en solo lectura, una segunda carpeta para las copias automáticas, por si falla el disco, y retoques; instaladores 1.0 y README.
 
 ## 12. Fuera de alcance por ahora
 

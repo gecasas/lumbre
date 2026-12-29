@@ -15,6 +15,7 @@ import { Globo } from '../fechas/interfaz/Globo'
 import { useEspeciales } from '../fechas/useEspeciales'
 import { motivo } from '../habitos/interfaz/textosPausa'
 import type { Pausa } from '../habitos/tipos'
+import { EnLaSemana } from '../listas/interfaz/DelDia'
 import { Icono } from '../navegacion/Icono'
 import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
 import { cuando, diaYMes, DIAS, fechaLarga, INICIALES, mesYAno } from '../reloj/textos'
@@ -230,6 +231,7 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
         >
           {especiales.get(d)?.marcas.map((m) => <p key={m.nombre} className="semana-cal-fecha" title={m.nombre}><Adorno dibujo={m.dibujo} /><span>{m.nombre}</span></p>)}
           {eventos.filter((e) => e.fecha === d && e.hora === null).sort(comparar).map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
+          <EnLaSemana dia={d} />
         </div>
       ))}
       <div className="semana-cal-horas" style={{ '--horas': horas.length } as CSSProperties}>

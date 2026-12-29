@@ -22,6 +22,8 @@ La tabla de más abajo describe Píxel. Los demás responden en los mismos sitio
 | Batería | Carga a carga | Una sola, que se estira; baja, respira; alta, hace la ola | Raya a raya; baja, se ladea; alta, crece | Las piezas caen dentro; baja, la pieza baila; alta, encajan en cadena |
 | Escalones | El color sube desde el suelo | La línea se enciende y los puntos crecen | Cada peldaño se traza de izquierda a derecha | Cada bloque cae en su sitio |
 | Panel izquierdo | Entran por pasos | Entran con curva elástica | Entran como un índice | Salen como teclas |
+| Estrellas de la nota | Crecen a saltos, una detrás de otra | Giran y encajan con un muelle | Caen como un sello | Caen en su hueco y encajan |
+| «Elige por mí» | Una tragaperras a saltos | Los nombres corren y el dibujo gira | Los nombres pasan como un titular | El dibujo da una vuelta de campana |
 | Interruptores | Casilla | Corredera | Casilla con trazo | Corredera con cuerpo |
 
 ## Mantener pulsado
@@ -62,12 +64,24 @@ La excepción: «He caído» y completar un paso esperan a que se llene la barra
 | Calendario | Eventos, «y 2 más» | Se desplazan | Vuelven | |
 | Calendario | Días | Sale el + | El número encoge | |
 | Dinero | Barras de los meses, movimientos | Contorno o fondo | Encoge | |
+| Listas | Una lista de la portada | El cartucho sale de la balda, el nombre se corre, se pone en cursiva o sube la tecla | Se hunde | La lista entra desde abajo; al volver, la portada entra desde arriba |
+| Listas | Añadir, deshacer un borrado | | | Lo nuevo cae en su sitio |
+| Listas | Borrar | | | Se despide una copia |
+| Listas | Estado | Crece | Encoge | La casilla de los hábitos |
+| Listas | Nota | Las estrellas crecen y enseñan la nota que se pondría | Encogen | Se encienden una detrás de otra desde la que había, y se apagan al revés |
+| Listas | Favorito | Crece | Encoge | Late al marcarlo y suspira al quitarlo |
+| Listas | Compacta y fichas | Se levanta | Se hunde | Entran una detrás de otra. Al buscar o filtrar, no: haría esperar |
+| Listas | Cambiar el orden | Se aclara el asa | Se agarra | Los demás se apartan mientras se arrastra |
+| Listas | «Elige por mí» | El dado gira | Se hunde | Pasan nombres durante 0,6 s y cae el elegido, que ya estaba decidido. Los botones sirven desde el principio |
+| Listas | Resumen | | | Las barras suben |
+| Listas | Mapa y enlace | La chincheta salta, la flecha se va | Se hunde | |
 | Panel izquierdo | Botón del logo | Crece | Encoge | El panel entra y sus opciones, una detrás de otra |
 | Panel izquierdo | Hoy | Los rayos se abren y el sol late | Encoge | Se va encendido, con su gesto |
 | | Calendario | Pasa la hoja | | |
 | | Hábitos | La llama se agita | | |
 | | Dinero | La moneda gira | | |
 | | Objetivos | La bandera ondea | | |
+| | Listas | Sale la carta de atrás | | |
 | | Álbum | Sale el sol del cuadro | | |
 | | Ajustes | Los tres mandos se corren | | |
 | Panel izquierdo | Paso de una sección a otra | | | La nueva entra desde el lado hacia el que se ha ido: abajo si está más abajo en el menú, arriba si está más arriba |

@@ -157,6 +157,8 @@ button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boto
   [data-icono='habitos'] .pieza-0 { animation: llama 560ms steps(7) !important; transform-origin: bottom; }
   [data-icono='dinero'] .pieza-0 { animation: moneda 520ms steps(8) !important; }
   [data-icono='objetivos'] .pieza-1 { animation: ondea 560ms steps(7) !important; transform-origin: left; }
+  [data-icono='listas'] .pieza-0 { animation: carta-baja 480ms steps(6) !important; }
+  [data-icono='listas'] .pieza-1 { animation: carta-sale 480ms steps(6) !important; }
   [data-icono='album'] .pieza-1 { animation: sol-sale 480ms steps(6) !important; }
   [data-icono='ajustes'] .pieza-1 { animation: mando 460ms steps(6) !important; }
   [data-icono='ajustes'] .pieza-2 { animation: mando 460ms steps(6) 60ms reverse !important; }
@@ -168,6 +170,8 @@ button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boto
 @keyframes llama { 25% { transform: scale(0.9, 1.12) skewX(5deg); } 50% { transform: scale(1.06, 0.92); } 75% { transform: scale(0.94, 1.08) skewX(-5deg); } }
 @keyframes moneda { 50% { transform: scaleX(0.08); } }
 @keyframes ondea { 30% { transform: skewY(-9deg) scaleX(0.9); } 65% { transform: skewY(8deg); } }
+@keyframes carta-baja { 45% { transform: translate(-1px, 1px); } }
+@keyframes carta-sale { 45% { transform: translate(2px, -2px) rotate(7deg); } }
 @keyframes sol-sale { from { opacity: 0; transform: translateY(8px); } }
 @keyframes mando { 35% { transform: translateX(-2px); } 70% { transform: translateX(2px); } }
 

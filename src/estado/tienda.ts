@@ -26,6 +26,7 @@ export interface Tienda {
   marcarPaso: (id: number, hecho: Fecha | null) => void
   /** Cómo se ve una lista que ya existe: vista, orden, archivada… */
   cambiarLista: (l: Lista) => void
+  ordenarListas: (ids: number[]) => void
   cambiarElementos: (es: Elemento[]) => void
   borrarElementos: (ids: number[]) => void
   /** Con ese orden, del primero al último. */
@@ -34,6 +35,9 @@ export interface Tienda {
   reponerElementos: (es: Elemento[]) => void
   /** Se ven en cuanto están guardados, sin volver a leer todo lo demás. Rechaza la promesa si algo falla. */
   anadirElementos: (es: ElementoGuardado[]) => Promise<Elemento[]>
+  // Salen de la app y no cambian ningún dato.
+  abrirEnlace: (direccion: string) => Promise<void>
+  exportarCsv: (lista: string, texto: string) => Promise<string>
   /** Para lo que puede esperar: guarda, relee y rechaza la promesa si algo falla. */
   hacer: <T>(cambio: (datos: Datos) => Promise<T>) => Promise<T>
   /** Lo mismo desde un botón sin sitio para enseñar el error: si falla, sale el aviso de siempre. */
@@ -145,6 +149,12 @@ export function crearTienda(datos: Datos): Tienda {
     cambiarLista(l) {
       alInstante(({ listas }) => ({ listas: listas.map((x) => (x.id === l.id ? l : x)) }), async () => void (await datos.guardarLista(l)))
     },
+    ordenarListas(ids) {
+      const sitio = new Map(ids.map((id, i) => [id, i + 1]))
+      alInstante(({ listas }) => ({ listas: listas.map((l) => ({ ...l, orden: sitio.get(l.id) ?? l.orden })).sort((a, b) => a.orden - b.orden || a.id - b.id) }), () => datos.ordenarListas(ids))
+    },
+    abrirEnlace: (direccion) => datos.abrirEnlace(direccion),
+    exportarCsv: (lista, texto) => datos.exportarCsv(lista, texto),
     cambiarElementos(es) {
       const nuevos = new Map(es.map((e) => [e.id, e]))
       alInstante(({ elementos }) => ({ elementos: elementos.map((e) => nuevos.get(e.id) ?? e) }), async () => void (await datos.guardarElementos(es)))

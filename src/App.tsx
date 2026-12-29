@@ -19,6 +19,13 @@ import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
 import { FormularioValor } from './habitos/interfaz/FormularioValor'
 import { FormularioTarjeta } from './hoy/interfaz/FormularioTarjeta'
 import { VaciarCabeza } from './hoy/interfaz/VaciarCabeza'
+import { DelDia } from './listas/interfaz/DelDia'
+import { DetalleElemento } from './listas/interfaz/DetalleElemento'
+import { ElegirPorMi } from './listas/interfaz/ElegirPorMi'
+import { FormularioLista } from './listas/interfaz/FormularioLista'
+import { PegarVarias } from './listas/interfaz/PegarVarias'
+import { ResumenLista } from './listas/interfaz/ResumenLista'
+import type { Elemento } from './listas/tipos'
 import { MenuLateral } from './navegacion/MenuLateral'
 import { SECCIONES, type IdSeccion } from './navegacion/secciones'
 import { FormularioObjetivo } from './objetivos/interfaz/FormularioObjetivo'
@@ -32,6 +39,7 @@ import { Calendario } from './secciones/Calendario'
 import { Dinero } from './secciones/Dinero'
 import { Habitos } from './secciones/Habitos'
 import { Hoy } from './secciones/Hoy'
+import { Listas } from './secciones/Listas'
 import { Objetivos } from './secciones/Objetivos'
 import { Problema } from './secciones/Problema'
 import { useTema } from './tema/aplicar'
@@ -51,6 +59,7 @@ export function App({ tienda }: { tienda: Tienda }) {
   const hoy = fechaLocal(ahora)
   const [seccion, setSeccion] = useState<IdSeccion>('hoy')
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
+  const [abierta, setAbierta] = useState<number | null>(null)
   const [hecho, setHecho] = useState<Hecho | null>(null)
   const avisar = useCallback((a: Hecho) => {
     const { deshacer } = a
@@ -64,8 +73,20 @@ export function App({ tienda }: { tienda: Tienda }) {
     raiz.sentido = puesto(s) < puesto(raiz.seccion ?? 'hoy') ? 'sube' : 'baja'
     raiz.seccion = s
     setSeccion(s)
+    setAbierta(null)
     scrollTo(0, 0)
   }, [])
+  const abrirLista = useCallback((id: number | null) => {
+    // Entrar en una lista es bajar; volver a la portada, subir.
+    document.documentElement.dataset.sentido = id === null ? 'sube' : 'baja'
+    setAbierta(id)
+    scrollTo(0, 0)
+  }, [])
+  const verElemento = useCallback((e: Elemento) => {
+    irASeccion('listas')
+    setAbierta(e.listaId)
+    setDialogo({ cual: 'elemento', id: e.id })
+  }, [irASeccion])
   const [visto, setVisto] = useState(() => irA(hoy, hoy))
 
   const [tour, setTour] = useState(false)
@@ -84,7 +105,7 @@ export function App({ tienda }: { tienda: Tienda }) {
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
   const bienvenida = listo && tocaBienvenida(contenido)
   useTema(listo, contenido.ajustes)
-  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, verTour }), [contenido, tienda, hoy, avisar, irASeccion, verTour])
+  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, abrirLista, verElemento, verTour }), [contenido, tienda, hoy, avisar, irASeccion, abrirLista, verElemento, verTour])
   // Mientras se leen los datos manda lo que `tema.js` haya aplicado: así no se ve un estilo y luego otro.
   const estilo = (listo ? temaDe(contenido.ajustes).estilo : (document.documentElement.dataset.estilo ?? 'pixel')) as IdEstilo
   const cerrar = useCallback(() => setDialogo(null), [])
@@ -96,6 +117,9 @@ export function App({ tienda }: { tienda: Tienda }) {
   const movimiento = contenido.movimientos.find((m) => m.id === id)
   const objetivo = contenido.objetivos.find((o) => o.id === id)
   const vacaciones = contenido.vacaciones.find((v) => v.id === id)
+  const lista = contenido.listas.find((l) => l.id === id)
+  const elemento = dialogo?.cual === 'elemento' ? contenido.elementos.find((e) => e.id === id) : undefined
+  const suLista = elemento && contenido.listas.find((l) => l.id === elemento.listaId)
   // A quien ya usaba Lumbre se le pregunta una vez, al abrirla. A quien empieza, en la bienvenida.
   const preguntar = listo && !bienvenida && !tour && dialogo === null && tocaPreguntar(contenido.ajustes)
 
@@ -117,6 +141,8 @@ export function App({ tienda }: { tienda: Tienda }) {
         <Dinero />
       ) : seccion === 'objetivos' ? (
         <Objetivos />
+      ) : seccion === 'listas' ? (
+        <Listas abierta={abierta} />
       ) : seccion === 'album' ? (
         <Album />
       ) : (
@@ -138,6 +164,12 @@ export function App({ tienda }: { tienda: Tienda }) {
       {dialogo?.cual === 'objetivo' && <FormularioObjetivo {...(objetivo && { objetivo })} alCerrar={cerrar} />}
       {dialogo?.cual === 'vacaciones' && <FormularioVacaciones {...(vacaciones && { vacaciones })} alCerrar={cerrar} />}
       {dialogo?.cual === 'cumple' && <FormularioCumple alCerrar={cerrar} />}
+      {dialogo?.cual === 'lista' && <FormularioLista key={dialogo.id ?? 0} {...(lista && { lista })} {...(dialogo.plantilla && { plantilla: dialogo.plantilla })} alCerrar={cerrar} />}
+      {elemento && suLista && <DetalleElemento key={elemento.id} lista={suLista} elemento={elemento} {...(dialogo?.cual === 'elemento' && dialogo.editar && { editar: dialogo.editar })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'pegar' && lista && <PegarVarias lista={lista} texto={dialogo.texto ?? ''} alCerrar={cerrar} />}
+      {dialogo?.cual === 'resumen' && lista && <ResumenLista lista={lista} alCerrar={cerrar} />}
+      {dialogo?.cual === 'elegir' && lista && <ElegirPorMi lista={lista} alCerrar={cerrar} />}
+      {dialogo?.cual === 'del-dia' && <DelDia dia={dialogo.dia} alCerrar={cerrar} />}
       {preguntar && <FormularioCumple primeraVez alCerrar={() => tienda.ajustar(CLAVE_PREGUNTADO, 'si')} />}
       {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}
       {aviso && (

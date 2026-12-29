@@ -1,6 +1,6 @@
-"""Crea una base de datos inventada, con un año de historia: datos_de_prueba.py carpeta [versión] [niveles].
+"""Crea una base de datos inventada, con un año de historia: datos_de_prueba.py carpeta [versión] [niveles|mil].
 
-Con `niveles`, los hábitos están a un día de cada fuego nuevo.
+Con `niveles`, los hábitos están a un día de cada fuego nuevo. Con `mil`, la lista de películas tiene 1.000.
 
 No abre ninguna base que ya exista. La carpeta la elige `scripts/prueba.sh`, nunca la de los datos de verdad.
 """
@@ -98,5 +98,39 @@ if version >= 4:
         b.execute('INSERT INTO objetivo (id, nombre, color, orden) VALUES (?,?,?,?)', (i, nombre, color, i))
         for k, texto in enumerate(pasos):
             b.execute('INSERT INTO paso (objetivo_id, texto, hecho, orden) VALUES (?,?,?,?)', (i, texto, f(20 - k) if k < hechos else None, k))
+if version >= 8:
+    CAMPOS = ['estado', 'nota', 'hecho', 'favorito', 'comentario', 'etiquetas']
+    def lista(nombre, icono, color, estados, campos, propio, elementos, escala='estrellas', vista='compacta', archivada=0):
+        l = b.execute('INSERT INTO lista (nombre, icono, color, orden, archivada, creada, escala, estado_pendiente, estado_curso, estado_hecho, vista) SELECT ?, ?, ?, count(*) + 1, ?, ?, ?, ?, ?, ?, ? FROM lista',
+                      (nombre, icono, color, archivada, f(364), escala, *estados, vista)).lastrowid
+        b.executemany('INSERT INTO lista_campo VALUES (?, ?)', [(l, c) for c in campos])
+        campo = propio and b.execute('INSERT INTO campo (lista_id, nombre, tipo, opciones, orden) VALUES (?, ?, ?, ?, 1)', (l, *propio)).lastrowid
+        for i, (texto, apuntado, estado, hecho, nota, mas) in enumerate(elementos, 1):
+            datos = {'lista_id': l, 'nombre': texto, 'orden': i, 'apuntado': f(apuntado), 'estado': estado, 'hecho': None if hecho is None else f(hecho), 'nota': nota, **{k: v for k, v in mas.items() if k != 'propio'}}
+            e = b.execute(f"INSERT INTO elemento ({', '.join(datos)}) VALUES ({', '.join('?' * len(datos))})", list(datos.values())).lastrowid
+            if 'propio' in mas: b.execute('INSERT INTO valor VALUES (?, ?, ?)', (e, campo, mas['propio']))
+    hecho = lambda texto, apuntado, hace, nota, **mas: (texto, apuntado, 'hecho', hace, nota, mas)
+    falta = lambda texto, apuntado, estado='pendiente', **mas: (texto, apuntado, estado, None, None, mas)
+    pelis = [
+        hecho('Volver', 300, 298, 100, favorito=1, etiquetas='drama\nen familia', propio='En casa', comentario='La escena del mercado. Y Carmen Maura escondida debajo de la cama.\nMi madre se rió y lloró, por este orden.'),
+        hecho('El viaje de Chihiro', 262, 250, 100, favorito=1, etiquetas='animación', propio='En casa', comentario='La tercera vez y sigo descubriendo cosas.'),
+        hecho('La sociedad de la nieve', 240, 236, 90, etiquetas='drama\nhechos reales', propio='En el cine', comentario='Silencio en la sala al encenderse las luces.'),
+        hecho('Campeones', 210, 205, 80, etiquetas='comedia\nen familia'), hecho('El día de la bestia', 131, 120, 85, favorito=1, etiquetas='comedia\nterror', comentario='De tradición, en Navidad.'),
+        hecho('Fast & Furious 27: «A todo gas y sin frenos» — edición extendida del director con comentarios 🚗💨', 40, 22, 25, etiquetas='acción', comentario='Me lo pidió mi primo. 😅'),
+        hecho('Ágora', 30, 3, 65, etiquetas='drama'), falta('Cinco lobitos', 28), falta('Perfect Days', 21, favorito=1, comentario='Recomendada por Marta.'), falta('Mars Express', 12, etiquetas='animación'), falta('Los santos inocentes', 9), falta('La La Land', 3), falta('Robot Dreams', 0, etiquetas='animación')]
+    if sys.argv[3:] == ['mil']:
+        pelis += [hecho(f'Película inventada número {k}', k % 700, k % 700, k % 10 * 10 + 10, etiquetas='drama', favorito=int(k % 11 == 0)) if k % 3 else falta(f'Película pendiente número {k}', k % 700) for k in range(1, 1001 - len(pelis))]
+    lista('Películas', 'cine', 'coral', ('Quiero verla', '', 'Vista'), CAMPOS, ('Dónde la vi', 'opciones', 'En el cine\nEn casa'), pelis)
+    lista('Sitios para comer', 'cubiertos', 'lima', ('Quiero ir', '', 'He ido'), CAMPOS + ['ubicacion', 'precio', 'enlace'], ('Qué pedir', 'texto', ''), [
+        hecho('La freiduría del puerto', 200, 199, 88, favorito=1, ubicacion='Paseo marítimo, Málaga', precio=1850, etiquetas='pescado', propio='Boquerones al limón', comentario='Pedir los boquerones al limón y nada más. Bueno, y las berenjenas con miel.'),
+        hecho('Venta de los montes', 90, 64, 91, ubicacion='Carretera de los montes', precio=1600, etiquetas='de cuchara\ndomingo', propio='Plato de los montes', comentario='Plato de los montes para dos y siesta para cuatro.'),
+        hecho('Desayuno en la plaza', 45, 3, 67, ubicacion='Plaza de la Merced, Málaga', precio=420, etiquetas='desayuno', enlace='https://example.com/'),
+        falta('La pizzería napolitana nueva', 14, ubicacion='Soho, Málaga'), falta('Arrocería que dijo Pablo', 6, ubicacion='El Palo, Málaga')], escala='diez', vista='fichas')
+    lista('Libros', 'libro', 'ambar', ('Quiero leerlo', 'Leyéndolo', 'Leído'), CAMPOS, ('Autor', 'texto', ''), [
+        hecho('Nada', 320, 290, 95, favorito=1, propio='Carmen Laforet'), hecho('Los girasoles ciegos', 180, 150, 90, propio='Alberto Méndez'), falta('El infinito en un junco', 60, 'curso', propio='Irene Vallejo'), falta('Patria', 33, propio='Fernando Aramburu')])
+    lista('Ideas de regalo', 'regalo', 'rosa', ('Idea', 'Comprado', 'Regalado'), ['estado', 'hecho', 'comentario', 'precio', 'enlace'], ('Para quién', 'texto', ''), [
+        falta('Taza de cerámica azul', 55, 'curso', precio=1800, propio='Mamá'), falta('Entradas para un concierto', 25, precio=4500, propio='Marta'), falta('Vale por una tarde de bricolaje', 11, precio=0, propio='El abuelo')])
+    lista('Lugares y viajes', 'maleta', 'cielo', ('Quiero ir', '', 'He ido'), CAMPOS + ['ubicacion', 'enlace'], None, [])
+    lista('Ideas sueltas del verano', 'bombilla', 'arena', ('Pendiente', '', 'Hecho'), ['comentario'], None, [falta('Un nombre para el proyecto', 90)], archivada=1)
 b.commit()
 print(f'Datos de prueba creados en {archivo}.')

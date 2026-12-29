@@ -14,6 +14,7 @@ import { BloqueAno } from '../hoy/interfaz/BloqueAno'
 import { BloquePendientes } from '../hoy/interfaz/BloquePendientes'
 import { BloqueRueda } from '../hoy/interfaz/BloqueRueda'
 import { BloqueTarjetas } from '../hoy/interfaz/BloqueTarjetas'
+import { LineaDelDia } from '../listas/interfaz/DelDia'
 import { Icono } from '../navegacion/Icono'
 import { BloqueObjetivos } from '../objetivos/interfaz/BloqueObjetivos'
 import { alturaSol } from '../paisaje/astros'
@@ -100,6 +101,7 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
       {secreto && <Suspense><PanelSecreto ahora={ahora} alCerrar={alternar} /></Suspense>}
       <main className="contenido">
         {dia !== hoy && <OtroDia dia={dia} hoy={hoy} alVolver={() => alIr(hoy)} />}
+        {dia !== hoy && <LineaDelDia dia={dia} />}
         {listo && <Bloques dia={dia} ahora={HORA.format(ahora)} alIr={alIr} />}
       </main>
       {tour && listo && <Tour alAcabar={alAcabarTour} />}
