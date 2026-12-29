@@ -4,7 +4,7 @@ import { CONTENIDO_VACIO, type Contenido, type Datos } from './datos'
 /** Datos que viven en la página y se pierden al cerrarla: para `npm run dev`, las capturas y los tests. */
 export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
   const c: Contenido = { ...CONTENIDO_VACIO, ...inicial }
-  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.vacaciones, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos)].flatMap((l) => l.map((x) => x.id)))
+  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.vacaciones, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos), c.listas, c.listas.flatMap((l) => l.propios), c.elementos].flatMap((l) => l.map((x) => x.id)))
   const hecho = () => Promise.resolve()
   const cambiar = (id: number, f: (h: Habito) => Habito) => {
     c.habitos = c.habitos.map((h) => (h.id === id ? f(h) : h))
@@ -179,6 +179,57 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
       c.objetivos = c.objetivos.map((o) => ({ ...o, pasos: o.pasos.map((p) => (p.id === id ? { ...p, hecho: dia } : p)) }))
       return hecho()
     },
+    guardarLista(l) {
+      const [listas, id] = poner(c.listas, { ...l, propios: l.propios.map((p) => ({ ...p, id: p.id ?? siguiente++ })) })
+      c.listas = listas
+      return Promise.resolve(id)
+    },
+    borrarLista(id) {
+      const suyos = new Set(c.listas.find((l) => l.id === id)?.propios.map((p) => p.id))
+      c.listas = c.listas.filter((l) => l.id !== id)
+      c.elementos = c.elementos.filter((e) => e.listaId !== id).map((e) => ({ ...e, valores: Object.fromEntries(Object.entries(e.valores).filter(([campo]) => !suyos.has(Number(campo)))) }))
+      return hecho()
+    },
+    ordenarListas(orden) {
+      c.listas = c.listas.map((l) => ({ ...l, orden: orden.includes(l.id) ? orden.indexOf(l.id) + 1 : l.orden })).sort((a, b) => a.orden - b.orden || a.id - b.id)
+      return hecho()
+    },
+    async duplicarLista(id, nombre, creada, conElementos) {
+      const l = c.listas.find((x) => x.id === id)
+      if (!l) throw new Error('Esa lista ya no existe.')
+      const nueva = await this.guardarLista({ ...l, id: null, nombre, creada, archivada: false, propios: l.propios.map((p) => ({ ...p, id: null })) })
+      const copia = c.listas.find((x) => x.id === nueva)!
+      const pareja = new Map(l.propios.map((p, i) => [p.id, copia.propios[i]!.id]))
+      if (conElementos) await this.guardarElementos(c.elementos.filter((e) => e.listaId === id).map((e) => ({
+        ...e, id: null, listaId: nueva, valores: Object.fromEntries(Object.entries(e.valores).flatMap(([campo, v]) => (pareja.has(Number(campo)) ? [[pareja.get(Number(campo))!, v]] : []))),
+      })))
+      c.listas = [...c.listas].sort((a, b) => a.orden - b.orden || a.id - b.id)
+      return nueva
+    },
+    guardarElementos(elementos) {
+      const guardados = elementos.map((e) => ({ ...e, id: e.id ?? siguiente++ }))
+      const nuevos = new Map(guardados.map((e) => [e.id, e]))
+      const habia = new Set(c.elementos.map((e) => e.id))
+      c.elementos = [...c.elementos.map((e) => nuevos.get(e.id) ?? e), ...guardados.filter((e) => !habia.has(e.id))]
+      return Promise.resolve(guardados.map((e) => e.id))
+    },
+    borrarElementos(ids) {
+      const fuera = new Set(ids)
+      c.elementos = c.elementos.filter((e) => !fuera.has(e.id))
+      return hecho()
+    },
+    ordenarElementos(orden) {
+      const sitio = new Map(orden.map((id, i) => [id, i + 1]))
+      c.elementos = c.elementos.map((e) => ({ ...e, orden: sitio.get(e.id) ?? e.orden }))
+      return hecho()
+    },
+    reponer(lista, elementos) {
+      if (lista) c.listas = [...c.listas, lista].sort((a, b) => a.orden - b.orden || a.id - b.id)
+      c.elementos = [...c.elementos, ...elementos].sort((a, b) => a.id - b.id)
+      return hecho()
+    },
+    exportarCsv: noDisponible,
+    abrirEnlace: noDisponible,
     listarCopias: () => Promise.resolve([]),
     restaurarCopia: noDisponible,
     exportar: noDisponible,
