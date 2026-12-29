@@ -18,7 +18,17 @@ const relleno = (d: string): Trazo => ({ d })
 const L = linea(1.6)
 const punto = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`
 
+/** Una estrella de cinco puntas, desde la de arriba. */
+const estrella = (x: number, y: number, fuera: number, dentro: number) => `M${Array.from({ length: 10 }, (_, i) => { const [r, a] = [i % 2 ? dentro : fuera, (i * Math.PI) / 5]; return `${(x + r * Math.sin(a)).toFixed(2)} ${(y - r * Math.cos(a)).toFixed(2)}` }).join('L')}z`
+const cinco = (r: number, d: number) => [[-d, -d], [d, -d], [0, 0], [-d, d], [d, d]].map(([x, y]) => punto(12 + x!, 12 + y!, r)).join('')
+const seis = (r: number) => [5.5, 12, 18.5].map((y) => punto(8.7, y, r) + punto(15.3, y, r)).join('')
+
 const limpio: Juego = {
+  listas: [L('M5.5 8.5h9A1.5 1.5 0 0 1 16 10v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 19v-9a1.5 1.5 0 0 1 1.5-1.5z', estrella(10, 14.8, 3.6, 1.7)), L('M8 5.6V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 20 5v9a1.5 1.5 0 0 1-1 1.4')],
+  dado: [[...L('M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z'), relleno(cinco(1.2, 3.7))]],
+  sitio: [L('M12 21c4.5-4.6 6.5-7.8 6.5-11a6.5 6.5 0 0 0-13 0c0 3.2 2 6.4 6.5 11z', punto(12, 10, 2.3))],
+  enlace: [L('M13.5 5H19v5.5M19 5l-8 8M10 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V14')],
+  asa: [[relleno(seis(1.2))]],
   izquierda: [L('M14.5 6l-6 6 6 6')],
   derecha: [L('M9.5 6l6 6-6 6')],
   arriba: [L('M6 14.5l6-6 6 6')],
@@ -42,6 +52,11 @@ const limpio: Juego = {
 
 const [G, F] = [linea(2.8), linea(1)]
 const editorial: Juego = {
+  listas: [[...F('M3 8.5h13v13H3z'), relleno(estrella(9.5, 15.4, 5.2, 2))], F('M7.5 6V2.5h14v14H18.5')],
+  dado: [[...F('M4 4h16v16H4z'), relleno(cinco(1.7, 4))]],
+  sitio: [[{ d: `M12 22.5C16.8 16.5 19 13 19 9.5a7 7 0 0 0-14 0c0 3.5 2.2 7 7 13z${punto(12, 9.5, 2.6)}` }]],
+  enlace: [[...F('M4 20L19 5'), ...G('M8.5 5.2h10.7v10.7')]],
+  asa: [[...F('M5 8.5h14M5 15.5h14'), ...linea(2)('M5 12h14')]],
   izquierda: [[...F('M4 12h17'), ...G('M10.5 5.5L4.5 12l6 6.5')]],
   derecha: [[...F('M3 12h17'), ...G('M13.5 5.5l6 6.5-6 6.5')]],
   arriba: [[...F('M12 21V4'), ...G('M5.5 10.5l6.5-6 6.5 6')]],
@@ -66,6 +81,11 @@ const editorial: Juego = {
 const T = linea(3.2)
 const macizo = (d: string): Pieza => [relleno(d), { d, w: 2 }]
 const tactil: Juego = {
+  listas: [[{ d: `M6 7.5h7.5a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z${estrella(9.75, 14.9, 4.6, 2.3)}` }], linea(2.8)('M9 4h8.5A3 3 0 0 1 20.5 7v8.5')],
+  dado: [[{ d: `M7 2.5h10A4.5 4.5 0 0 1 21.5 7v10a4.5 4.5 0 0 1-4.5 4.5H7A4.5 4.5 0 0 1 2.5 17V7A4.5 4.5 0 0 1 7 2.5z${cinco(1.7, 4.2)}` }]],
+  sitio: [[{ d: `M12 22c5.5-5.5 7.8-9 7.8-12.2a7.8 7.8 0 0 0-15.6 0C4.2 13 6.5 16.5 12 22z${punto(12, 9.8, 2.8)}` }]],
+  enlace: [T('M12.5 5H19v6.5M18.5 5.5L10 14M6 10v7.5A1.5 1.5 0 0 0 7.5 19H14')],
+  asa: [[relleno(seis(2))]],
   izquierda: [T('M14.5 5.5L8 12l6.5 6.5')],
   derecha: [T('M9.5 5.5L16 12l-6.5 6.5')],
   arriba: [T('M5.5 15L12 8.5l6.5 6.5')],

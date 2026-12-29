@@ -1,7 +1,8 @@
 import type { Evento } from '../calendario/tipos'
-import type { Apertura, Contenido, Datos } from '../datos/datos'
+import type { Apertura, Contenido, Datos, EnTarjetas } from '../datos/datos'
 import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
+import type { Elemento, ElementoGuardado, Lista } from '../listas/tipos'
 import type { Fecha } from '../reloj/fechas'
 
 export type Estado = { clase: 'cargando' } | Apertura
@@ -23,6 +24,22 @@ export interface Tienda {
   /** Uno que ya existe: moverlo, estirarlo o editarlo. */
   cambiarEvento: (e: Evento) => void
   marcarPaso: (id: number, hecho: Fecha | null) => void
+  /** Cómo se ve una lista que ya existe: vista, orden, archivada… */
+  cambiarLista: (l: Lista) => void
+  ordenarListas: (ids: number[]) => void
+  ordenarObjetivos: (ids: number[]) => void
+  ordenarTarjetas: (orden: EnTarjetas[]) => void
+  cambiarElementos: (es: Elemento[]) => void
+  borrarElementos: (ids: number[]) => void
+  /** Con ese orden, del primero al último. */
+  ordenarElementos: (ids: number[]) => void
+  /** Deshace un borrado de elementos sueltos. */
+  reponerElementos: (es: Elemento[]) => void
+  /** Se ven en cuanto están guardados, sin volver a leer todo lo demás. Rechaza la promesa si algo falla. */
+  anadirElementos: (es: ElementoGuardado[]) => Promise<Elemento[]>
+  // Salen de la app y no cambian ningún dato.
+  abrirEnlace: (direccion: string) => Promise<void>
+  exportarCsv: (lista: string, texto: string) => Promise<string>
   /** Para lo que puede esperar: guarda, relee y rechaza la promesa si algo falla. */
   hacer: <T>(cambio: (datos: Datos) => Promise<T>) => Promise<T>
   /** Lo mismo desde un botón sin sitio para enseñar el error: si falla, sale el aviso de siempre. */
@@ -35,6 +52,12 @@ function con<K, V>(mapa: ReadonlyMap<K, V>, clave: K, valor: V | null): Map<K, V
   if (valor === null) nuevo.delete(clave)
   else nuevo.set(clave, valor)
   return nuevo
+}
+
+/** Con los nuevos, cada uno una vez y por su número. */
+function juntar(elementos: readonly Elemento[], nuevos: readonly Elemento[]): Elemento[] {
+  const ids = new Set(nuevos.map((e) => e.id))
+  return [...elementos.filter((e) => !ids.has(e.id)), ...nuevos].sort((a, b) => a.id - b.id)
 }
 
 export function crearTienda(datos: Datos): Tienda {
@@ -124,6 +147,52 @@ export function crearTienda(datos: Datos): Tienda {
         ({ objetivos }) => ({ objetivos: objetivos.map((o) => (o.pasos.some((p) => p.id === id) ? { ...o, pasos: o.pasos.map((p) => (p.id === id ? { ...p, hecho } : p)) } : o)) }),
         () => datos.marcarPaso(id, hecho),
       )
+    },
+    cambiarLista(l) {
+      alInstante(({ listas }) => ({ listas: listas.map((x) => (x.id === l.id ? l : x)) }), async () => void (await datos.guardarLista(l)))
+    },
+    ordenarListas(ids) {
+      const sitio = new Map(ids.map((id, i) => [id, i + 1]))
+      alInstante(({ listas }) => ({ listas: listas.map((l) => ({ ...l, orden: sitio.get(l.id) ?? l.orden })).sort((a, b) => a.orden - b.orden || a.id - b.id) }), () => datos.ordenarListas(ids))
+    },
+    ordenarObjetivos(ids) {
+      const sitio = new Map(ids.map((id, i) => [id, i]))
+      alInstante(({ objetivos }) => ({ objetivos: [...objetivos].sort((a, b) => (sitio.get(a.id) ?? ids.length) - (sitio.get(b.id) ?? ids.length)) }), () => datos.ordenarObjetivos(ids))
+    },
+    ordenarTarjetas(orden) {
+      const habito = new Map(orden.flatMap((x, i) => ('habito' in x ? [[x.habito, i + 1] as const] : [])))
+      const suelta = new Map(orden.flatMap((x, i) => ('suelta' in x ? [[x.suelta, i + 1] as const] : [])))
+      alInstante(
+        ({ habitos, tarjetas }) => ({ habitos: habitos.map((h) => (habito.has(h.id) ? { ...h, sitio: habito.get(h.id)! } : h)), tarjetas: tarjetas.map((t) => (suelta.has(t.id) ? { ...t, orden: suelta.get(t.id)! } : t)) }),
+        () => datos.ordenarTarjetas(orden),
+      )
+    },
+    abrirEnlace: (direccion) => datos.abrirEnlace(direccion),
+    exportarCsv: (lista, texto) => datos.exportarCsv(lista, texto),
+    cambiarElementos(es) {
+      const nuevos = new Map(es.map((e) => [e.id, e]))
+      alInstante(({ elementos }) => ({ elementos: elementos.map((e) => nuevos.get(e.id) ?? e) }), async () => void (await datos.guardarElementos(es)))
+    },
+    borrarElementos(ids) {
+      const fuera = new Set(ids)
+      alInstante(({ elementos }) => ({ elementos: elementos.filter((e) => !fuera.has(e.id)) }), () => datos.borrarElementos(ids))
+    },
+    ordenarElementos(ids) {
+      const sitio = new Map(ids.map((id, i) => [id, i + 1]))
+      alInstante(({ elementos }) => ({ elementos: elementos.map((e) => ((sitio.get(e.id) ?? e.orden) === e.orden ? e : { ...e, orden: sitio.get(e.id)! })) }), () => datos.ordenarElementos(ids))
+    },
+    reponerElementos(es) {
+      alInstante(({ elementos }) => ({ elementos: juntar(elementos, es) }), () => datos.reponer(null, es))
+    },
+    async anadirElementos(es) {
+      const ids = await datos.guardarElementos(es)
+      const nuevos = es.map((e, i) => ({ ...e, id: ids[i]! }))
+      if (estado.clase === 'lista') {
+        cambios++
+        estado = { ...estado, elementos: juntar(estado.elementos, nuevos) }
+        avisar()
+      }
+      return nuevos
     },
     hacer,
     intentar(cambio) {

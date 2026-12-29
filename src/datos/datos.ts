@@ -3,6 +3,7 @@ import type { Evento } from '../calendario/tipos'
 import type { Vacaciones } from '../fechas/especiales'
 import type { Categoria, Limite, Movimiento } from '../dinero/tipos'
 import type { Animo, DatosTarjeta, Pendiente, Tarjeta } from '../hoy/tipos'
+import type { Elemento, ElementoGuardado, Lista, ListaGuardada } from '../listas/tipos'
 import type { Objetivo, Paso } from '../objetivos/tipos'
 import type { Fecha } from '../reloj/fechas'
 
@@ -30,9 +31,12 @@ export interface Contenido {
   categorias: Categoria[]
   limites: Limite[]
   objetivos: Objetivo[]
+  /** En su orden, también las archivadas. */
+  listas: Lista[]
+  elementos: Elemento[]
 }
 export const CONTENIDO_VACIO: Contenido = {
-  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], vacaciones: [], movimientos: [], categorias: [], limites: [], objetivos: [],
+  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], vacaciones: [], movimientos: [], categorias: [], limites: [], objetivos: [], listas: [], elementos: [],
 }
 
 export type Apertura =
@@ -125,6 +129,22 @@ export interface Datos {
   borrarObjetivo(id: number): Promise<void>
   ordenarObjetivos(orden: number[]): Promise<void>
   marcarPaso(id: number, hecho: Fecha | null): Promise<void>
+  /** Tal como llega: los campos propios que falten se borran, con lo escrito en ellos. */
+  guardarLista(lista: ListaGuardada): Promise<number>
+  /** Con todos sus elementos. */
+  borrarLista(id: number): Promise<void>
+  ordenarListas(orden: number[]): Promise<void>
+  duplicarLista(id: number, nombre: string, creada: Fecha, conElementos: boolean): Promise<number>
+  /** Todos o ninguno. Devuelve sus números, en el mismo orden. */
+  guardarElementos(elementos: ElementoGuardado[]): Promise<number[]>
+  borrarElementos(ids: number[]): Promise<void>
+  ordenarElementos(orden: number[]): Promise<void>
+  /** Deshace un borrado: todo vuelve con su mismo número. La lista solo va si también se borró. */
+  reponer(lista: Lista | null, elementos: Elemento[]): Promise<void>
+  /** Devuelve la ruta del archivo. */
+  exportarCsv(lista: string, texto: string): Promise<string>
+  /** En el navegador, y solo páginas http y https. */
+  abrirEnlace(direccion: string): Promise<void>
   listarCopias(): Promise<Copia[]>
   restaurarCopia(nombre: string): Promise<void>
   /** Devuelve la ruta del archivo. */

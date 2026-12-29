@@ -22,12 +22,11 @@ type AperturaRecibida =
 export function crearDatosTauri(invocar: Invocar = invoke): Datos {
   let cola: Promise<unknown> = Promise.resolve()
   // De una en una y en orden: si no, dos toques rápidos podrían guardarse al revés.
+  const sinCola = <T>(orden: string, datos?: Record<string, unknown>): Promise<T> => invocar<T>(orden, datos).catch((e: unknown) => {
+    throw e instanceof Error ? e : new Error(String(e))
+  })
   function pedir<T>(orden: string, datos?: Record<string, unknown>): Promise<T> {
-    const turno = cola.then(() =>
-      invocar<T>(orden, datos).catch((e: unknown) => {
-        throw e instanceof Error ? e : new Error(String(e))
-      }),
-    )
+    const turno = cola.then(() => sinCola<T>(orden, datos))
     cola = turno.catch(() => undefined)
     return turno
   }
@@ -75,6 +74,17 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     borrarObjetivo: (id) => pedir('borrar_objetivo', { id }),
     ordenarObjetivos: (orden) => pedir('ordenar_objetivos', { orden }),
     marcarPaso: (id, hecho) => pedir('marcar_paso', { id, hecho }),
+    guardarLista: (lista) => pedir('guardar_lista', { lista }),
+    borrarLista: (id) => pedir('borrar_lista', { id }),
+    ordenarListas: (orden) => pedir('ordenar_listas', { orden }),
+    duplicarLista: (id, nombre, creada, conElementos) => pedir('duplicar_lista', { id, nombre, creada, conElementos }),
+    guardarElementos: (elementos) => pedir('guardar_elementos', { elementos }),
+    borrarElementos: (ids) => pedir('borrar_elementos', { ids }),
+    ordenarElementos: (orden) => pedir('ordenar_elementos', { orden }),
+    reponer: (lista, elementos) => pedir('reponer', { lista, elementos }),
+    exportarCsv: (lista, texto) => pedir('exportar_csv', { lista, texto }),
+    // No toca los datos y puede tardar: lo que se guarde mientras tanto no lo espera.
+    abrirEnlace: (direccion) => sinCola('abrir_enlace', { direccion }),
     listarCopias: () => pedir('listar_copias'),
     restaurarCopia: (nombre) => pedir('restaurar_copia', { nombre }),
     exportar: () => pedir('exportar'),

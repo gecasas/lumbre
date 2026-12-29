@@ -33,7 +33,7 @@
 .linea { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 
 .dialogo {
-  width: min(680px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); margin: auto; padding: 24px 27px 27px; border: 0; overflow-y: auto;
+  width: min(680px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); margin: auto; --margen-lado: 27px; --margen-bajo: 27px; padding: 24px var(--margen-lado) var(--margen-bajo); border: 0; overflow-y: auto;
   background: var(--fondo); color: var(--texto);
 }
 .dialogo::backdrop { background: var(--velo); }
@@ -41,8 +41,8 @@
 .dialogo-titulo .boton-icono { --relleno: transparent; box-shadow: none; }
 .dialogo > p + p { margin-top: 9px; }
 .dialogo-pie { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
-/* Si el formulario no cabe, los botones siguen a la vista. */
-.formulario .dialogo-pie { position: sticky; bottom: -27px; margin: 0 -27px -27px; padding: 12px 27px 24px; background: var(--fondo); }
+/* Si el formulario no cabe, los botones siguen a la vista, y tapan justo hasta el borde: el margen es el del diálogo en cada estilo. */
+.formulario .dialogo-pie { position: sticky; z-index: 1; bottom: calc(-1 * var(--margen-bajo)); margin: 0 calc(-1 * var(--margen-lado)) calc(-1 * var(--margen-bajo)); padding: 12px var(--margen-lado) calc(var(--margen-bajo) - 3px); background: var(--fondo); }
 .dialogo > .dialogo-pie { margin-top: 24px; }
 .dialogo-aparte { display: flex; margin-left: auto; }
 

@@ -18,7 +18,7 @@
 
 .contenido-seccion .bloque-acciones > .opciones { margin-right: 18px; }
 .seccion-calendario { user-select: none; }
-[data-arrastrando='mover'] *, [data-arrastrando='mover'] { cursor: grabbing !important; }
+[data-arrastrando='mover'], [data-arrastrando='mover'] * { cursor: grabbing !important; }
 [data-arrastrando='estirar'] *, [data-arrastrando='crear'] * { cursor: ns-resize !important; }
 
 .mes-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }

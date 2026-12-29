@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import type { Aviso as Datos } from '../estado/contexto'
 import { Icono } from '../navegacion/Icono'
+import { BotonCopiar } from './abrirFuera'
 import { useDespedida } from './movimiento'
 
 const SE_QUEDA = 10_000
 
 /** Lo que se acaba de hacer, con «Deshacer». También con Ctrl+Z, salvo que se esté escribiendo. */
 export function Aviso({ aviso, alQuitar }: { aviso: Datos; alQuitar: () => void }) {
-  const { texto, deshacer } = aviso
+  const { texto, deshacer, enlace } = aviso
   const caja = useRef<HTMLDivElement>(null)
   useDespedida(caja)
   useEffect(() => {
@@ -31,6 +32,7 @@ export function Aviso({ aviso, alQuitar }: { aviso: Datos; alQuitar: () => void 
       {deshacer && (
         <button className="boton" onClick={() => { alQuitar(); void deshacer() }}><Icono id="deshacer" />Deshacer</button>
       )}
+      {enlace && <BotonCopiar texto={enlace} />}
     </div>
   )
 }

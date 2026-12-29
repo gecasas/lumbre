@@ -29,7 +29,7 @@ const PULSABLES = new Set(['button', 'a', 'input', 'textarea', 'label'])
 /** Los controles que solo se reconocen por su contorno: sin él no hay nada que ver. */
 const esCajaVacia = (n: Nodo) =>
   (n.etiqueta === 'input' && !['radio', 'file', 'range'].includes(n.atributos.type ?? '') && !n.padre!.clases.has('opcion')) || n.etiqueta === 'textarea' || n.clases.has('casilla') || n.clases.has('tema-miniatura') || (n.etiqueta === 'span' && !!n.padre?.clases.has('opcion'))
-const esDibujo = (n: Nodo) => n.etiqueta === 'svg' && (['icono', 'marca-clase', 'marca-recaida', 'escala-dibujo'].some((c) => n.clases.has(c)) || !!n.padre?.padre?.clases.has('escala'))
+const esDibujo = (n: Nodo) => n.etiqueta === 'svg' && (['icono', 'marca-clase', 'marca-recaida', 'escala-dibujo', 'estrella'].some((c) => n.clases.has(c)) || !!n.padre?.padre?.clases.has('escala'))
 /** Los números grandes dibujados son texto. */
 const esCifra = (n: Nodo) => n.etiqueta === 'svg' && !n.clases.size && n.atributos.role === 'img' && /^[\d\s.,:€-]+$/.test(n.atributos['aria-label'] ?? '')
 const FORMA = new Set(['path', 'rect', 'circle', 'line', 'polyline', 'ellipse'])
@@ -122,7 +122,7 @@ function pobres(estilo: string): Map<string, string> {
           const tinta = ['text', 'tspan'].includes(n.etiqueta) ? v.relleno : v.color
           pedir(4.5, 'texto', n, estado, v.visto(tinta), v.visto(v.fondo))
         }
-        if ((n.etiqueta === 'input' && ['text', 'date', ''].includes(n.atributos.type ?? '')) || n.etiqueta === 'textarea') {
+        if ((n.etiqueta === 'input' && ['text', 'date', 'search', ''].includes(n.atributos.type ?? '')) || n.etiqueta === 'textarea') {
           pedir(4.5, 'lo escrito', n, estado, v.visto(v.color), v.visto(v.fondo))
           if (n.atributos.placeholder) { const p = new Vista(n, v, hoja, e, 'placeholder'); pedir(4.5, 'ejemplo', n, estado, p.visto(p.color, v.fondo), v.visto(v.fondo)) }
         }

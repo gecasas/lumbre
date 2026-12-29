@@ -2,7 +2,7 @@
  * Solo en desarrollo y en la compilación `medir`. Los ejemplos viven en la memoria de la página: no
  * hay ningún camino que los lleve a una base de datos.
  *
- * `?ejemplo=normal|ano|riesgo|ayer|pausa|fuegos|niveles|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
+ * `?ejemplo=normal|ano|mil|riesgo|ayer|pausa|fuegos|niveles|pocos` en el navegador, o lo mismo en `LUMBRE_ESCENA`.
  */
 import type { Evento } from '../calendario/tipos'
 import type { Contenido, Datos } from '../datos/datos'
@@ -12,6 +12,7 @@ import type { Categoria, Movimiento } from '../dinero/tipos'
 import { TODOS_LOS_DIAS, UNO, type Config, type Habito, type Pausa, type TipoHabito } from '../habitos/tipos'
 import type { Animo, Nivel, Pendiente, Tarjeta } from '../hoy/tipos'
 import type { Objetivo } from '../objetivos/tipos'
+import { crearListas } from './listasDePrueba'
 import { aNumero, diaSemana, fechaLocal, sumarDias, type Fecha } from '../reloj/fechas'
 
 const LABORABLES = 0b0011111
@@ -35,8 +36,8 @@ export async function elegirDatos(): Promise<Datos> {
   return crearDatosEnMemoria({ ...contenidoDeEjemplo(ejemplo ?? 'normal', hoy), ajustes })
 }
 export function contenidoDeEjemplo(ejemplo: string, hoy: Fecha): Partial<Contenido> {
-  const [habitos, pausas] = ejemplo === 'ano' ? crearAno(hoy) : crearEjemplo(ejemplo, hoy)
-  return { habitos, pausas, ...(ejemplo === 'pocos' ? {} : crearResto(hoy, ejemplo === 'ano' ? 365 : 40)) }
+  const [habitos, pausas] = ejemplo === 'ano' || ejemplo === 'mil' ? crearAno(hoy) : crearEjemplo(ejemplo, hoy)
+  return { habitos, pausas, ...(ejemplo === 'pocos' ? {} : { ...crearResto(hoy, ejemplo === 'ano' || ejemplo === 'mil' ? 365 : 40), ...crearListas(hoy, ejemplo === 'mil' ? 1000 - 21 : 0) }) }
 }
 
 interface Receta {

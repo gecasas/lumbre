@@ -5,43 +5,89 @@ mod datos;
 mod medir;
 
 use datos::ordenes;
+use std::{
+    process::{Command, Stdio},
+    sync::mpsc,
+    time::Duration,
+};
 
-/// En Wayland, GTK 3 no se entera de que la ventana está minimizada y el paisaje seguiría gastando
-/// CPU sin que nadie lo vea. A través de XWayland sí lo sabe y `document.hidden` funciona.
-/// Se respeta `GDK_BACKEND` si alguien lo fija a mano.
+/// Las variables que la app se pone a sí misma. Los programas que abre no deben heredarlas.
 #[cfg(target_os = "linux")]
-fn elegir_entorno_grafico() {
-    use std::env;
-    if env::var_os("GDK_BACKEND").is_none() && env::var_os("DISPLAY").is_some() {
-        env::set_var("GDK_BACKEND", "x11");
-    }
-}
+static PUESTAS: std::sync::OnceLock<Vec<&str>> = std::sync::OnceLock::new();
 
-/// Después de cada pulsación, WebKit pasa varios segundos recolectando memoria en cada fotograma, aunque
-/// no haya nada que recoger, y despierta a varios hilos para repartirlo. Con uno solo cuesta la mitad.
+/// Se respeta lo que alguien haya fijado a mano.
 #[cfg(target_os = "linux")]
-fn recolectar_con_un_hilo() {
+fn preparar_entorno() {
     use std::env;
-    if env::var_os("JSC_numberOfGCMarkers").is_none() {
-        env::set_var("JSC_numberOfGCMarkers", "1");
-    }
-}
-
-/// El enlace a la fuente del tiempo, en el navegador de siempre. La dirección es fija: la página no puede
-/// pedir que se abra otra cosa.
-#[tauri::command(async)]
-fn abrir_open_meteo() -> Result<(), String> {
-    let (programa, antes): (&str, &[&str]) = if cfg!(windows) {
-        ("rundll32", &["url.dll,FileProtocolHandler"])
-    } else {
-        ("xdg-open", &[])
+    let mut puestas = Vec::new();
+    let mut poner = |nombre, valor| {
+        if env::var_os(nombre).is_none() {
+            env::set_var(nombre, valor);
+            puestas.push(nombre);
+        }
     };
-    std::process::Command::new(programa)
-        .args(antes)
-        .arg("https://open-meteo.com/")
-        .status()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
+    // En Wayland, GTK 3 no se entera de que la ventana está minimizada y el paisaje seguiría gastando CPU sin que
+    // nadie lo vea. A través de XWayland sí lo sabe y `document.hidden` funciona.
+    if env::var_os("DISPLAY").is_some() {
+        poner("GDK_BACKEND", "x11");
+    }
+    // Después de cada pulsación, WebKit pasa varios segundos recolectando memoria en cada fotograma, aunque no haya
+    // nada que recoger, y despierta a varios hilos para repartirlo. Con uno solo cuesta la mitad.
+    poner("JSC_numberOfGCMarkers", "1");
+    let _ = PUESTAS.set(puestas);
+}
+
+/// Lanza el programa y dice si ha fallado. Uno que sigue en marcha pasado ese tiempo va bien: donde no hay
+/// escritorio, `xdg-open` es el propio navegador y no acaba hasta que se cierra.
+fn lanzar(mut orden: Command, espera: Duration) -> Result<(), String> {
+    const NO: &str = "No se ha podido abrir el navegador.";
+    let mut hijo = orden.stdin(Stdio::null()).spawn().map_err(|_| NO)?;
+    let (avisar, aviso) = mpsc::channel();
+    std::thread::spawn(move || avisar.send(hijo.wait()));
+    match aviso.recv_timeout(espera) {
+        // En Windows, `rundll32` no dice cómo ha ido.
+        Ok(Ok(fin)) if !fin.success() && !cfg!(windows) => Err(NO.into()),
+        Ok(Err(_)) => Err(NO.into()),
+        _ => Ok(()),
+    }
+}
+
+/// Abre una dirección en el navegador de siempre. La ventana de la app no navega.
+fn en_el_navegador(direccion: &str) -> Result<(), String> {
+    let mut orden = if cfg!(windows) {
+        let mut orden = Command::new("rundll32");
+        orden.arg("url.dll,FileProtocolHandler");
+        orden
+    } else {
+        Command::new("xdg-open")
+    };
+    orden.arg(direccion);
+    #[cfg(target_os = "linux")]
+    for nombre in PUESTAS.get().into_iter().flatten() {
+        orden.env_remove(nombre);
+    }
+    lanzar(orden, Duration::from_secs(3))
+}
+
+/// Solo páginas de internet, y ya codificadas: nada que abra un archivo, un programa o lleve órdenes dentro.
+fn es_pagina(direccion: &str) -> bool {
+    let sitio = direccion
+        .strip_prefix("https://")
+        .or_else(|| direccion.strip_prefix("http://"));
+    sitio.is_some_and(|s| s.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '['))
+        && direccion.len() <= 6000
+        && direccion
+            .chars()
+            .all(|c| c.is_ascii_graphic() && !"\"<>\\^`{|}".contains(c))
+}
+
+/// Un enlace de una lista, la búsqueda en el mapa o la página de Open-Meteo. Solo al pulsarlo.
+#[tauri::command(async)]
+fn abrir_enlace(direccion: String) -> Result<(), String> {
+    if !es_pagina(&direccion) {
+        return Err("Solo se abren enlaces que empiezan por http o https.".into());
+    }
+    en_el_navegador(&direccion)
 }
 
 /// En Windows, la página no se entera de que la ventana está minimizada, y el paisaje seguiría gastando.
@@ -74,10 +120,7 @@ fn parar_al_minimizar(ventana: &tauri::Window, evento: &tauri::WindowEvent) {
 
 fn main() {
     #[cfg(target_os = "linux")]
-    {
-        elegir_entorno_grafico();
-        recolectar_con_un_hilo();
-    }
+    preparar_entorno();
 
     let app = tauri::Builder::default();
     #[cfg(windows)]
@@ -115,12 +158,21 @@ fn main() {
         ordenes::borrar_objetivo,
         ordenes::ordenar_objetivos,
         ordenes::marcar_paso,
+        ordenes::guardar_lista,
+        ordenes::borrar_lista,
+        ordenes::ordenar_listas,
+        ordenes::duplicar_lista,
+        ordenes::guardar_elementos,
+        ordenes::borrar_elementos,
+        ordenes::ordenar_elementos,
+        ordenes::reponer,
+        ordenes::exportar_csv,
         ordenes::listar_copias,
         ordenes::restaurar_copia,
         ordenes::exportar,
         ordenes::importar,
         ordenes::empezar_de_cero,
-        abrir_open_meteo,
+        abrir_enlace,
         #[cfg(feature = "medir")]
         medir::escena,
         #[cfg(feature = "medir")]
@@ -134,4 +186,53 @@ fn main() {
     })
     .run(tauri::generate_context!())
     .expect("no se pudo arrancar Lumbre");
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::{es_pagina, lanzar};
+    use std::{process::Command, time::Duration};
+
+    #[cfg(unix)]
+    #[test]
+    fn se_sabe_si_el_navegador_no_se_abre() {
+        let espera = Duration::from_millis(400);
+        let orden = |programa: &str, argumento: &str| {
+            let mut orden = Command::new(programa);
+            orden.arg(argumento);
+            orden
+        };
+        assert!(lanzar(orden("true", ""), espera).is_ok());
+        assert!(lanzar(orden("sleep", "2"), espera).is_ok());
+        assert!(lanzar(orden("false", ""), espera).is_err());
+        assert!(lanzar(orden("programa-que-no-existe", ""), espera).is_err());
+    }
+
+    #[test]
+    fn solo_se_abren_paginas() {
+        for buena in [
+            "https://www.filmaffinity.com/es/film1.html?a=1&b=2#x",
+            "http://a.es",
+            "https://xn--caf-dma.es/%C3%B1",
+        ] {
+            assert!(es_pagina(buena), "{buena}");
+        }
+        for mala in [
+            "",
+            "https://",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "HTTPS://a.es",
+            "ftp://a.es",
+            "--help",
+            "https://-a",
+            "https://a.es/ b",
+            "https://a.es/\"&calc",
+            "https://a.es/ñ",
+            "https://a.es/\n",
+            "\\\\servidor\\carpeta",
+        ] {
+            assert!(!es_pagina(mala), "{mala}");
+        }
+    }
 }

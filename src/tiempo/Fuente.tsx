@@ -1,18 +1,23 @@
 import type { MouseEvent } from 'react'
+import { ABRIENDO } from '../componentes/abrirFuera'
+import { useApp } from '../estado/contexto'
 import { diaYMes } from '../reloj/textos'
 import { fechaLocal } from '../reloj/fechas'
 import { sinActualizar, type Parte } from './parte'
 
+const PAGINA = 'https://open-meteo.com/'
 const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
 
 /** Lo abre el navegador de siempre: la ventana de la app no navega. */
 export function EnlaceOpenMeteo() {
+  const { tienda, avisar } = useApp()
   const abrir = (e: MouseEvent) => {
     if (!('__TAURI_INTERNALS__' in window)) return
     e.preventDefault()
-    void import('@tauri-apps/api/core').then(({ invoke }) => invoke('abrir_open_meteo')).catch(() => undefined)
+    avisar({ texto: ABRIENDO.abierto, enlace: PAGINA })
+    tienda.abrirEnlace(PAGINA).catch(() => avisar({ texto: ABRIENDO.fallo, enlace: PAGINA }))
   }
-  return <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" onClick={abrir}>Open-Meteo</a>
+  return <a href={PAGINA} target="_blank" rel="noreferrer" onClick={abrir}>Open-Meteo</a>
 }
 
 /** De dónde sale el tiempo y, si hace falta, desde cuándo no se actualiza. */

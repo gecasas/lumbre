@@ -6,6 +6,7 @@ use super::{
     dinero::{self, Categoria, Dinero, Limite, Movimiento},
     habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
     hoy::{self, Animo, DatosTarjeta, EnTarjetas, Hoy, Pendiente},
+    listas::{self, Elemento, Lista},
     objetivos::{self, Objetivo},
     Almacen, Copia,
 };
@@ -66,6 +67,8 @@ pub struct Contenido {
     #[serde(flatten)]
     dinero: Dinero,
     objetivos: Vec<Objetivo>,
+    listas: Vec<Lista>,
+    elementos: Vec<Elemento>,
 }
 
 #[derive(Serialize)]
@@ -104,6 +107,8 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
                     vacaciones: calendario::leer_vacaciones(base)?,
                     dinero: dinero::leer(base)?,
                     objetivos: objetivos::leer(base)?,
+                    listas: listas::leer(base)?,
+                    elementos: listas::leer_elementos(base)?,
                 }),
                 aviso_copia: almacen.aviso_copia.clone(),
             }
@@ -311,6 +316,52 @@ pub fn marcar_paso(almacen: Compartido, id: i64, hecho: Option<String>) -> Res<(
 }
 
 #[tauri::command(async)]
+pub fn guardar_lista(almacen: Compartido, lista: Lista) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| listas::guardar(tx, &lista))
+}
+
+#[tauri::command(async)]
+pub fn borrar_lista(almacen: Compartido, id: i64) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| listas::borrar(tx, id))
+}
+
+#[tauri::command(async)]
+pub fn ordenar_listas(almacen: Compartido, orden: Vec<i64>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| listas::ordenar(tx, &orden))
+}
+
+#[tauri::command(async)]
+pub fn duplicar_lista(
+    almacen: Compartido,
+    id: i64,
+    nombre: String,
+    creada: String,
+    con_elementos: bool,
+) -> Res<i64> {
+    tomar(&almacen)?.escribir(|tx| listas::duplicar(tx, id, &nombre, &creada, con_elementos))
+}
+
+#[tauri::command(async)]
+pub fn guardar_elementos(almacen: Compartido, elementos: Vec<Elemento>) -> Res<Vec<i64>> {
+    tomar(&almacen)?.escribir(|tx| listas::guardar_elementos(tx, &elementos))
+}
+
+#[tauri::command(async)]
+pub fn borrar_elementos(almacen: Compartido, ids: Vec<i64>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| listas::borrar_elementos(tx, &ids))
+}
+
+#[tauri::command(async)]
+pub fn ordenar_elementos(almacen: Compartido, orden: Vec<i64>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| listas::ordenar_elementos(tx, &orden))
+}
+
+#[tauri::command(async)]
+pub fn reponer(almacen: Compartido, lista: Option<Lista>, elementos: Vec<Elemento>) -> Res<()> {
+    tomar(&almacen)?.escribir(|tx| listas::reponer(tx, lista.as_ref(), &elementos))
+}
+
+#[tauri::command(async)]
 pub fn listar_copias(almacen: Compartido) -> Res<Vec<Copia>> {
     tomar(&almacen)?.listar_copias()
 }
@@ -330,17 +381,38 @@ pub fn empezar_de_cero(almacen: Compartido) -> Res<()> {
     tomar(&almacen)?.empezar_de_cero()
 }
 
-/// Devuelve la ruta del archivo. Solo la app real, con sus datos de siempre, escribe en Documentos.
-#[tauri::command(async)]
-pub fn exportar(app: tauri::AppHandle, almacen: Compartido) -> Res<String> {
-    let almacen = tomar(&almacen)?;
-    let carpeta = match app.path().document_dir() {
+/// Solo la app real, con sus datos de siempre, escribe en Documentos.
+fn carpeta_para_exportar(app: &tauri::AppHandle, almacen: &Almacen) -> PathBuf {
+    match app.path().document_dir() {
         Ok(documentos) if VARIANTE.is_empty() && env::var_os("LUMBRE_DATOS").is_none() => {
             documentos.join("Lumbre")
         }
         _ => almacen.carpeta.join("exportaciones"),
-    };
+    }
+}
+
+/// Devuelve la ruta del archivo.
+#[tauri::command(async)]
+pub fn exportar(app: tauri::AppHandle, almacen: Compartido) -> Res<String> {
+    let almacen = tomar(&almacen)?;
+    let carpeta = carpeta_para_exportar(&app, &almacen);
     Ok(almacen.exportar(&carpeta)?.display().to_string())
+}
+
+/// Devuelve la ruta del archivo.
+#[tauri::command(async)]
+pub fn exportar_csv(
+    app: tauri::AppHandle,
+    almacen: Compartido,
+    lista: String,
+    texto: String,
+) -> Res<String> {
+    let almacen = tomar(&almacen)?;
+    let carpeta = carpeta_para_exportar(&app, &almacen);
+    Ok(almacen
+        .exportar_csv(&carpeta, &lista, &texto)?
+        .display()
+        .to_string())
 }
 
 #[cfg(test)]

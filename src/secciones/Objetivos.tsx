@@ -1,12 +1,14 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Asa } from '../componentes/Asa'
 import { Opciones } from '../componentes/Opciones'
+import { useReordenar } from '../componentes/useReordenar'
 import { useApp } from '../estado/contexto'
 import { colorCss } from '../habitos/colores'
 import { Icono } from '../navegacion/Icono'
 import { Escalera } from '../objetivos/interfaz/Escalera'
 import { PasoMarcable } from '../objetivos/interfaz/PasoMarcable'
 import { dibujarMapa, OBJETIVO, PASO } from '../objetivos/mapa'
-import { enOrden, moverPaso, progresoDe } from '../objetivos/progreso'
+import { enOrden, progresoDe } from '../objetivos/progreso'
 import type { Objetivo } from '../objetivos/tipos'
 import { plural } from '../reloj/textos'
 
@@ -16,10 +18,8 @@ export function Objetivos() {
   const [organizando, setOrganizando] = useState(false)
   const visibles = useMemo(() => enOrden(objetivos), [objetivos])
   const archivados = objetivos.filter((o) => o.archivado)
-  const mover = (i: number, salto: number) => {
-    const orden = moverPaso(visibles, i, i + salto)
-    tienda.intentar((d) => d.ordenarObjetivos([...orden, ...archivados].map((o) => o.id)))
-  }
+  const { mandos, mover } = useReordenar(visibles.map((o) => o.id), (ids) => tienda.ordenarObjetivos([...ids, ...archivados.map((o) => o.id)]))
+  const enMano = organizando && visibles.length > 1
   return (
     <main className="contenido contenido-seccion">
       <header className="bloque-titulo">
@@ -35,11 +35,11 @@ export function Objetivos() {
       ) : vista === 'mapa' ? (
         <MapaMental objetivos={visibles} />
       ) : (
-        <ul className="objetivos">
+        <ul className="objetivos" {...(enMano && mandos)}>
           {visibles.map((o, i) => {
             const p = progresoDe(o)
             return (
-              <li key={o.id} style={{ '--color': colorCss(o.color) } as CSSProperties}>
+              <li key={o.id} data-orden={o.id} style={{ '--color': colorCss(o.color) } as CSSProperties}>
                 <header>
                   <div>
                     <h2>{o.nombre}</h2>
@@ -48,10 +48,11 @@ export function Objetivos() {
                   </div>
                   <Escalera pasos={o.pasos} />
                   <span className="objetivo-acciones">
-                    {organizando && (
+                    {enMano && (
                       <>
-                        <button className="boton-icono" aria-label={`Adelantar ${o.nombre}`} disabled={i === 0} onClick={() => mover(i, -1)}><Icono id="izquierda" /></button>
-                        <button className="boton-icono" aria-label={`Retrasar ${o.nombre}`} disabled={i === visibles.length - 1} onClick={() => mover(i, 1)}><Icono id="derecha" /></button>
+                        <Asa nombre={o.nombre} />
+                        <button className="boton-icono" aria-label={`Adelantar ${o.nombre}`} disabled={i === 0} onClick={() => mover(o.id, i - 1)}><Icono id="izquierda" /></button>
+                        <button className="boton-icono" aria-label={`Retrasar ${o.nombre}`} disabled={i === visibles.length - 1} onClick={() => mover(o.id, i + 1)}><Icono id="derecha" /></button>
                       </>
                     )}
                     <button className="boton-icono" aria-label={`Editar ${o.nombre}`} onClick={() => abrir({ cual: 'objetivo', id: o.id })}><Icono id="editar" /></button>

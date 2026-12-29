@@ -9,6 +9,7 @@ mod dinero;
 mod habitos;
 mod hoy;
 mod json;
+mod listas;
 mod objetivos;
 pub mod ordenes;
 #[cfg(test)]
@@ -311,15 +312,44 @@ impl Almacen {
     fn exportar(&self, carpeta: &Path) -> Res<PathBuf> {
         let ahora = (self.reloj)()?;
         let texto = json::escribir(self.base()?, &ahora)?;
-        // Si la carpeta ya estaba, sus permisos son cosa de su dueño.
-        if !carpeta.exists() {
-            carpeta_privada(carpeta)?;
-        }
-        let ruta = libre(carpeta, &format!("lumbre-{ahora}"), ".json");
-        let provisional = ruta.with_extension("tmp");
-        fs::write(&provisional, texto)?;
-        asentar(&provisional, &ruta)?;
-        Ok(ruta)
+        escribir_en(carpeta, &format!("lumbre-{ahora}"), "json", &texto)
+    }
+
+    /// Una lista, en un archivo que abre cualquier hoja de cálculo. El texto llega ya hecho.
+    fn exportar_csv(&self, carpeta: &Path, lista: &str, texto: &str) -> Res<PathBuf> {
+        let dia = &(self.reloj)()?[..10];
+        escribir_en(
+            carpeta,
+            &format!("{}-{dia}", nombre_de_archivo(lista)),
+            "csv",
+            texto,
+        )
+    }
+}
+
+/// Aparece con su nombre cuando está completo, y nunca pisa otro.
+fn escribir_en(carpeta: &Path, nombre: &str, tipo: &str, texto: &str) -> Res<PathBuf> {
+    // Si la carpeta ya estaba, sus permisos son cosa de su dueño.
+    if !carpeta.exists() {
+        carpeta_privada(carpeta)?;
+    }
+    let ruta = libre(carpeta, nombre, &format!(".{tipo}"));
+    let provisional = ruta.with_extension("tmp");
+    fs::write(&provisional, texto)?;
+    asentar(&provisional, &ruta)?;
+    Ok(ruta)
+}
+
+/// Solo letras, números y guiones: el nombre lo escribe el usuario y no puede salirse de la carpeta.
+fn nombre_de_archivo(texto: &str) -> String {
+    let limpio: String = texto
+        .chars()
+        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+        .collect();
+    let junto = limpio.split_whitespace().collect::<Vec<_>>().join("-");
+    match junto.chars().take(60).collect::<String>() {
+        n if n.is_empty() => "lista".into(),
+        n => n,
     }
 }
 

@@ -8,6 +8,25 @@ const LIMITE = 400
 /** Lo que se ha visto menos que esto no se despide. */
 const VISTO = 100
 
+/** Una copia solo para mirar: ni recibe clics ni existe para el teclado o el lector de pantalla. */
+export function copiar(e: HTMLElement): HTMLElement {
+  const copia = e.cloneNode(true) as HTMLElement
+  // Lo escrito en un campo no viaja con la copia.
+  const campos = e.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')
+  copia.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((x, i) => {
+    x.value = campos[i]!.value
+    if (x instanceof HTMLInputElement) x.checked = (campos[i] as HTMLInputElement).checked
+  })
+  // Con el mismo nombre, un `radio` de la copia desmarcaría el de verdad.
+  for (const x of [copia, ...copia.querySelectorAll('[name], [id]')]) {
+    x.removeAttribute('name')
+    x.removeAttribute('id')
+  }
+  copia.inert = true
+  copia.setAttribute('aria-hidden', 'true')
+  return copia
+}
+
 /**
  * Deja una copia que se desvanece mientras lo de verdad ya se ha ido. La acción no espera, y la copia ni recibe
  * clics ni existe para el teclado o el lector de pantalla.
@@ -16,15 +35,7 @@ export function despedir(e: HTMLElement): void {
   if (movimientoReducido() || document.hidden) return
   const { left, top, width, height } = e.getBoundingClientRect()
   if (!width || top > innerHeight || top + height < 0) return
-  const copia = e.cloneNode(true) as HTMLElement
-  // Con el mismo nombre, un `radio` de la copia desmarcaría el de verdad.
-  for (const x of copia.querySelectorAll('[name], [id]')) {
-    x.removeAttribute('name')
-    x.removeAttribute('id')
-  }
-  copia.removeAttribute('id')
-  copia.inert = true
-  copia.setAttribute('aria-hidden', 'true')
+  const copia = copiar(e)
   copia.classList.add('se-va')
   Object.assign(copia.style, { position: 'fixed', left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, margin: '0', right: 'auto', bottom: 'auto', maxHeight: 'none' })
   const modal = e.matches('dialog:modal')

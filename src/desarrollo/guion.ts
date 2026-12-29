@@ -17,6 +17,10 @@ type Paso =
   | ['bajar', number]
   /** Clics en un punto, contado desde la esquina de un elemento: `[selector, x, y, veces]`. */
   | ['pulsar', string, number, number, number]
+  /** Dónde está cada uno, para llevar allí un ratón de verdad. */
+  | ['donde', string]
+  /** Cuánto tarda cada fotograma durante esos milisegundos. */
+  | ['cuadros', number]
   /** Con Ctrl y Mayús. */
   | ['atajo', string]
   /** De un elemento a otro con el puntero, y si hace falta agarrado de otro punto: `[desde, hasta, dx, dy]` desde su esquina. */
@@ -63,6 +67,21 @@ export async function ejecutarGuion(texto: string, anotar: (datos: object) => vo
         case 'atajo': dispatchEvent(new KeyboardEvent('keydown', { key: paso[1], ctrlKey: true, shiftKey: true, cancelable: true })); await pausa(200); break
         case 'bajar': scrollTo(0, paso[1]); await pausa(200); break
         case 'leer': anotar({ leer: paso[1], hay: [...document.querySelectorAll(paso[1])].map((e) => `${e.getAttribute('aria-label') ?? ''} ${e instanceof HTMLInputElement ? e.value : e.textContent}`.trim()) }); break
+        case 'donde': anotar({ donde: paso[1], hay: [...document.querySelectorAll(paso[1])].slice(0, 200).map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) }) }); break
+        case 'cuadros': {
+          const ms: number[] = []
+          const lentos: [number, number][] = []
+          const fin = performance.now() + paso[1]
+          for (let antes = performance.now(); antes < fin;) {
+            const ahora = await new Promise<number>((r) => requestAnimationFrame(r))
+            ms.push(ahora - antes)
+            if (ahora - antes > 45) lentos.push([Date.now(), Math.round(ahora - antes)])
+            antes = ahora
+          }
+          ms.sort((a, b) => a - b)
+          anotar({ cuadros: ms.length, mediana: Math.round(ms[ms.length >> 1]!), p95: Math.round(ms[Math.floor(ms.length * 0.95)]!), peor: Math.round(ms.at(-1)!), pagina: Math.round(scrollY), lentos })
+          break
+        }
         case 'arrastrar': {
           const [de, a] = [paso[1], paso[2]].map((x) => document.querySelector<HTMLElement>(x)!.getBoundingClientRect()) as [DOMRect, DOMRect]
           const [x0, y0] = [de.left + (paso[3] ?? de.width / 2), de.top + (paso[4] ?? de.height / 2)]

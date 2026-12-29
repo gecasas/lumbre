@@ -38,10 +38,13 @@
 - La rueda de hábitos es de líneas finas y suaves en todos. Su versión y la del logo se eligen en `src/diseno.ts`. `npm run build` rehace el icono de la app.
 - Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables. `src/tema/contraste.test.ts` mira las 36 combinaciones: las pantallas y diálogos nuevos se añaden a `src/desarrollo/pantallas.tsx`.
 - Las animaciones no retrasan la acción, salvo mantener pulsado (`src/componentes/mantener.ts`). Inventario en `docs/ANIMACIONES.md`.
+- Reordenar es siempre `src/componentes/useReordenar.ts`; el peso de cada estilo está en `src/estilos/ordenar.css`. Mientras se arrastra no se marca la lista ni la página: recalcular miles de estilos da tirones.
 - Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.
 
 ## Reglas que no se ven en el código
 - Las reglas de negocio son funciones puras: ni React ni base de datos, y la fecha actual entra como parámetro.
+- Las páginas de fuera se abren con `useAbrirFuera`, que avisa y deja copiar el enlace. Que `xdg-open` devuelva 0 no significa que se haya abierto.
+- Las pruebas sin pantalla usan su propio `XDG_RUNTIME_DIR`. Con el de Germán rompen su sesión.
 - La interfaz nunca usa SQL directo. Fechas `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
 - Nunca subas claves, bases de datos, copias de seguridad ni correos personales.
 

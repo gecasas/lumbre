@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Contenido } from '../datos/datos'
 import type { EventoNuevo } from '../calendario/tipos'
+import type { Elemento } from '../listas/tipos'
 import type { IdSeccion } from '../navegacion/secciones'
 import type { Fecha } from '../reloj/fechas'
 import type { Tienda } from './tienda'
@@ -23,11 +24,22 @@ export type Dialogo =
   | { cual: 'objetivo'; id?: number }
   | { cual: 'vacaciones'; id?: number }
   | { cual: 'cumple' }
+  /** Sin `id`, una nueva; con `plantilla`, ya elegida. */
+  | { cual: 'lista'; id?: number; plantilla?: string }
+  /** `editar` lleva el foco a ese campo. */
+  | { cual: 'elemento'; id: number; editar?: string }
+  | { cual: 'pegar'; id: number; texto?: string }
+  | { cual: 'resumen'; id: number }
+  | { cual: 'elegir'; id: number }
+  /** Lo que se hizo o se apuntó ese día en las listas. */
+  | { cual: 'del-dia'; dia: Fecha }
 
 /** Lo que se acaba de hacer, con la forma de volver atrás. */
 export interface Aviso {
   texto: string
   deshacer?: () => Promise<unknown> | void
+  /** Una página que quizá no se haya abierto: ofrece copiar su dirección. */
+  enlace?: string
 }
 
 export interface Contexto extends Readonly<Contenido> {
@@ -36,6 +48,10 @@ export interface Contexto extends Readonly<Contenido> {
   abrir: (dialogo: Dialogo) => void
   avisar: (aviso: Aviso) => void
   irASeccion: (seccion: IdSeccion) => void
+  /** Abre una lista, o vuelve a la portada con `null`. */
+  abrirLista: (id: number | null) => void
+  /** Va a su lista y lo enseña, desde cualquier parte. */
+  verElemento: (e: Elemento) => void
   /** Va a Hoy y lo enseña zona a zona. */
   verTour: () => void
 }

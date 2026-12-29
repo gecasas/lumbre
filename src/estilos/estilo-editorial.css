@@ -203,7 +203,7 @@
   .menu[open] .menu-opcion { animation: indice 340ms var(--pluma) calc(var(--i) * 32ms) backwards; }
   .menu-opcion .icono * { animation-timing-function: var(--pluma) !important; }
 
-  .dialogo { box-shadow: 0 0 0 1px var(--texto-suave); border-top: 6px solid var(--texto); padding: 27px 36px 33px; }
+  .dialogo { box-shadow: 0 0 0 1px var(--texto-suave); border-top: 6px solid var(--texto); --margen-lado: 36px; --margen-bajo: 33px; padding-top: 27px; }
   .dialogo-titulo .boton-icono { box-shadow: none; }
   .dialogo[open] { animation: hoja 320ms var(--pluma); }
   .tema-miniatura { box-shadow: 0 0 0 1px var(--borde-control); }
