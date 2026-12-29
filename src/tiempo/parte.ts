@@ -93,7 +93,7 @@ const edad = (p: Parte, ahora: Date) => ahora.getTime() - p.pedido
 export const tocaPedir = (p: Parte | null, ahora: Date): boolean => !p || edad(p, ahora) >= CADA || edad(p, ahora) < 0
 export const sinActualizar = (p: Parte, ahora: Date): boolean => edad(p, ahora) > VIEJO
 /** Desde aquí el viento manda más que las nubes: mueve ramas grandes y cuesta llevar un paraguas. */
-const VENTOSO = 39
+export const VENTOSO = 39
 /** El tiempo que hace, o `null` si no se sabe. */
 export function cieloSabido(p: Parte | null, ahora: Date): Tiempo | null {
   if (!p || edad(p, ahora) >= CADUCO) return null

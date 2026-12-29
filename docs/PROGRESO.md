@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 no está empezada: espera a que Germán la pida. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está en marcha en la rama `trofeos`. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -74,6 +74,24 @@ Comprobado:
 - **En Chrome de pruebas:** las dos vistas en los cuatro estilos, teclado, «reducir movimiento» y el resto de sitios donde se ordena.
 
 Sin comprobar: Windows (usa el mismo camino, con `rundll32`), el `.deb` instalado y un lector de pantalla de verdad.
+
+### Parte 2: trofeos y álbum por rareza
+
+Pedida por Germán el 29 de diciembre de 2026. Rama `trofeos`. Al acabar no se fusiona ni se instala.
+
+- [x] 1. Clasificación medida con una simulación, fichas, textos y cuándo se reconoce cada evento.
+- [ ] 2. Miniaturas: arreglar el tamaño, revisarlas todas y rehacer las que no se entienden.
+- [ ] 3. Los cinco trofeos, en píxel y en los tres estilos modernos.
+- [ ] 4. El aviso de logro.
+- [ ] 5. El álbum y su ficha.
+- [ ] 6. El panel secreto.
+- [ ] 7. `npm run prueba -- trofeos`, contraste, CPU, ensayo desde la versión instalada y capturas.
+
+Decisiones de partida:
+
+- **Sin migración.** Todo cabe en los ajustes, que ya entran en copias, exportar, importar y restaurar: `sorpresa.<id>` es lo visto, como hasta ahora; se añaden las capturas (`sorpresa.pescador.bota`), los colores del dragón (`sorpresa.dragon.lluvia`) y los avisos pendientes (`trofeos.avisar`).
+- **Salir y verse son cosas distintas.** `salida.<id>` recuerda cuándo salió algo grande, para que el reparto siga igual aunque no se haya visto. Al álbum solo llega lo que se ha visto: se miden los píxeles suyos que quedan en pantalla (`src/paisaje/mirada.ts`, `src/trofeos/reconocer.ts`).
+- El pescador conserva su ficha de siempre, con sus veces. Sus capturas empiezan por descubrir, porque hasta ahora no se apuntaba qué sacaba. Con los colores del dragón pasa lo mismo.
 
 ## Marcar en pausa
 

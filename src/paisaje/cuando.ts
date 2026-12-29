@@ -28,11 +28,28 @@ export function leerHistorial(ajustes: ReadonlyMap<string, string>): Map<string,
   }
   return h
 }
-/** Lo que se guarda al verla una vez más, o `null` si no hace falta: lo cotidiano se apunta una vez al día. */
-export function anotarSalida(s: Sorpresa, antes: Salida | undefined, ahora: Date): string | null {
+/** Lo que se guarda al verlo una vez más. Con `cadaVez` falso cuenta días, y es `null` si el de hoy ya está. */
+export function apuntar(cadaVez: boolean, antes: Salida | undefined, ahora: Date): string | null {
   const ya = instante(ahora)
-  if (!esGrande(s) && antes?.ultima.slice(0, 10) === ya.slice(0, 10)) return null
+  if (!cadaVez && antes?.ultima.slice(0, 10) === ya.slice(0, 10)) return null
   return `${(antes?.veces ?? 0) + 1}|${antes?.primera ?? ya}|${ya}`
+}
+/** Lo cotidiano se apunta una vez al día. */
+export const anotarSalida = (s: Sorpresa, antes: Salida | undefined, ahora: Date): string | null => apuntar(esGrande(s), antes, ahora)
+
+const SALIO = 'salida.'
+/** Cuándo salió algo grande, se llegara a ver o no. Es para el reparto: si no se vio, no entra en el álbum. */
+export const claveSalio = (id: string): string => SALIO + id
+/** El historial del álbum, con lo que ha salido sin verse. Eso último lleva cero veces: sigue por descubrir. */
+export function leerSalidas(ajustes: ReadonlyMap<string, string>): Map<string, Salida> {
+  const h = leerHistorial(ajustes)
+  for (const [clave, cuando] of ajustes) {
+    if (!clave.startsWith(SALIO) || !VALIDO.test(cuando)) continue
+    const id = clave.slice(SALIO.length)
+    const visto = h.get(id)
+    if (!visto || visto.ultima < cuando) h.set(id, { veces: visto?.veces ?? 0, primera: visto?.primera ?? cuando, ultima: cuando })
+  }
+  return h
 }
 
 const ms = (t: string) => new Date(t).getTime()
@@ -55,6 +72,7 @@ export function elegirForma(s: Sorpresa, m: Momento, azar: () => number): number
 }
 
 const puede = (s: Sorpresa, m: Momento) => s.puede?.(m) ?? true
+const descubierta = (h: Historial, s: Sorpresa) => (h.get(s.id)?.veces ?? 0) > 0
 
 /** Lo grande que toca ahora, o nada, que es lo normal. Se pregunta una vez por minuto. */
 export function elegirGrande(catalogo: readonly Sorpresa[], historial: Historial, desde: string, m: Momento, ahora: Date, azar: () => number): Sorpresa | null {
@@ -100,7 +118,7 @@ export function elegirGrande(catalogo: readonly Sorpresa[], historial: Historial
     if (!pueden.length) continue
     if (azar() >= OPORTUNIDAD) return null
     // Mejor lo que falta por descubrir, y después lo que hace más que no sale.
-    return sortear(pueden, (s) => (PESO[s.id] ?? 1) * (historial.has(s.id) ? Math.min(4, pasado(s) / descanso) : 5), azar) ?? null
+    return sortear(pueden, (s) => (PESO[s.id] ?? 1) * (descubierta(historial, s) ? Math.min(4, pasado(s) / descanso) : 5), azar) ?? null
   }
   return null
 }
@@ -121,5 +139,5 @@ export function elegirPequeno(catalogo: readonly Sorpresa[], enMarcha: readonly 
   // Mientras pasa algo grande, que se mire eso.
   if (ahora < r.siguiente || enMarcha.length >= COTIDIANO.aLaVez || enMarcha.some(esGrande)) return null
   const pueden = catalogo.filter((s) => !esGrande(s) && !s.aPeticion && !enMarcha.some((x) => x.zona === s.zona) && ahora - (r.vistos.get(s.id) ?? -Infinity) >= COTIDIANO.descanso && puede(s, m))
-  return sortear(pueden, (s) => (PESO[s.id] ?? 1) * (s.deTemporada ? COTIDIANO.deTemporada : 1) * (historial.has(s.id) ? 1 : 1.5), azar) ?? null
+  return sortear(pueden, (s) => (PESO[s.id] ?? 1) * (s.deTemporada ? COTIDIANO.deTemporada : 1) * (descubierta(historial, s) ? 1 : 1.5), azar) ?? null
 }

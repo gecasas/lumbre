@@ -1,4 +1,4 @@
-import { colorear, conBorde, dibujo } from '../dibujos'
+import { colorear, conBorde, dibujo, type Dibujo } from '../dibujos'
 import { pisar, salpica, SUELO, tramo } from '../elenco'
 import { AGUA, crearPescador, TIRA } from '../pesca/escena'
 import { empaquetar, hex } from '../rejilla'
@@ -9,7 +9,15 @@ const PEZ = '.aa.\naaka\nwaaw\nwwww\n.ww.\n.aa.\na..a'
 const PIEZAS = [null, dibujo(BOTA, { b: '#7c5b41', k: '#3a2c28' }), dibujo(PEZ, { a: '#5f86a8', w: '#e6f0f4', k: '#1d2b3a' }), dibujo(PEZ, { a: '#f0a83c', w: '#ffe27a', k: '#5a3426' })]
 const RETRATO = conBorde(dibujo('...ppp.......\n..ppppp.....m\n...ccc.....m.\n...ccc....m.h\n..ttttt..m..h\n..tttttcm...h\n..ttttt.....h\n..ttttt.....h\n..bbbbb.....h\n..b...b....r.\n..b...b......', { p: '#e6cc96', c: '#c98d66', t: '#4f7a5a', b: '#4a4038', m: '#7c5b41', h: '#dfe8ec', r: '#e0483f' }))
 /** Lo que sale en cada forma. */
-const [NADA, LA_BOTA, , DORADO] = [0, 1, 2, 3]
+const [NADA, LA_BOTA, PESCADO, DORADO] = [0, 1, 2, 3]
+/** Lo que saca tiene su propia ficha en el álbum. No sacar nada, no. */
+export const CAPTURAS: readonly { id: string; forma: number; titulo: string; retrato: Dibujo }[] = [
+  { id: 'pescador.pez', forma: PESCADO, titulo: 'Un pez de verdad', retrato: conBorde(PIEZAS[PESCADO]!) },
+  { id: 'pescador.bota', forma: LA_BOTA, titulo: 'Una bota vieja', retrato: conBorde(PIEZAS[LA_BOTA]!) },
+  { id: 'pescador.dorado', forma: DORADO, titulo: 'El pez dorado', retrato: conBorde(PIEZAS[DORADO]!) },
+]
+/** Fotograma en que ya está fuera del agua y se ve qué es. */
+export const FUERA = TIRA + 34
 
 const pescador: Sorpresa = {
   id: 'pescador', nombre: 'El pescador del muelle', nivel: 'cotidiano', zona: 'paseo', formas: ['no pesca nada', 'una bota', 'un pez', 'un pez dorado'], retrato: RETRATO, arriba: 74,

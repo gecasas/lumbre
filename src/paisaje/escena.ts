@@ -30,6 +30,10 @@ export interface EnEscena {
   readonly forma: number
   t: number
   dura: number
+  /** Filas del dibujo que se ven, si en este fotograma hay que medir cuánto ocupa. */
+  medir?: readonly [desde: number, hasta: number] | null
+  /** Lo medido: píxeles suyos que han llegado a verse. */
+  aLaVista?: number
 }
 
 export interface EscenaMontada {
