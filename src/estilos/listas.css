@@ -444,7 +444,7 @@ button.chapa[aria-pressed='true'] { background: var(--acento); color: var(--sobr
   .elemento-abrir:hover .elemento-nombre { text-decoration-thickness: 2px; }
   .elemento-datos { font-style: italic; }
 
-  /* Reseñas a columnas, con la primera letra y la nota a gran tamaño. */
+  /* Reseñas a columnas, con la nota a gran tamaño. */
   .fichas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 0; margin-top: 24px; border-top: 1px solid var(--texto-suave); }
   .ficha { margin: 0 0 0 -1px; padding: 15px 24px 27px; background: none; box-shadow: none; border-left: 1px solid var(--linea); border-bottom: 1px solid var(--linea); transition: none; }
   .ficha:hover { transform: none; }
@@ -476,8 +476,8 @@ button.chapa[aria-pressed='true'] { background: var(--acento); color: var(--sobr
   .detalle-mandos { padding: 12px 0; background: none; border-top: 1px solid var(--texto-suave); border-bottom: 1px solid var(--texto-suave); }
   .detalle-mandos .opcion > span { background: none; }
   .detalle-lista { font-style: italic; }
-  .detalle-comentario { font-size: 22px; line-height: 1.4; }
-  .detalle-comentario::first-letter, .ficha-comentario::first-letter { float: left; padding: 5px 8px 0 0; color: var(--color); font: 600 58px/0.78 var(--fuente-titulo); }
+  .detalle-comentario { display: flow-root; font-size: 22px; line-height: 1.4; }
+  .detalle-comentario::first-letter { float: left; padding: 5px 8px 0 0; color: var(--color); font: 600 58px/0.78 var(--fuente-titulo); }
   .detalle-datos dt { font-style: italic; }
   .resumen h3 { padding-bottom: 6px; border-bottom: 1px solid var(--texto-suave); font: 500 26px/1.1 var(--fuente-titulo); letter-spacing: -0.015em; }
   .resumen { gap: 42px 48px; }
