@@ -182,7 +182,7 @@
   .boton-menu, .boton-menu::before { border-radius: 17px; }
   .boton-menu-nombre { border-radius: 10px; }
 
-  .dialogo { border-radius: 28px; box-shadow: 0 0 0 3px var(--borde-control); padding: 27px 30px 30px; }
+  .dialogo { border-radius: 28px; box-shadow: 0 0 0 3px var(--borde-control); --margen-lado: 30px; --margen-bajo: 30px; padding-top: 27px; }
   .dialogo[open] { animation: caja-abre 260ms var(--curva); }
   .aviso-hecho { border-radius: 20px; }
   .aviso-guardar { border-radius: 20px; }

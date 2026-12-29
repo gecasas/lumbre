@@ -177,7 +177,7 @@
   .menu[open] .menu-opcion { animation: opcion-entra 380ms var(--curva) calc(var(--i) * 28ms) backwards; }
   .menu-opcion .icono * { animation-timing-function: ease-in-out !important; animation-duration: 640ms !important; }
 
-  .dialogo { border-radius: 26px; box-shadow: 0 0 0 1px var(--borde-control); padding: 30px 33px 33px; }
+  .dialogo { border-radius: 26px; box-shadow: 0 0 0 1px var(--borde-control); --margen-lado: 33px; --margen-bajo: 33px; padding-top: 30px; }
   .dialogo[open] { animation: limpio-abre 360ms var(--curva); }
   .aviso-hecho, .aviso-guardar { border-radius: 99px; }
   .aviso-hecho { padding-left: 24px; }
