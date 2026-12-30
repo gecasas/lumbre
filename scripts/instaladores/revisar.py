@@ -19,6 +19,11 @@ DENTRO_NO = {
     "datos de ejemplo": rb"LUMBRE_ESCENA|datosDePrueba",
 }
 
+# La licencia lleva el nombre de quien la da y las de terceros, los correos de sus autores. Son públicas: en ellas solo
+# se busca lo que no debería estar en ningún sitio.
+LICENCIA = re.compile(r"(^|/)(LICENSE\.txt|THIRD-PARTY-LICENSES\.txt|doc/lumbre/copyright)$")
+EN_LICENCIAS = {"ruta de un portátil", "clave", "datos de ejemplo"}
+
 carpeta = Path(sys.argv[1])
 mal = 0
 for ruta in sorted(p for p in carpeta.rglob("*") if p.is_file()):
@@ -32,6 +37,8 @@ for ruta in sorted(p for p in carpeta.rglob("*") if p.is_file()):
     for version in (datos, datos[::2], datos[1::2]):
         limpio = PERMITIDO.sub(b"", version)
         for que, patron in DENTRO_NO.items():
+            if LICENCIA.search(nombre) and que not in EN_LICENCIAS:
+                continue
             for m in list(re.finditer(patron, limpio))[:3]:
                 pegas.append(f"{que}: {limpio[max(0, m.start() - 30):m.end() + 30]!r}")
     for pega in pegas:

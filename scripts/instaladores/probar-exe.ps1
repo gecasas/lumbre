@@ -1,9 +1,9 @@
 # En un Windows de usar y tirar: actualiza la version anterior con datos inventados, como lo hara una persona, y comprueba
 # que no falta ni cambia nada. Prueba una migracion que falla, desinstala y estrena la nueva desde cero.
-param([string]$Anterior, [string]$Nueva, [string]$Version, [string]$Capturas, [switch]$SinWebView)
+param([string]$Anterior, [string]$Nueva, [string]$Version, [string]$Capturas, [string]$Vieja, [switch]$SinWebView)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Solo en GitHub Actions: instala y quita programas.' }
-$env:VERSION = $Version
+$env:VERSION = $Version; $env:VIEJA = $Vieja; $env:SISTEMA = 'en'
 $programa = "$env:LOCALAPPDATA\Lumbre\lumbre.exe"
 $datos = "$env:LOCALAPPDATA\io.github.gecasas.lumbre"
 $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Lumbre.lnk"
@@ -59,7 +59,10 @@ $abierta = Start-Process node "--no-warnings `"$PSScriptRoot\probar.mjs`" abiert
 $null = $abierta.Handle # Sin esto, PowerShell no sabe despues como ha acabado.
 for ($i = 0; $i -lt 60 -and -not (Test-Path "$Capturas\abierta.txt"); $i++) { Start-Sleep 1 }
 $p = Start-Process $Nueva -PassThru
-Start-Sleep 4; Tecla $p ''; Pantalla 'actualizar-1'
+Start-Sleep 4; Tecla $p ''; Pantalla 'actualizar-0'
+# El idioma: viene puesto el del sistema, ingles, y se cambia a espanol.
+[Windows.Forms.SendKeys]::SendWait('{DOWN}'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+Tecla $p ''; Pantalla 'actualizar-1'
 Tecla $p '{ENTER}'; Start-Sleep 3; Pantalla 'actualizar-2-abierta'
 Bien 'antes de cerrar Lumbre, pregunta' (-not $abierta.HasExited -and (Get-Process lumbre -ErrorAction SilentlyContinue))
 [Windows.Forms.SendKeys]::SendWait('{ENTER}')
@@ -71,6 +74,7 @@ Tecla $p '{ENTER}'; Start-Sleep 2; Pantalla 'actualizar-4'
 Bien 'el instalador termina' $p.HasExited
 if (-not $p.HasExited) { Pantalla 'actualizar-5'; Stop-Process $p }
 Bien 'la que estaba abierta se cierra' ($abierta.WaitForExit(30000) -and $abierta.ExitCode -eq 0)
+foreach ($a in 'LICENSE.txt', 'THIRD-PARTY-LICENSES.txt') { Bien "lleva $a" (Test-Path "$env:LOCALAPPDATA\Lumbre\$a") }
 Bien 'version nueva' ((Get-ItemProperty $ficha).DisplayVersion -eq $Version)
 Bien 'los mismos accesos directos que antes' (((Accesos) -join '|') -eq ($accesos -join '|')) ((Accesos) -join ', ')
 Bien 'una sola vez en Aplicaciones instaladas' (@(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Where-Object { $_.GetValue('DisplayName') -eq 'Lumbre' }).Count -eq 1)
@@ -80,7 +84,7 @@ Probar otra-vez
 Probar ventanas
 
 # La base de antes con una tabla que estorba a la migracion: tiene que avisar y no tocarla.
-node --no-warnings -e "new (require('node:sqlite').DatabaseSync)(process.argv[1]).exec('CREATE TABLE vacaciones (x)')" "$antigua\lumbre.db"
+node --no-warnings -e "new (require('node:sqlite').DatabaseSync)(process.argv[1]).exec('CREATE TABLE lista (x)')" "$antigua\lumbre.db"
 Copy-Item "$antigua\lumbre.db" "$antigua\original.db"
 $env:LUMBRE_DATOS = $antigua; Probar sin-migrar; Remove-Item Env:LUMBRE_DATOS
 
@@ -95,19 +99,33 @@ Probar otra-vez
 Quitar '/S /DELETEAPPDATA'
 Bien 'los borra solo si se pide' (-not (Test-Path $datos))
 
-# Desde cero, con sus ventanas.
-$p = Start-Process $Nueva -PassThru
-Start-Sleep 4
-foreach ($n in 1..4) {
-  Tecla $p ''; Pantalla "instalador-$n"
-  if ($n -eq 4) { break }
-  [Windows.Forms.SendKeys]::SendWait('{ENTER}')
-  if ($n -eq 2) { for ($i = 0; $i -lt 120 -and -not (Test-Path $menu); $i++) { Start-Sleep 1 }; Start-Sleep 3 } else { Start-Sleep 2 }
+# Desde cero, con sus ventanas, en cada idioma. El sistema esta en ingles, que es el que viene puesto.
+foreach ($idioma in 'es', 'en') {
+  $env:IDIOMA = $idioma
+  if ($idioma -eq 'en') { Quitar '/S /DELETEAPPDATA'; Bien 'otra vez sin nada' (-not (Test-Path $datos) -and -not (Test-Path $programa)) }
+  $p = Start-Process $Nueva -PassThru
+  Start-Sleep 4
+  Tecla $p ''; if ($idioma -eq 'es') { [Windows.Forms.SendKeys]::SendWait('{DOWN}'); Start-Sleep 1 }
+  Pantalla "instalador-$idioma-0"
+  [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+  foreach ($n in 1..4) {
+    Tecla $p ''; Pantalla "instalador-$idioma-$n"
+    if ($n -eq 4) { break }
+    [Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    if ($n -eq 2) { for ($i = 0; $i -lt 120 -and -not (Test-Path $menu); $i++) { Start-Sleep 1 }; Start-Sleep 3 } else { Start-Sleep 2 }
+  }
+  Stop-Process $p -ErrorAction SilentlyContinue
+  Bien "desde cero se instala ($idioma)" ((Test-Path $programa) -and (Test-Path $menu))
+  Bien 'el instalador recuerda el idioma' ("$((Get-ItemProperty 'HKCU:\Software\Lumbre\Lumbre' -ErrorAction SilentlyContinue).'Installer Language')" -eq @{ es = '1034'; en = '1033' }[$idioma])
+  Probar primera
+  Probar segunda
 }
-Stop-Process $p -ErrorAction SilentlyContinue
-Bien 'desde cero se instala' ((Test-Path $programa) -and (Test-Path $menu))
-Probar primera
-Probar segunda
+
+# Listas, enlaces, calendario inventado, Administrador de credenciales y segunda carpeta, en una carpeta de datos aparte.
+$env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$env:TEMP\novedades"
+Probar novedades
+Probar novedades-despues
+Remove-Item Env:LUMBRE_DATOS
 
 # Con un usuario que no es administrador.
 $clave = "Aa1!$([guid]::NewGuid())".Substring(0, 24)

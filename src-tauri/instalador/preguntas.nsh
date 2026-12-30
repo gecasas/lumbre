@@ -4,6 +4,9 @@
 Var Actualiza
 Var TextoInicio
 Var VersionAnterior
+; Lo primero que sale, antes de saber el idioma. Viene elegido el del sistema.
+!define MUI_LANGDLL_WINDOWTITLE "Lumbre"
+!define MUI_LANGDLL_INFO "Choose your language.$\r$\nElige tu idioma."
 !define MUI_CUSTOMFUNCTION_GUIINIT MirarSiActualiza
 !define MUI_WELCOMEPAGE_TEXT "$TextoInicio"
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE SaltarPreguntas

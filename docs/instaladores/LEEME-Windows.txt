@@ -1,84 +1,59 @@
-LUMBRE 0.6.0 PARA WINDOWS 10 Y 11 (64 bits)
-
-Lumbre es un planificador personal: hábitos, ánimo, calendario, dinero y
-objetivos en una sola pantalla.
+LUMBRE 1.0.0 PARA WINDOWS 10 Y 11 (64 bits)
+https://github.com/gecasas/lumbre
 
 
-SI YA TIENES LUMBRE: ACTUALIZAR
+INSTALAR O ACTUALIZAR
 
-1. Cierra Lumbre.
-2. Haz doble clic en el archivo «Lumbre-0.6.0-Windows.exe».
-3. Pulsa «Siguiente» y, al acabar, «Terminar». No desinstales la anterior.
+1. Si ya tienes Lumbre, ciérrala. No desinstales la anterior.
+2. Haz doble clic en «Lumbre-1.0.0-Windows.exe» y elige el idioma.
+3. Pulsa «Siguiente» hasta el final. No pide contraseña de administrador.
 
-Tus datos se conservan: hábitos, rachas, objetivos y ajustes. Al abrirla por
-primera vez, Lumbre guarda una copia de todo antes de cambiar nada.
-
-Si al abrirla dice «No he podido actualizar tus datos», no has perdido nada.
-Cierra Lumbre y ábrela otra vez. Si sigue igual, no pulses «Empezar de cero» y
-avisa a quien te la pasó.
-
-No se puede volver a la versión anterior sin más: la antigua no abre los datos
-que ya ha usado la nueva. Habría que recuperar la copia que se guarda al
-actualizar, y se perdería lo apuntado después. Si lo necesitas, pide ayuda a
-quien te pasó Lumbre.
-
-
-SI ES LA PRIMERA VEZ: INSTALAR
-
-1. Haz doble clic en el archivo «Lumbre-0.6.0-Windows.exe».
-2. Pulsa «Siguiente» hasta el final. No pide contraseña de administrador.
-
-Después la encuentras en el menú Inicio, como «Lumbre».
+Al actualizar se conserva todo, y Lumbre guarda una copia de tus datos antes
+de cambiar nada. Sirve desde la 0.5.1 y la 0.6.0. No se puede volver a una
+versión anterior sin recuperar esa copia.
 
 
 SI WINDOWS MUESTRA UN AVISO
 
-- «Windows protegió su PC». Sale porque el programa no lleva una firma de
-  pago, no porque se haya encontrado un virus. Si te lo ha dado alguien de
-  confianza, pulsa «Más información» y después «Ejecutar de todas formas».
-- El navegador puede decir que el archivo «no se descarga habitualmente».
-  Es por lo mismo: elige «Conservar».
+- «Windows protegió su PC». Sale porque el instalador no lleva una firma de
+  pago. Pulsa «Más información» y después «Ejecutar de todas formas».
+- El navegador puede decir que el archivo «no se descarga habitualmente». Es
+  por lo mismo: elige «Conservar».
+- Para comprobar que el archivo es el original, abre PowerShell en su carpeta,
+  escribe esto y compara el resultado con SHA256SUMS.txt:
+
+    Get-FileHash Lumbre-1.0.0-Windows.exe
+
 - «Instalando WebView2». Es una pieza de Microsoft que casi todos los
   ordenadores ya tienen. Si falta, se descarga sola y hace falta Internet.
 
 
-SI EL PAISAJE SALE QUIETO
-
-Windows tiene las animaciones quitadas. En Windows 11: Configuración,
-Accesibilidad, Efectos visuales, y activa «Efectos de animación». En
-Windows 10: Configuración, Accesibilidad, Pantalla, y activa «Mostrar
-animaciones en Windows». Después cierra Lumbre y ábrela otra vez.
-
-
-QUÉ HAY DE NUEVO EN LA 0.6.0
-
-- Estilos y colores: en Ajustes puedes elegir entre cuatro estilos y nueve
-  juegos de colores.
-- Fechas especiales: el calendario marca tu cumpleaños, tus vacaciones y las
-  fiestas. El cumpleaños se pregunta una vez, y puedes no ponerlo.
-- Mantener pulsado: «He caído» y los pasos de los objetivos ya no se marcan
-  con un clic, sino manteniendo el botón pulsado. Así no se marcan sin querer.
-- El paisaje cambia con las estaciones, celebra tus objetivos y tiene muchas
-  más sorpresas.
-
-
 TUS DATOS
 
-Están solo en tu ordenador. No hay cuentas y nadie recibe lo que apuntas.
-Lumbre solo se conecta a Open-Meteo para saber el tiempo de tu ciudad.
-
-Cada día se guarda una copia. Para llevarte los datos a otro sitio: Ajustes,
-«Exportar en JSON». El archivo queda en Documentos, en la carpeta «Lumbre»;
-guárdalo también en un USB. En el ordenador nuevo, elige «Ya tengo una copia».
-
-La carpeta de los datos es esta. Para verla, copia la línea en la barra de
-direcciones del Explorador de archivos:
+Están solo en tu ordenador, en esta carpeta:
 
   %LOCALAPPDATA%\io.github.gecasas.lumbre
+
+No hay cuentas ni telemetría. Lumbre se conecta a Open-Meteo para saber el
+tiempo y, solo si conectas un calendario, a Google. Cada día guarda una copia;
+en Ajustes puedes elegir una segunda carpeta, por ejemplo en un USB.
+
+
+SI ALGO NO VA
+
+- El paisaje sale quieto: Windows tiene las animaciones quitadas. Actívalas en
+  Configuración, Accesibilidad, Efectos visuales (en Windows 10, Pantalla), y
+  abre Lumbre otra vez.
+- «No he podido actualizar tus datos»: no has perdido nada. Cierra Lumbre y
+  ábrela otra vez. Si sigue igual, no pulses «Empezar de cero» y cuéntalo en
+  https://github.com/gecasas/lumbre/issues
 
 
 DESINSTALAR
 
-Configuración, Aplicaciones, Lumbre, «Desinstalar». Tus datos se quedan por si
-vuelves. Solo se borran si marcas «Borrar también mis datos», y entonces no se
-pueden recuperar.
+Configuración, Aplicaciones, Lumbre, «Desinstalar». Tus datos se quedan. Solo
+se borran si marcas «Borrar también mis datos», y no se pueden recuperar.
+
+
+Lumbre tiene licencia MIT. Las licencias de lo ajeno están junto al programa,
+en THIRD-PARTY-LICENSES.txt.

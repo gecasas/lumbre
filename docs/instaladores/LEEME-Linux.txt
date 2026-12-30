@@ -1,97 +1,57 @@
-LUMBRE 0.6.0 PARA LINUX (Ubuntu, Kubuntu, Linux Mint, Debian…)
+LUMBRE 1.0.0 PARA LINUX (Ubuntu, Kubuntu, Linux Mint, Debian…)
+https://github.com/gecasas/lumbre
 
-Lumbre es un planificador personal: hábitos, ánimo, calendario, dinero y
-objetivos en una sola pantalla.
-
-Funciona en ordenadores de 64 bits (Intel o AMD) con Ubuntu 22.04, Debian 12,
-Linux Mint 21 o posteriores.
+Para ordenadores de 64 bits (Intel o AMD) con Ubuntu 22.04, Debian 12, Linux
+Mint 21 o posteriores.
 
 
-SI YA TIENES LUMBRE: ACTUALIZAR
-
-1. Cierra Lumbre. Si se queda abierta, se cerrará sola al instalar.
-2. Haz doble clic en el archivo «Lumbre-0.6.0-Linux.deb». Se abre la tienda de
-   programas.
-3. Pulsa «Instalar» o «Actualizar» y escribe tu contraseña. No desinstales la
-   anterior.
-
-Tus datos se conservan: hábitos, rachas, objetivos y ajustes. Al abrirla por
-primera vez, Lumbre guarda una copia de todo antes de cambiar nada.
-
-Si al abrirla dice «No he podido actualizar tus datos», no has perdido nada.
-Cierra Lumbre y ábrela otra vez. Si sigue igual, no pulses «Empezar de cero» y
-avisa a quien te la pasó.
-
-No se puede volver a la versión anterior sin más: la antigua no abre los datos
-que ya ha usado la nueva. Habría que recuperar la copia que se guarda al
-actualizar, y se perdería lo apuntado después. Si lo necesitas, pide ayuda a
-quien te pasó Lumbre.
-
-
-SI ES LA PRIMERA VEZ: INSTALAR
-
-Igual: doble clic en el archivo, «Instalar» y tu contraseña. Hace falta
-Internet, porque puede descargar alguna pieza que falte. Después la encuentras
-en el menú de aplicaciones, como «Lumbre».
-
-
-SI EL DOBLE CLIC NO FUNCIONA
+INSTALAR O ACTUALIZAR
 
 Abre un terminal en la carpeta donde está el archivo y escribe:
 
-  sudo apt install ./Lumbre-0.6.0-Linux.deb
+  sudo apt install ./Lumbre-1.0.0-Linux.deb
 
-Sirve para instalar y para actualizar. Si al final sale una nota que habla de
-«_apt» y acaba en «Permission denied», no pasa nada: se ha instalado bien.
+Sirve para las dos cosas. También puedes hacer doble clic en el archivo y pulsar
+«Instalar» en la tienda de programas; puede avisar de que no viene de ella.
+Si al final sale una nota que habla de «_apt» y acaba en «Permission denied»,
+no pasa nada: se ha instalado bien.
 
+Al actualizar se conserva todo, y Lumbre guarda una copia de tus datos antes
+de cambiar nada. Sirve desde la 0.5.1 y la 0.6.0. Si está abierta, se cierra
+sola. No se puede volver a una versión anterior sin recuperar esa copia.
 
-SI SALE UN AVISO DE SEGURIDAD
+Para comprobar que el archivo es el original, con SHA256SUMS.txt al lado:
 
-La tienda puede decir que el paquete es de terceros o que puede no ser seguro.
-Sale con cualquier programa que no venga de la propia tienda. Sigue solo si te
-lo ha dado alguien de confianza.
-
-
-SI EL PAISAJE SALE QUIETO
-
-El sistema tiene las animaciones quitadas. En Ubuntu: Configuración,
-Accesibilidad, y activa las animaciones. En Kubuntu, busca «animaciones» en
-Preferencias del sistema y comprueba que no estén quitadas. Después cierra
-Lumbre y ábrela otra vez.
-
-
-QUÉ HAY DE NUEVO EN LA 0.6.0
-
-- Estilos y colores: en Ajustes puedes elegir entre cuatro estilos y nueve
-  juegos de colores.
-- Fechas especiales: el calendario marca tu cumpleaños, tus vacaciones y las
-  fiestas. El cumpleaños se pregunta una vez, y puedes no ponerlo.
-- Mantener pulsado: «He caído» y los pasos de los objetivos ya no se marcan
-  con un clic, sino manteniendo el botón pulsado. Así no se marcan sin querer.
-- El paisaje cambia con las estaciones, celebra tus objetivos y tiene muchas
-  más sorpresas.
+  sha256sum -c --ignore-missing SHA256SUMS.txt
 
 
 TUS DATOS
 
-Están solo en tu ordenador. No hay cuentas y nadie recibe lo que apuntas.
-Lumbre solo se conecta a Open-Meteo para saber el tiempo de tu ciudad.
-
-Cada día se guarda una copia. Para llevarte los datos a otro sitio: Ajustes,
-«Exportar en JSON», y guarda el archivo también en un USB. En el ordenador
-nuevo, al abrir Lumbre, elige «Ya tengo una copia».
-
-La carpeta de los datos es esta, dentro de tu carpeta personal. Está oculta:
-para verla, pulsa Ctrl+H en el gestor de archivos (en Kubuntu, Alt+.).
+Están solo en tu ordenador, en esta carpeta oculta de tu carpeta personal:
 
   .local/share/io.github.gecasas.lumbre
+
+No hay cuentas ni telemetría. Lumbre se conecta a Open-Meteo para saber el
+tiempo y, solo si conectas un calendario, a Google. Cada día guarda una copia;
+en Ajustes puedes elegir una segunda carpeta, por ejemplo en un USB.
+
+
+SI ALGO NO VA
+
+- El paisaje sale quieto: el sistema tiene las animaciones quitadas. Actívalas
+  en Accesibilidad (en Kubuntu, busca «animaciones» en Preferencias del
+  sistema) y abre Lumbre otra vez.
+- «No he podido actualizar tus datos»: no has perdido nada. Cierra Lumbre y
+  ábrela otra vez. Si sigue igual, no pulses «Empezar de cero» y cuéntalo en
+  https://github.com/gecasas/lumbre/issues
 
 
 DESINSTALAR
 
-Desde la tienda de programas, o en un terminal:
-
   sudo apt remove lumbre
 
-Tus datos se quedan por si vuelves. Si quieres borrarlos, borra después la
-carpeta de arriba. No se pueden recuperar.
+Tus datos se quedan. Para borrarlos, borra la carpeta de arriba.
+
+
+Lumbre tiene licencia MIT. Las licencias de lo ajeno se instalan en
+/usr/share/doc/lumbre.
