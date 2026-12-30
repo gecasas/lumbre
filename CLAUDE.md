@@ -21,7 +21,7 @@
 - `npm run dev`: solo la web, en http://localhost:1420.
 - `npx vitest run src/ruta/archivo.test.ts`: tests de un archivo.
 - `npm run check`: tipos, lint, tests y Rust. El único que vale para dar algo por bueno.
-- `npm run cortes`: textos que se cortan o se pisan, en los dos idiomas, los cuatro estilos y tres anchos. Necesita Chromium.
+- `npm run cortes`: textos que se cortan o se pisan al abrir cada pantalla y al pulsarlo todo (menús, diálogos, avisos, plegables), en los dos idiomas, los cuatro estilos y tres anchos. Tarda minuto y medio y necesita Chromium.
 - `npm run compilar`: binario de producción en `src-tauri/target/release/lumbre`.
 - `npm run compilar:medir`: igual, con el panel y anotando fps y arranque. `LUMBRE_ESCENA='minutos=780&tiempo=lluvia'` fija la escena.
 - `npm run instalar`: solo desde `main` y con una fase aprobada. Compila y sustituye la app de diario de Germán, que usa sus datos reales. No la abras.

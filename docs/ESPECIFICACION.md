@@ -28,7 +28,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
-- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
+- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español (el inglés, pendiente para la 1.0) y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
 - Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, también en una segunda carpeta si se elige, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
@@ -271,7 +271,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
   - Málaga: hasta 8, 15, 24 y 32 °C. Se ajustan en `src/tiempo/tramos.ts`.
   - En otra ciudad salen del histórico de Open-Meteo, que se pide una vez por ciudad y se guarda. Si no se puede, valen los de Málaga.
 - **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.
-- **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
+- **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Se busca en los dos idiomas, así que «Londres» y «London» la encuentran siempre; cada sitio sale una vez y con su nombre en el idioma de la app. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
   - De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las del ordenador.
   - Se guardan el nombre y las coordenadas con dos decimales, en un ajuste: entra en las copias y en el JSON.
   - Al cambiarla se tira el tiempo de la anterior, también si llega tarde. Sin conexión se mantiene la actual y se explica.

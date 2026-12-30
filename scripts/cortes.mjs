@@ -1,7 +1,8 @@
-// Busca textos que se corten, se salgan de su caja o se pisen: todas las pantallas, en los dos idiomas, los cuatro
-// estilos y tres anchos de ventana. Necesita un Chromium: el de Playwright, o el que diga LUMBRE_CHROMIUM.
+// Busca textos que se corten, se salgan de su caja o se pisen: todas las pantallas, al abrirlas y al
+// pulsar cada cosa, en los dos idiomas, los cuatro estilos y tres anchos de ventana. Tarda minuto y medio. Necesita un
+// Chromium: el de Playwright, o el que diga LUMBRE_CHROMIUM.
 //   npm run cortes                 falla si aparece alguno
-//   npm run cortes -- --todo       también lo que ha escrito el usuario, que sí se puede cortar, y lo que ya estaba
+//   npm run cortes -- --todo       también lo que ha escrito el usuario, que sí se puede cortar, y lo aceptado
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -11,6 +12,8 @@ import { createServer } from 'vite'
 const ESTILOS = ['pixel', 'limpio', 'editorial', 'tactil']
 /** El mínimo de la ventana, el de fábrica y una pantalla entera. */
 const VENTANAS = [[720, 560], [1280, 820], [1920, 1040]]
+/** A pantalla completa no se pulsa nada: lo que cabe a 1280 cabe ahí, y son ocho pasadas largas. */
+const SOLO_MIRAR = 1920
 
 function chromium() {
   if (process.env.LUMBRE_CHROMIUM) return process.env.LUMBRE_CHROMIUM
@@ -22,10 +25,12 @@ function chromium() {
 }
 
 const perfil = mkdtempSync(join(tmpdir(), 'lumbre-cortes-'))
-const servidor = await createServer({ server: { port: 0, strictPort: false, hmr: false }, logLevel: 'error', cacheDir: join(perfil, 'vite'), optimizeDeps: { include: ['react-dom/server', 'react-dom', 'react-dom/client', 'react/jsx-dev-runtime', 'ical.js', '@tauri-apps/api/core'] } })
+// React de verdad y no el de desarrollo, que tarda el doble en pintar lo mismo.
+process.env.NODE_ENV = 'production'
+const servidor = await createServer({ define: { 'import.meta.env.DEV': 'true' }, server: { port: 0, strictPort: false, hmr: false }, logLevel: 'error', cacheDir: join(perfil, 'vite'), optimizeDeps: { include: ['react-dom/server', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'ical.js', '@tauri-apps/api/core'] } })
 await servidor.listen()
 const puerto = servidor.httpServer.address().port
-const navegador = spawn(chromium(), ['--headless', '--remote-debugging-port=0', `--user-data-dir=${perfil}/perfil`, '--force-prefers-reduced-motion', '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+const navegador = spawn(chromium(), ['--headless', '--remote-debugging-port=0', `--user-data-dir=${perfil}/perfil`, '--force-prefers-reduced-motion', '--no-first-run', '--disable-gpu', '--mute-audio', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
 const direccion = await new Promise((listo, mal) => {
   let dicho = ''
   navegador.stderr.on('data', (t) => { dicho += t; const m = /ws:\/\/\S+/.exec(dicho); if (m) listo(m[0]) })
@@ -49,7 +54,7 @@ async function medir(idioma, estilo, [width, height]) {
   await p('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   await p('Page.enable')
   await p('Page.navigate', { url: `http://localhost:${puerto}/?panel=no&ejemplo=vacio` })
-  const expression = `(async () => { while (!document.querySelector('.contenido, .bienvenida, main')) await new Promise((r) => setTimeout(r, 50)); const m = await import('/src/desarrollo/cortes.tsx'); return JSON.stringify(await m.medirCortes('${idioma}', '${estilo}')) })()`
+  const expression = `(async () => { while (!document.querySelector('.contenido, .bienvenida, main')) await new Promise((r) => setTimeout(r, 50)); const m = await import('/src/desarrollo/cortes.tsx'); return JSON.stringify(await m.medirCortes('${idioma}', '${estilo}', ${width !== SOLO_MIRAR})) })()`
   const { result, exceptionDetails } = await p('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
   if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
   await pedir('Target.closeTarget', { targetId })
@@ -57,27 +62,29 @@ async function medir(idioma, estilo, [width, height]) {
 }
 
 /** Aquí va lo que escribe el usuario, solo o con algo más: si no cabe, acaba en puntos suspensivos. */
-const DEL_USUARIO = /\.(eje-nombre|elemento-datos)\b/
-/** En español ya estaban antes de que hubiera dos idiomas. */
-const DE_ANTES = [/^es · (cortado|cortado por abajo|se pisa) · .*semana-cal-fecha/, /^es · (la página se desplaza de lado|se sale de la ventana · «\p{Ll}+ de \d{4}»)/u, /^es · se sale por arriba o por abajo · «y \d+ más»/]
+const DEL_USUARIO = /\.(eje-nombre|elemento-datos)\b|\.evento-cal > strong/
+/** Con la ventana normal o más ancha, las fiestas de nombre largo se quedan en dos renglones: así se decidió. */
+const ACEPTADO = /^es · cortado por abajo · .*p\.semana-cal-fecha > span$/
 
 let fallo = false
 try {
-  const tandas = VENTANAS.flatMap((v) => ESTILOS.flatMap((e) => ['es', 'en'].map((i) => [i, e, v])))
+  // Las de solo mirar, al principio y al final: son cortas y rellenan huecos.
+  const tandas = [...VENTANAS].reverse().flatMap((v) => ESTILOS.flatMap((e) => ['es', 'en'].map((i) => [i, e, v])))
+  tandas.push(...tandas.splice(1, 7))
   // La primera sola: es la que hace que Vite prepare los archivos.
   const vistos = [await medir(...tandas.shift())]
-  await Promise.all(Array.from({ length: 5 }, async () => { for (let t = tandas.shift(); t; t = tandas.shift()) vistos.push(await medir(...t)) }))
+  await Promise.all(Array.from({ length: 11 }, async () => { for (let t = tandas.shift(); t; t = tandas.shift()) vistos.push(await medir(...t)) }))
   const textos = Object.fromEntries(['es', 'en'].map((i) => [i, new Set(vistos.filter((v) => v.idioma === i).flatMap((v) => v.textos))]))
   const deLosDos = (t) => textos.es.has(t) && textos.en.has(t)
   const juntos = new Map()
   for (const v of vistos)
     for (const c of v.cortes) {
       const clave = `${v.idioma} · ${c.que} · «${c.texto}» · ${c.donde}`
-      if (!process.argv.includes('--todo') && ((c.texto && c.texto.split(' | ').some(deLosDos)) || DEL_USUARIO.test(c.donde) || DE_ANTES.some((x) => x.test(clave)))) continue
+      if (!process.argv.includes('--todo') && ((c.texto && c.texto.split(' | ').some(deLosDos)) || DEL_USUARIO.test(c.donde) || (v.ancho > 1000 && ACEPTADO.test(clave)))) continue
       juntos.set(clave, [...(juntos.get(clave) ?? []), `${v.estilo} ${v.ancho} (${c.pantalla}, ${c.px} px)`])
     }
   for (const [que, donde] of [...juntos].sort()) console.log(`${que}\n    ${[...new Set(donde)].slice(0, 6).join('; ')}`)
-  console.log(`${vistos.length} pasadas de ${vistos[0].cuantas} pantallas. ${juntos.size ? `Textos con problemas: ${juntos.size}.` : 'Ningún texto cortado, salido ni pisado.'}`)
+  console.log(`${vistos.length} pasadas de ${vistos[0].cuantas} pantallas, pulsando ${Math.max(...vistos.map((v) => v.pulsados))} cosas. ${juntos.size ? `Textos con problemas: ${juntos.size}.` : 'Ningún texto cortado, salido ni pisado.'}`)
   fallo = juntos.size > 0
 } finally {
   canal.close()

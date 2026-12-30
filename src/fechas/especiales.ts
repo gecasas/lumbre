@@ -68,6 +68,9 @@ export function diasEspeciales(desde: Fecha, hasta: Fecha, { cumple, vacaciones,
 }
 const antes = (x: Vacaciones, y: Vacaciones) => (x.desde < y.desde ? -1 : x.desde > y.desde ? 1 : x.id - y.id)
 
+/** Con un guion invisible donde se puede partir una palabra larga: solo sale en la ventana estrecha (`fechas.css`). */
+export const partible = (nombre: string): string => nombre.replace(/(?<=\p{L}{4})(?=(?:ción|tion|buena|day|lada|late)(?!\p{L}))/gu, '\u00AD')
+
 /** Todo lo que pasa ese día, para leerlo. */
 export const nombresDe = (d: DiaEspecial | undefined): string[] =>
   d ? [...d.marcas.map((m) => m.nombre), ...d.vacaciones.map((v) => tx.fechas.vacaciones(v.nombre))] : []

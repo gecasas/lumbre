@@ -9,7 +9,7 @@ import type { Evento } from '../calendario/tipos'
 import { sumarMeses } from '../dinero/cuentas'
 import { useApp } from '../estado/contexto'
 import { DIBUJOS_FECHA, type Dibujo } from '../fechas/dibujos'
-import { franjas, nombresDe, type DiaEspecial } from '../fechas/especiales'
+import { franjas, nombresDe, partible, type DiaEspecial } from '../fechas/especiales'
 import { Adorno } from '../fechas/interfaz/Adorno'
 import { Franjas } from '../fechas/interfaz/Franjas'
 import { Globo } from '../fechas/interfaz/Globo'
@@ -31,6 +31,8 @@ const FUERA: Record<IdEstilo, number> = { pixel: 246, limpio: 282, editorial: 33
 /** Lo que ocupa el número del día. */
 const ALTO_NUMERO: Record<IdEstilo, number> = { pixel: 33, limpio: 39, editorial: 44, tactil: 36 }
 const [ALTO_ETIQUETA, ALTO_MINIMO] = [27, 96]
+/** Hasta este ancho mandan las reglas de ventana estrecha de `calendario.css`. */
+const ESTRECHA = 1000
 const alRedimensionar = (f: () => void) => {
   addEventListener('resize', f)
   return () => removeEventListener('resize', f)
@@ -134,6 +136,7 @@ function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }:
   const dias = useMemo(() => semanasDelMes(mes), [mes])
   const estilo = useEstilo()
   const alto = useSyncExternalStore(alRedimensionar, () => innerHeight)
+  const estrecha = useSyncExternalStore(alRedimensionar, () => innerWidth <= ESTRECHA)
   const especiales = useEspeciales(dias[0]!, dias.at(-1)!)
   const tramos = useMemo(() => franjas(dias, especiales), [dias, especiales])
   const rejilla = useRef<HTMLDivElement>(null)
@@ -156,12 +159,14 @@ function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }:
       {dias.map((d, i) => {
         const pausa = pausaEn(pausas, d, hoy)
         const suyos = porDia.get(d) ?? NADA
+        const diciendo = pausa && (pausa.desde === d || i % 7 === 0) ? motivo(pausa) : null
+        // La franja de las vacaciones ocupa el sitio de un evento en esa semana. El motivo, si no cabe junto al número, también.
+        const ocupados = Number(tramos.some((t) => t.fila === Math.floor(i / 7))) + Number(estrecha && diciendo !== null)
         return (
           <DiaMes
             key={d} dia={d} alto={fila} sitio={i} fuera={d.slice(0, 7) !== mes.slice(0, 7)} hoy={hoy} eventos={suyos} especial={especiales.get(d)}
-            // La franja de las vacaciones ocupa el sitio de un evento en esa semana.
-            caben={tramos.some((t) => t.fila === Math.floor(i / 7)) ? caben - 1 : caben} previsto={previsto?.fecha === d ? previsto : null}
-            enPausa={pausa !== undefined} pausa={pausa && (pausa.desde === d || i % 7 === 0) ? motivo(pausa) : null} empezar={empezar} esClic={esClic} alVerDia={alVerDia}
+            caben={caben - ocupados} previsto={previsto?.fecha === d ? previsto : null}
+            enPausa={pausa !== undefined} pausa={diciendo} empezar={empezar} esClic={esClic} alVerDia={alVerDia}
           />
         )
       })}
@@ -270,7 +275,7 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
           key={d} className="semana-cal-todo" data-zona="todo" data-dia={d} data-pausa={pausaEn(pausas, d, hoy) !== undefined}
           onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: d, hora: null, minutos: null, nota: '', tarea: null } })}
         >
-          {especiales.get(d)?.marcas.map((m) => <p key={m.nombre} className="semana-cal-fecha" title={m.nombre}><Adorno dibujo={m.dibujo} /><span>{m.nombre}</span></p>)}
+          {especiales.get(d)?.marcas.map((m) => <p key={m.nombre} className="semana-cal-fecha" title={m.nombre}><Adorno dibujo={m.dibujo} /><span>{partible(m.nombre)}</span></p>)}
           <DiaEntero dia={d} eventos={eventos} previsto={previsto} empezar={empezar} esClic={esClic} />
           <EnLaSemana dia={d} />
         </div>

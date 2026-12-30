@@ -78,7 +78,11 @@ export async function pantallas(...como: Parameters<typeof montadas>): Promise<{
   return (await montadas(...como)).map(({ nombre, nodo }) => ({ nombre, html: renderToStaticMarkup(nodo) }))
 }
 
-export async function montadas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; nodo: ReactNode }[]> {
+/** `envolver` da el contexto a cada pantalla: `npm run cortes` pone uno que cambia al pulsar. */
+export async function montadas(
+  hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = [],
+  envolver = (contexto: Contexto, que: ReactNode): ReactNode => <ContextoApp value={contexto}>{que}</ContextoApp>,
+): Promise<{ nombre: string; nodo: ReactNode }[]> {
   const ahora = new Date(`${hoy}T12:00:00`)
   const elegido = idioma
   const crear = async (c: Partial<Contenido>): Promise<Contexto> => {
@@ -191,6 +195,7 @@ export async function montadas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: 
     ['elige por mí', ano, <ElegirPorMi lista={cine} {...cerrar} />],
     ['en tus listas', ano, <DelDia dia={sumarDias(hoy, -3)} {...cerrar} />],
     ['tour', ano, <Tour alAcabar={nada} />],
+    ['tour sobre hoy', ano, <Hoy ahora={ahora} hoy={hoy} dia={hoy} listo alIr={nada} tour alAcabarTour={nada} />],
     ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><Aviso aviso={{ texto: tx.componentes.abriendo.abierto, enlace: 'https://a.es/' }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
     ['hoy, manteniendo', ano, <FaseInicial value="llena">{laHoy(hoy)}</FaseInicial>],
     ['hábitos, manteniendo', ano, <FaseInicial value="llena"><Habitos /></FaseInicial>],
@@ -201,5 +206,5 @@ export async function montadas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: 
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
     ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]
-  return lista.map(([nombre, contexto, que]) => ({ nombre, nodo: <ContextoEstilo value={estilo}><ContextoApp value={contexto}>{que}</ContextoApp></ContextoEstilo> }))
+  return lista.map(([nombre, contexto, que]) => ({ nombre, nodo: <ContextoEstilo value={estilo}>{envolver(contexto, que)}</ContextoEstilo> }))
 }
