@@ -104,7 +104,7 @@ Decisiones confirmadas por Germán:
 
 **El mapa no se abría.** Dos causas:
 
-- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir Zen desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregló reiniciando `xdg-document-portal`, con permiso de Germán.
+- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir el navegador desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregló reiniciando `xdg-document-portal`, con permiso de Germán.
 - **Lo que hacía parecer que no pasaba nada:** Lumbre no miraba el resultado ni avisaba. Y no basta con mirarlo: KDE responde que todo va bien aunque el navegador falle.
 
 **Ahora:** el mapa, los enlaces y Open-Meteo pasan por el mismo sitio y siempre sale un aviso con «Copiar enlace». El mapa busca nombre y ubicación; antes, solo la ubicación. El navegador ya no hereda las variables que Lumbre se pone.
@@ -116,7 +116,7 @@ Decisiones confirmadas por Germán:
 Comprobado:
 
 - **App compilada, con ratón y teclado simulados y datos de prueba, en un escritorio aislado:** arrastrar, Escape, desplazarse solo y soltar. Mapa, enlace y Open-Meteo, con un navegador de mentira que abre y otro que falla: la dirección llega bien escrita y «Copiar enlace» la copia entera.
-- **En la sesión de Germán, con la app compilada y datos de prueba:** el mapa, un enlace de una lista y Open-Meteo se abren en Zen, su navegador predeterminado.
+- **En la sesión de Germán, con la app compilada y datos de prueba:** el mapa, un enlace de una lista y Open-Meteo se abren en su navegador predeterminado.
 - **Importar y restaurar desde los botones de Ajustes:** tras importar lo exportado, las 22 tablas son idénticas; tras restaurar la copia, también.
 - **Con 1.000 elementos:** 60 fotogramas por segundo al arrastrar y al desplazarse. Responde en 57 ms al coger y en 53 al soltar. Con cientos de filas cargadas hay una pausa de unos 120 ms cuando la pieza ya ha caído y nada se mueve; no se ha encontrado la causa.
 - **En Chrome de pruebas:** las dos vistas en los cuatro estilos, teclado, «reducir movimiento» y el resto de sitios donde se ordena.
@@ -397,7 +397,7 @@ Los demás medidos (objetivo, persecución, San Juan, crucero, paraguas con lluv
 
 ### Instaladores
 
-- Un `.exe` para Windows 10 y 11 de 64 bits y un `.deb`. Los compila GitHub Actions (`.github/workflows/instaladores.yml`), solo a mano o con una etiqueta `instaladores-N`. No publica nada: quedan 7 días en la ejecución. Lo compilado en el portátil no sirve para repartir: lleva dentro rutas `/home/german`.
+- Un `.exe` para Windows 10 y 11 de 64 bits y un `.deb`. Los compila GitHub Actions (`.github/workflows/instaladores.yml`), solo a mano o con una etiqueta `instaladores-N`. No publica nada: quedan 7 días en la ejecución. Lo compilado en el portátil no sirve para repartir: lleva dentro rutas de la carpeta personal.
 - **Versión 0.5.1:** la fase 5 y lo añadido después. Antes ponía 0.1.0.
 - **Windows, lo que hubo que cambiar:** asentar un archivo en el disco, abrir el enlace de Open-Meteo, enterarse de que la ventana está minimizada, los atajos y el menú de Edge (recargar, imprimir), y que la ventana quepa en pantallas pequeñas o con escalado. Está en `tauri.windows.conf.json` y detrás de `cfg(windows)`: en Linux no cambia nada.
 - **Instalador de Windows:** en español, para el usuario y sin administrador. Trae el instalador pequeño de WebView2, que lo descarga si falta. Al desinstalar, borrar los datos es una casilla sin marcar y pide confirmación.

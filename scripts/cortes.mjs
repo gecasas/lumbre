@@ -2,7 +2,7 @@
 // pulsar cada cosa, en los dos idiomas, los cuatro estilos y tres anchos de ventana. Tarda minuto y medio. Necesita un
 // Chromium: el de Playwright, o el que diga LUMBRE_CHROMIUM.
 //   npm run cortes                 falla si aparece alguno
-//   npm run cortes -- --todo       también lo que ha escrito el usuario, que sí se puede cortar, y lo aceptado
+//   npm run cortes -- --todo       también lo que ha escrito el usuario, que sí se puede cortar
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -63,8 +63,6 @@ async function medir(idioma, estilo, [width, height]) {
 
 /** Aquí va lo que escribe el usuario, solo o con algo más: si no cabe, acaba en puntos suspensivos. */
 const DEL_USUARIO = /\.(eje-nombre|elemento-datos)\b|\.evento-cal > strong/
-/** Con la ventana normal o más ancha, las fiestas de nombre largo se quedan en dos renglones: así se decidió. */
-const ACEPTADO = /^es · cortado por abajo · .*p\.semana-cal-fecha > span$/
 
 let fallo = false
 try {
@@ -80,7 +78,7 @@ try {
   for (const v of vistos)
     for (const c of v.cortes) {
       const clave = `${v.idioma} · ${c.que} · «${c.texto}» · ${c.donde}`
-      if (!process.argv.includes('--todo') && ((c.texto && c.texto.split(' | ').some(deLosDos)) || DEL_USUARIO.test(c.donde) || (v.ancho > 1000 && ACEPTADO.test(clave)))) continue
+      if (!process.argv.includes('--todo') && ((c.texto && c.texto.split(' | ').some(deLosDos)) || DEL_USUARIO.test(c.donde))) continue
       juntos.set(clave, [...(juntos.get(clave) ?? []), `${v.estilo} ${v.ancho} (${c.pantalla}, ${c.px} px)`])
     }
   for (const [que, donde] of [...juntos].sort()) console.log(`${que}\n    ${[...new Set(donde)].slice(0, 6).join('; ')}`)

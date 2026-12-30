@@ -128,7 +128,7 @@ function seed(){
  const H=(id,n,kind,o)=>({id,n,kind,goal:1,unit:'',step:1,days:[1,1,1,1,1,1,1],margin:0,week:0,c:COL[0],wheel:1,arch:0,from:F,...o});
  const habits=[H('gym','Gimnasio','check',{margin:2,week:5,c:COL[4]}),H('est','Estudiar 1 h','check',{days:[1,1,1,1,1,0,0],c:COL[1]}),H('mov','Móvil fuera antes de las 23:00','check',{c:COL[2]}),H('eje','Ejercicio al despertar','check',{c:COL[3]}),
   H('agua','Agua','count',{goal:8,unit:'vasos',c:COL[1]}),H('sue','Sueño','qty',{goal:7.5,unit:'h',step:.5,c:COL[2]}),H('lec','Lectura','qty',{goal:20,unit:'pág.',step:5,c:COL[3]}),
-  H('scr','Scroll en la cama','quit',{c:COL[5]}),H('bol','Bollería','quit',{c:COL[4]})];
+  H('scr','Comer dulces','quit',{c:COL[5]}),H('bol','Bollería','quit',{c:COL[4]})];
  const log={};
  for(let i=0;i<=364;i++){const d=add(F,i),a=364-i,w=dow(d),q=k=>r(i*11+k),L=log[d]={};
   if(!a){L.agua=3;L.lec=10;L.sue=7;L.eje=1;continue}
@@ -136,10 +136,10 @@ function seed(){
   L.agua=a<4?8:4+Math.floor(q(5)*5);L.sue=6+Math.floor(q(6)*5)/2;L.lec=Math.floor(q(7)*6)*5;
   if(a==1||q(8)<.05)L.scr=-1;if(a==121||a==200||a==300)L.bol=-1;
   L.mood=1+Math.floor(q(9)*4);L.en=1+Math.floor(q(10)*4)}
- const ev=[[2,null,0,'Comida familiar','evento'],[8,21,23,'Cena de Nochevieja','evento'],[6,17,18,'Cita del dentista','cita'],[19,9,11,'Examen de Bases de Datos','examen'],[26,10,12,'Examen de Redes','examen'],[14,null,0,'Entrega de la práctica','entrega']].map(([n,s,e,t,k])=>({id:uid(),d:add(T,n),s,e,t,k}));
+ const ev=[[2,null,0,'Comida familiar','evento'],[8,21,23,'Cena de Nochevieja','evento'],[6,17,18,'Cita del dentista','cita'],[19,9,11,'Examen de Historia','examen'],[26,10,12,'Examen de Inglés','examen'],[14,null,0,'Entrega de la práctica','entrega']].map(([n,s,e,t,k])=>({id:uid(),d:add(T,n),s,e,t,k}));
  [[4,18,20,'Cumpleaños de un amigo'],[12,12,13,'Revisión del coche']].forEach(([n,s,e,t])=>ev.push({id:uid(),d:add(T,n),s,e,t,k:'evento',g:1}));
  const money=[],y=dt(T);for(let m=5;m>=0;m--){const b=new Date(y.getFullYear(),y.getMonth()-m,1),put=(n,t,c,a)=>{const d=new Date(b);d.setDate(n);if(iso(d)<=T)money.push({id:uid(),d:iso(d),t,c,a})};
-  put(1,'Clases particulares','Trabajo',16000+Math.round(r(m)*4)*1000);put(1,'Abono del gimnasio','Gym',-2990);put(2,'Gasolina','Transporte',-3000);put(8,'Cena fuera','Ocio',-1850-Math.round(r(m+9)*20)*100);put(12,'Ropa','Compras',-2500-Math.round(r(m+20)*30)*100);put(16,'Encargo web','Trabajo',m%2?9000:4000);put(20,'Regalo','Compras',-2200)}
+  put(1,'Nómina','Trabajo',16000+Math.round(r(m)*4)*1000);put(1,'Abono transporte','Gym',-2990);put(2,'Gasolina','Transporte',-3000);put(8,'Cena fuera','Ocio',-1850-Math.round(r(m+9)*20)*100);put(12,'Ropa','Compras',-2500-Math.round(r(m+20)*30)*100);put(16,'Venta de segunda mano','Trabajo',m%2?9000:4000);put(20,'Regalo','Compras',-2200)}
  return{v:2,habits,log,ev,money,limit:15000,pauses:[{id:uid(),a:add(T,-40),b:add(T,-34),w:'Viaje'},{id:uid(),a:add(T,-140),b:add(T,-127),w:'Vacaciones'}],
   todo:['Pedir cita para el pelo','Ordenar el trastero','Mirar un monitor de segunda mano'],
   goals:[{id:'a',n:'Terminar el primer año de ASIR',st:[['Aprobar la primera evaluación',1],['Aprobar la segunda evaluación',0],['Exámenes finales',0]]},{id:'b',n:'Avanzar en 42',st:[['Módulos de Python',0],['Born2beRoot evaluado',0],['Siguiente proyecto',0]]},{id:'c',n:'Portfolio en condiciones',st:[['Perfil de GitHub',1],['README de Nexus',0],['Publicar el planificador',0],['Web portfolio',0]]}],

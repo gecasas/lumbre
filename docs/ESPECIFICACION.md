@@ -216,7 +216,7 @@ Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada 
 
 ### Fechas especiales
 
-- Cumpleaños, vacaciones y fiestas tienen su propio dibujo en el calendario y en el mes de hábitos de Hoy. El nombre sale al pasar por encima y al abrir el día. Son solo visuales: no tocan hábitos, pausas ni rachas.
+- Cumpleaños, vacaciones y fiestas tienen su propio dibujo en el calendario y en el mes de hábitos de Hoy. En la semana, los nombres se leen enteros, aunque ocupen más renglones. El nombre sale también al pasar por encima y al abrir el día. Son solo visuales: no tocan hábitos, pausas ni rachas.
 - **Cumpleaños:** solo día y mes, opcional. Se ofrece en la bienvenida y, a quien ya usaba la app, se pregunta una sola vez al abrirla; cerrar sin contestar cuenta como respuesta. Se cambia o se borra en Ajustes. El 29 de febrero se marca el 28 los años que no lo tienen.
 - **Vacaciones:** periodos con nombre, primer y último día, en su propia tabla. Se ven como una franja continua, que se pulsa para editarla. Si dos se pisan, cada día enseña la que empezó antes.
 - **Fiestas:** Año Nuevo, Reyes, Semana Santa (de Ramos a Resurrección), Día del Trabajo, San Juan, Asunción, Fiesta Nacional, Todos los Santos, Constitución, Inmaculada, Nochebuena, Navidad y Nochevieja. En Andalucía, el 28 de febrero. En Málaga, el 19 de agosto, el 8 de septiembre y la feria. Dependen de la ciudad elegida y se pueden ocultar.
