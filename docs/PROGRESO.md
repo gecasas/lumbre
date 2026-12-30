@@ -122,7 +122,7 @@ Pedida el 30 de diciembre de 2026. Rama `calendario-copias`, sin fusionar ni ins
 - [x] 3. Los eventos en el calendario, en Hoy y en «Por delante», y su detalle.
 - [x] 4. Ajustes: conectar, editar, quitar, ocultos y las dos carpetas de copias.
 - [x] 5. Los cuatro estilos, animaciones y contraste en las 36 combinaciones.
-- [ ] 6. Calendarios inventados para probar, ensayo de la migración, rendimiento, búsqueda del enlace y capturas.
+- [x] 6. Calendarios inventados para probar, ensayo de la migración, rendimiento, búsqueda del enlace y capturas.
 
 Decisiones de partida:
 
@@ -131,6 +131,23 @@ Decisiones de partida:
 - **La segunda carpeta** se apunta en `segunda.json`, también fuera de la base: hace falta justo cuando la base no se puede abrir.
 - **Lleva una marca** (`lumbre-copias.txt`). Sin ella, Lumbre no escribe: así no llena por error el sitio donde se monta un USB que no está puesto.
 - **Dependencias nuevas:** `keyring` (el llavero) e `ical.js` (leer iCal). `gtk`, `soup3` y `windows` se nombran ahora en `Cargo.toml`, pero Tauri ya las traía.
+
+Comprobado el 30 de diciembre de 2026, en la app compilada, en un escritorio aislado con su propio llavero (GNOME) y calendarios inventados:
+
+- **Google:** enlace equivocado, enlace que no existe, conectar dos (uno con 3.000 eventos), detalle, ocultar, sin conexión, enlace que caduca y quitar, que borra también su entrada del llavero. Sin llavero, avisa y no guarda nada.
+- **Segunda carpeta:** elegirla con la ventana del sistema, quitarla, ponerla al día al volver, copias idénticas byte a byte y restaurar desde ella. Con el sitio del USB vacío no escribe.
+- **Migración 8 a 9** desde la versión de Trofeos, con 3.171 filas inventadas: ninguna cambia, y la copia previa es idéntica.
+- **El enlace de prueba** no aparece en la base, las copias, la exportación, la salida de la app ni lo que guarda WebKit.
+- **Rendimiento**, a 1920 × 1080: 14-15 % de un núcleo con y sin Google. Arranque hasta usar Hoy: 1,6 s en los dos casos.
+- **Contraste** en las 36 combinaciones y `npm run check` en verde.
+
+Sin comprobar:
+
+- Con un calendario de Google de verdad y con KWallet.
+- En Windows: el llavero, la descarga y la ventana de elegir carpeta compilan, pero no se han ejecutado.
+- Con un USB de verdad: se ha hecho quitando y poniendo una carpeta.
+
+A saber: al restaurar una copia de antes de conectar un calendario, su enlace se borra del llavero y hay que volver a pegarlo.
 
 ## Marcar en pausa
 

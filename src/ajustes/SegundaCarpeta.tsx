@@ -10,8 +10,8 @@ const CLASES: Record<EstadoCopias['segunda']['clase'], string> = {
   sin_elegir: '',
   copiando: 'Copiando…',
   al_dia: 'Al día',
-  no_disponible: 'No está conectada. Se pondrá al día cuando vuelva.',
-  fallo: 'No se ha podido copiar.',
+  no_disponible: 'No está conectada',
+  fallo: 'No se ha podido copiar',
 }
 const cuantas = (n: number, ultima: string | null) => (ultima ? `${plural(n, 'copia', 'copias')}. La última, ${cuandoCopia(ultima)}.` : 'Todavía no hay copias.')
 
@@ -59,6 +59,7 @@ export function Carpetas({ estado, elegida, ocupado, error, alPulsar }: { estado
             {segunda.ruta
               ? <><small className="suave ruta">{segunda.ruta}</small><small className="suave">{cuantas(segunda.cuantas, segunda.ultima)}</small></>
               : <small className="suave">{segunda.detalle ?? 'Sin elegir. Con un USB, otro disco o una carpeta sincronizada, tus datos sobreviven a una avería.'}</small>}
+            {segunda.clase === 'no_disponible' && <small className="suave">Se pondrá al día sola cuando vuelva.</small>}
             {segunda.ruta && segunda.detalle && <small className="error">{segunda.detalle}</small>}
           </span>
           {segunda.ruta && <span className="carpeta-estado" data-mal={segunda.clase === 'fallo' || segunda.clase === 'no_disponible'}>{CLASES[segunda.clase]}</span>}
