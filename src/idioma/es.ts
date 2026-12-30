@@ -212,7 +212,7 @@ export const es = {
       },
       sin_actualizar: {
         titulo: 'No he podido actualizar tus datos',
-        texto: 'No has perdido nada: siguen como estaban antes de instalar esta versión. Mira si queda sitio en el disco, cierra Lumbre y ábrela otra vez. Si vuelve a salir, avisa a quien te la pasó y no empieces de cero.',
+        texto: 'No has perdido nada: siguen como estaban antes de instalar esta versión. Mira si queda sitio en el disco, cierra Lumbre y ábrela otra vez. Si vuelve a salir, pide ayuda antes de empezar de cero.',
       },
     },
   },

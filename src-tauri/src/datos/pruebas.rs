@@ -743,6 +743,20 @@ const CON_REHACER: &[&str] = &[
      ALTER TABLE habito_nuevo RENAME TO habito;
      ALTER TABLE registro ADD COLUMN apuntado TEXT;",
 ];
+/// La décima va bien y la undécima no: quien se salta versiones tiene varias pendientes.
+const CON_FALLO_DESPUES: &[&str] = &[
+    MIGRACIONES[0],
+    MIGRACIONES[1],
+    MIGRACIONES[2],
+    MIGRACIONES[3],
+    MIGRACIONES[4],
+    MIGRACIONES[5],
+    MIGRACIONES[6],
+    MIGRACIONES[7],
+    MIGRACIONES[8],
+    "CREATE TABLE una_mas (x TEXT) STRICT;",
+    "ALTER TABLE no_existe ADD COLUMN x TEXT;",
+];
 const CON_FALLO: &[&str] = &[
     MIGRACIONES[0],
     MIGRACIONES[1],
@@ -784,11 +798,14 @@ fn una_migracion_que_falla_no_cambia_nada() {
     drop(a);
     let bytes = fs::read(p.db()).unwrap();
     let copias = p.copias().len();
-    let a = p.abrir_version(CON_FALLO, "2.0.0");
-    assert_eq!(clase(&a), Some(SinActualizar));
-    drop(a);
-    assert!(fs::read(p.db()).unwrap() == bytes, "ni un byte distinto");
-    assert_eq!(p.copias().len(), copias + 1);
+    for (i, migraciones) in [CON_FALLO, CON_FALLO_DESPUES].into_iter().enumerate() {
+        p.es(&format!("2026-12-{}", 24 + i));
+        let a = p.abrir_version(migraciones, "2.0.0");
+        assert_eq!(clase(&a), Some(SinActualizar));
+        drop(a);
+        assert!(fs::read(p.db()).unwrap() == bytes, "ni un byte distinto");
+        assert_eq!(p.copias().len(), copias + 1 + i);
+    }
     assert_eq!(
         fs::read_to_string(p.carpeta.join("version")).unwrap(),
         "1.0.0",
