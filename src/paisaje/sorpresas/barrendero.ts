@@ -9,7 +9,7 @@ const BARRE = ['.gg.....\n.pp.....\nvvvp....\nvvv.m...\nbbb..m..\nb.b..eee', '.g
 const HOJAS = ['#d99a34', '#c0562e', '#f0c04e', '#a8622c']
 
 const barrendero: Sorpresa = {
-  id: 'barrendero', nombre: 'El barrendero y las hojas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: BARRENDERO, arriba: 80,
+  id: 'barrendero', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: BARRENDERO, arriba: 80,
   puede: (m) => m.estacion === 'otono' && deDia(m) && seco(m),
   montar(l) {
     const capas = BARRE.map((d) => colorear(d, l.tinte))

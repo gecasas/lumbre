@@ -6,7 +6,7 @@ import { buenTiempo, deDia, type Sorpresa } from '../sorpresa'
 const CASTILLO = dibujo('......r....\n......rr...\n......m....\n.a.a.aaa.a.\n.aaa.aaaaaa\n.asa.asaasa\naaaaaaaaaaa\naasaakkaasa\naaaaakkaaaa', { a: '#d9b26a', s: '#b08a4a', k: '#7a5a34', r: '#d8483f', m: '#5a3a28' })
 
 const castillo: Sorpresa = {
-  id: 'castillo-arena', nombre: 'Un castillo de arena', nivel: 'cotidiano', zona: 'playa', deTemporada: true, retrato: conBorde(CASTILLO, '#5a4326'), arriba: 84,
+  id: 'castillo-arena', nivel: 'cotidiano', zona: 'playa', deTemporada: true, retrato: conBorde(CASTILLO, '#5a4326'), arriba: 84,
   puede: (m) => m.estacion === 'verano' && deDia(m) && m.hora < 21 && buenTiempo(m),
   montar(l) {
     const capa = colorear(CASTILLO, l.tinte)

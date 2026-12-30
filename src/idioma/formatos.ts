@@ -29,3 +29,5 @@ export interface TextosPlantilla {
 }
 /** Qué se escribe en cada clase de lista: lo que se pide, lo que se lee cuando está vacía y tres ejemplos. */
 export interface Pistas { pedir: string; vacia: string; ejemplos: readonly [string, string, string] }
+/** Un evento del paisaje. `cuento`, cuando ya se ha visto; `pista`, mientras falta: intriga y no lo dice. Las formas, en el orden de su archivo. */
+export interface TextosEvento { titulo: string; cuento: string; pista: string; formas?: readonly string[] }

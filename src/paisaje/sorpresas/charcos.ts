@@ -4,7 +4,7 @@ import type { Sorpresa } from '../sorpresa'
 
 
 const charcos: Sorpresa = {
-  id: 'charcos', nombre: 'Saltar en los charcos', nivel: 'cotidiano', zona: 'paseo', arriba: 80, retrato: CHARCOS,
+  id: 'charcos', nivel: 'cotidiano', zona: 'paseo', arriba: 80, retrato: CHARCOS,
   puede: (m) => m.tiempo === 'lluvia' && !m.noche && m.hora >= 8,
   montar(l) {
     // Chubasquero amarillo y botas rojas.

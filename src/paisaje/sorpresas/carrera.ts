@@ -7,7 +7,7 @@ import { coche, crearHelicoptero, rodar } from '../vehiculos'
 const COLORES = ['#d8483f', '#2f7fd6', '#f0c04e', '#3fa860']
 
 const carrera: Sorpresa = {
-  id: 'carrera', nombre: 'Una carrera por el paseo', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: CARRERA, arriba: 0,
+  id: 'carrera', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: CARRERA, arriba: 0,
   puede: (m) => seco(m) && m.hora >= 10,
   montar(l) {
     const coches = COLORES.map((c) => coche(l, 'deportivo', c))

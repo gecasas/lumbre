@@ -122,7 +122,7 @@ function pareja(l: Lugar): Numero {
 }
 
 const biznaga: Sorpresa = {
-  id: 'biznaga', nombre: 'La Biznaga', nivel: 'raro', formas: ['de patrulla', 'rescata a un gato', 'con El Boquerón'], retrato: RETRATO, arriba: 0,
+  id: 'biznaga', nivel: 'raro', formas: ['de patrulla', 'rescata a un gato', 'con El Boquerón'], retrato: RETRATO, arriba: 0,
   puede: seco, trasDe: 'senal-biznaga', tambien: (forma) => (forma === 2 ? ['enmascarado'] : []),
   montar: (l) => [patrulla, rescate, pareja][l.forma]!(l),
 }

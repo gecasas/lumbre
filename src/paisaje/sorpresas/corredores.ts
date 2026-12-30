@@ -3,7 +3,7 @@ import { CORREDOR } from '../retratos'
 import type { Sorpresa } from '../sorpresa'
 
 const corredores: Sorpresa = {
-  id: 'corredores', nombre: 'Gente que sale a correr', nivel: 'cotidiano', zona: 'paseo', arriba: 88, retrato: CORREDOR,
+  id: 'corredores', nivel: 'cotidiano', zona: 'paseo', arriba: 88, retrato: CORREDOR,
   puede: (m) => m.hora >= 7 && m.hora < 23 && !['tormenta', 'nieve'].includes(m.tiempo),
   montar(l) {
     const hacia = l.semilla % 2 ? 1 : -1

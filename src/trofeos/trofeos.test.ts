@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import tabla from '../../docs/TROFEOS.md?raw'
+import { tx } from '../idioma'
 import { CATALOGO } from '../paisaje/catalogo'
 import { claveSalio, claveSorpresa, leerSalidas } from '../paisaje/cuando'
 import { TIEMPOS, type EnEscena } from '../paisaje/escena'
 import { crearMirada, MIRAR, VECES } from '../paisaje/mirada'
 import { CLAVE_AVISAR, conAviso, porAvisar, sinAviso } from './avisos'
 import { anotar, claveColor, coloresVistos, cuentaDe, FICHA, FICHAS, fichasDe, leerVisto } from './fichas'
-import { CLASIFICACION, NOMBRE_RAREZA, RAREZAS } from './rareza'
+import { CLASIFICACION, RAREZAS } from './rareza'
 import { senalesDe } from './reconocer'
-import { TEXTOS } from './textos'
 
 class Imagen {
   readonly data: Uint8ClampedArray
@@ -22,7 +22,7 @@ describe('clasificación', () => {
     for (const s of CATALOGO) expect(FICHA.has(s.id), s.id).toBe(true)
     expect(new Set(clasificados).size).toBe(clasificados.length)
     expect([...clasificados].sort()).toEqual(FICHAS.map((f) => f.id).sort())
-    expect(Object.keys(TEXTOS).sort()).toEqual([...clasificados].sort())
+    expect(Object.keys(tx.eventos).sort()).toEqual([...clasificados].sort())
     for (const f of FICHAS) {
       expect(f.titulo.trim().length, f.id).toBeGreaterThan(3)
       expect(f.cuento.length, f.id).toBeGreaterThan(20)
@@ -41,7 +41,7 @@ describe('clasificación', () => {
     expect(filas.map((f) => f.id).sort()).toEqual([...clasificados].sort())
     for (const { id, titulo, trofeo, motivo } of filas) {
       const f = FICHA.get(id)!
-      expect([titulo, trofeo], id).toEqual([f.titulo, NOMBRE_RAREZA[f.rareza]])
+      expect([titulo, trofeo], id).toEqual([f.titulo, tx.album.rarezas[f.rareza]])
       expect(motivo.length, `motivo de ${id}`).toBeGreaterThan(10)
     }
   })

@@ -4,6 +4,7 @@ import { epocaDe, epocaForzada, type Estacion, type Fiesta } from './estacion'
 import type { Ambiente, Escena, Tiempo } from './escena'
 import { luzPorAltura } from './luz'
 import { crearMotor, factorDeEscala, type Actuacion, type Motor } from './motor'
+import { tx } from '../idioma'
 
 export function calcularAmbiente(ahora: Date, tiempo: Tiempo, lugar: Lugar, epoca = epocaDe(ahora), deprisa = false): Ambiente {
   const altura = alturaSol(ahora, lugar)
@@ -70,7 +71,7 @@ export function Paisaje({ escena, ahora, tiempo, lugar, epoca = null, deprisa = 
   }
 
   return (
-    <div ref={marco} className="paisaje" role="img" aria-label={`Paisaje de ${escena.nombre}`} onClick={alPulsar}>
+    <div ref={marco} className="paisaje" role="img" aria-label={tx.paisaje.de(escena.nombre)} onClick={alPulsar}>
       <canvas ref={lienzo} />
     </div>
   )

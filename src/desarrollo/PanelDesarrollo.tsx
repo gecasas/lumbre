@@ -1,8 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { NOMBRE_TIEMPO, TIEMPOS } from '../paisaje/escena'
+import { TIEMPOS } from '../paisaje/escena'
 import { contador } from '../paisaje/motor'
 import { alSimular, leerSimulacion, simular, simularReloj } from '../reloj/simulacion'
 import './panel.css'
+import { tx } from '../idioma'
 
 const MOMENTOS: readonly [string, number][] = [
   ['Alba', 8 * 60 + 50],
@@ -68,7 +69,7 @@ export default function PanelDesarrollo() {
       </div>
       <div className="panel-fila">
         {TIEMPOS.map((tiempo) => (
-          <button key={tiempo} aria-pressed={s.tiempo === tiempo} onClick={() => simular({ tiempo })}>{NOMBRE_TIEMPO[tiempo]}</button>
+          <button key={tiempo} aria-pressed={s.tiempo === tiempo} onClick={() => simular({ tiempo })}>{tx.paisaje.tiempos[tiempo]}</button>
         ))}
       </div>
       <label>

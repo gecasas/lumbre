@@ -9,7 +9,7 @@ import { coche, crearHelicoptero, rodar } from '../vehiculos'
 const LUZ = 10
 
 const persecucion: Sorpresa = {
-  id: 'persecucion', nombre: 'La persecución', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: PERSECUCION, arriba: 0,
+  id: 'persecucion', nivel: 'raro', formas: ['sola', 'con helicóptero'], tambien: (f) => (f ? ['helicoptero'] : []), porLaCalle: true, retrato: PERSECUCION, arriba: 0,
   puede: (m) => seco(m) && m.hora >= 9,
   montar(l) {
     const furgo = coche(l, 'furgoneta', '#7a5a48', '#e2b25e')

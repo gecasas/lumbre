@@ -1,4 +1,4 @@
-import { TIEMPOS, type Tiempo } from '../escena'
+import { TIEMPOS } from '../escena'
 import { estampar, pluma, type Punto, type Tonos } from '../plumas'
 import { empaquetar, hex, mezclar } from '../rejilla'
 import { DRAGON } from '../retratos'
@@ -6,7 +6,6 @@ import type { Sorpresa } from '../sorpresa'
 import { TINTES, type Tinte } from '../tintesDragon'
 
 const ORO: Tonos = ['#7a4a1e', '#f2c04e', '#fff0b0']
-const NOMBRE: Record<Tiempo, string> = { despejado: 'con sol', nuboso: 'con nubes', cubierto: 'con el cielo cubierto', viento: 'con viento', niebla: 'con niebla', lluvia: 'con lluvia', tormenta: 'con tormenta', nieve: 'con nieve' }
 const colores = (c: Tinte) => ({ c: c.lomo, e: c.escama, d: c.borde, g: ORO[1], h: ORO[0], w: '#fffbe8', k: '#1b1626', b: c.panza, m: c.crin[1], n: c.crin[2] })
 /** Mira a la derecha. El cuello entra por la columna 3. */
 const CABEZA = `
@@ -87,9 +86,9 @@ function pintar(p: Punto, x: number, y: number, t: number, { borde: BORDE, lomo:
 }
 
 const dragon: Sorpresa = {
-  id: 'dragon', nombre: 'El dragón de las nubes', nivel: 'muy-raro', arriba: 0,
+  id: 'dragon', nivel: 'muy-raro', arriba: 0,
   retrato: DRAGON,
-  formas: TIEMPOS.map((t) => NOMBRE[t]), formaDe: (m) => TIEMPOS.indexOf(m.tiempo),
+  formas: TIEMPOS, formaDe: (m) => TIEMPOS.indexOf(m.tiempo),
   montar({ ancho, tinte, forma }) {
     const suyo = TINTES[TIEMPOS[forma] ?? 'despejado']
     const luz = new Map<string, number>()

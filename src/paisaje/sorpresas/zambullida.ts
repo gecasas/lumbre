@@ -6,7 +6,7 @@ import { buenTiempo, deDia, type Sorpresa } from '../sorpresa'
 const BOMBA = '.pp.\ncccc\ncbbc\n.cc.'
 
 const zambullida: Sorpresa = {
-  id: 'zambullida', nombre: 'Al agua desde el muelle', nivel: 'cotidiano', zona: 'mar', deTemporada: true, retrato: ZAMBULLIDA, arriba: 70,
+  id: 'zambullida', nivel: 'cotidiano', zona: 'mar', deTemporada: true, retrato: ZAMBULLIDA, arriba: 70,
   puede: (m) => m.estacion === 'verano' && deDia(m) && buenTiempo(m) && m.hora >= 10 && m.hora < 21,
   montar(l) {
     const color = paleta(l)

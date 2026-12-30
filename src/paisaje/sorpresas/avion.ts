@@ -8,7 +8,7 @@ const AVIONETA = dibujo('....aaaaaa..\na....m..m...\naa.rrrrkk..h\n.rrrrrrrrrrh\
 const TELA = ['#d8483f', '#fbf3e6', '#2f8f8a', '#f0c04e']
 
 const avion: Sorpresa = {
-  id: 'avion', nombre: 'Un avión', nivel: 'cotidiano', zona: 'cielo', formas: ['de línea', 'avioneta'], retrato: conBorde(LINEA), arriba: 4,
+  id: 'avion', nivel: 'cotidiano', zona: 'cielo', formas: ['de línea', 'avioneta'], retrato: conBorde(LINEA), arriba: 4,
   puede: (m) => buenTiempo(m),
   montar(l) {
     const color = paleta(l, 0.1)

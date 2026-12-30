@@ -6,7 +6,7 @@ const ALAS = ['a.a\naka\na.a', '.a.\n.k.\n.a.']
 const COLORES = ['#f0a03c', '#fbf3e6', '#7fb8f0', '#f08ab0', '#ffe27a']
 
 const mariposas: Sorpresa = {
-  id: 'mariposas', nombre: 'Mariposas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: RETRATO, arriba: 60,
+  id: 'mariposas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: RETRATO, arriba: 60,
   puede: (m) => m.estacion === 'primavera' && deDia(m) && buenTiempo(m),
   montar(l) {
     const bichos = COLORES.map((a, i) => ({ capas: ALAS.map((arte) => colorear(dibujo(arte, { a, k: '#33242a' }), l.tinte)), fase: i * 2.1 }))

@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState } from 'react'
 import type { ModoFuego } from '../habitos/ayer'
 import { NIVELES_FUEGO } from '../habitos/racha'
-import { plural } from '../reloj/textos'
 import type { Animacion, Escena } from './cuando'
 import { FuegoAnimado, type Rastro } from './FuegoAnimado'
+import { tx } from '../idioma'
 
-const ESCENAS: readonly (readonly [Escena, string])[] = [['encender', 'Encender'], ['apagar', 'Apagar'], ['nuevo', 'Forma nueva']]
+const ESCENAS = ['encender', 'apagar', 'nuevo'] as const satisfies readonly Escena[]
 
 /** Las animaciones de cada nivel, en un fuego de mentira: no pasa por ningún hábito. */
 export function FuegosDePrueba() {
@@ -25,15 +25,15 @@ export function FuegosDePrueba() {
     setAnimacion({ escena, desde: escena === 'nuevo' ? nivel - 1 : nivel, hasta: nivel, prendido: escena === 'apagar' })
   }
   return (
-    <section className="secreto-fuegos" aria-label="Fuegos">
-      <h3>Fuegos</h3>
+    <section className="secreto-fuegos" aria-label={tx.secreto.fuegos.titulo}>
+      <h3>{tx.secreto.fuegos.titulo}</h3>
       <div className="secreto-escena"><FuegoAnimado nivel={nivel} modo={modo} fase={0} animacion={animacion} rastro={rastro} alAcabar={alAcabar} /></div>
-      <div className="secreto-grupo" role="group" aria-label="Nivel">
-        {NIVELES_FUEGO.map((dias, i) => <button key={dias} aria-pressed={nivel === i + 1} onClick={() => elegir(i + 1)}>{plural(dias, 'día', 'días')}</button>)}
+      <div className="secreto-grupo" role="group" aria-label={tx.secreto.fuegos.nivel}>
+        {NIVELES_FUEGO.map((dias, i) => <button key={dias} aria-pressed={nivel === i + 1} onClick={() => elegir(i + 1)}>{tx.comun.dias(dias)}</button>)}
       </div>
-      <div className="secreto-grupo" role="group" aria-label="Animación">
+      <div className="secreto-grupo" role="group" aria-label={tx.secreto.fuegos.animacion}>
         {/* El fuego de un día no sustituye a ninguno: no tiene forma nueva. */}
-        {ESCENAS.map(([escena, nombre]) => <button key={escena} disabled={escena === 'nuevo' && nivel === 1} onClick={() => ver(escena)}>{nombre}</button>)}
+        {ESCENAS.map((escena) => <button key={escena} disabled={escena === 'nuevo' && nivel === 1} onClick={() => ver(escena)}>{tx.secreto.fuegos[escena]}</button>)}
       </div>
     </section>
   )

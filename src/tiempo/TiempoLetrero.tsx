@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NOMBRE_TIEMPO, type Tiempo } from '../paisaje/escena'
+import type { Tiempo } from '../paisaje/escena'
 import { alLatirALaVista } from '../paisaje/latido'
 import { Capa } from '../paisaje/rejilla'
 import { ALTO_MARCADOR, anchoMarcador, pintarMarcador, seMueve, type Marcador } from './marcador'
@@ -38,7 +38,7 @@ export function TiempoLetrero({ tiempo, noche, grados: medidos, tramos, ciudad }
   return (
     <p className="letrero-tiempo" title={medidos ? tx.tiempo.media(ciudad, tramo, medidos.deNoche) : tx.tiempo.en(ciudad)}>
       <canvas ref={lienzo} width={ancho} height={ALTO_MARCADOR} style={{ width: ancho * ESCALA, height: ALTO_MARCADOR * ESCALA, background: FONDO_GRADOS }} aria-hidden="true" />
-      <span>{NOMBRE_TIEMPO[tiempo]}</span>
+      <span>{tx.paisaje.tiempos[tiempo]}</span>
       {grados !== null && <span className="oculto">{tx.tiempo.grados(grados, tramo)}</span>}
     </p>
   )

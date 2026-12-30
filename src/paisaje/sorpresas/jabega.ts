@@ -9,7 +9,7 @@ const casco = (echados: boolean) => dibujo(
 
 /** La barca de remos de aquí, con su ojo pintado en la proa. */
 const jabega: Sorpresa = {
-  id: 'jabega', nombre: 'Una jábega entrenando', nivel: 'cotidiano', zona: 'mar', retrato: conBorde(casco(false)), arriba: 88,
+  id: 'jabega', nivel: 'cotidiano', zona: 'mar', retrato: conBorde(casco(false)), arriba: 88,
   puede: (m) => deDia(m) && buenTiempo(m) && m.hora < 21,
   montar(l) {
     const capas = [casco(false), casco(true)].map((d) => colorear(d, l.tinte))

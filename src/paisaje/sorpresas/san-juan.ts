@@ -9,7 +9,7 @@ const LLAMAS = ['#d8402c', '#f58e34', '#ffc23c', '#fff2b0']
 
 /** La noche del 23 de junio se queman los júas en la playa. */
 const sanJuan: Sorpresa = {
-  id: 'san-juan', nombre: 'La noche de San Juan', nivel: 'fecha', retrato: RETRATO, arriba: 70,
+  id: 'san-juan', nivel: 'fecha', retrato: RETRATO, arriba: 70,
   puede: (m) => m.mes === 6 && m.dia === 23 && m.noche && m.tiempo !== 'lluvia' && m.tiempo !== 'tormenta',
   montar(l) {
     const viva = paleta(l, 1)

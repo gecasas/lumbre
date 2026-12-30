@@ -37,4 +37,3 @@ export const cuando = (f: Fecha, hora: string | null, hoy: Fecha): string => con
 export const relativoEnFrase = (f: Fecha, hoy: Fecha): string => relativo(f, hoy).toLowerCase()
 export const cuandoEnFrase = (f: Fecha, hora: string | null, hoy: Fecha): string => conHora(esCerca(f, hoy) ? relativoEnFrase(f, hoy) : diaCorto(f), hora)
 
-export const plural = (n: number, uno: string, varios: string): string => `${n.toLocaleString('es-ES')} ${n === 1 ? uno : varios}`

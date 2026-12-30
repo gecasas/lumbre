@@ -3,7 +3,7 @@ import { seco, type Sorpresa } from '../sorpresa'
 import { crearHelicoptero, RETRATO_HELICOPTERO } from '../vehiculos'
 
 const helicoptero: Sorpresa = {
-  id: 'helicoptero', nombre: 'El helicóptero de las noticias', nivel: 'raro', retrato: conBorde(RETRATO_HELICOPTERO), arriba: 0,
+  id: 'helicoptero', nivel: 'raro', retrato: conBorde(RETRATO_HELICOPTERO), arriba: 0,
   puede: (m) => seco(m) && m.hora >= 8,
   montar(l) {
     // Cruza, se queda grabando la Alcazaba y sigue.

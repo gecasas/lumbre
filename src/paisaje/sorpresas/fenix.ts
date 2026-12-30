@@ -37,7 +37,7 @@ function pintar(p: Punto, x: number, y: number, t: number, alza: number): void {
 }
 
 const fenix: Sorpresa = {
-  id: 'fenix', nombre: 'El ave fénix', nivel: 'muy-raro', arriba: 0,
+  id: 'fenix', nivel: 'muy-raro', arriba: 0,
   retrato: retratar(56, 46, (p) => pintar(p, 31, 26, 6, 0.95)),
   puede: (m) => !['lluvia', 'tormenta', 'niebla'].includes(m.tiempo),
   montar({ ancho, tinte, semilla }) {

@@ -5,7 +5,6 @@
  */
 export const RAREZAS = ['bronce', 'plata', 'oro', 'diamante', 'rubi'] as const
 export type Rareza = (typeof RAREZAS)[number]
-export const NOMBRE_RAREZA: Record<Rareza, string> = { bronce: 'Bronce', plata: 'Plata', oro: 'Oro', diamante: 'Diamante', rubi: 'Rubí' }
 
 export const CLASIFICACION: Record<Rareza, readonly string[]> = {
   bronce: [

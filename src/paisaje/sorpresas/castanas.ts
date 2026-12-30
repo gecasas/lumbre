@@ -5,7 +5,7 @@ import { seco, type Sorpresa } from '../sorpresa'
 
 
 const castanas: Sorpresa = {
-  id: 'castanas', nombre: 'Cola para las castañas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: CASTANAS, arriba: 80,
+  id: 'castanas', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: CASTANAS, arriba: 80,
   puede: (m) => m.estacion === 'otono' && seco(m) && m.hora >= 11 && m.hora < 22,
   montar(l) {
     const color = paleta(l)

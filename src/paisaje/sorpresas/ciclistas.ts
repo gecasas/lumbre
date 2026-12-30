@@ -8,7 +8,7 @@ const con = (ropa: Record<string, string>, bici: string) => BICI.map((a) => dibu
 const BICIS = ['#d8483f', '#2f8f8a', '#f0c04e']
 
 const ciclistas: Sorpresa = {
-  id: 'ciclistas', nombre: 'Ciclistas por el paseo', nivel: 'cotidiano', zona: 'paseo', arriba: 88,
+  id: 'ciclistas', nivel: 'cotidiano', zona: 'paseo', arriba: 88,
   retrato: CICLISTAS,
   puede: (m) => seco(m) && m.hora >= 7 && m.hora < 23,
   montar(l) {

@@ -44,7 +44,7 @@ function pintar(p: Punto, x: number, agua: number, alto: number, t: number, guin
 }
 
 const calamar: Sorpresa = {
-  id: 'calamar', nombre: 'El calamar gigante', nivel: 'raro', formas: ['solo', 'con helicóptero'], tambien: (f) => ['pescador', ...(f ? ['helicoptero'] : [])], arriba: 0,
+  id: 'calamar', nivel: 'raro', formas: ['solo', 'con helicóptero'], tambien: (f) => ['pescador', ...(f ? ['helicoptero'] : [])], arriba: 0,
   retrato: retratar(58, 46, (p) => pintar(p, 29, 44, 30, 3, false, true)),
   puede: (m) => seco(m) && m.hora >= 8 && m.hora < 24,
   montar(l) {

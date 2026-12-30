@@ -8,7 +8,7 @@ const ANDA = ['r.k.k.r\nrrrrrrr\n.ooooo.\nr.r.r.r', '.rk.kr.\n.rrrrr.\n.ooooo.\n
 const PINZAS = dibujo('r.....r\nr.k.k.r\nrrrrrrr\n.ooooo.\nr.r.r.r', COLORES)
 
 const cangrejo: Sorpresa = {
-  id: 'cangrejo', nombre: 'Un cangrejo en la orilla', nivel: 'cotidiano', zona: 'playa', retrato: CANGREJO, arriba: 84,
+  id: 'cangrejo', nivel: 'cotidiano', zona: 'playa', retrato: CANGREJO, arriba: 84,
   puede: (m) => !['tormenta', 'nieve'].includes(m.tiempo),
   montar(l) {
     const anda = ANDA.map((d) => colorear(d, l.tinte))

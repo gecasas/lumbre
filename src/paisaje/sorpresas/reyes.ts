@@ -39,7 +39,7 @@ EEEEEEEee..
 )
 
 const reyes: Sorpresa = {
-  id: 'reyes', nombre: 'Los Reyes Magos', nivel: 'fecha', retrato: camello(0, 0), arriba: 4,
+  id: 'reyes', nivel: 'fecha', retrato: camello(0, 0), arriba: 4,
   puede: (m) => m.mes === 1 && m.dia === 5 && m.hora >= 17,
   montar({ ancho, tinte }) {
     const camellos = REYES.map((_, i) => PATAS.map((__, paso) => colorear(camello(i, paso), tinte)))
