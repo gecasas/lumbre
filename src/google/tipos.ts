@@ -42,6 +42,8 @@ export interface Ocurrencia {
   /** El último día, incluido. */
   hasta: Fecha
   horaFin: string | null
+  /** Lo que dura en el reloj de la pared. Sin hora, `null`. */
+  minutos: number | null
 }
 
 /** Lo que lleva un día del calendario. Uno de varios días sale en cada uno, como una parte. */

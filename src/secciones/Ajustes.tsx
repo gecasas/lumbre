@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Copias } from '../ajustes/Copias'
+import { CarpetasCopias } from '../ajustes/SegundaCarpeta'
+import { AjustesGoogle } from '../google/interfaz/AjustesGoogle'
 import { useAccion } from '../componentes/useAccion'
 import type { Copia } from '../datos/datos'
 import { useApp } from '../estado/contexto'
@@ -13,9 +15,13 @@ export function Ajustes() {
   const { tienda, ajustes, abrir, avisar, verTour } = useApp()
   const ciudad = useCiudad()
   const [copias, setCopias] = useState<Copia[]>([])
+  const [segunda, setSegunda] = useState<Copia[]>([])
   const [ruta, setRuta] = useState<string | null>(null)
   const { ocupado, error, ejecutar } = useAccion()
-  const releer = useCallback(() => void tienda.hacer((d) => d.listarCopias()).then(setCopias).catch(() => undefined), [tienda])
+  const releer = useCallback(() => {
+    void tienda.copias.listarCopias().then(setCopias).catch(() => undefined)
+    void tienda.copias.listarSegunda().then(setSegunda).catch(() => undefined)
+  }, [tienda])
   useEffect(releer, [releer])
   const estado = tienda.leer()
   return (
@@ -39,12 +45,14 @@ export function Ajustes() {
       <p className="suave">De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las de este ordenador.</p>
       <p className="linea"><button className="boton" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar de ciudad</button></p>
       <AjustesFechas />
+      <AjustesGoogle />
       <h2 className="subtitulo">Ayuda</h2>
       <p className="linea"><button className="boton" onClick={verTour}>Ver el tour otra vez</button></p>
       <h2 className="subtitulo">Tus datos</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">La última copia automática ha fallado. {estado.avisoCopia}</p>}
-      <p className="suave">Todo lo que apuntas se guarda solo en este ordenador, en una carpeta de tu usuario: no hay cuentas y nadie recibe lo que haces. Lumbre solo se conecta a Open-Meteo para saber el tiempo, y le envía el nombre de la ciudad que buscas o dónde está, más o menos.</p>
-      <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas, en este mismo disco. Para estar a salvo de una avería, exporta de vez en cuando y guarda el archivo en otro sitio.</p>
+      <p className="suave">Todo lo que apuntas se guarda solo en este ordenador, en una carpeta de tu usuario: no hay cuentas y nadie recibe lo que haces. Lumbre se conecta a Open-Meteo para saber el tiempo, y le envía el nombre de la ciudad que buscas o dónde está, más o menos. A Google, solo si conectas un calendario, y solo para leerlo.</p>
+      <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas. Para estar a salvo de una avería del disco, elige una segunda carpeta en otro sitio.</p>
+      <CarpetasCopias alCopiar={releer} />
       <p className="linea">
         <button className="boton boton-principal" disabled={ocupado} onClick={() => void ejecutar(async () => setRuta(await tienda.hacer((d) => d.exportar())))}>Exportar en JSON</button>
       </p>
@@ -52,7 +60,7 @@ export function Ajustes() {
       {error && <p role="alert" className="error">{error}</p>}
       <h2 className="subtitulo">Recuperar</h2>
       {/* El aviso, además, retira el «Deshacer» de lo anterior: tocaría datos que ya no son esos. */}
-      <Copias tienda={tienda} copias={copias} alAcabar={() => { avisar({ texto: 'Datos sustituidos.' }); releer() }} />
+      <Copias tienda={tienda} copias={copias} segunda={segunda} alAcabar={() => { avisar({ texto: 'Datos sustituidos.' }); releer() }} />
       <p className="suave credito">El tiempo es de <EnlaceOpenMeteo />, con licencia CC BY 4.0; Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), CC BY 4.0.</p>
     </main>
   )

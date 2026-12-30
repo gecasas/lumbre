@@ -1,0 +1,77 @@
+/* Google Calendar y las carpetas de copias. Lo común a los cuatro estilos; abajo, lo de cada uno. */
+
+/* Lo que solo se mira: se pulsa, pero no se agarra. */
+:is(.etiqueta, .evento-cal)[data-fijo] { cursor: pointer; }
+[data-arrastrando='fijo'], [data-arrastrando='fijo'] * { cursor: not-allowed !important; }
+/* Sin contar para el alto de la línea: en uno de un cuarto de hora no sobra ni un píxel. */
+.evento-cal strong .marca-clase { display: inline-block; height: 0.66em; margin-right: 6px; vertical-align: baseline; }
+
+/* El «+3» de una hora con demasiadas cosas. */
+.evento-cal[data-estrecho] { padding-left: 9px; padding-right: 3px; font-size: 14px; }
+.evento-cal[data-estrecho] strong { overflow-wrap: anywhere; }
+.evento-cal[data-estrecho] strong .marca-clase { margin-right: 3px; }
+.evento-cal[data-estrecho] > span { display: none; }
+.semana-cal-todo .dia-cal-mas { justify-self: start; }
+.monton-cal { position: absolute; right: 3px; min-height: 18px; padding: 0 3px; overflow: hidden; background: var(--fondo-2); font-size: 15px; font-weight: 700; text-align: center; touch-action: none; transition: transform var(--rapido) var(--curva); }
+.monton-cal:hover { background: var(--fondo-alto); color: var(--acento); }
+.monton-cal:active { transform: scale(0.94); }
+.monton-cal:focus-visible { z-index: 2; outline-offset: -3px; }
+
+.leyenda-google { min-height: 48px; margin-top: 3px; }
+.leyenda-google .boton-icono[disabled] .icono { animation: actualizando 900ms steps(8) 12; }
+@keyframes actualizando { to { transform: rotate(360deg); } }
+
+/* Un calendario que necesita otro enlace: texto normal, como «Se te pasó». */
+.aviso-google { display: grid; gap: 6px; margin: 0 0 18px; }
+.aviso-google li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.aviso-google p { min-width: 0; flex: 1 1 270px; }
+
+.detalle-google { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 24px; margin-bottom: 18px; }
+.detalle-google dt { color: var(--texto-suave); }
+.detalle-google dd { margin: 0; overflow-wrap: anywhere; }
+.detalle-google dd::first-letter { text-transform: uppercase; }
+.detalle-google dd > .suave { display: block; }
+.detalle-google-texto { max-height: 252px; overflow-y: auto; white-space: pre-wrap; }
+.todo-el-dia { max-height: 60vh; margin-top: 12px; overflow-y: auto; }
+
+/* La guía: el número en su columna, para seguirla con la vista. */
+.pasos-google { display: grid; gap: 18px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: paso; }
+.pasos-google > li { position: relative; padding-left: 42px; counter-increment: paso; }
+.pasos-google > li::before { content: counter(paso); position: absolute; left: 0; top: 0; width: 27px; height: 27px; background: var(--fondo-2); color: var(--texto); font-weight: 700; line-height: 27px; text-align: center; }
+.pasos-google .boton { margin-top: 9px; }
+.pasos-google .campo { margin-top: 9px; }
+.pasos-google .campo + p { margin-top: 9px; }
+.campo + .suave { margin-top: 18px; }
+
+:is(.lista-google, .carpetas) { margin-top: 9px; }
+:is(.lista-google, .carpetas) li { padding: 6px 0; }
+.enlace-guardado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.lista-google li > .marca-clase { flex: none; }
+.lista-google li > span { flex: 1; }
+.lista-google li > span, .carpetas li > span:first-child { display: grid; min-width: 0; }
+.lista-google .marca-clase { width: 18px; height: 18px; margin-right: 12px; }
+.lista-google small, .carpetas small { font-size: 16px; overflow-wrap: anywhere; }
+.lista-google .casilla-texto { flex: none; }
+.carpeta-estado { flex: none; max-width: 50%; color: var(--texto-suave); text-align: right; }
+.carpeta-estado[data-mal='true'] { color: var(--texto); font-weight: 700; }
+.subtitulo-menor { margin: 18px 0 6px; font-size: 18px; font-weight: 700; }
+
+@media (max-width: 700px) {
+  .detalle-google { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .detalle-google dd { margin-bottom: 9px; }
+}
+
+:root:is([data-estilo='limpio'], [data-estilo='tactil']) {
+  .monton-cal { border-radius: 8px; }
+  .pasos-google > li::before { border-radius: 9px; }
+}
+:root:not([data-estilo='pixel']) .leyenda-google .boton-icono[disabled] .icono { animation-timing-function: linear; }
+:root[data-estilo='editorial'] {
+  .monton-cal { background: none; box-shadow: inset 0 0 0 1px var(--texto-suave); font-style: italic; font-weight: 400; }
+  .pasos-google > li::before { background: none; font-style: italic; font-weight: 400; text-align: left; }
+}
+
+/* Donde las columnas son más estrechas, la marca deja su sitio al nombre. */
+:root:is([data-estilo='limpio'], [data-estilo='editorial']) .evento-cal[data-estrecho] strong .marca-clase { display: none; }
+:root[data-estilo='tactil'] .evento-cal[data-fijo][data-corto='true'] { padding-top: 0; padding-bottom: 3px; }
+:root[data-estilo='tactil'] .evento-cal[data-estrecho] { padding-left: 6px; padding-right: 3px; }

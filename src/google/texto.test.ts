@@ -4,7 +4,7 @@ import { aTexto, enUnaLinea } from './texto'
 
 it('quita las etiquetas y deja lo que solo lo parece', () => {
   expect(aTexto('si a < b y b > c')).toBe('si a < b y b > c')
-  expect(aTexto('<ul><li>Uno</li><li>Dos</li></ul>')).toBe('- Uno\n\n- Dos')
+  expect(aTexto('<ul><li>Uno</li><li>Dos</li></ul>')).toBe('- Uno\n- Dos')
   expect(aTexto('a<br>b<br/>c')).toBe('a\nb\nc')
   expect(aTexto('<a href="https://a.es">https://a.es</a>')).toBe('https://a.es')
   expect(aTexto('<a href="javascript:alert(1)">Pulsa</a>')).toBe('Pulsa')

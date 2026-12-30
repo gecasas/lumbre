@@ -173,6 +173,17 @@ export function leer(texto: string): Leido {
 const aHora = (pared: number): string => new Date(pared).toISOString().slice(11, 16)
 const aDia = (pared: number): Fecha => aFecha(Math.floor(pared / DIA))
 
+/** Los días que se piden, incluidos los dos. */
+export type Rango = readonly [desde: Fecha, hasta: Fecha]
+
+/** Lo que pasa en alguno de esos rangos, cada cosa una vez. */
+export function expandirVarios(leido: Leido, rangos: readonly Rango[], zona: string): Ocurrencia[] {
+  if (rangos.length < 2) return rangos.flatMap(([desde, hasta]) => expandir(leido, desde, hasta, zona))
+  const unicas = new Map<string, Ocurrencia>()
+  for (const [desde, hasta] of rangos) for (const o of expandir(leido, desde, hasta, zona)) unicas.set(`${o.ficha.uid}\n${o.clave}\n${o.desde}`, o)
+  return [...unicas.values()]
+}
+
 /** Lo que pasa entre esos dos días, incluidos, en la hora de `zona`. Sin orden. */
 export function expandir({ crudos, zonas }: Leido, desde: Fecha, hasta: Fecha, zona: string): Ocurrencia[] {
   const local = desfaseDe(zona) ?? (() => 0)
@@ -190,7 +201,7 @@ export function expandir({ crudos, zonas }: Leido, desde: Fecha, hasta: Fecha, z
       const dias = Math.max(1, Math.round((crudo.fin ? crudo.fin.pared - crudo.inicio.pared : (crudo.dura ?? DIA)) / DIA))
       const final = inicio.pared + dias * DIA
       if (final <= primero || inicio.pared >= ultimo) return
-      salida.push({ ficha: crudo.ficha, clave: claveDe(original), desde: aDia(inicio.pared), hora: null, hasta: aDia(final - DIA), horaFin: null })
+      salida.push({ ficha: crudo.ficha, clave: claveDe(original), desde: aDia(inicio.pared), hora: null, hasta: aDia(final - DIA), horaFin: null, minutos: null })
       return
     }
     // Lo que dura es siempre lo mismo, también la noche en que cambia la hora.
@@ -199,7 +210,7 @@ export function expandir({ crudos, zonas }: Leido, desde: Fecha, hasta: Fecha, z
     const [a, b] = [i + local(i), i + dura + local(i + dura)]
     if (b < primero || (b === primero && dura > 0) || a >= ultimo) return
     // Lo que acaba a las doce de la noche no llega a tocar el día siguiente.
-    salida.push({ ficha: crudo.ficha, clave: claveDe(original), desde: aDia(a), hora: aHora(a), hasta: aDia(dura > 0 ? b - 1 : b), horaFin: aHora(b) })
+    salida.push({ ficha: crudo.ficha, clave: claveDe(original), desde: aDia(a), hora: aHora(a), hasta: aDia(dura > 0 ? b - 1 : b), horaFin: aHora(b), minutos: Math.max(0, Math.round((b - a) / 60_000)) })
   }
 
   // Lo cambiado va aparte: puede haberse movido a estos días desde muy lejos, o al revés.

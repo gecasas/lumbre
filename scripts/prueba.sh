@@ -2,6 +2,8 @@
 # Abre una versión guardada con datos inventados, en `.prueba/`. Los tuyos ni se leen.
 #   npm run prueba -- bienvenida  sin nada guardado, como la primera vez; empieza de cero cada vez
 #   npm run prueba            las Listas; lo que cambies se queda para la próxima vez
+#   npm run prueba -- google  Google Calendar con calendarios inventados: dice qué enlaces pegar
+#   npm run prueba -- google-mio  lo mismo, para conectar un calendario tuyo; en el llavero, con otro nombre que la app de diario
 #   npm run prueba -- trofeos  los cinco avisos seguidos y un álbum a medias; empieza de cero cada vez
 #   npm run prueba -- album    el álbum completo; empieza de cero cada vez
 #   npm run prueba -- mil     las Listas, con una de 1.000 películas
@@ -29,10 +31,12 @@ case $fase in
   3) version=3 ;;
   4|5|6a) version=6 ;;
   listas|trofeos) version=8 ;;
-  *) echo 'Solo hay trofeos, album, listas, mil, 3, 4, 5, 6a, fuegos y bienvenida.'; exit 1 ;;
+  google|google-mio) version=9 ;;
+  *) echo 'Solo hay google, google-mio, trofeos, album, listas, mil, 3, 4, 5, 6a, fuegos y bienvenida.'; exit 1 ;;
 esac
 app="$raiz/ejecutables/lumbre-fase-$fase"
 case $fase in listas|trofeos) app="$raiz/ejecutables/lumbre-$fase" ;; esac
+case $fase in google*) app="$raiz/ejecutables/lumbre-google" ;; esac
 case $niveles in
   niveles) datos="$raiz/.prueba/fase-$fase-fuegos" ;;
   *) datos="$raiz/.prueba/fase-$fase${niveles:+-$niveles}" ;;
@@ -41,5 +45,13 @@ esac
 # Lo anterior se aparta, no se borra.
 if [ "$2" = nuevo ] && [ -d "$datos" ]; then mv "$datos" "$datos-$(date +%Y%m%d-%H%M%S)"; fi
 [ -f "$datos/lumbre.db" ] || python3 "$raiz/scripts/datos_de_prueba.py" "$datos" "$version" $niveles || exit 1
+if [ "$fase" = google ]; then
+  puerto=14230
+  node "$raiz/scripts/google-de-prueba.mjs" $puerto &
+  servidor=$!
+  trap 'kill $servidor 2>/dev/null' EXIT INT TERM
+  XDG_DATA_HOME="$datos/sistema" LUMBRE_DATOS="$datos" LUMBRE_GOOGLE="http://127.0.0.1:$puerto" "$app"
+  exit
+fi
 # También lo que guarda WebKit aparte de la base, para no tocar la carpeta de la app de diario.
 XDG_DATA_HOME="$datos/sistema" LUMBRE_DATOS="$datos" exec "$app"

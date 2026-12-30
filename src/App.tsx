@@ -3,6 +3,7 @@ import { tocaBienvenida } from './bienvenida/bienvenida'
 import { Bienvenida } from './bienvenida/interfaz/Bienvenida'
 import { Plantilla } from './bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from './calendario/interfaz/FormularioEvento'
+import { TodoElDia } from './calendario/interfaz/TodoElDia'
 import { Aviso, AvisoGuardar } from './componentes/Aviso'
 import { BarraDesplazamiento } from './componentes/BarraDesplazamiento'
 import { ContextoApp, type Aviso as Hecho, type Contexto, type Dialogo } from './estado/contexto'
@@ -14,6 +15,12 @@ import type { Tienda } from './estado/tienda'
 import { CLAVE_PREGUNTADO, tocaPreguntar } from './fechas/especiales'
 import { FormularioCumple } from './fechas/interfaz/FormularioCumple'
 import { FormularioVacaciones } from './fechas/interfaz/FormularioVacaciones'
+import type { Google } from './google/estado'
+import { ConectarGoogle } from './google/interfaz/ConectarGoogle'
+import { DetalleGoogle } from './google/interfaz/DetalleGoogle'
+import { EditarGoogle } from './google/interfaz/EditarGoogle'
+import { useGoogle } from './google/useGoogle'
+import { useAvisoCopias } from './ajustes/useCopias'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
 import { FormularioValor } from './habitos/interfaz/FormularioValor'
@@ -54,7 +61,7 @@ const Panel =
     ? lazy(() => import('./desarrollo/PanelDesarrollo'))
     : null
 
-export function App({ tienda }: { tienda: Tienda }) {
+export function App({ tienda, cartero }: { tienda: Tienda; cartero: Google }) {
   const estado = useSyncExternalStore(tienda.suscribir, tienda.leer)
   const aviso = useSyncExternalStore(tienda.suscribir, tienda.leerAviso)
   const ahora = useAhora()
@@ -107,17 +114,22 @@ export function App({ tienda }: { tienda: Tienda }) {
   const contenido: Contenido = listo ? estado : CONTENIDO_VACIO
   const bienvenida = listo && tocaBienvenida(contenido)
   useTema(listo, contenido.ajustes)
-  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, hoy, abrir: setDialogo, avisar, irASeccion, abrirLista, verElemento, verTour }), [contenido, tienda, hoy, avisar, irASeccion, abrirLista, verElemento, verTour])
+  const google = useGoogle(cartero, contenido, hoy)
+  const contexto = useMemo((): Contexto => ({ ...contenido, tienda, google, cartero, hoy, abrir: setDialogo, avisar, irASeccion, abrirLista, verElemento, verTour }), [contenido, tienda, google, cartero, hoy, avisar, irASeccion, abrirLista, verElemento, verTour])
   // Mientras se leen los datos manda lo que `tema.js` haya aplicado: así no se ve un estilo y luego otro.
   const estilo = (listo ? temaDe(contenido.ajustes).estilo : (document.documentElement.dataset.estilo ?? 'pixel')) as IdEstilo
   const cerrar = useCallback(() => setDialogo(null), [])
   const quitarHecho = useCallback(() => setHecho(null), [])
+  // Lo de la segunda carpeta espera su turno: no quita de la vista un «Deshacer».
+  useAvisoCopias(tienda, listo && hecho === null, setHecho)
   const id = dialogo && 'id' in dialogo ? dialogo.id : undefined
   const elegido = contenido.habitos.find((h) => h.id === id)
   const tarjeta = contenido.tarjetas.find((t) => t.id === id)
   const evento = contenido.eventos.find((e) => e.id === id)
   const movimiento = contenido.movimientos.find((m) => m.id === id)
   const objetivo = contenido.objetivos.find((o) => o.id === id)
+  const calendario = contenido.calendarios.find((c) => c.id === id)
+  const deGoogle = dialogo?.cual === 'google' ? google.eventos.find((e) => e.id === id) : undefined
   const vacaciones = contenido.vacaciones.find((v) => v.id === id)
   const lista = contenido.listas.find((l) => l.id === id)
   const elemento = dialogo?.cual === 'elemento' ? contenido.elementos.find((e) => e.id === id) : undefined
@@ -172,6 +184,10 @@ export function App({ tienda }: { tienda: Tienda }) {
       {dialogo?.cual === 'resumen' && lista && <ResumenLista lista={lista} alCerrar={cerrar} />}
       {dialogo?.cual === 'elegir' && lista && <ElegirPorMi lista={lista} alCerrar={cerrar} />}
       {dialogo?.cual === 'del-dia' && <DelDia dia={dialogo.dia} alCerrar={cerrar} />}
+      {dialogo?.cual === 'dia' && <TodoElDia dia={dialogo.dia} alCerrar={cerrar} />}
+      {deGoogle && <DetalleGoogle evento={deGoogle} alCerrar={cerrar} />}
+      {dialogo?.cual === 'conectar-google' && (dialogo.id === undefined || calendario) && <ConectarGoogle {...(calendario && { calendario })} alCerrar={cerrar} />}
+      {dialogo?.cual === 'editar-google' && calendario && <EditarGoogle calendario={calendario} alCerrar={cerrar} />}
       {dialogo?.cual === 'ficha' && <FichaAlbum id={dialogo.ficha} alCerrar={cerrar} />}
       {preguntar && <FormularioCumple primeraVez alCerrar={() => tienda.ajustar(CLAVE_PREGUNTADO, 'si')} />}
       {listo && !bienvenida && <Logros tour={tour} />}

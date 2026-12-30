@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { SeTePaso } from '../calendario/interfaz/SeTePaso'
-import { BloqueDelante, hayPorDelante } from '../calendario/interfaz/BloqueDelante'
+import { BloqueDelante, useHayPorDelante } from '../calendario/interfaz/BloqueDelante'
 import { Cifras } from '../componentes/Cifras'
 import { BloqueDinero } from '../dinero/interfaz/BloqueDinero'
 import { useApp } from '../estado/contexto'
@@ -126,10 +126,11 @@ function OtroDia({ dia, hoy, alVolver }: { dia: Fecha; hoy: Fecha; alVolver: () 
 }
 
 function Bloques({ dia, ahora, alIr }: { dia: Fecha; ahora: string; alIr: (dia: Fecha) => void }) {
-  const { ajustes, habitos, eventos, movimientos, limites, objetivos, hoy, abrir } = useApp()
+  const { ajustes, habitos, movimientos, limites, objetivos, hoy, abrir } = useApp()
   const se = (id: IdBloque) => visible(ajustes, claveBloque(id))
   // Lo que aún no tiene nada no lleva título ni hueco: se junta todo en una línea para empezar.
-  const delante = dia !== hoy || hayPorDelante(eventos, hoy, ahora)
+  const hayDelante = useHayPorDelante(ahora)
+  const delante = dia !== hoy || hayDelante
   const dinero = movimientos.length > 0 || limites.length > 0
   const metas = objetivos.some((o) => !o.archivado)
   const vacios = [

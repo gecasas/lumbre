@@ -28,7 +28,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
 - Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
-- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
+- Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, también en una segunda carpeta si se elige, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
 
@@ -38,10 +38,17 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
 - Los datos están en una carpeta del usuario que los demás usuarios normales no pueden leer. Desinstalar no los borra sin preguntar.
-- La única conexión que hace la app es con Open-Meteo: envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. Ajustes lo explica.
+- La app solo se conecta a dos sitios. A Open-Meteo le envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. A Google, solo si se conecta un calendario, y solo para descargarlo. Ajustes lo explica.
 - Los enlaces, el mapa de las listas y la página de Open-Meteo se abren en el navegador predeterminado, solo al pulsarlos y solo si son http o https. Siempre sale un aviso con «Copiar enlace», también cuando parece que ha ido bien: el sistema puede decir que sí sin que se abra nada.
 - El mapa es Google Maps y busca el nombre del sitio y su ubicación.
 - Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
+- **Segunda carpeta de copias:** opcional, para un USB, otro disco o una carpeta sincronizada. Recibe todas las copias, y también las de «Copiar ahora».
+  - Cada copia se escribe con otro nombre, se vuelve a leer, se compara y se abre; solo entonces recibe el suyo. Nunca pisa un archivo distinto.
+  - Si no está, la copia principal se hace igual, sale un aviso una vez por sesión y se pone al día sola cuando vuelve.
+  - Lleva un archivo, `lumbre-copias.txt`, que la identifica. Sin él no se escribe: podría ser el sitio vacío donde se monta un USB.
+  - Conserva 14 diarias y 14 hechas a mano, como la principal, y solo borra lo que Lumbre ha puesto ahí. Las de antes de un cambio grande no se borran solas en ninguna de las dos.
+  - No puede ser la carpeta de los datos ni estar dentro. Al elegirla se avisa de que las copias van sin cifrar.
+  - Se restaura desde cualquiera de las dos, también cuando la base de datos no se puede abrir.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
 - Si la base de datos falta habiendo copias, está dañada o es de una versión más nueva que la app, no se modifica ni se crea otra vacía encima: se avisa y se ofrece restaurar una copia. El archivo problemático se aparta, no se borra. También se puede importar un JSON o empezar de cero, con confirmación.
 - Si al estrenar una versión falla la copia previa o la migración, la base queda como estaba y se dice, sin invitar a empezar de cero.
@@ -182,7 +189,19 @@ Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada 
 - Para eventos, exámenes, entregas y citas. No para la rutina diaria.
 - Vistas de mes y semana. Crear con + o en un hueco vacío, arrastrar para mover, estirar para cambiar la duración y pulsar para editar.
 - El campo de texto rápido («Dentista jue 16:30») solo aparece al pulsar +.
-- Google Calendar en solo lectura, eligiendo qué calendarios se ven. La credencial se guarda en el llavero del sistema, nunca en el repositorio ni en la base de datos.
+
+### Google Calendar
+
+- Solo lectura y opcional: sin conectar nada, solo se nombra en Ajustes. No cuenta para hábitos, rachas, la rueda ni el color del mes.
+- Cada calendario se conecta con su «dirección secreta en formato iCal», sin iniciar sesión. Solo vale `https://calendar.google.com/calendar/ical/…/private-…/basic.ics`; si se pega otra, se explica cuál es la buena. De cada uno se elige nombre, color y si se ve.
+- **El enlace es una contraseña:** vive solo en el llavero del sistema. No está en la base, las copias, la exportación, los registros ni los mensajes de error, y no se vuelve a enseñar. Sin llavero no se guarda en ningún otro sitio. Al restaurar en otro ordenador hay que pegarlo otra vez.
+- Quitar un calendario borra su enlace, lo descargado y lo oculto.
+- Se actualiza al abrir, cada 15 minutos con la ventana a la vista y con «Actualizar ahora», siempre aparte. Sin conexión se ve lo último descargado y de cuándo es. Lo descargado no entra en copias ni en la exportación.
+- Un fallo de conexión se dice al pie del calendario y en Ajustes. Un enlace que ya no vale, también en Hoy, con un botón para poner otro.
+- Los eventos llevan el color de su calendario y una G. Salen en el mes, la semana, Hoy y «Por delante», donde de cada serie solo sale lo próximo. Los de varios días salen en cada uno.
+- No se arrastran, editan ni marcan: al intentarlo, sale una pista. Al pulsarlos se ve el detalle, con un botón que abre ese día en Google. «Ocultar en Lumbre» quita un día o la serie, y se recuperan en Ajustes.
+- Con muchos a la vez, la semana enseña dos por hora y junta el resto en un «+N», que abre la lista del día.
+- Todo lo que viene en un evento se trata como texto.
 
 ### Fechas especiales
 

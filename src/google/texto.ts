@@ -28,7 +28,7 @@ export function aTexto(descripcion: string): string {
     // Lo que se lee de un enlace no siempre dice adónde lleva.
     .replace(/<a\s[^<>]*?href\s*=\s*["']?(https?:\/\/[^"'\s<>]+)[^<>]*>([^<]*)<\/a>/gi, (_, a: string, t: string) => (t.trim() && !a.includes(t.trim()) ? `${t} (${a})` : a))
     .replace(/<li\b[^<>]*>/gi, '\n- ')
-    .replace(/<(?:br|hr)\b[^<>]*>|<\/(?:p|div|li|ul|ol|h[1-6]|tr|blockquote)\s*>/gi, '\n')
+    .replace(/<(?:br|hr)\b[^<>]*>|<\/(?:p|div|ul|ol|h[1-6]|tr|blockquote)\s*>/gi, '\n')
     .replace(ETIQUETA, '')
   const conLetras = sinEtiquetas.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(amp|lt|gt|quot|apos|nbsp));/gi, (todo, d?: string, h?: string, n?: string) => {
     if (n) return ENTIDADES[n.toLowerCase()]!

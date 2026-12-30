@@ -1,8 +1,9 @@
 import { useEstilo, type IdEstilo } from '../tema/estilo'
-import { memo, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { Opciones } from '../componentes/Opciones'
-import { aHora, colocar, comparar, fin, hueco, pausaEn, primeraHora, semanasDelMes, type Colocado } from '../calendario/agenda'
-import { claseDe, CLASES, Marca } from '../calendario/interfaz/clases'
+import { aHora, amontonar, colocar, comparar, fin, hueco, pausaEn, primeraHora, semanasDelMes, type Colocado } from '../calendario/agenda'
+import { CLASES, colorDeEvento, Marca, MarcaDe, queEs } from '../calendario/interfaz/clases'
+import { horarioDe, useAbrirEvento } from '../calendario/interfaz/TodoElDia'
 import { NUEVO, useArrastre, type Empezar } from '../calendario/interfaz/useArrastre'
 import type { Evento } from '../calendario/tipos'
 import { sumarMeses } from '../dinero/cuentas'
@@ -13,6 +14,10 @@ import { Adorno } from '../fechas/interfaz/Adorno'
 import { Franjas } from '../fechas/interfaz/Franjas'
 import { Globo } from '../fechas/interfaz/Globo'
 import { useEspeciales } from '../fechas/useEspeciales'
+import { AvisoGoogle } from '../google/interfaz/AvisoGoogle'
+import { resumenGoogle, SOLO_SE_MIRA } from '../google/textos'
+import { esDeGoogle, type EventoVisto } from '../google/tipos'
+import { colorCss } from '../habitos/colores'
 import { motivo } from '../habitos/interfaz/textosPausa'
 import type { Pausa } from '../habitos/tipos'
 import { EnLaSemana } from '../listas/interfaz/DelDia'
@@ -29,18 +34,27 @@ const alRedimensionar = (f: () => void) => {
   addEventListener('resize', f)
   return () => removeEventListener('resize', f)
 }
-const color = (e: Evento) => ({ '--color': `var(--h-${claseDe(e.clase).color})` }) as CSSProperties
+const color = (e: EventoVisto) => ({ '--color': colorDeEvento(e) }) as CSSProperties
 const colorDe = (d: Dibujo) => ({ '--color': `var(--h-${DIBUJOS_FECHA[d].color})` }) as CSSProperties
 const lunesDe = (f: Fecha): Fecha => sumarDias(f, -diaSemana(aNumero(f)))
-const horario = (e: Evento) => (e.hora ? `${e.hora} – ${fin(e).hora}` : 'todo el día')
-const descripcion = (e: Evento) => `${e.titulo}. ${claseDe(e.clase).nombre}, ${fechaLarga(e.fecha)}, ${horario(e)}${e.nota ? `. ${e.nota}` : ''}`
+/** Más a la vez no se leen. Solo si hay de Google: lo de Lumbre se ve como siempre. */
+const [COLUMNAS, TODO_EL_DIA] = [2, 4]
+/** Lo que ocupa al lado el «+3», y la línea de Google al pie del mes. */
+const [ANCHO_MONTON, ALTO_GOOGLE] = [33, 51]
+const horario = (e: EventoVisto) => esDeGoogle(e) ? horarioDe(e).toLowerCase() : (e.hora ? `${e.hora} – ${fin(e).hora}` : 'todo el día')
+const descripcion = (e: EventoVisto) => `${e.titulo}. ${queEs(e)}${esDeGoogle(e) ? ', de Google' : ''}, ${fechaLarga(e.fecha)}, ${horario(e)}${e.nota ? `. ${e.nota}` : ''}`
+/** Uno sin duración se dibuja con un cuarto de hora, pero no lo dice. */
+const horaFin = (e: EventoVisto) => (esDeGoogle(e) ? e.google.ocurrencia.horaFin : fin(e).hora)
+const accion = (e: EventoVisto) => `${esDeGoogle(e) ? 'Ver' : 'Editar'} ${descripcion(e)}`
 
 export function Calendario({ ahora }: { ahora: Date }) {
-  const { tienda, eventos, pausas, ajustes, hoy, abrir, avisar } = useApp()
+  const { tienda, eventos: propios, google, cartero, pausas, ajustes, hoy, abrir, avisar } = useApp()
+  const eventos = useMemo((): readonly EventoVisto[] => (google.eventos.length ? [...propios, ...google.eventos] : propios), [propios, google.eventos])
   const vista = ajustes.get('calendario.vista') === 'semana' ? 'semana' : 'mes'
   const [dia, setDia] = useState(hoy)
   const arrastre = useArrastre({
     alCrear: (nuevo) => abrir({ cual: 'evento', nuevo }),
+    alIntentar: () => avisar({ texto: SOLO_SE_MIRA }),
     alCambiar: (antes, despues) => {
       tienda.cambiarEvento(despues)
       const movido = antes.fecha !== despues.fecha || antes.hora !== despues.hora
@@ -59,6 +73,10 @@ export function Calendario({ ahora }: { ahora: Date }) {
   const mes = `${dia.slice(0, 7)}-01`
   const lunes = lunesDe(dia)
   const domingo = sumarDias(lunes, 6)
+  // De Google se lee solo una época: si se mira otra, hay que pedirla.
+  const [desde, hasta] = useMemo(() => { const dias = semanasDelMes(mes); return vista === 'mes' ? [dias[0]!, dias.at(-1)!] : [lunes, domingo] }, [vista, mes, lunes, domingo])
+  useEffect(() => cartero.mirar([desde, hasta]), [cartero, desde, hasta])
+  useEffect(() => () => cartero.mirar(null), [cartero])
   const mover = (n: number) => setDia(vista === 'mes' ? `${sumarMeses(dia.slice(0, 7), n)}-01` : sumarDias(lunes, n * 7))
   const comun: Comun = { eventos: vistos, pausas, hoy, ...arrastre }
   return (
@@ -73,6 +91,7 @@ export function Calendario({ ahora }: { ahora: Date }) {
           <button className="boton boton-principal" onClick={() => abrir({ cual: 'evento', rapido: hoy })}><Icono id="mas" />Añadir</button>
         </span>
       </header>
+      <AvisoGoogle />
       {vista === 'mes'
         ? <Mes {...comun} mes={mes} alVerDia={(d) => { setDia(d); tienda.ajustar('calendario.vista', 'semana') }} />
         : <Semana {...comun} lunes={lunes} ahora={ahora} />}
@@ -82,12 +101,27 @@ export function Calendario({ ahora }: { ahora: Date }) {
         <button className="boton boton-suave" onClick={() => abrir({ cual: 'vacaciones' })}>Añadir vacaciones</button>
         <span className="leyenda-ayuda">{vista === 'mes' ? 'Pulsa un hueco para añadir. Arrastra para mover.' : 'Arrastra en un hueco para añadir. Tira del borde de abajo para alargar.'}</span>
       </footer>
+      <PieGoogle ahora={ahora} />
     </main>
   )
 }
 
+/** Qué calendarios de Google se ven y de cuándo son. No sale si no hay ninguno. */
+function PieGoogle({ ahora }: { ahora: Date }) {
+  const { calendarios, google, cartero } = useApp()
+  const visibles = calendarios.filter((c) => c.visible)
+  if (!visibles.length) return null
+  return (
+    <p className="leyenda-clases leyenda-google suave">
+      {visibles.map((c) => <span key={c.id} style={{ '--color': colorCss(c.color) } as CSSProperties}><Marca clase="google" />{c.nombre}</span>)}
+      <span className="leyenda-ayuda" role="status">{google.actualizando ? 'Actualizando Google…' : resumenGoogle(calendarios, google.estados, ahora)}</span>
+      <button className="boton-icono" aria-label="Actualizar Google Calendar ahora" title="Actualizar Google Calendar ahora" disabled={google.actualizando} onClick={() => void cartero.actualizar(true)}><Icono id="actualizar" /></button>
+    </p>
+  )
+}
+
 interface Comun {
-  eventos: readonly Evento[]
+  eventos: readonly EventoVisto[]
   previsto: Evento | null
   pausas: readonly Pausa[]
   hoy: Fecha
@@ -102,11 +136,14 @@ function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }:
   const especiales = useEspeciales(dias[0]!, dias.at(-1)!)
   const tramos = useMemo(() => franjas(dias, especiales), [dias, especiales])
   const rejilla = useRef<HTMLDivElement>(null)
-  const { abrir } = useApp()
-  const fila = Math.max(ALTO_MINIMO, Math.floor((alto - FUERA[estilo]) / (dias.length / 7)))
+  const { abrir, calendarios } = useApp()
+  const conGoogle = calendarios.some((c) => c.visible)
+  // Con Google casi todos los días están llenos: mejor desplazarse un poco que ver solo «y 5 más».
+  const minimo = conGoogle ? ALTO_NUMERO[estilo] + 3 * ALTO_ETIQUETA : ALTO_MINIMO
+  const fila = Math.max(minimo, Math.floor((alto - FUERA[estilo] - (conGoogle ? ALTO_GOOGLE : 0)) / (dias.length / 7)))
   const caben = Math.floor((fila - ALTO_NUMERO[estilo]) / ALTO_ETIQUETA)
   const porDia = useMemo(() => {
-    const m = new Map<Fecha, Evento[]>()
+    const m = new Map<Fecha, EventoVisto[]>()
     for (const e of eventos) if (e.fecha >= dias[0]! && e.fecha <= dias.at(-1)!) m.set(e.fecha, [...(m.get(e.fecha) ?? []), e])
     // Lo que se está arrastrando va el primero: si el día está lleno, tiene que verse igual.
     for (const l of m.values()) l.sort((a, b) => Number(b === previsto) - Number(a === previsto) || comparar(a, b))
@@ -132,7 +169,7 @@ function Mes({ eventos, previsto, pausas, hoy, empezar, esClic, mes, alVerDia }:
     </div>
   )
 }
-const NADA: Evento[] = []
+const NADA: EventoVisto[] = []
 
 interface PropsDia {
   dia: Fecha
@@ -141,7 +178,7 @@ interface PropsDia {
   sitio: number
   fuera: boolean
   hoy: Fecha
-  eventos: readonly Evento[]
+  eventos: readonly EventoVisto[]
   caben: number
   especial: DiaEspecial | undefined
   previsto: Evento | null
@@ -154,7 +191,7 @@ interface PropsDia {
 
 function DiaMes({ dia, alto, sitio, fuera, hoy, eventos, especial, caben, previsto, enPausa, pausa, empezar, esClic, alVerDia }: PropsDia) {
   const { abrir } = useApp()
-  const visibles = eventos.length > caben ? eventos.slice(0, caben - 1) : eventos
+  const visibles = eventos.length > caben ? eventos.slice(0, Math.max(0, caben - 1)) : eventos
   return (
     <div
       className="dia-cal" data-zona="dia" data-dia={dia} data-fuera={fuera} data-pausa={enPausa} data-pasado={dia < hoy} data-destino={previsto !== null} data-fecha={especial?.dibujo ?? undefined}
@@ -177,18 +214,18 @@ function DiaMes({ dia, alto, sitio, fuera, hoy, eventos, especial, caben, previs
 }
 
 /** Un evento en una línea: en el mes y en la fila de todo el día de la semana. */
-const Etiqueta = memo(function Etiqueta({ evento: e, arrastrando, empezar, esClic }: { evento: Evento; arrastrando: boolean; empezar: Empezar; esClic: () => boolean }) {
-  const { abrir } = useApp()
+const Etiqueta = memo(function Etiqueta({ evento: e, arrastrando, empezar, esClic }: { evento: EventoVisto; arrastrando: boolean; empezar: Empezar; esClic: () => boolean }) {
+  const abrirEvento = useAbrirEvento()
   return (
     <button
-      className="etiqueta" data-arrastrando={arrastrando} style={color(e)} title={descripcion(e)} aria-label={`Editar ${descripcion(e)}`}
-      onPointerDown={(p) => empezar(p, { clase: 'mover', evento: e })}
+      className="etiqueta" data-arrastrando={arrastrando} data-fijo={esDeGoogle(e) || undefined} style={color(e)} title={descripcion(e)} aria-label={accion(e)}
+      onPointerDown={(p) => empezar(p, esDeGoogle(e) ? { clase: 'fijo' } : { clase: 'mover', evento: e })}
       onClick={(c) => {
         c.stopPropagation()
-        if (esClic()) abrir({ cual: 'evento', id: e.id })
+        if (esClic()) abrirEvento(e)
       }}
     >
-      <Marca clase={e.clase} />
+      <MarcaDe evento={e} />
       {e.hora && <b>{e.hora}</b>}
       <span>{e.titulo}</span>
     </button>
@@ -207,7 +244,10 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
   const tramos = useMemo(() => franjas(dias, especiales), [dias, especiales])
   const primera = entera ? 0 : fija
   const horas = Array.from({ length: 24 - primera }, (_, i) => primera + i)
-  const colocados = useMemo(() => dias.map((d) => colocar(eventos, d)), [eventos, dias])
+  const colocados = useMemo(() => dias.map((d) => {
+    const todos = colocar(eventos, d)
+    return todos.some((c) => esDeGoogle(c.evento)) ? amontonar(todos, COLUMNAS, previsto?.id) : { sueltos: todos, montones: [] }
+  }), [eventos, dias, previsto])
   const minutoAhora = ahora.getHours() * 60 + ahora.getMinutes()
   const enPorcentaje = (m: number) => `${((m - primera * 60) / (1440 - primera * 60)) * 100}%`
   return (
@@ -230,7 +270,7 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
           onClick={() => esClic() && abrir({ cual: 'evento', nuevo: { titulo: '', clase: 'evento', fecha: d, hora: null, minutos: null, nota: '', tarea: null } })}
         >
           {especiales.get(d)?.marcas.map((m) => <p key={m.nombre} className="semana-cal-fecha" title={m.nombre}><Adorno dibujo={m.dibujo} /><span>{m.nombre}</span></p>)}
-          {eventos.filter((e) => e.fecha === d && e.hora === null).sort(comparar).map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
+          <DiaEntero dia={d} eventos={eventos} previsto={previsto} empezar={empezar} esClic={esClic} />
           <EnLaSemana dia={d} />
         </div>
       ))}
@@ -248,9 +288,20 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
           }}
         >
           {horas.map((h, n) => <i key={h} style={{ '--n': n } as CSSProperties} />)}
-          {colocados[i]!.filter((c) => c.hasta > primera * 60).map((c) => (
+          {colocados[i]!.sueltos.filter((c) => c.hasta > primera * 60).map((c) => (
             <Bloque key={c.evento.id} colocado={c} arriba={enPorcentaje(Math.max(primera * 60, c.desde))} abajo={enPorcentaje(c.hasta)} arrastrando={c.evento === previsto} empezar={empezar} esClic={esClic} />
           ))}
+          {colocados[i]!.montones.filter((m) => m.hasta > primera * 60).map((m) => {
+            const [arriba, abajo] = [enPorcentaje(Math.max(primera * 60, m.desde)), enPorcentaje(m.hasta)]
+            return (
+              <button
+                key={m.desde} className="monton-cal" aria-label={`Ver ${m.cuantos} más del ${fechaLarga(d)}`} title="Ver todo lo de este día"
+                style={{ top: arriba, height: `calc(${abajo} - ${arriba} - 3px)`, width: ANCHO_MONTON - 3 }}
+                onPointerDown={(p) => p.stopPropagation()}
+                onClick={(c) => { c.stopPropagation(); abrir({ cual: 'dia', dia: d }) }}
+              >+{m.cuantos}</button>
+            )
+          })}
           {d === fechaLocal(ahora) && minutoAhora >= primera * 60 && <span className="ahora-cal" aria-hidden="true" style={{ top: enPorcentaje(minutoAhora) }} title={aHora(minutoAhora)} />}
         </div>
       ))}
@@ -258,8 +309,21 @@ function Semana({ eventos, previsto, pausas, hoy, empezar, esClic, lunes, ahora 
   )
 }
 
+/** Los que duran el día entero. Si con los de Google son muchos, los que sobran se abren aparte. */
+function DiaEntero({ dia, eventos, previsto, empezar, esClic }: Pick<Comun, 'eventos' | 'previsto' | 'empezar' | 'esClic'> & { dia: Fecha }) {
+  const { abrir } = useApp()
+  const todos = useMemo(() => eventos.filter((e) => e.fecha === dia && e.hora === null).sort((a, b) => Number(b === previsto) - Number(a === previsto) || comparar(a, b)), [eventos, dia, previsto])
+  const visibles = todos.length > TODO_EL_DIA && todos.some(esDeGoogle) ? todos.slice(0, TODO_EL_DIA - 1) : todos
+  return (
+    <>
+      {visibles.map((e) => <Etiqueta key={e.id} evento={e} arrastrando={e === previsto} empezar={empezar} esClic={esClic} />)}
+      {visibles.length < todos.length && <button className="dia-cal-mas" onClick={(c) => { c.stopPropagation(); abrir({ cual: 'dia', dia }) }}>y {todos.length - visibles.length} más</button>}
+    </>
+  )
+}
+
 interface PropsBloque {
-  colocado: Colocado
+  colocado: Colocado & { junto?: boolean }
   arriba: string
   abajo: string
   arrastrando: boolean
@@ -267,21 +331,23 @@ interface PropsBloque {
   esClic: () => boolean
 }
 
-function Bloque({ colocado: { evento: e, desde, hasta, columna, columnas }, arriba, abajo, arrastrando, empezar, esClic }: PropsBloque) {
-  const { abrir } = useApp()
-  const acabaAqui = hasta < 1440 || fin(e).hora === '00:00'
+function Bloque({ colocado: { evento: e, desde, hasta, columna, columnas, junto }, arriba, abajo, arrastrando, empezar, esClic }: PropsBloque) {
+  const abrirEvento = useAbrirEvento()
+  const fijo = esDeGoogle(e)
+  const ancho = junto ? `(100% - ${ANCHO_MONTON}px)` : '100%'
+  const acabaAqui = !fijo && (hasta < 1440 || fin(e).hora === '00:00')
   return (
     <button
-      className="evento-cal" data-arrastrando={arrastrando} data-corto={hasta - desde < 90} data-medio={hasta - desde < 120} title={descripcion(e)} aria-label={`Editar ${descripcion(e)}`}
-      style={{ ...color(e), top: arriba, height: `calc(${abajo} - ${arriba} - 3px)`, left: `calc(${(columna / columnas) * 100}% + 3px)`, width: `calc(${100 / columnas}% - 6px)` }}
-      onPointerDown={(p) => empezar(p, { clase: 'mover', evento: e })}
+      className="evento-cal" data-arrastrando={arrastrando} data-corto={hasta - desde < 90} data-medio={hasta - desde < 120} data-fijo={fijo || undefined} data-estrecho={junto} title={descripcion(e)} aria-label={accion(e)}
+      style={{ ...color(e), top: arriba, height: `calc(${abajo} - ${arriba} - 3px)`, left: `calc(${ancho} * ${columna / columnas} + 3px)`, width: `calc(${ancho} / ${columnas} - 6px)` }}
+      onPointerDown={(p) => empezar(p, fijo ? { clase: 'fijo' } : { clase: 'mover', evento: e })}
       onClick={(c) => {
         c.stopPropagation()
-        if (esClic()) abrir({ cual: 'evento', id: e.id })
+        if (esClic()) abrirEvento(e)
       }}
     >
-      <strong>{e.titulo || 'Nuevo evento'}</strong>
-      <span>{horario(e)}</span>
+      <strong>{fijo && <MarcaDe evento={e} />}{e.titulo || 'Nuevo evento'}</strong>
+      <span>{e.hora && `${e.hora} – ${horaFin(e)}`}</span>
       {acabaAqui && <i className="tirador" onPointerDown={(p) => empezar(p, { clase: 'estirar', evento: e })} />}
     </button>
   )

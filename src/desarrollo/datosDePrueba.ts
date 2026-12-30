@@ -7,6 +7,7 @@
 import { albumDePrueba } from './albumDePrueba'
 import type { Evento } from '../calendario/tipos'
 import type { Contenido, Datos } from '../datos/datos'
+import { calendariosInventados } from './googleDePrueba'
 import { crearDatosEnMemoria } from '../datos/memoria'
 import { crearDatosTauri } from '../datos/tauri'
 import type { Categoria, Movimiento } from '../dinero/tipos'
@@ -37,7 +38,9 @@ export async function elegirDatos(): Promise<Datos> {
   // `&album=medias` trae cinco avisos pendientes; `&album=completo`, todo visto.
   const album = p.get('album')
   if (album === 'medias' || album === 'completo') for (const [c, v] of albumDePrueba(album)) ajustes.set(c, v)
-  return crearDatosEnMemoria({ ...contenidoDeEjemplo(ejemplo ?? 'normal', hoy), ajustes })
+  // `&google=si` añade calendarios inventados.
+  const google = p.get('google') ? calendariosInventados(hoy) : []
+  return crearDatosEnMemoria({ ...contenidoDeEjemplo(ejemplo ?? 'normal', hoy), ajustes, calendarios: google.map((c, i) => ({ id: i + 1, clave: c.id, nombre: c.nombre, color: c.color, visible: true })) }, (id) => google[id - 1]?.ics ?? '')
 }
 export function contenidoDeEjemplo(ejemplo: string, hoy: Fecha): Partial<Contenido> {
   const [habitos, pausas] = ejemplo === 'ano' || ejemplo === 'mil' ? crearAno(hoy) : crearEjemplo(ejemplo, hoy)

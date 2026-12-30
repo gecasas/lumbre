@@ -1,21 +1,25 @@
 import { useState } from 'react'
 import type { Copia } from '../datos/datos'
+import { Opciones } from '../componentes/Opciones'
 import { useAccion } from '../componentes/useAccion'
 import type { Tienda } from '../estado/tienda'
-import { fechaLarga } from '../reloj/textos'
+import { cuandoCopia as cuando } from './textos'
 
 const TIPOS: Record<Copia['tipo'], string> = {
   diaria: 'Copia diaria',
+  'a-mano': 'Copiar ahora',
   'antes-de-actualizar': 'Antes de actualizar la app',
   'antes-de-migrar': 'Antes de actualizar la app',
   'antes-de-restaurar': 'Antes de restaurar',
   'antes-de-importar': 'Antes de importar',
 }
-/** `2026-12-23T10-15-00` es «miércoles, 23 de diciembre, 10:15». */
-const cuando = (fecha: string) => fechaLarga(fecha) + (fecha.length > 10 ? `, ${fecha.slice(11, 16).replace('-', ':')}` : '')
 
 /** Restaurar una copia o importar un archivo. Las dos cosas sustituyen todo, así que piden confirmación. */
-export function Copias({ tienda, copias, alAcabar }: { tienda: Tienda; copias: readonly Copia[]; alAcabar: () => void }) {
+export function Copias({ tienda, copias, segunda, alAcabar }: { tienda: Tienda; copias: readonly Copia[]; segunda: readonly Copia[]; alAcabar: () => void }) {
+  const [donde, setDonde] = useState<'principal' | 'segunda'>('principal')
+  // Si se quita el USB, se vuelve a la que hay.
+  const enSegunda = segunda.length > 0 && (donde === 'segunda' || !copias.length)
+  const lista = enSegunda ? segunda : copias
   const [elegida, setElegida] = useState<{ texto: string; hacer: () => Promise<unknown> } | null>(null)
   const { ocupado, error, ejecutar } = useAccion()
   return (
@@ -42,12 +46,13 @@ export function Copias({ tienda, copias, alAcabar }: { tienda: Tienda; copias: r
           }}
         />
       </label>
-      {copias.length > 0 ? (
+      {segunda.length > 0 && copias.length > 0 && <Opciones nombre="donde-copias" etiqueta="Carpeta" valor={donde} opciones={[['principal', 'Carpeta principal'], ['segunda', 'Segunda carpeta']]} alCambiar={setDonde} />}
+      {lista.length > 0 ? (
         <ul className="lista">
-          {copias.map((c) => (
+          {lista.map((c) => (
             <li key={c.nombre}>
               <span>{cuando(c.fecha)} <span className="suave">{TIPOS[c.tipo]}</span></span>
-              <button className="boton boton-suave" onClick={() => setElegida({ texto: `¿Restaurar la copia del ${cuando(c.fecha)}?`, hacer: () => tienda.hacer((d) => d.restaurarCopia(c.nombre)) })}>Restaurar</button>
+              <button className="boton boton-suave" onClick={() => setElegida({ texto: `¿Restaurar la copia del ${cuando(c.fecha)}${enSegunda ? ', de la segunda carpeta' : ''}?`, hacer: () => tienda.hacer((d) => d.restaurarCopia(c.nombre, enSegunda)) })}>Restaurar</button>
             </li>
           ))}
         </ul>

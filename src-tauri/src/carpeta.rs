@@ -30,6 +30,8 @@ pub fn elegir(app: &AppHandle) -> Res<Option<PathBuf>> {
         );
         dialogo.set_modal(true);
         dialogo.set_create_folders(true);
+        // Si no, GTK empieza en «Recientes», casi siempre vacío.
+        dialogo.set_current_folder(gtk::glib::home_dir());
         let elegida = match dialogo.run() {
             gtk::ResponseType::Accept => dialogo.filename(),
             _ => None,

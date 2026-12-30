@@ -7,7 +7,8 @@ import type { Evento, EventoNuevo } from '../tipos'
 const UMBRAL = 5
 export const NUEVO = -1
 
-type Gesto = { clase: 'mover' | 'estirar'; evento: Evento } | { clase: 'crear' }
+/** `fijo` es uno que no se puede mover: al intentarlo, solo se explica. */
+type Gesto = { clase: 'mover' | 'estirar'; evento: Evento } | { clase: 'crear' } | { clase: 'fijo' }
 
 /** Lo que hay bajo el ratón: un día del mes, la fila de todo el día o una columna con horas. */
 interface Sitio { dia: Fecha; zona: 'dia' | 'todo' | 'horas'; minuto: number }
@@ -25,16 +26,17 @@ function sitioEn(x: number, y: number, columna?: HTMLElement): Sitio | null {
 interface Hechos {
   alCambiar: (antes: Evento, despues: Evento) => void
   alCrear: (nuevo: EventoNuevo) => void
+  alIntentar: () => void
 }
 
 /**
  * Con eventos de puntero y no con el arrastre del navegador, que en la ventana de Tauri no es de fiar. Mientras dura,
  * `previsto` es el evento tal como quedaría; no se guarda nada hasta soltar. Escape lo cancela.
  */
-export function useArrastre({ alCambiar, alCrear }: Hechos) {
+export function useArrastre({ alCambiar, alCrear, alIntentar }: Hechos) {
   const [previsto, setPrevisto] = useState<Evento | null>(null)
-  const hechos = useRef({ alCambiar, alCrear })
-  useEffect(() => { hechos.current = { alCambiar, alCrear } })
+  const hechos = useRef({ alCambiar, alCrear, alIntentar })
+  useEffect(() => { hechos.current = { alCambiar, alCrear, alIntentar } })
   const parar = useRef<(() => void) | null>(null)
   const acabaDeSoltar = useRef(false)
   useEffect(() => () => parar.current?.(), [])
@@ -47,6 +49,7 @@ export function useArrastre({ alCambiar, alCrear }: Hechos) {
     const origen = sitioEn(x0, y0, columna)
     if (!origen) return
     let ultimo: Evento | null = null
+    let intentado = false
 
     const calcular = (x: number, y: number): Evento | null => {
       if (gesto.clase === 'crear') {
@@ -56,6 +59,7 @@ export function useArrastre({ alCambiar, alCrear }: Hechos) {
         const minuto = Math.min(1440, Math.max(desde, desde + ((y - top) / height) * (1440 - desde)))
         return { ...hueco(origen.dia, origen.minuto, minuto), id: NUEVO }
       }
+      if (gesto.clase === 'fijo') return null
       const sitio = sitioEn(x, y, gesto.clase === 'estirar' ? columna : undefined)
       if (!sitio) return ultimo
       const { evento } = gesto
@@ -65,7 +69,12 @@ export function useArrastre({ alCambiar, alCrear }: Hechos) {
       return soltar(evento, sitio.dia, sitio.minuto, origen.zona === 'horas' ? agarre(evento, origen.dia, origen.minuto) : 0)
     }
     const alMover = (e: PointerEvent) => {
-      if (!ultimo && Math.hypot(e.clientX - x0, e.clientY - y0) < UMBRAL) return
+      if (intentado || (!ultimo && Math.hypot(e.clientX - x0, e.clientY - y0) < UMBRAL)) return
+      if (gesto.clase === 'fijo') {
+        intentado = true
+        hechos.current.alIntentar()
+        return
+      }
       document.documentElement.dataset.arrastrando = gesto.clase
       const nuevo = calcular(e.clientX, e.clientY)
       // Solo se repinta al cambiar de casilla, no con cada píxel.
@@ -81,7 +90,7 @@ export function useArrastre({ alCambiar, alCrear }: Hechos) {
       delete document.documentElement.dataset.arrastrando
       parar.current = null
       setPrevisto(null)
-      if (ultimo) {
+      if (ultimo || intentado) {
         // El clic que llega tras soltar no es una pulsación.
         acabaDeSoltar.current = true
         setTimeout(() => (acabaDeSoltar.current = false))
@@ -90,7 +99,7 @@ export function useArrastre({ alCambiar, alCrear }: Hechos) {
     const alSoltar = () => {
       const final = ultimo
       acabar()
-      if (!final) return
+      if (!final || gesto.clase === 'fijo') return
       if (gesto.clase === 'crear') {
         const { titulo, clase, fecha, hora, minutos, nota, tarea } = final
         hechos.current.alCrear({ titulo, clase, fecha, hora, minutos, nota, tarea })

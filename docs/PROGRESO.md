@@ -119,9 +119,9 @@ Pedida el 30 de diciembre de 2026. Rama `calendario-copias`, sin fusionar ni ins
 
 - [x] 1. Rust: migración 9, el enlace en el llavero, la descarga y la segunda carpeta de copias, con tests.
 - [x] 2. Leer el iCal, en funciones puras con tests: repeticiones, excepciones, zonas, cambio de hora y contenido hostil.
-- [ ] 3. Los eventos en el calendario, en Hoy y en «Por delante», y su detalle.
-- [ ] 4. Ajustes: conectar, editar, quitar, ocultos y las dos carpetas de copias.
-- [ ] 5. Los cuatro estilos, animaciones y contraste en las 36 combinaciones.
+- [x] 3. Los eventos en el calendario, en Hoy y en «Por delante», y su detalle.
+- [x] 4. Ajustes: conectar, editar, quitar, ocultos y las dos carpetas de copias.
+- [x] 5. Los cuatro estilos, animaciones y contraste en las 36 combinaciones.
 - [ ] 6. Calendarios inventados para probar, ensayo de la migración, rendimiento, búsqueda del enlace y capturas.
 
 Decisiones de partida:
