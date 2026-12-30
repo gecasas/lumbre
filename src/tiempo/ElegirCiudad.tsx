@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Dialogo } from '../componentes/Dialogo'
 import { useApp } from '../estado/contexto'
-import { CLAVE_CIUDAD, direccionBusqueda, escribirCiudad, interpretarBusqueda, type Ciudad } from './ciudad'
+import { buscarCiudades, CLAVE_CIUDAD, escribirCiudad, type Ciudad } from './ciudad'
 import { CLAVE_PARTE } from './parte'
 import { useCiudad } from './useCiudad'
 import { tx } from '../idioma'
@@ -20,8 +20,11 @@ export function ElegirCiudad({ alCerrar }: { alCerrar: () => void }) {
     if (que.length < 2 || busqueda.clase === 'buscando') return
     setBusqueda({ clase: 'buscando' })
     try {
-      const r = await fetch(direccionBusqueda(que), { signal: AbortSignal.timeout(10_000), credentials: 'omit', referrerPolicy: 'no-referrer' })
-      const ciudades = r.ok ? interpretarBusqueda(await r.json()) : null
+      const signal = AbortSignal.timeout(10_000)
+      const ciudades = await buscarCiudades(que, async (direccion) => {
+        const r = await fetch(direccion, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+        return r.ok ? ((await r.json()) as unknown) : null
+      })
       setBusqueda(ciudades ? { clase: 'hecha', que, ciudades } : { clase: 'fallo' })
     } catch {
       setBusqueda({ clase: 'fallo' })

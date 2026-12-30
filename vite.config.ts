@@ -6,5 +6,6 @@ export default defineConfig(({ mode }) => ({
   clearScreen: false,
   server: { port: 1420, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } },
   build: { target: 'es2022', outDir: mode === 'medir' ? 'dist-medir' : 'dist' },
-  test: { css: true, include: ['src/**/*.test.ts'], environment: 'node' },
+  // Los del paisaje solo calculan, y con el portátil en batería pasan de los 5 s de serie.
+  test: { testTimeout: 30_000, css: true, include: ['src/**/*.test.ts'], environment: 'node' },
 }))
