@@ -1,5 +1,6 @@
 import type { Habito } from '../habitos/tipos'
 import { CONTENIDO_VACIO, type Contenido, type Datos } from './datos'
+import { tx } from '../idioma'
 
 /** Datos que viven en la página y se pierden al cerrarla: para `npm run dev`, las capturas y los tests. */
 export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}, ics: (id: number) => string = () => ''): Datos {
@@ -17,7 +18,7 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}, ics: (id: 
     const nuevo = { ...x, id: x.id ?? siguiente++ } as T
     return [lista.some((y) => y.id === nuevo.id) ? lista.map((y) => (y.id === nuevo.id ? nuevo : y)) : [...lista, nuevo], nuevo.id]
   }
-  const noDisponible = () => Promise.reject(new Error('Esto solo funciona en la app de escritorio.'))
+  const noDisponible = () => Promise.reject(new Error(tx.estado.soloEscritorio))
   return {
     cargar: () => Promise.resolve({ clase: 'lista', ...c, avisoCopia: null }),
     crearHabito({ tipo, datos, config, registros }) {

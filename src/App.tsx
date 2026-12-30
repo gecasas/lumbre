@@ -54,6 +54,7 @@ import { Logros } from './trofeos/interfaz/AvisoLogro'
 import { FichaAlbum } from './trofeos/interfaz/FichaAlbum'
 import { ContextoEstilo, type IdEstilo } from './tema/estilo'
 import { temaDe } from './tema/temas'
+import { tx } from './idioma'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
 const Panel =
@@ -73,7 +74,7 @@ export function App({ tienda, cartero }: { tienda: Tienda; cartero: Google }) {
   const avisar = useCallback((a: Hecho) => {
     const { deshacer } = a
     // Si no se puede deshacer, hay que decirlo: parecería que sí.
-    setHecho(!deshacer ? a : { ...a, deshacer: async () => { try { await deshacer() } catch (e) { setHecho({ texto: `No se ha podido deshacer. ${(e as Error).message}` }) } } })
+    setHecho(!deshacer ? a : { ...a, deshacer: async () => { try { await deshacer() } catch (e) { setHecho({ texto: tx.estado.noDeshecho((e as Error).message) }) } } })
   }, [])
   const irASeccion = useCallback((s: IdSeccion) => {
     // Al bajar en el menú, la sección entra desde abajo; al subir, desde arriba.

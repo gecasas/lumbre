@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Datos, EstadoCopias } from '../datos/datos'
 import type { Aviso } from '../estado/contexto'
 import type { Tienda } from '../estado/tienda'
+import { tx } from '../idioma'
 
 /** Cómo van las dos carpetas. Se vuelve a mirar cuando cambia algo en la segunda. */
 export function useEstadoCopias(tienda: Tienda) {
@@ -21,8 +22,8 @@ export function useAvisoCopias(tienda: Tienda, libre: boolean, avisar: (a: Aviso
   const dicho = useRef(false)
   useEffect(() => {
     const mirar = () => void tienda.copias.estadoCopias().then(({ segunda: { clase } }) => {
-      if (clase === 'no_disponible') setTexto('La segunda carpeta de copias no está. La copia de hoy sí está en la principal; la otra se pondrá al día cuando vuelva.')
-      else if (clase === 'fallo') setTexto('No se ha podido copiar en la segunda carpeta. La copia principal está bien. Míralo en Ajustes.')
+      if (clase === 'no_disponible') setTexto(tx.copias.avisoNoEsta)
+      else if (clase === 'fallo') setTexto(tx.copias.avisoFallo)
       else setTexto(null)
     }).catch(() => undefined)
     mirar()

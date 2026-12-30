@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react'
 import { Icono } from '../navegacion/Icono'
+import { tx } from '../idioma'
 
 /**
  * Lo que se dice al abrir una página. También cuando parece que ha ido bien: el sistema da por abierto un navegador que
  * luego se cae, y sin esto parecería que el botón no hace nada.
  */
-export const ABRIENDO = { abierto: 'Abierto en tu navegador. ¿No lo ves?', fallo: 'No se ha podido abrir el navegador.' }
+type Abriendo = 'abierto' | 'fallo'
 
-interface Pagina { como: keyof typeof ABRIENDO; direccion: string }
+interface Pagina { como: Abriendo; direccion: string }
 
 /** Para dentro de un diálogo, donde los avisos de abajo quedan tapados. */
 export function useAbrirFuera(abrirEnlace: (direccion: string) => Promise<void>) {
@@ -23,7 +24,7 @@ export function useAbrirFuera(abrirEnlace: (direccion: string) => Promise<void>)
 
 export const Abierto = ({ como, direccion }: Pagina) => (
   <p className="abierto" role={como === 'fallo' ? 'alert' : 'status'}>
-    <span className={como === 'fallo' ? 'error' : 'suave'}>{ABRIENDO[como]}</span>
+    <span className={como === 'fallo' ? 'error' : 'suave'}>{tx.componentes.abriendo[como]}</span>
     <BotonCopiar texto={direccion} />
   </p>
 )
@@ -40,8 +41,8 @@ export function BotonCopiar({ texto }: { texto: string }) {
   }
   return (
     <>
-      <input ref={campo} className="copiar-a-mano" hidden={estado !== 'no'} readOnly value={texto} aria-label="Dirección" />
-      <button type="button" className="boton" onClick={() => void copiar()}><Icono id={estado === 'si' ? 'hecho' : 'enlace'} />{estado === 'si' ? 'Copiado' : 'Copiar enlace'}</button>
+      <input ref={campo} className="copiar-a-mano" hidden={estado !== 'no'} readOnly value={texto} aria-label={tx.componentes.direccion} />
+      <button type="button" className="boton" onClick={() => void copiar()}><Icono id={estado === 'si' ? 'hecho' : 'enlace'} />{estado === 'si' ? tx.componentes.copiado : tx.componentes.copiarEnlace}</button>
     </>
   )
 }

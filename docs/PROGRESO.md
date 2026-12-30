@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La siguiente es la parte 4 (instaladores 1.0 y README). La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. En marcha, la **versión en inglés**, en la rama `ingles`. Después va la parte 4 (instaladores 1.0 y README). La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -17,7 +17,25 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 1. **Listas.** Aprobada el 29 de diciembre de 2026, con arreglos.
 2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura y segunda carpeta de copias. Aprobada el 30 de diciembre de 2026.
-4. **Instaladores 1.0 y README.**
+4. **Versión en inglés.** En marcha, en la rama `ingles`.
+5. **Instaladores 1.0 y README.**
+
+### Versión en inglés
+
+Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van después.
+
+- [ ] 1. Sacar los textos de la interfaz a `src/idioma/es.ts` y `src/idioma/en.ts`, sección a sección, sin que cambie nada en español.
+- [ ] 2. Formatos por idioma: fechas, plurales, decimales, orden, búsquedas, CSV, texto rápido y ciudades.
+- [ ] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
+- [ ] 4. Los errores y diálogos de Rust, y la entrada del menú de aplicaciones.
+- [ ] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
+- [ ] 6. Glosario, relectura de todo el inglés, capturas y prueba en la app compilada.
+
+Decisiones de partida:
+
+- `es.ts` manda y `en.ts` tiene su mismo tipo: si falta una traducción, no compila.
+- Los textos se leen al pintar (`tx.seccion.clave`), nunca se guardan en constantes: así el idioma cambia al instante.
+- En la base solo se guarda el ajuste `idioma`. No hace falta migración.
 
 ### Parte 1: Listas
 

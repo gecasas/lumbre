@@ -5,7 +5,7 @@ import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
 import { Plantilla } from '../bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from '../calendario/interfaz/FormularioEvento'
 import { TodoElDia } from '../calendario/interfaz/TodoElDia'
-import { ABRIENDO, Abierto } from '../componentes/abrirFuera'
+import { Abierto } from '../componentes/abrirFuera'
 import { FaseInicial, Pista } from '../componentes/BotonMantener'
 import { Aviso, AvisoGuardar } from '../componentes/Aviso'
 import { Dialogo } from '../componentes/Dialogo'
@@ -65,6 +65,7 @@ import { CLASIFICACION, RAREZAS } from '../trofeos/rareza'
 import { albumDePrueba } from './albumDePrueba'
 import { contenidoDeEjemplo } from './datosDePrueba'
 import { calendariosInventados } from './googleDePrueba'
+import { tx } from '../idioma'
 
 const nada = () => undefined
 const COPIAS: EstadoCopias = { ruta: '/home/ejemplo/Lumbre/copias', ultima: '2026-12-23', cuantas: 14, segunda: { clase: 'fallo', ruta: '/media/usb', detalle: 'No queda sitio.', ultima: '2026-12-22T10-00-00', cuantas: 13 } }
@@ -182,7 +183,7 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['elige por mí', ano, <ElegirPorMi lista={cine} {...cerrar} />],
     ['en tus listas', ano, <DelDia dia={sumarDias(hoy, -3)} {...cerrar} />],
     ['tour', ano, <Tour alAcabar={nada} />],
-    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><Aviso aviso={{ texto: ABRIENDO.abierto, enlace: 'https://a.es/' }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
+    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><Aviso aviso={{ texto: tx.componentes.abriendo.abierto, enlace: 'https://a.es/' }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
     ['hoy, manteniendo', ano, <FaseInicial value="llena">{laHoy(hoy)}</FaseInicial>],
     ['hábitos, manteniendo', ano, <FaseInicial value="llena"><Habitos /></FaseInicial>],
     ['objetivos, manteniendo', ano, <FaseInicial value="llena"><Objetivos /></FaseInicial>],

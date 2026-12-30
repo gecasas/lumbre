@@ -3,6 +3,7 @@ import type { Aviso as Datos } from '../estado/contexto'
 import { Icono } from '../navegacion/Icono'
 import { BotonCopiar } from './abrirFuera'
 import { useDespedida } from './movimiento'
+import { tx } from '../idioma'
 
 const SE_QUEDA = 10_000
 
@@ -30,7 +31,7 @@ export function Aviso({ aviso, alQuitar }: { aviso: Datos; alQuitar: () => void 
     <div ref={caja} role="status" className="aviso-hecho">
       <span>{texto}</span>
       {deshacer && (
-        <button className="boton" onClick={() => { alQuitar(); void deshacer() }}><Icono id="deshacer" />Deshacer</button>
+        <button className="boton" onClick={() => { alQuitar(); void deshacer() }}><Icono id="deshacer" />{tx.componentes.deshacer}</button>
       )}
       {enlace && <BotonCopiar texto={enlace} />}
     </div>
@@ -44,7 +45,7 @@ export function AvisoGuardar({ texto, alQuitar }: { texto: string; alQuitar: () 
   return (
     <div ref={caja} role="alert" className="aviso-guardar">
       {texto}
-      <button className="boton" onClick={alQuitar}>Entendido</button>
+      <button className="boton" onClick={alQuitar}>{tx.comun.entendido}</button>
     </div>
   )
 }

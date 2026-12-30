@@ -5,6 +5,7 @@ import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista } from '../listas/tipos'
 import type { Fecha } from '../reloj/fechas'
+import { tx } from '../idioma'
 
 export type Estado = { clase: 'cargando' } | Apertura
 
@@ -89,7 +90,7 @@ export function crearTienda(datos: Datos): Tienda {
     aviso = null
     avisar()
     guardar().catch(async (e: Error) => {
-      aviso = `No se ha guardado. ${e.message}`
+      aviso = tx.estado.noGuardado(e.message)
       avisar()
       await recargar()
     }).catch(() => undefined)
@@ -201,7 +202,7 @@ export function crearTienda(datos: Datos): Tienda {
     hacer,
     intentar(cambio) {
       hacer(cambio).catch((e: Error) => {
-        aviso = `No se ha guardado. ${e.message}`
+        aviso = tx.estado.noGuardado(e.message)
         avisar()
       })
     },

@@ -2,10 +2,14 @@ import type { Varios } from '../datos/datos'
 import { COLORES } from '../habitos/colores'
 import { TODOS_LOS_DIAS, UNO, type Margen, type TipoHabito } from '../habitos/tipos'
 import type { Fecha } from '../reloj/fechas'
-import { plural } from '../reloj/textos'
+import { enTodos, tx, type Textos } from '../idioma'
 
 type Color = (typeof COLORES)[number]
+type Id = keyof Textos['plantilla']['nombres']
+type Unidad = keyof Textos['plantilla']['unidades']
 interface Comun {
+  id: Id
+  /** En el idioma de ahora. Al crearlo pasa a ser del usuario y ya no cambia. */
   nombre: string
   /** El que se le da si está libre. */
   color: Color
@@ -29,29 +33,30 @@ export type DePlantilla = HabitoDePlantilla | TarjetaDePlantilla
 const DE_LUNES_A_VIERNES = 0b0011111
 const DE_DOMINGO_A_JUEVES = 0b1001111
 
-const siNo = (nombre: string, color: Color, margen: Margen, marcado = false, dias = TODOS_LOS_DIAS): HabitoDePlantilla => ({ tipo: 'si_no', nombre, color, unidad: '', paso: UNO, marcado, dias, margen, meta: UNO })
-const contar = (tipo: 'contador' | 'cantidad', nombre: string, color: Color, meta: number, unidad: string, paso: number): HabitoDePlantilla => ({ tipo, nombre, color, unidad, paso, marcado: true, dias: TODOS_LOS_DIAS, margen: 1, meta })
-const dejar = (nombre: string, color: Color): HabitoDePlantilla => ({ ...siNo(nombre, color, 0), tipo: 'dejar' })
-const apuntar = (nombre: string, color: Color, paso: number, unidad = ''): TarjetaDePlantilla => ({ tipo: 'apuntar', nombre, color, unidad, paso, marcado: false })
+const nombrar = (id: Id) => ({ id, nombre: tx.plantilla.nombres[id] })
+const siNo = (id: Id, color: Color, margen: Margen, marcado = false, dias = TODOS_LOS_DIAS): HabitoDePlantilla => ({ tipo: 'si_no', ...nombrar(id), color, unidad: '', paso: UNO, marcado, dias, margen, meta: UNO })
+const contar = (tipo: 'contador' | 'cantidad', id: Id, color: Color, meta: number, unidad: Unidad, paso: number): HabitoDePlantilla => ({ tipo, ...nombrar(id), color, unidad: tx.plantilla.unidades[unidad], paso, marcado: true, dias: TODOS_LOS_DIAS, margen: 1, meta })
+const dejar = (id: Id, color: Color): HabitoDePlantilla => ({ ...siNo(id, color, 0), tipo: 'dejar' })
+const apuntar = (id: Id, color: Color, paso: number, unidad?: Unidad): TarjetaDePlantilla => ({ tipo: 'apuntar', ...nombrar(id), color, unidad: unidad ? tx.plantilla.unidades[unidad] : '', paso, marcado: false })
 
-export const PLANTILLA: readonly DePlantilla[] = [
-  siNo('Hacer ejercicio', 'coral', 2, true, DE_LUNES_A_VIERNES),
-  contar('contador', 'Beber agua', 'cielo', 8 * UNO, 'vasos', UNO),
-  contar('cantidad', 'Dormir', 'azul', 7.5 * UNO, 'horas', UNO / 2),
-  contar('cantidad', 'Leer', 'ambar', 10 * UNO, 'páginas', 5 * UNO),
-  siNo('Dejar el móvil antes de dormir', 'menta', 1, true),
-  siNo('Caminar 30 minutos', 'lima', 2),
-  siNo('Estirar 10 minutos', 'rosa', 1),
-  siNo('Comer fruta', 'arena', 1),
-  siNo('Aprender algo nuevo', 'azul', 1, false, DE_LUNES_A_VIERNES),
-  siNo('Ordenar 10 minutos', 'menta', 2),
-  siNo('Preparar el día siguiente', 'cielo', 1, false, DE_DOMINGO_A_JUEVES),
-  dejar('Refrescos', 'lima'),
-  dejar('Bollería', 'arena'),
-  dejar('Fumar', 'coral'),
-  apuntar('Cafés', 'arena', UNO),
-  apuntar('Pasos', 'lima', 1000 * UNO),
-  apuntar('Horas de pantalla', 'rosa', UNO / 2, 'horas'),
+export const plantilla = (): DePlantilla[] => [
+  siNo('ejercicio', 'coral', 2, true, DE_LUNES_A_VIERNES),
+  contar('contador', 'agua', 'cielo', 8 * UNO, 'vasos', UNO),
+  contar('cantidad', 'dormir', 'azul', 7.5 * UNO, 'horas', UNO / 2),
+  contar('cantidad', 'leer', 'ambar', 10 * UNO, 'paginas', 5 * UNO),
+  siNo('movil', 'menta', 1, true),
+  siNo('caminar', 'lima', 2),
+  siNo('estirar', 'rosa', 1),
+  siNo('fruta', 'arena', 1),
+  siNo('aprender', 'azul', 1, false, DE_LUNES_A_VIERNES),
+  siNo('ordenar', 'menta', 2),
+  siNo('preparar', 'cielo', 1, false, DE_DOMINGO_A_JUEVES),
+  dejar('refrescos', 'lima'),
+  dejar('bolleria', 'arena'),
+  dejar('fumar', 'coral'),
+  apuntar('cafes', 'arena', UNO),
+  apuntar('pasos', 'lima', 1000 * UNO),
+  apuntar('pantalla', 'rosa', UNO / 2, 'horas'),
 ]
 
 /** Para comparar nombres: «Bollería», «bolleria » y «BOLLERÍA» son lo mismo. */
@@ -62,10 +67,13 @@ interface YaCreados {
   tarjetas: readonly { nombre: string; color: string }[]
 }
 
-/** Lo que aún no existe, ni como hábito ni como tarjeta. Lo archivado también cuenta: se recupera, no se repite. */
+/**
+ * Lo que aún no existe, ni como hábito ni como tarjeta. Lo archivado también cuenta: se recupera, no se repite. Y lo
+ * que se creó con la app en otro idioma, que conserva su nombre.
+ */
 export function porCrear({ habitos, tarjetas }: YaCreados): DePlantilla[] {
   const hay = new Set([...habitos, ...tarjetas].map((x) => llano(x.nombre)))
-  return PLANTILLA.filter((p) => !hay.has(llano(p.nombre)))
+  return plantilla().filter((p) => !enTodos((t) => t.plantilla.nombres[p.id]).some((n) => hay.has(llano(n))))
 }
 
 /** Todos distintos mientras queden libres. Después, los menos repetidos. */
@@ -81,8 +89,8 @@ function repartirColores(elegidos: readonly DePlantilla[], usados: readonly stri
 
 /** Lo marcado, listo para guardar de una vez. Lo que mientras tanto ya exista se queda fuera. */
 export function prepararCreacion(elegidos: readonly DePlantilla[], ya: YaCreados, hoy: Fecha): Varios {
-  const libres = new Set(porCrear(ya).map((p) => p.nombre))
-  const nuevos = elegidos.filter((p) => libres.has(p.nombre))
+  const libres = new Set(porCrear(ya).map((p) => p.id))
+  const nuevos = elegidos.filter((p) => libres.has(p.id))
   const colores = repartirColores(nuevos, [...ya.habitos, ...ya.tarjetas].map((x) => x.color))
   const varios: Varios = { habitos: [], tarjetas: [] }
   nuevos.forEach((p, i) => {
@@ -99,12 +107,11 @@ export function prepararCreacion(elegidos: readonly DePlantilla[], ya: YaCreados
   return varios
 }
 
-const cuantos = (elegidos: readonly DePlantilla[]): string => {
+const cuantos = (elegidos: readonly DePlantilla[]): [habitos: number, tarjetas: number] => {
   const tarjetas = elegidos.filter((p) => p.tipo === 'apuntar').length
-  const habitos = elegidos.length - tarjetas
-  return [habitos && plural(habitos, 'hábito', 'hábitos'), tarjetas && plural(tarjetas, 'tarjeta', 'tarjetas')].filter(Boolean).join(' y ')
+  return [elegidos.length - tarjetas, tarjetas]
 }
 /** «Crear 5 hábitos», «Crear 1 hábito y 2 tarjetas». */
-export const textoCrear = (elegidos: readonly DePlantilla[]): string => (elegidos.length ? `Crear ${cuantos(elegidos)}` : 'Crear hábitos')
+export const textoCrear = (elegidos: readonly DePlantilla[]): string => tx.plantilla.crear(...cuantos(elegidos))
 /** «Creado: 2 hábitos.» */
-export const textoCreado = (elegidos: readonly DePlantilla[]): string => `Creado: ${cuantos(elegidos)}.`
+export const textoCreado = (elegidos: readonly DePlantilla[]): string => tx.plantilla.creado(...cuantos(elegidos))

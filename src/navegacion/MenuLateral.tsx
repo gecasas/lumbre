@@ -3,6 +3,7 @@ import { despedir } from '../componentes/movimiento'
 import { Icono } from './Icono'
 import { Logo } from './Logo'
 import { SECCIONES, type IdSeccion } from './secciones'
+import { tx } from '../idioma'
 
 interface Props {
   actual: IdSeccion
@@ -35,14 +36,14 @@ export function MenuLateral({ actual, alElegir }: Props) {
   }
   return (
     <>
-      <button className="boton-menu" data-apartado={apartado} aria-label="Abrir menú" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+      <button className="boton-menu" data-apartado={apartado} aria-label={tx.menu.abrir} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
         <Logo />
       </button>
-      <span className="boton-menu-nombre" aria-hidden="true">Menú</span>
+      <span className="boton-menu-nombre" aria-hidden="true">{tx.menu.nombre}</span>
       <dialog
         ref={menu}
         className="menu"
-        aria-label="Menú"
+        aria-label={tx.menu.nombre}
         onClick={(e) => {
           // El contenido llena el menú: si el clic es del propio dialog, ha sido fuera.
           if (e.target === e.currentTarget) cerrar()
@@ -54,7 +55,7 @@ export function MenuLateral({ actual, alElegir }: Props) {
       >
         <div className="menu-contenido">
           <p className="menu-marca"><span className="placa-logo"><Logo /></span>Lumbre</p>
-          <nav aria-label="Secciones">
+          <nav aria-label={tx.menu.secciones}>
             {SECCIONES.map((s, i) => (
               <button
                 key={s.id}
@@ -72,7 +73,7 @@ export function MenuLateral({ actual, alElegir }: Props) {
                 }}
               >
                 <Icono id={s.id} />
-                {s.nombre}
+                {tx.secciones[s.id]}
               </button>
             ))}
           </nav>

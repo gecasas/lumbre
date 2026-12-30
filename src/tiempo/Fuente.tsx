@@ -1,9 +1,9 @@
 import type { MouseEvent } from 'react'
-import { ABRIENDO } from '../componentes/abrirFuera'
 import { useApp } from '../estado/contexto'
 import { diaYMes } from '../reloj/textos'
 import { fechaLocal } from '../reloj/fechas'
 import { sinActualizar, type Parte } from './parte'
+import { tx } from '../idioma'
 
 const PAGINA = 'https://open-meteo.com/'
 const HORA = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
@@ -14,8 +14,8 @@ export function EnlaceOpenMeteo() {
   const abrir = (e: MouseEvent) => {
     if (!('__TAURI_INTERNALS__' in window)) return
     e.preventDefault()
-    avisar({ texto: ABRIENDO.abierto, enlace: PAGINA })
-    tienda.abrirEnlace(PAGINA).catch(() => avisar({ texto: ABRIENDO.fallo, enlace: PAGINA }))
+    avisar({ texto: tx.componentes.abriendo.abierto, enlace: PAGINA })
+    tienda.abrirEnlace(PAGINA).catch(() => avisar({ texto: tx.componentes.abriendo.fallo, enlace: PAGINA }))
   }
   return <a href={PAGINA} target="_blank" rel="noreferrer" onClick={abrir}>Open-Meteo</a>
 }

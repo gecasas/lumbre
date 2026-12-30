@@ -1,16 +1,6 @@
 /** Los bloques de Hoy, en su orden. Dos seguidos pueden ir uno al lado del otro si caben. */
-export const BLOQUES = [
-  ['habitos', 'Hábitos'],
-  ['animo', 'Ánimo y energía'],
-  ['tarjetas', 'Tarjetas de seguimiento'],
-  ['delante', 'Por delante'],
-  ['dinero', 'Dinero'],
-  ['pendientes', 'Cuando pueda'],
-  ['objetivos', 'Objetivos'],
-  ['rueda', 'Rueda de hábitos'],
-  ['ano', 'Año'],
-] as const
-export type IdBloque = (typeof BLOQUES)[number][0]
+export const BLOQUES = ['habitos', 'animo', 'tarjetas', 'delante', 'dinero', 'pendientes', 'objetivos', 'rueda', 'ano'] as const
+export type IdBloque = (typeof BLOQUES)[number]
 
 type Ajustes = ReadonlyMap<string, string>
 /** Lo que se oculta se guarda como «no»; lo visible no deja rastro. */
