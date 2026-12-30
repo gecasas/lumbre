@@ -21,6 +21,7 @@
 - `npm run dev`: solo la web, en http://localhost:1420.
 - `npx vitest run src/ruta/archivo.test.ts`: tests de un archivo.
 - `npm run check`: tipos, lint, tests y Rust. El único que vale para dar algo por bueno.
+- `npm run cortes`: textos que se cortan o se pisan, en los dos idiomas, los cuatro estilos y tres anchos. Necesita Chromium.
 - `npm run compilar`: binario de producción en `src-tauri/target/release/lumbre`.
 - `npm run compilar:medir`: igual, con el panel y anotando fps y arranque. `LUMBRE_ESCENA='minutos=780&tiempo=lluvia'` fija la escena.
 - `npm run instalar`: solo desde `main` y con una fase aprobada. Compila y sustituye la app de diario de Germán, que usa sus datos reales. No la abras.
@@ -40,6 +41,7 @@
 - Colores (`data-colores`) y estilo (`data-estilo`) son ajustes separados, siempre mediante variables. `src/tema/contraste.test.ts` mira las 36 combinaciones: las pantallas y diálogos nuevos se añaden a `src/desarrollo/pantallas.tsx`.
 - Las animaciones no retrasan la acción, salvo mantener pulsado (`src/componentes/mantener.ts`). Inventario en `docs/ANIMACIONES.md`.
 - Reordenar es siempre `src/componentes/useReordenar.ts`; el peso de cada estilo está en `src/estilos/ordenar.css`. Mientras se arrastra no se marca la lista ni la página: recalcular miles de estilos da tirones.
+- Todo texto que se vea va en `src/idioma/es.ts` y `en.ts` (los de Rust, en `src-tauri/src/textos/`), con los términos de `docs/GLOSARIO.md`. Se lee al pintar, nunca en una constante.
 - Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.
 
 ## Reglas que no se ven en el código

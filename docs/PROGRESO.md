@@ -28,7 +28,7 @@ Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van 
 - [x] 2. Formatos por idioma: fechas, plurales, decimales, orden, búsquedas, CSV, texto rápido y ciudades.
 - [x] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
 - [x] 4. Los errores y diálogos de Rust, y la entrada del menú de aplicaciones.
-- [ ] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
+- [x] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
 - [ ] 6. Glosario, relectura de todo el inglés, capturas y prueba en la app compilada.
 
 Decisiones de partida:
@@ -42,6 +42,8 @@ Decisiones de partida:
 - La primera vez se propone el idioma del sistema: español si está en español, catalán, gallego o vasco, e inglés en lo demás. A quien ya tenía datos no se le pregunta y sigue en español.
 - Al restaurar en Ajustes vuelve el idioma de la copia. Si es de antes de que hubiera idiomas, se queda el que esté puesto. En la bienvenida manda el que se acaba de elegir.
 - En Rust, un error guarda qué ha pasado y no cómo se dice (`src-tauri/src/textos/`): se escribe al enseñarlo, así que un aviso ya guardado también cambia de idioma.
+- Los textos cortados se buscan con `npm run cortes`, en un navegador: necesita un Chromium y por eso va aparte de `npm run check`.
+- En inglés, las fiestas de la semana se leen enteras aunque ocupen más renglones. En español siguen como estaban: en la ventana estrecha, alguna se corta.
 - El catálogo del paisaje se ordena siempre por el título en español: el orden entra en el sorteo.
 
 ### Parte 1: Listas

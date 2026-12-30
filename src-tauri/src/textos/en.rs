@@ -74,7 +74,7 @@ pub fn decir(texto: &Texto) -> String {
         AlgunPasoNoExiste => "One of the steps no longer exists.".into(),
         CalendarioNoEsta => "That calendar is no longer here.".into(),
 
-        NoRecuerdoCarpeta => "I can’t remember which folder you chose. Please choose it again.".into(),
+        NoRecuerdoCarpeta => "I can’t remember which folder you chose. Choose it again.".into(),
         CarpetaSinAnotar => "The folder couldn’t be saved.".into(),
         CarpetaNoSeAbre => "That folder can’t be opened.".into(),
         NoEsCarpeta => "That isn’t a folder.".into(),

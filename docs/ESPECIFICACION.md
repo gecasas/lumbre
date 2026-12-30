@@ -1,6 +1,6 @@
 # Lumbre: especificación
 
-Planificador personal diario para un solo usuario y un solo portátil (Kubuntu). Interfaz en español. Nombre provisional: Lumbre.
+Planificador personal diario para un solo usuario y un solo portátil (Kubuntu). Interfaz en español y en inglés. Nombre provisional: Lumbre.
 
 `docs/maqueta.html` es la referencia de **funciones y flujos**, no de aspecto. Si la maqueta y este documento se contradicen, manda este documento.
 
@@ -64,12 +64,21 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 ### La primera vez
 
+- Lo primero es elegir «Español» o «English», con el del sistema ya marcado. Lo demás sigue en ese idioma. Solo se pregunta una vez.
 - La bienvenida sale solo si no hay nada guardado y nunca se ha respondido. Los ajustes que la app anota sola no cuentan. Es una pantalla, sin menú, con el paisaje arriba, una frase y tres opciones: «Usar una plantilla» (la destacada), «Empezar de cero» y «Ya tengo una copia», que importa un JSON.
 - La plantilla es una lista con casillas. Los días y la meta de cada hábito se cambian ahí mismo. Lo marcado se crea en una sola transacción, todo o nada, desde hoy y con colores distintos mientras queden.
 - Debajo de las opciones están la ciudad, con «Cambiar», y el cumpleaños, que es opcional.
 - Al terminar, elija lo que elija, empieza el tour.
 - En Hábitos, «Añadir desde plantilla» abre la misma lista sin lo que ya exista, archivado incluido, y sin nada marcado. Los nombres se comparan sin mayúsculas, tildes ni espacios de más.
 - Los textos son genéricos y sin nada personal.
+
+### Idiomas
+
+- Español e inglés británico. Se elige la primera vez y se cambia en Ajustes, al instante y sin reiniciar. Quien actualiza sigue en español, sin que se le pregunte.
+- Se traduce todo lo que dice la app, también los errores, los lectores de pantalla y la entrada del menú de aplicaciones. No se traduce lo que escribe el usuario, y lo creado desde una plantilla se queda en el idioma en que se creó.
+- Cambian con el idioma las fechas, los plurales, los decimales, el orden alfabético, las búsquedas, el texto rápido y el CSV. No cambian la semana (en lunes), las 24 h, los °C ni los euros. Al escribir números valen la coma y el punto.
+- El idioma es un ajuste más: va en la base, en las copias y en el JSON. Si una copia no lo trae, se queda el que esté puesto. En la base nunca hay textos traducidos que hagan de identificador.
+- Los textos están en `src/idioma/es.ts` y `en.ts`, y los de Rust en `src-tauri/src/textos/`: si falta uno, no compila. Los términos, en `docs/GLOSARIO.md`.
 
 ### Tour
 
@@ -247,7 +256,7 @@ Para guardar lo que se quiera recordar: películas, sitios, libros, regalos. Apu
 - **Resumen:** total, nota media, mejores, por mes, dinero y etiquetas. Solo lo que tenga sentido con los campos de la lista.
 - **«Elige por mí»** saca uno al azar de los pendientes y no repite el anterior.
 - **En el calendario:** una línea discreta al abrir un día que no es hoy y otra en «Todo el día» de la semana. No toca hábitos, rachas ni el color del mes.
-- **CSV:** una lista, con sus campos visibles. Separado por punto y coma y con coma decimal, para abrirlo tal cual en una hoja de cálculo en español.
+- **CSV:** una lista, con sus campos visibles. Con la app en español, separado por punto y coma y con coma decimal; en inglés, por comas y con punto. Así se abre tal cual en una hoja de cálculo de ese idioma.
 - Sin fotos en esta versión.
 
 ## 9. Paisaje
@@ -367,7 +376,7 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 6. **Estilos y pulido**, en dos partes:
    - **6A.** Interfaz, colores y estilos, estaciones, paisaje vivo, fechas especiales y mantener pulsado. Cerrada.
    - **6B.** Es ahora la parte 3 del camino a la 1.0.
-7. **Camino a la 1.0,** en cuatro partes: Listas; trofeos y álbum por rareza; Google Calendar en solo lectura, una segunda carpeta para las copias automáticas, por si falla el disco, y retoques; instaladores 1.0 y README.
+7. **Camino a la 1.0,** en cinco partes: Listas; trofeos y álbum por rareza; Google Calendar en solo lectura, una segunda carpeta para las copias automáticas, por si falla el disco, y retoques; instaladores 1.0 y README. Antes de la última se añadió la versión en inglés.
 
 ## 12. Fuera de alcance por ahora
 
