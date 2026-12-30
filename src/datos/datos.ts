@@ -1,7 +1,7 @@
 import type { Config, DatosHabito, Habito, Pausa, TipoHabito } from '../habitos/tipos'
 import type { Evento } from '../calendario/tipos'
 import type { Vacaciones } from '../fechas/especiales'
-import type { Actualizado, CalendarioGoogle, OcultoGoogle } from '../google/tipos'
+import type { Actualizado, CalendarioGoogle, OcultoGoogle, PorReconectar } from '../google/tipos'
 import type { Categoria, Limite, Movimiento } from '../dinero/tipos'
 import type { Animo, DatosTarjeta, Pendiente, Tarjeta } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista, ListaGuardada } from '../listas/tipos'
@@ -16,6 +16,9 @@ export interface Copia {
   fecha: string
   bytes: number
 }
+
+/** De dónde saldrían los datos al sustituirlos: una copia o el texto de un archivo exportado. */
+export type OrigenDatos = { copia: { nombre: string; segunda: boolean } } | { archivo: string }
 
 export interface CarpetaCopias {
   ruta: string
@@ -167,6 +170,8 @@ export interface Datos {
   listarCopias(): Promise<Copia[]>
   /** Las de la segunda carpeta. Vacío si no hay o no está conectada. */
   listarSegunda(): Promise<Copia[]>
+  /** Qué calendarios de Google habría que volver a conectar tras restaurar o importar eso. Falla si no sirve. No cambia nada. */
+  porReconectar(origen: OrigenDatos): Promise<PorReconectar>
   restaurarCopia(nombre: string, segunda: boolean): Promise<void>
   estadoCopias(): Promise<EstadoCopias>
   /** En las dos carpetas. Si la segunda no puede, lo dice su estado. */

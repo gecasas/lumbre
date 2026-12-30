@@ -289,32 +289,48 @@ impl Almacen {
         listar_en(&self.copias())
     }
 
-    /// La copia se lee en memoria, se actualiza si es antigua y se comprueba antes de tocar nada.
-    pub(crate) fn restaurar(&mut self, nombre: &str) -> Res<()> {
+    /// Una copia de la carpeta principal, como quedaría al restaurarla. No cambia nada.
+    pub(crate) fn leer_copia(&self, nombre: &str) -> Res<Connection> {
         if !self.listar_copias()?.iter().any(|c| c.nombre == nombre) {
             return fallo("Esa copia no existe.");
         }
-        self.restaurar_de(base::abrir_existente(
+        self.preparar(base::abrir_existente(
             &self.copias().join(nombre),
             self.migraciones.len(),
         ))
     }
 
-    /// Una de la segunda carpeta, ya leída.
-    fn restaurar_bytes(&mut self, bytes: &[u8]) -> Res<()> {
-        self.restaurar_de(base::abrir_bytes(bytes, self.migraciones.len()))
+    /// Lo mismo con una de la segunda carpeta, ya leída.
+    fn leer_bytes(&self, bytes: &[u8]) -> Res<Connection> {
+        self.preparar(base::abrir_bytes(bytes, self.migraciones.len()))
     }
 
-    fn restaurar_de(&mut self, copia: Result<Connection, Problema>) -> Res<()> {
+    /// Lo mismo con un archivo exportado.
+    fn leer_archivo(&self, texto: &str) -> Res<Connection> {
+        json::leer(texto, self.migraciones)
+    }
+
+    /// La copia se lee en memoria, se actualiza si es antigua y se comprueba antes de tocar nada.
+    fn preparar(&self, copia: Result<Connection, Problema>) -> Res<Connection> {
         let copia = copia.map_err(|p| Fallo(format!("Esa copia no sirve. {}", p.detalle)))?;
         let mut nueva = Connection::open_in_memory()?;
         base::volcar(&copia, &mut nueva)?;
         base::migrar(&mut nueva, self.migraciones)?;
+        Ok(nueva)
+    }
+
+    pub(crate) fn restaurar(&mut self, nombre: &str) -> Res<()> {
+        let nueva = self.leer_copia(nombre)?;
+        self.reemplazar(&nueva, "antes-de-restaurar")
+    }
+
+    fn restaurar_bytes(&mut self, bytes: &[u8]) -> Res<()> {
+        let nueva = self.leer_bytes(bytes)?;
         self.reemplazar(&nueva, "antes-de-restaurar")
     }
 
     fn importar(&mut self, texto: &str) -> Res<()> {
-        let nueva = json::leer(texto, self.migraciones)?;
+        let nueva = self.leer_archivo(texto)?;
         self.reemplazar(&nueva, "antes-de-importar")
     }
 

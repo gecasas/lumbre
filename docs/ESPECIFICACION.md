@@ -22,6 +22,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 - Tauri 2, React, TypeScript estricto, Vite y SQLite.
 - Todo gratis, local y sin cuentas. Sin telemetría.
+- El llavero se usa con `keyring` (licencia MIT o Apache 2.0) y los calendarios se leen con `ical.js` (licencia MPL 2.0, sin modificar: si algún día se cambia, hay que publicar esos cambios).
 - Funciona sin conexión. Solo usan la red el tiempo y Google Calendar.
 - Las reglas (rachas, puntuaciones, días) son funciones puras, sin React ni base de datos, con la fecha actual como parámetro.
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
@@ -41,7 +42,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La app solo se conecta a dos sitios. A Open-Meteo le envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. A Google, solo si se conecta un calendario, y solo para descargarlo. Ajustes lo explica.
 - Los enlaces, el mapa de las listas y la página de Open-Meteo se abren en el navegador predeterminado, solo al pulsarlos y solo si son http o https. Siempre sale un aviso con «Copiar enlace», también cuando parece que ha ido bien: el sistema puede decir que sí sin que se abra nada.
 - El mapa es Google Maps y busca el nombre del sitio y su ubicación.
-- Restaurar e importar sustituyen todo y antes guardan una copia de lo que había.
+- Restaurar e importar sustituyen todo y antes guardan una copia de lo que había. Si después hay calendarios de Google que volver a conectar, se dice cuáles antes de confirmar.
 - **Segunda carpeta de copias:** opcional, para un USB, otro disco o una carpeta sincronizada. Recibe todas las copias, y también las de «Copiar ahora».
   - Cada copia se escribe con otro nombre, se vuelve a leer, se compara y se abre; solo entonces recibe el suyo. Nunca pisa un archivo distinto.
   - Si no está, la copia principal se hace igual, sale un aviso una vez por sesión y se pone al día sola cuando vuelve.
@@ -195,6 +196,7 @@ Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada 
 - Solo lectura y opcional: sin conectar nada, solo se nombra en Ajustes. No cuenta para hábitos, rachas, la rueda ni el color del mes.
 - Cada calendario se conecta con su «dirección secreta en formato iCal», sin iniciar sesión. Solo vale `https://calendar.google.com/calendar/ical/…/private-…/basic.ics`; si se pega otra, se explica cuál es la buena. De cada uno se elige nombre, color y si se ve.
 - **El enlace es una contraseña:** vive solo en el llavero del sistema. No está en la base, las copias, la exportación, los registros ni los mensajes de error, y no se vuelve a enseñar. Sin llavero no se guarda en ningún otro sitio. Al restaurar en otro ordenador hay que pegarlo otra vez.
+- **Al restaurar o importar** se borra el enlace de los calendarios que no están en esos datos, y los que se quitaron después de hacer la copia vuelven sin él. Volver a la copia previa no los recupera. Los que siguen conservan el suyo.
 - Quitar un calendario borra su enlace, lo descargado y lo oculto.
 - Se actualiza al abrir, cada 15 minutos con la ventana a la vista y con «Actualizar ahora», siempre aparte. Sin conexión se ve lo último descargado y de cuándo es. Lo descargado no entra en copias ni en la exportación.
 - Un fallo de conexión se dice al pie del calendario y en Ajustes. Un enlace que ya no vale, también en Hoy, con un botón para poner otro.

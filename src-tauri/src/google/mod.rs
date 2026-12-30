@@ -20,6 +20,7 @@ use crate::datos::{
 use enlace::Enlace;
 use llavero::{DelSistema, FalloLlavero, Llavero};
 use red::FalloRed;
+use rusqlite::Connection;
 use serde::Serialize;
 use std::{
     collections::BTreeSet,
@@ -76,6 +77,15 @@ fn al_conectar(m: Motivo) -> Fallo {
         }
         .into(),
     )
+}
+
+/// Los que se quedarían sin enlace al cambiar los datos por otros.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PorReconectar {
+    nombres: Vec<String>,
+    /// Con la base dañada se sabe que están, pero no cómo se llaman.
+    sin_nombre: usize,
 }
 
 pub struct Google {
@@ -240,6 +250,37 @@ impl Google {
         descargadas
             .chain(apuntadas.into_iter().map(|c| c.clave))
             .collect()
+    }
+
+    /// Lo que hará `tras_sustituir`, dicho antes. Pierden su enlace los que no están en los datos nuevos; y los que solo
+    /// están en ellos vuelven sin él. No hace falta abrir el llavero.
+    pub fn por_reconectar(
+        &self,
+        almacen: &Mutex<Almacen>,
+        nueva: &Connection,
+    ) -> Res<PorReconectar> {
+        let conocidas = self.conocidas(almacen);
+        let vienen = tabla::leer(nueva)?;
+        let siguen = |clave: &str| vienen.iter().any(|c| c.clave == clave);
+        let hay = calendarios(almacen);
+        let sin_nombre = match hay {
+            Ok(_) => 0,
+            Err(_) => conocidas.iter().filter(|c| !siguen(c)).count(),
+        };
+        let se_van = hay.unwrap_or_default();
+        let se_van = se_van.iter().filter(|c| !siguen(&c.clave));
+        let vuelven = vienen.iter().filter(|c| !conocidas.contains(&c.clave));
+        let mut nombres: Vec<String> = vec![];
+        for c in se_van.chain(vuelven) {
+            // Quitado y vuelto a conectar: es el mismo, y se conecta una vez.
+            if !nombres.contains(&c.nombre) {
+                nombres.push(c.nombre.clone());
+            }
+        }
+        Ok(PorReconectar {
+            nombres,
+            sin_nombre,
+        })
     }
 
     /// Tras restaurar o importar, un calendario que ya no está no deja su enlace olvidado en el llavero.

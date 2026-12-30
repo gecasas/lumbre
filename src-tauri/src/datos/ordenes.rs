@@ -12,7 +12,7 @@ use super::{
     segunda::{self, Segunda},
     Almacen, Copia,
 };
-use crate::google::Google;
+use crate::google::{Google, PorReconectar};
 use serde::{Deserialize, Serialize};
 use std::{
     env,
@@ -483,6 +483,35 @@ async fn sustituir(
     aparte(app, |app, segunda| {
         app.state::<Google>()
             .tras_sustituir(&app.state::<Mutex<Almacen>>(), |a| cambio(a, segunda))
+    })
+    .await
+}
+
+/// De dónde saldrían los datos nuevos.
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Origen {
+    Copia { nombre: String, segunda: bool },
+    Archivo(String),
+}
+
+/// Los calendarios de Google que habría que volver a conectar después. Falla si esos datos no sirven. No cambia nada.
+#[tauri::command]
+pub async fn por_reconectar(app: AppHandle, origen: Origen) -> Res<PorReconectar> {
+    aparte(app, |app, otra| {
+        let almacen = app.state::<Mutex<Almacen>>();
+        let nueva = match origen {
+            Origen::Copia {
+                nombre,
+                segunda: true,
+            } => {
+                let bytes = otra.leer(&nombre)?;
+                tomar(&almacen)?.leer_bytes(&bytes)?
+            }
+            Origen::Copia { nombre, .. } => tomar(&almacen)?.leer_copia(&nombre)?,
+            Origen::Archivo(texto) => tomar(&almacen)?.leer_archivo(&texto)?,
+        };
+        app.state::<Google>().por_reconectar(&almacen, &nueva)
     })
     .await
 }

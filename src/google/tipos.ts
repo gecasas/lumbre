@@ -54,6 +54,12 @@ export interface EventoGoogle extends Evento {
 export type EventoVisto = Evento & Partial<Pick<EventoGoogle, 'google'>>
 export const esDeGoogle = (e: EventoVisto): e is EventoGoogle => e.google !== undefined
 
+/** Los que se quedarían sin enlace al restaurar o importar. Con la base dañada se sabe cuántos hay, pero no su nombre. */
+export interface PorReconectar {
+  nombres: string[]
+  sinNombre: number
+}
+
 /** Por qué no se ha podido actualizar. Los pone `src-tauri/src/google/mod.rs`; `ilegible`, la lectura. */
 export type MotivoGoogle = 'red' | 'enlace' | 'llavero' | 'sin_enlace' | 'raro' | 'ilegible'
 export type Actualizado = { actualizado: number } | { fallo: MotivoGoogle }

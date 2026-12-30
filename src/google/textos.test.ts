@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { momento, pideEnlace, resumenGoogle, textoEstado, textoFallo } from './textos'
+import { momento, pideEnlace, resumenGoogle, textoEstado, textoFallo, textoReconectar } from './textos'
 import type { CalendarioGoogle, MotivoGoogle } from './tipos'
 
 const ahora = new Date(2026, 11, 23, 12, 0)
@@ -18,6 +18,15 @@ test('un fallo dice qué pasa y de cuándo es lo que se ve', () => {
   expect(textoEstado(estado(ms(23, 9)), ahora)).toBe('Actualizado hoy a las 9:00.')
   expect(textoEstado(estado(ms(23, 9), 'red'), ahora)).toBe('No hay conexión con Google. Actualizado hoy a las 9:00.')
   expect(textoEstado(estado(null, 'enlace'), ahora)).toBe(textoFallo('enlace'))
+})
+
+test('antes de restaurar se dice qué calendarios hay que volver a conectar', () => {
+  const texto = (nombres: string[], sinNombre = 0) => textoReconectar({ nombres, sinNombre })
+  expect(texto([])).toBe('')
+  expect(texto(['Trabajo'])).toBe('Después tendrás que volver a conectar con Google «Trabajo», pegando su enlace secreto: las copias no lo llevan.')
+  expect(texto(['Trabajo', 'Casa', 'Coro'])).toContain('«Trabajo», «Casa» y «Coro», pegando sus enlaces secretos')
+  expect(texto([], 1)).toContain('un calendario que ahora no puedo nombrar, pegando su enlace')
+  expect(texto([], 2)).toContain('2 calendarios que ahora no puedo nombrar, pegando sus enlaces')
 })
 
 test('solo piden otro enlace los fallos que no se arreglan solos', () => {

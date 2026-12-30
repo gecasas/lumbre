@@ -175,6 +175,7 @@ fn main() {
         ordenes::usar_segunda,
         ordenes::listar_copias,
         ordenes::listar_segunda,
+        ordenes::por_reconectar,
         ordenes::restaurar_copia,
         ordenes::exportar,
         ordenes::importar,

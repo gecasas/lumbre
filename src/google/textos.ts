@@ -1,7 +1,7 @@
 import { fechaLocal } from '../reloj/fechas'
 import { diaYMesCorto, relativo } from '../reloj/textos'
 import type { EstadoCalendario } from './estado'
-import type { CalendarioGoogle, MotivoGoogle } from './tipos'
+import type { CalendarioGoogle, MotivoGoogle, PorReconectar } from './tipos'
 
 export const SOLO_SE_MIRA = 'Es de Google Calendar: aquí solo se mira. Para cambiarlo, púlsalo y ábrelo en Google.'
 
@@ -26,6 +26,16 @@ const FALLOS: Record<MotivoGoogle, string> = {
   ilegible: 'Lo que ha mandado Google no se entiende.',
 }
 export const textoFallo = (m: MotivoGoogle): string => FALLOS[m]
+
+/** Antes de restaurar o importar. Vacío si ninguno pierde su enlace. */
+export function textoReconectar({ nombres, sinNombre }: PorReconectar): string {
+  const cuales = nombres.map((n) => `«${n}»`)
+  if (sinNombre) cuales.push(sinNombre === 1 ? 'un calendario que ahora no puedo nombrar' : `${sinNombre} calendarios que ahora no puedo nombrar`)
+  if (!cuales.length) return ''
+  const lista = cuales.length > 1 ? `${cuales.slice(0, -1).join(', ')} y ${cuales.at(-1)}` : cuales[0]
+  const [enlace, llevan] = nombres.length + sinNombre === 1 ? ['su enlace secreto', 'no lo llevan'] : ['sus enlaces secretos', 'no los llevan']
+  return `Después tendrás que volver a conectar con Google ${lista}, pegando ${enlace}: las copias ${llevan}.`
+}
 
 /** Lo que se dice de un calendario en Ajustes. */
 export function textoEstado(e: EstadoCalendario | undefined, ahora: Date): string {

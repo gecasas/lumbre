@@ -259,6 +259,75 @@ fn restaurar_conserva_el_enlace_del_que_sigue_y_olvida_el_del_que_no() {
 }
 
 #[test]
+fn antes_de_restaurar_se_sabe_cuales_hay_que_volver_a_conectar() {
+    let p = Prueba::nueva();
+    let g = p.google(vec![("200 OK", ICS); 4]);
+    let conectar = |quien: &str, nombre: &str| {
+        g.conectar(&p.almacen, &enlace(quien), nombre, "cielo")
+            .unwrap()
+    };
+    let copiar = || p.almacen.lock().unwrap().copia_a_mano().unwrap();
+    let avisa = |copia: &str| {
+        let nueva = p.almacen.lock().unwrap().leer_copia(copia).unwrap();
+        let r = g.por_reconectar(&p.almacen, &nueva).unwrap();
+        (r.nombres, r.sin_nombre)
+    };
+    let son = |nombres: &[&str]| (nombres.iter().map(|n| n.to_string()).collect(), 0);
+    let vacia = copiar();
+    let uno = conectar("ana", "Uno");
+    let con_uno = copiar();
+    conectar("eva", "Dos");
+    let con_dos = copiar();
+    // Los que siguen no se nombran; los que se van, sí.
+    assert_eq!(avisa(&con_dos), son(&[]));
+    assert_eq!(avisa(&con_uno), son(&["Dos"]));
+    assert_eq!(avisa(&vacia), son(&["Uno", "Dos"]));
+    // Uno que se quitó vuelve sin su enlace.
+    g.quitar(&p.almacen, uno, false).unwrap();
+    assert_eq!(avisa(&con_dos), son(&["Uno"]));
+    assert_eq!(avisa(&con_uno), son(&["Dos", "Uno"]));
+    // Y si se volvió a conectar, se dice una sola vez.
+    conectar("ana", "Uno");
+    assert_eq!(avisa(&con_dos), son(&["Uno"]));
+    // Mirarlo no cambia nada.
+    assert_eq!((p.hay().len(), p.llavero.cuantos()), (2, 2));
+    // Lo avisado es lo que pasa.
+    g.tras_sustituir(&p.almacen, |a| a.restaurar(&con_dos))
+        .unwrap();
+    let sin_enlace: Vec<_> = p
+        .hay()
+        .into_iter()
+        .filter(|c| p.llavero.leer(&c.clave).is_err())
+        .map(|c| c.nombre)
+        .collect();
+    assert_eq!(sin_enlace, ["Uno"]);
+}
+
+#[test]
+fn con_la_base_danada_se_dice_cuantos_aunque_no_su_nombre() {
+    let mut p = Prueba::nueva();
+    let vacia = p.almacen.lock().unwrap().copia_a_mano().unwrap();
+    let g = p.google(vec![("200 OK", ICS)]);
+    g.conectar(&p.almacen, &enlace("ana"), "Uno", "cielo")
+        .unwrap();
+    let con_uno = p.almacen.lock().unwrap().copia_a_mano().unwrap();
+    // Cerrarla primero: si no, el cerrojo no deja abrirla otra vez.
+    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta.join("otra"), "1.0.0"));
+    fs::write(p.carpeta.join("lumbre.db"), b"esto no es una base").unwrap();
+    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta, "1.0.0"));
+    assert!(calendarios(&p.almacen).is_err());
+    let avisa = |copia: &str| {
+        let nueva = p.almacen.lock().unwrap().leer_copia(copia).unwrap();
+        g.por_reconectar(&p.almacen, &nueva).unwrap()
+    };
+    let son = |sin_nombre| PorReconectar {
+        nombres: vec![],
+        sin_nombre,
+    };
+    assert_eq!((avisa(&vacia), avisa(&con_uno)), (son(1), son(0)));
+}
+
+#[test]
 fn la_app_de_prueba_no_usa_las_entradas_de_la_real() {
     // Crear el objeto no abre el llavero.
     let servidor = Some("http://127.0.0.1:9".to_string());

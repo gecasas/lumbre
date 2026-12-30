@@ -87,6 +87,10 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     // No toca los datos y puede tardar: lo que se guarde mientras tanto no lo espera.
     abrirEnlace: (direccion) => sinCola('abrir_enlace', { direccion }),
     listarCopias: () => pedir('listar_copias'),
+    porReconectar: async (origen) => {
+      await cola
+      return sinCola('por_reconectar', { origen })
+    },
     restaurarCopia: (nombre, segunda) => pedir('restaurar_copia', { nombre, segunda }),
     // Un USB lento, la red o el llavero pueden tardar: nada de esto hace esperar a lo que se guarde mientras tanto.
     listarSegunda: () => sinCola('listar_segunda'),

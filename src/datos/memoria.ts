@@ -232,6 +232,7 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}, ics: (id: 
     abrirEnlace: noDisponible,
     listarCopias: () => Promise.resolve([]),
     listarSegunda: () => Promise.resolve([]),
+    porReconectar: () => Promise.resolve({ nombres: c.calendarios.map((x) => x.nombre), sinNombre: 0 }),
     restaurarCopia: noDisponible,
     estadoCopias: () => Promise.resolve({ ruta: '/home/ejemplo/Lumbre/copias', ultima: '2026-12-30', cuantas: 14, segunda: { clase: 'sin_elegir', ruta: null, detalle: null, ultima: null, cuantas: 0 } }),
     copiarAhora: noDisponible,

@@ -13,7 +13,7 @@ export function useEstadoCopias(tienda: Tienda) {
   }, [tienda, releer])
   return { estado, setEstado, releer }
 }
-export type DatosCopias = Pick<Datos, 'estadoCopias' | 'copiarAhora' | 'elegirSegunda' | 'usarSegunda' | 'listarCopias' | 'listarSegunda' | 'alCambiarCopias'>
+export type DatosCopias = Pick<Datos, 'estadoCopias' | 'copiarAhora' | 'elegirSegunda' | 'usarSegunda' | 'listarCopias' | 'listarSegunda' | 'porReconectar' | 'alCambiarCopias'>
 
 /** Una vez por sesión, y sin prisa: la copia principal ya está hecha. */
 export function useAvisoCopias(tienda: Tienda, libre: boolean, avisar: (a: Aviso) => void) {
