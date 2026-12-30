@@ -65,7 +65,7 @@ export function Dinero() {
                       <span className="eje-nombre">{c?.nombre ?? tx.dinero.sinCategoria}</span>
                       <span className="eje-barra"><span /></span>
                       <strong>{mostrarEuros(p.centimos)}</strong>
-                      <span className="suave">{mostrar(Math.round(p.parte * 100) * 100)} %</span>
+                      <span className="suave">{tx.comun.porCien(mostrar(Math.round(p.parte * 100) * 100))}</span>
                     </li>
                   )
                 })}

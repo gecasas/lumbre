@@ -29,7 +29,7 @@ Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van 
 - [x] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
 - [x] 4. Los errores y diálogos de Rust, y la entrada del menú de aplicaciones.
 - [x] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
-- [ ] 6. Glosario, relectura de todo el inglés, capturas y prueba en la app compilada.
+- [x] 6. Glosario, relectura de todo el inglés, capturas y prueba en la app compilada.
 
 Decisiones de partida:
 
@@ -45,6 +45,21 @@ Decisiones de partida:
 - Los textos cortados se buscan con `npm run cortes`, en un navegador: necesita un Chromium y por eso va aparte de `npm run check`.
 - En inglés, las fiestas de la semana se leen enteras aunque ocupen más renglones. En español siguen como estaban: en la ventana estrecha, alguna se corta.
 - El catálogo del paisaje se ordena siempre por el título en español: el orden entra en el sorteo.
+
+Comprobado el 30 de diciembre de 2026, con datos inventados y la app compilada en un escritorio aislado:
+
+- **Español igual que antes:** las 89 pantallas de `main`, en tres fechas y con todo abierto y cerrado, dan el mismo HTML. Solo se añade «Idioma» en Ajustes.
+- **Primera vez, en los dos idiomas:** se propone el del sistema, se elige una vez y al reabrir no se pregunta. La plantilla crea los hábitos en ese idioma y el recorrido sale una vez.
+- **Cambiar en Ajustes:** al instante. En la base solo cambia la fila `idioma`.
+- **Exportar en inglés e importar en español:** las mismas filas, salvo el idioma, que es el elegido al importar.
+- **Actualizar desde la versión instalada** (`fase-6a-29-ge12e81c`), con el sistema en inglés: sigue en español, sin preguntas de idioma ni recorrido. 3.171 filas en 24 tablas, ninguna cambia. No hay migración, y la copia previa se hace igual.
+- **Errores de Rust en inglés:** base dañada y base de una versión más nueva.
+- **Textos cortados:** ninguno en inglés, en los cuatro estilos y a 720, 1280 y 1920 px. Se mide cada pantalla recién abierta, no lo que se despliega después.
+- **CPU:** 15,0 % de un núcleo, frente al 14,7 % de la instalada.
+
+Sin comprobar: la app en Windows, y los avisos de Google en inglés contra un Google de verdad.
+
+Por decidir: en español, con la ventana estrecha, ya se cortaban algunas fiestas de la semana y, en Editorial, «diciembre de 2026» en Dinero se salía 10 px y «y 26 más» no cabía en su día del calendario. No se ha tocado.
 
 ### Parte 1: Listas
 
