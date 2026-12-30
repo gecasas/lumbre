@@ -1,3 +1,4 @@
+import type { Idioma } from '../idioma/formatos'
 import type { Config, DatosHabito, Habito, Pausa, TipoHabito } from '../habitos/tipos'
 import type { Evento } from '../calendario/tipos'
 import type { Vacaciones } from '../fechas/especiales'
@@ -107,6 +108,8 @@ export type PausaNueva = Omit<Pausa, 'id'> & { id: number | null }
  */
 export interface Datos {
   cargar(): Promise<Apertura>
+  /** En qué idioma se dicen los errores que vengan de aquí. Se cambia al momento, sin esperar a lo que se esté guardando. */
+  hablar(idioma: Idioma): Promise<void>
   crearHabito(nuevo: HabitoNuevo): Promise<number>
   /** Todos o ninguno. El ajuste, si va, entra con ellos. */
   crearVarios(varios: Varios, ajuste?: readonly [clave: string, valor: string]): Promise<void>

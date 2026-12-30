@@ -4,6 +4,7 @@ use super::{
     base::{fallo, Res},
     hoy::ultimo_sitio,
 };
+use crate::textos::Texto::*;
 use rusqlite::{params, Connection, Transaction};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -196,7 +197,7 @@ pub fn editar(tx: &Transaction, id: i64, cambios: &Cambios) -> Res<()> {
             params![id, d.nombre, d.color, d.unidad, d.paso, d.en_rueda],
         )?;
         if filas != 1 {
-            return fallo("Ese hábito ya no existe.");
+            return fallo(HabitoNoExiste);
         }
         colocar(tx, id, d.en_tarjeta)?;
     }
@@ -211,7 +212,7 @@ pub fn editar(tx: &Transaction, id: i64, cambios: &Cambios) -> Res<()> {
             params![id, inicio],
         )?;
         if filas != 1 {
-            return fallo("El inicio tiene que ser anterior al primer cambio del hábito.");
+            return fallo(InicioTarde);
         }
     }
     if let Some(config) = &cambios.config {
@@ -271,7 +272,7 @@ pub fn cambiar_pausas(tx: &Transaction, cambio: &CambioPausas) -> Res<()> {
             )?,
         };
         if filas != 1 {
-            return fallo("Esa pausa ya no existe.");
+            return fallo(PausaNoExiste);
         }
     }
     Ok(())

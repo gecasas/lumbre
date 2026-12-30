@@ -17,6 +17,7 @@ use crate::datos::{
     ordenes::{tomar, Compartido},
     Almacen,
 };
+use crate::textos::Texto::*;
 use enlace::Enlace;
 use llavero::{DelSistema, FalloLlavero, Llavero};
 use red::FalloRed;
@@ -65,18 +66,13 @@ impl From<FalloLlavero> for Motivo {
     }
 }
 
-const SIN_LLAVERO: &str = "No he podido usar el llavero del sistema, así que no he guardado el enlace en ningún sitio. Comprueba que el llavero está activado y abierto (en KDE, KWallet), cierra Lumbre y vuelve a intentarlo.";
-
 fn al_conectar(m: Motivo) -> Fallo {
-    Fallo(
-        match m {
-            Motivo::Red => "No he podido hablar con Google. Mira si tienes internet y vuelve a intentarlo. No se ha guardado nada.",
-            Motivo::Enlace => "Google dice que ese enlace no existe. Puede que esté cortado o que se haya restablecido: vuelve a copiarlo entero.",
-            Motivo::Raro => "Google ha contestado algo que no es un calendario. Espera un momento y vuelve a intentarlo. No se ha guardado nada.",
-            Motivo::Llavero | Motivo::SinEnlace => SIN_LLAVERO,
-        }
-        .into(),
-    )
+    Fallo(match m {
+        Motivo::Red => GoogleSinRed,
+        Motivo::Enlace => GoogleNoLoConoce,
+        Motivo::Raro => GoogleRaro,
+        Motivo::Llavero | Motivo::SinEnlace => SinLlavero,
+    })
 }
 
 /// Los que se quedarían sin enlace al cambiar los datos por otros.
@@ -153,7 +149,7 @@ impl Google {
     fn revisar(&self, texto: &str) -> Res<Enlace> {
         match Enlace::leer(texto) {
             Some(enlace) => Ok(enlace),
-            None => fallo("Ese no es el enlace secreto de Google Calendar."),
+            None => fallo(NoEsElEnlace),
         }
     }
 
@@ -164,7 +160,7 @@ impl Google {
             .filter(|c| Some(c.id) != salvo)
             .find(|c| self.llavero.leer(&c.clave).as_ref() == Ok(enlace));
         match otro {
-            Some(c) => fallo(format!("Ese calendario ya lo tienes: es «{}».", c.nombre)),
+            Some(c) => fallo(CalendarioRepetido(c.nombre.clone())),
             None => Ok(()),
         }
     }
@@ -228,7 +224,7 @@ impl Google {
     fn quitar(&self, almacen: &Mutex<Almacen>, id: i64, aunque_quede: bool) -> Res<()> {
         let clave = clave_de(almacen, id)?;
         if self.llavero.borrar(&clave).is_err() && !aunque_quede {
-            return fallo("No he podido borrar el enlace del llavero, así que no he quitado nada. Abre el llavero y vuelve a intentarlo.");
+            return fallo(EnlaceSinBorrar);
         }
         tomar(almacen)?.escribir(|tx| tabla::borrar(tx, id))?;
         self.olvidar(&clave)
@@ -326,7 +322,7 @@ async fn aparte<T: Send + 'static>(
         hacer(&app.state::<Google>(), &app.state::<Mutex<Almacen>>())
     })
     .await
-    .or_else(|_| fallo("Algo ha fallado al hablar con Google."))
+    .or_else(|_| fallo(FalloConGoogle))
 }
 
 #[tauri::command]

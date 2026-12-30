@@ -7,6 +7,7 @@ use super::{
     base::{abrir_bytes, asentar, fallo, Fallo, Res},
     listar_en, Almacen, Copia, CONSERVAR, SE_RENUEVAN,
 };
+use crate::textos::Texto::{self, *};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -56,7 +57,7 @@ pub enum Clase {
 pub struct Estado {
     clase: Clase,
     ruta: Option<String>,
-    detalle: Option<String>,
+    detalle: Option<Texto>,
     /// La fecha de la copia más nueva que hay allí.
     ultima: Option<String>,
     cuantas: usize,
@@ -88,8 +89,7 @@ impl Segunda {
         // Callarlo sería dejar de hacer copias sin decirlo.
         if leido.is_err() {
             estado.clase = Clase::Fallo;
-            estado.detalle =
-                Some("No recuerdo qué carpeta elegiste. Vuelve a elegirla.".to_string());
+            estado.detalle = Some(NoRecuerdoCarpeta);
         }
         Segunda {
             datos: datos.to_path_buf(),
@@ -108,19 +108,16 @@ impl Segunda {
 
     fn recordar(&self, anotado: &Anotado) -> Res<()> {
         let provisional = self.datos.join("segunda.tmp");
-        let texto = serde_json::to_vec_pretty(anotado)
-            .map_err(|_| Fallo("No se ha podido anotar la carpeta.".into()))?;
+        let texto = serde_json::to_vec_pretty(anotado).map_err(|_| Fallo(CarpetaSinAnotar))?;
         fs::write(&provisional, texto)?;
         asentar(&provisional, &self.datos.join("segunda.json"))
     }
 
     /// Si esa carpeta puede ser la segunda. Devuelve su ruta entera.
     pub fn revisar(&self, ruta: &Path) -> Res<String> {
-        let entera = ruta
-            .canonicalize()
-            .map_err(|_| Fallo("Esa carpeta no se puede abrir.".into()))?;
+        let entera = ruta.canonicalize().map_err(|_| Fallo(CarpetaNoSeAbre))?;
         if !entera.is_dir() {
-            return fallo("Eso no es una carpeta.");
+            return fallo(NoEsCarpeta);
         }
         let datos = self.datos.canonicalize()?;
         // También la de otra Lumbre: mezclaría las copias de las dos.
@@ -129,13 +126,11 @@ impl Segunda {
             .flatten()
             .any(|c| c.join("lumbre.db").exists());
         if entera.starts_with(&datos) || de_lumbre || es_la_misma(&entera, &self.principal()) {
-            return fallo("Ahí ya están los datos o las copias de Lumbre. Elige otra, mejor en otro disco: si las dos están juntas, se pierden juntas.");
+            return fallo(CarpetaDeLumbre);
         }
         match sin_prefijo(&entera).to_str() {
             Some(texto) => Ok(texto.to_string()),
-            None => {
-                fallo("El nombre de esa carpeta tiene letras que no se pueden guardar. Elige otra.")
-            }
+            None => fallo(CarpetaConLetrasRaras),
         }
     }
 
@@ -191,7 +186,7 @@ impl Segunda {
 
     fn llevar(&self, anotado: &mut Anotado) -> Res<()> {
         if !es_la_marcada(anotado) {
-            return fallo("La carpeta no está.");
+            return fallo(CarpetaNoEsta);
         }
         let alli = PathBuf::from(&anotado.ruta);
         limpiar_provisionales(&alli);
@@ -252,7 +247,7 @@ impl Segunda {
             Some(ruta) if listar_en(&ruta)?.iter().any(|c| c.nombre == nombre) => {
                 Ok(fs::read(ruta.join(nombre))?)
             }
-            _ => fallo("Esa copia no está. Comprueba que la segunda carpeta está conectada."),
+            _ => fallo(CopiaNoEsta),
         }
     }
 
@@ -266,7 +261,7 @@ impl Segunda {
     }
 }
 
-fn describir(anotado: Option<&Anotado>, clase: Clase, detalle: Option<String>) -> Estado {
+fn describir(anotado: Option<&Anotado>, clase: Clase, detalle: Option<Texto>) -> Estado {
     let hechas = anotado.map(|a| &a.hechas);
     Estado {
         clase,
@@ -316,7 +311,7 @@ fn marcar(carpeta: &Path) -> Res<String> {
         return Ok(id);
     }
     let id = Almacen::clave_al_azar()?;
-    let texto = format!("Lumbre guarda en esta carpeta una segunda copia de tus datos, sin cifrar.\nNo borres este archivo: así sabe que es la suya.\n{ID}{id}\n");
+    let texto = format!("{AvisoEnLaCarpeta}\n{ID}{id}\n");
     File::options()
         .write(true)
         .create_new(true)
@@ -325,7 +320,7 @@ fn marcar(carpeta: &Path) -> Res<String> {
             f.write_all(texto.as_bytes())?;
             f.sync_all()
         })
-        .map_err(|e| Fallo(format!("No puedo escribir en esa carpeta. {e}")))?;
+        .map_err(|e| Fallo(NoPuedoEscribir(e.to_string())))?;
     Ok(id)
 }
 
@@ -387,13 +382,13 @@ fn llevar_una(origen: &Path, alli: &Path, nombre: &str) -> Res<Hecha> {
         drop(archivo);
         let vuelta = fs::read(&provisional)?;
         if vuelta != bytes {
-            return fallo("Lo escrito no coincide con la copia. Puede que ese disco esté mal.");
+            return fallo(LoEscritoNoCoincide);
         }
         abrir_bytes(&vuelta, super::base::MIGRACIONES.len()).map_err(|p| {
-            Fallo(format!(
-                "La copia {nombre} no se puede abrir. {}",
-                p.detalle
-            ))
+            Fallo(CopiaNoSeAbre {
+                nombre: nombre.into(),
+                motivo: Box::new(p.detalle),
+            })
         })?;
         fs::rename(&provisional, &destino)?;
         // En algunos discos no se puede pedir esto a una carpeta: el archivo ya está entero.

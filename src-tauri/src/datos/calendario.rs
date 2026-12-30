@@ -4,6 +4,7 @@ use super::{
     base::{fallo, Res},
     hoy::{guardar_pendientes, Pendiente},
 };
+use crate::textos::Texto::*;
 use rusqlite::{params, Connection, Transaction};
 use serde::{Deserialize, Serialize};
 
@@ -54,7 +55,7 @@ pub fn guardar(tx: &Transaction, e: &Evento) -> Res<i64> {
         params![id, e.titulo, e.clase, e.fecha, e.hora, e.minutos, e.nota, e.tarea],
     )?;
     if filas != 1 {
-        return fallo("Ese evento ya no existe.");
+        return fallo(EventoNoExiste);
     }
     Ok(id)
 }
@@ -67,7 +68,7 @@ pub fn borrar(tx: &Transaction, id: i64) -> Res<()> {
 /// Algo de Cuando pueda que tenía fecha pasa a ser un evento. Los dos cambios van juntos: ni se pierde ni se duplica.
 pub fn desde_pendiente(tx: &Transaction, pendiente: i64, e: &Evento) -> Res<i64> {
     if tx.execute("DELETE FROM pendiente WHERE id = ?1", [pendiente])? != 1 {
-        return fallo("Eso ya no está en la lista.");
+        return fallo(YaNoEstaEnLaLista);
     }
     guardar(
         tx,
@@ -81,7 +82,7 @@ pub fn desde_pendiente(tx: &Transaction, pendiente: i64, e: &Evento) -> Res<i64>
 /// Para deshacer lo anterior. También los dos cambios o ninguno.
 pub fn volver_a_pendiente(tx: &Transaction, evento: i64, p: Pendiente) -> Res<()> {
     if tx.execute("DELETE FROM evento WHERE id = ?1", [evento])? != 1 {
-        return fallo("Ese evento ya no existe.");
+        return fallo(EventoNoExiste);
     }
     guardar_pendientes(tx, &[Pendiente { id: None, ..p }])
 }
@@ -126,7 +127,7 @@ pub fn guardar_vacaciones(tx: &Transaction, v: &Vacaciones) -> Res<i64> {
         params![id, v.nombre, v.desde, v.hasta],
     )?;
     if filas != 1 {
-        return fallo("Esas vacaciones ya no existen.");
+        return fallo(VacacionesNoExisten);
     }
     Ok(id)
 }

@@ -1,6 +1,7 @@
 //! Movimientos, categorías y límite de gasto. Aquí tampoco hay reglas.
 
 use super::base::{fallo, Res};
+use crate::textos::Texto::*;
 use rusqlite::{params, Connection, Transaction};
 use serde::{Deserialize, Serialize};
 
@@ -96,7 +97,7 @@ pub fn guardar_movimiento(tx: &Transaction, m: &Movimiento) -> Res<i64> {
         params![id, m.fecha, m.concepto, m.centimos, m.categoria_id],
     )?;
     if filas != 1 {
-        return fallo("Ese movimiento ya no existe.");
+        return fallo(MovimientoNoExiste);
     }
     Ok(id)
 }
@@ -113,7 +114,7 @@ pub fn guardar_categoria(tx: &Transaction, c: &Categoria) -> Res<i64> {
         |f| f.get(0),
     )?;
     if repetida {
-        return fallo(format!("Ya hay una categoría «{}».", c.nombre));
+        return fallo(CategoriaRepetida(c.nombre.clone()));
     }
     let Some(id) = c.id else {
         tx.execute(
@@ -127,7 +128,7 @@ pub fn guardar_categoria(tx: &Transaction, c: &Categoria) -> Res<i64> {
         params![id, c.nombre, c.color, c.archivada],
     )?;
     if filas != 1 {
-        return fallo("Esa categoría ya no existe.");
+        return fallo(CategoriaNoExiste);
     }
     Ok(id)
 }

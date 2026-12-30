@@ -13,6 +13,7 @@ use super::{
     Almacen, Copia,
 };
 use crate::google::{Google, PorReconectar};
+use crate::textos::Texto::{self, *};
 use serde::{Deserialize, Serialize};
 use std::{
     env,
@@ -74,9 +75,7 @@ fn es_la_real() -> bool {
 }
 
 pub fn tomar(almacen: &Mutex<Almacen>) -> Res<MutexGuard<'_, Almacen>> {
-    almacen
-        .lock()
-        .or_else(|_| fallo("La app se ha quedado en mal estado. Ciérrala y ábrela."))
+    almacen.lock().or_else(|_| fallo(MalEstado))
 }
 
 /// Todo lo que se enseña, de una vez.
@@ -108,7 +107,7 @@ pub enum Apertura {
     Lista {
         #[serde(flatten)]
         contenido: Box<Contenido>,
-        aviso_copia: Option<String>,
+        aviso_copia: Option<Texto>,
     },
     Problema {
         #[serde(flatten)]
@@ -400,7 +399,7 @@ async fn aparte<T: Send + 'static>(
         hacer(&app, &segunda)
     })
     .await
-    .unwrap_or_else(|_| fallo("Algo ha fallado al hacer la copia."))
+    .unwrap_or_else(|_| fallo(FalloAlCopiar))
 }
 
 #[derive(Serialize)]

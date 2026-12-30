@@ -5,7 +5,7 @@ import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista } from '../listas/tipos'
 import type { Fecha } from '../reloj/fechas'
-import { ponerIdioma, tx } from '../idioma'
+import { idioma, ponerIdioma, tx, type Idioma } from '../idioma'
 import { alArrancar, CLAVE_IDIOMA, idiomaDe, leerIdioma, type Arranque } from '../idioma/elegir'
 import { tocaBienvenida } from '../bienvenida/bienvenida'
 
@@ -78,6 +78,14 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
     elegido = leerIdioma(e.ajustes.get(CLAVE_IDIOMA)) ?? elegido
     ponerIdioma(idiomaDe(e, { ...arranque, elegido }))
   }
+  /** El último que se le ha dicho a quien guarda los datos, que también escribe errores. */
+  let dicho: Idioma | null = null
+  async function decirIdioma(): Promise<void> {
+    if (dicho === idioma) return
+    dicho = idioma
+    // Si no se puede, sus errores saldrán en el otro idioma: no es motivo para no abrir.
+    await datos.hablar(idioma).catch(() => undefined)
+  }
   let aviso: string | null = null
   /** Sube con cada cambio al instante: si cambia mientras se lee del disco, lo leído ya es antiguo. */
   let cambios = 0
@@ -87,6 +95,7 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
   async function recargar(): Promise<void> {
     let antes: number
     let leido: Apertura
+    await decirIdioma()
     do {
       antes = cambios
       leido = await datos.cargar()
@@ -98,6 +107,11 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
     } while (antes !== cambios)
     estado = leido
     hablar(estado)
+    if (dicho !== idioma) {
+      await decirIdioma()
+      // Lo que hubiera fallado al abrir se ha contado en el idioma de antes.
+      if (leido.clase === 'lista' && leido.avisoCopia) return recargar()
+    }
     avisar()
   }
 
@@ -106,6 +120,8 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
     cambios++
     estado = { ...estado, ...cambio(estado) }
     hablar(estado)
+    // Antes de avisar: lo que pida la pantalla al volver a pintarse ya sale en el nuevo.
+    void decirIdioma()
     aviso = null
     avisar()
     guardar().catch(async (e: Error) => {
@@ -160,7 +176,11 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
       alInstante(({ pendientes }) => ({ pendientes: pendientes.map((x) => (x.id === p.id ? p : x)) }), () => datos.guardarPendientes([p]))
     },
     ajustar(clave, valor) {
-      alInstante(({ ajustes }) => ({ ajustes: con(ajustes, clave, valor) }), () => datos.ajustar(clave, valor))
+      alInstante(({ ajustes }) => ({ ajustes: con(ajustes, clave, valor) }), async () => {
+        await datos.ajustar(clave, valor)
+        // Un aviso de la copia ya leído está en el idioma de antes.
+        if (clave === CLAVE_IDIOMA && estado.clase === 'lista' && estado.avisoCopia) await recargar()
+      })
     },
     cambiarEvento(e) {
       alInstante(({ eventos }) => ({ eventos: eventos.map((x) => (x.id === e.id ? e : x)) }), async () => void (await datos.guardarEvento(e)))

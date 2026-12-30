@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida/bienvenida'
 import { CONTENIDO_VACIO, type Contenido, type Datos } from '../datos/datos'
 import { crearDatosEnMemoria } from '../datos/memoria'
@@ -77,4 +77,19 @@ describe('cambiar de idioma', () => {
     await otra.traer([[CLAVE_BIENVENIDA, HECHA]])
     expect([idioma, lista(otra.tienda).ajustes.has(CLAVE_IDIOMA)]).toEqual(['es', false])
   })
+})
+
+it('a Rust se le dice el idioma antes de leer, y lo que ya hubiera fallado se vuelve a leer en el nuevo', async () => {
+  const datos = crearDatosEnMemoria(con([[CLAVE_IDIOMA, 'en']], contenidoDeEjemplo('normal', HOY)))
+  const cargar = datos.cargar.bind(datos)
+  const pasos: string[] = []
+  let suyo = 'es'
+  datos.hablar = (i) => { pasos.push(`hablar ${i}`); suyo = i; return Promise.resolve() }
+  datos.cargar = async () => { pasos.push('cargar'); const e = await cargar(); return e.clase === 'lista' ? { ...e, avisoCopia: suyo === 'en' ? 'Disk full' : 'Disco lleno' } : e }
+  const tienda = crearTienda(datos)
+  await tienda.recargar()
+  expect(pasos).toEqual(['hablar es', 'cargar', 'hablar en', 'cargar'])
+  expect(lista(tienda).avisoCopia).toBe('Disk full')
+  tienda.ajustar(CLAVE_IDIOMA, 'es')
+  await vi.waitFor(() => expect(lista(tienda).avisoCopia).toBe('Disco lleno'))
 })

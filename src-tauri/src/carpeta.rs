@@ -1,10 +1,9 @@
 //! La ventana del sistema para elegir una carpeta. La página no puede: el navegador no dice dónde están las cosas.
 
 use crate::datos::base::{fallo, Res};
+use crate::textos::Texto::*;
 use std::path::PathBuf;
 use tauri::AppHandle;
-
-const TITULO: &str = "Elige la segunda carpeta para las copias";
 
 /// Espera a que se elija. Vacío si se cancela. No se puede llamar desde el hilo de la ventana.
 #[cfg(target_os = "linux")]
@@ -22,11 +21,11 @@ pub fn elegir(app: &AppHandle) -> Res<Option<PathBuf>> {
             .next()
             .and_then(|v| v.gtk_window().ok());
         let dialogo = gtk::FileChooserNative::new(
-            Some(TITULO),
+            Some(&EligeSegunda.to_string()),
             ventana.as_ref(),
             gtk::FileChooserAction::SelectFolder,
-            Some("Elegir"),
-            Some("Cancelar"),
+            Some(&Elegir.to_string()),
+            Some(&Cancelar.to_string()),
         );
         dialogo.set_modal(true);
         dialogo.set_create_folders(true);
@@ -41,7 +40,7 @@ pub fn elegir(app: &AppHandle) -> Res<Option<PathBuf>> {
     });
     match (lanzado, dicho.recv()) {
         (Ok(()), Ok(elegida)) => Ok(elegida),
-        _ => fallo("No he podido abrir la ventana para elegir la carpeta."),
+        _ => fallo(VentanaNoSeAbre),
     }
 }
 
@@ -71,7 +70,7 @@ pub fn elegir(app: &AppHandle) -> Res<Option<PathBuf>> {
         let dialogo: IFileOpenDialog =
             CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
         dialogo.SetOptions(dialogo.GetOptions()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)?;
-        dialogo.SetTitle(&HSTRING::from(TITULO))?;
+        dialogo.SetTitle(&HSTRING::from(EligeSegunda.to_string()))?;
         // Cancelar también llega como un error.
         if dialogo.Show(suya.map(|h| HWND(h as *mut _))).is_err() {
             return windows::core::Result::Ok(None);
@@ -83,6 +82,6 @@ pub fn elegir(app: &AppHandle) -> Res<Option<PathBuf>> {
     });
     match hilo.join() {
         Ok(Ok(elegida)) => Ok(elegida),
-        _ => fallo("No he podido abrir la ventana para elegir la carpeta."),
+        _ => fallo(VentanaNoSeAbre),
     }
 }

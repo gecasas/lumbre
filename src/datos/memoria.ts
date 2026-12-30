@@ -21,6 +21,7 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}, ics: (id: 
   const noDisponible = () => Promise.reject(new Error(tx.estado.soloEscritorio))
   return {
     cargar: () => Promise.resolve({ clase: 'lista', ...c, avisoCopia: null }),
+    hablar: hecho,
     crearHabito({ tipo, datos, config, registros }) {
       const id = siguiente++
       c.habitos = [...c.habitos, colocar({ id, tipo, orden: id, sitio: null, ...datos, configs: [config], registros: new Map(registros), noHechos: new Set() })]

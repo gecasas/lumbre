@@ -2,6 +2,7 @@
 //! `src/google`, fuera de la base de datos.
 
 use super::base::{fallo, Res};
+use crate::textos::Texto::*;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 
@@ -71,7 +72,7 @@ pub fn clave_de(base: &Connection, id: i64) -> Res<String> {
         .optional()?;
     match clave {
         Some(clave) => Ok(clave),
-        None => fallo("Ese calendario ya no está."),
+        None => fallo(CalendarioNoEsta),
     }
 }
 
@@ -90,7 +91,7 @@ pub fn editar(tx: &Transaction, c: &Calendario) -> Res<()> {
         params![c.id, c.nombre, c.color, c.visible],
     )?;
     if filas != 1 {
-        return fallo("Ese calendario ya no está.");
+        return fallo(CalendarioNoEsta);
     }
     Ok(())
 }

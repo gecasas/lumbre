@@ -1,6 +1,7 @@
 //! Listas, sus campos y sus elementos. Aquí tampoco hay reglas.
 
 use super::base::{fallo, Res};
+use crate::textos::Texto::{self, *};
 use rusqlite::{params, Connection, Row, Transaction};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
@@ -214,7 +215,7 @@ pub fn guardar(tx: &Transaction, l: &Lista) -> Res<i64> {
                 ],
             )?;
             if filas != 1 {
-                return fallo("Esa lista ya no existe.");
+                return fallo(ListaNoExiste);
             }
             id
         }
@@ -240,7 +241,7 @@ pub fn guardar(tx: &Transaction, l: &Lista) -> Res<i64> {
             params![c.id, id, c.nombre, c.tipo, c.opciones.join("\n"), c.activo, i as i64],
         )?;
         if filas != 1 {
-            return fallo("Uno de los campos ya no existe.");
+            return fallo(CampoNoExiste);
         }
     }
     Ok(id)
@@ -257,7 +258,7 @@ pub fn ordenar(tx: &Transaction, orden: &[i64]) -> Res<()> {
         tx,
         "UPDATE lista SET orden = ?2 WHERE id = ?1",
         orden,
-        "Alguna de esas listas ya no existe.",
+        AlgunaListaNoExiste,
     )
 }
 
@@ -266,11 +267,11 @@ pub fn ordenar_elementos(tx: &Transaction, orden: &[i64]) -> Res<()> {
         tx,
         "UPDATE elemento SET orden = ?2 WHERE id = ?1",
         orden,
-        "Alguno de esos elementos ya no existe.",
+        AlgunElementoNoExiste,
     )
 }
 
-fn poner_orden(tx: &Transaction, orden_sql: &str, ids: &[i64], si_falta: &str) -> Res<()> {
+fn poner_orden(tx: &Transaction, orden_sql: &str, ids: &[i64], si_falta: Texto) -> Res<()> {
     let mut cambiar = tx.prepare(orden_sql)?;
     for (i, id) in ids.iter().enumerate() {
         if cambiar.execute([*id, i as i64 + 1])? != 1 {
@@ -289,7 +290,7 @@ pub fn duplicar(
     con_elementos: bool,
 ) -> Res<i64> {
     let Some(original) = leer(tx)?.into_iter().find(|l| l.id == Some(id)) else {
-        return fallo("Esa lista ya no existe.");
+        return fallo(ListaNoExiste);
     };
     // Va justo detrás de la suya: con el mismo orden, decide el número.
     let nueva = insertar_lista(
@@ -393,7 +394,7 @@ pub fn guardar_elementos(tx: &Transaction, elementos: &[Elemento]) -> Res<Vec<i6
                     e.favorito
                 ])?;
             if filas != 1 {
-                return fallo("Ese elemento ya no existe.");
+                return fallo(ElementoNoExiste);
             }
             tx.prepare("DELETE FROM valor WHERE elemento_id = ?1")?
                 .execute([id])?;
