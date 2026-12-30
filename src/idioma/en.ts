@@ -168,7 +168,7 @@ export const en: Textos = {
     recuperar: 'Restore',
     sustituidos: 'Data replaced.',
     creditoAntes: 'Weather by',
-    creditoDespues: ', licensed under CC BY 4.0; Lumbre works out the average temperatures. Cities are searched there too, with data from GeoNames (geonames.org), CC BY 4.0.',
+    creditoDespues: ', licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0); Lumbre works out the average temperatures. Cities are searched there too, with data from GeoNames (geonames.org), also CC BY 4.0.',
   },
   bienvenida: {
     deCero: 'Start from scratch',

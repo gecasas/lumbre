@@ -26,3 +26,5 @@ LangString webview2Downloading ${LANG_SPANISH} "Descargando el bootstrapper de W
 LangString webview2InstallError ${LANG_SPANISH} "Error: La instalación de WebView2 falló con el código $Webview2InstallExitCode."
 LangString webview2InstallSuccess ${LANG_SPANISH} "WebView2 fue instalado con éxito."
 LangString deleteAppData ${LANG_SPANISH} "Borrar también mis datos: hábitos, notas y copias"
+LangString lumbreActualiza ${LANG_SPANISH} "Ya tienes Lumbre $VersionAnterior. Se va a actualizar a la ${VERSION}.$\r$\n$\r$\nTus datos se conservan: no se borra nada de lo que has apuntado.$\r$\n$\r$\nSi Lumbre está abierta, ciérrala antes de seguir."
+LangString lumbreBorrarDatos ${LANG_SPANISH} "Has marcado borrar tus datos. Se perderán para siempre todo lo que has apuntado en Lumbre y sus copias de seguridad.$\n$\n¿Borrarlos?"

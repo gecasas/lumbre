@@ -170,7 +170,7 @@ export const es = {
     recuperar: 'Recuperar',
     sustituidos: 'Datos sustituidos.',
     creditoAntes: 'El tiempo es de',
-    creditoDespues: ', con licencia CC BY 4.0; Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), CC BY 4.0.',
+    creditoDespues: ', con licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0); Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), también CC BY 4.0.',
   },
   bienvenida: {
     deCero: 'Empezar de cero',

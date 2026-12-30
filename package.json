@@ -1,7 +1,10 @@
 {
   "name": "lumbre",
   "private": true,
-  "version": "0.6.0",
+  "version": "1.0.0",
+  "description": "A personal planner with a living pixel art landscape",
+  "license": "MIT",
+  "author": "Germán Casas",
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
@@ -14,6 +17,7 @@
     "instalar": "sh scripts/instalar.sh",
     "test": "vitest run",
     "cortes": "node scripts/cortes.mjs",
+    "licencias": "node scripts/licencias.mjs",
     "tipos": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "check:rust": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features --locked -- -D warnings && cargo test --locked",
