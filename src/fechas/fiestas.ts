@@ -4,6 +4,7 @@
  */
 import { aFecha, aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
 import type { Dibujo } from './dibujos'
+import { tx, type Textos } from '../idioma'
 
 export interface Fiesta {
   fecha: Fecha
@@ -14,9 +15,12 @@ export interface Fiesta {
 }
 export interface Sitio { andalucia: boolean; malaga: boolean }
 
-/** El detalle de la ciudad es «región, país»: hay una Málaga en Colombia y otra en Estados Unidos. */
+/**
+ * El detalle de la ciudad es «región, país»: hay una Málaga en Colombia y otra en Estados Unidos. Se guarda en el idioma
+ * en que se buscó, así que vale en los dos.
+ */
 export function sitioDe({ nombre, detalle }: { nombre: string; detalle: string }): Sitio {
-  const andalucia = /(^|, )Andaluc[ií]a, España$/i.test(detalle)
+  const andalucia = /(^|, )(Andaluc[ií]a, España|Andalusia, Spain)$/i.test(detalle)
   return { andalucia, malaga: andalucia && nombre === 'Málaga' }
 }
 
@@ -34,21 +38,20 @@ export function pascua(ano: number): Fecha {
   return `${ano}-${String(Math.floor(n / 31)).padStart(2, '0')}-${String((n % 31) + 1).padStart(2, '0')}`
 }
 
-const FIJAS: readonly (readonly [mesDia: string, nombre: string, dibujo: Dibujo])[] = [
-  ['01-01', 'Año Nuevo', 'cohete'],
-  ['01-06', 'Reyes', 'corona'],
-  ['05-01', 'Día del Trabajo', 'engranaje'],
-  ['06-24', 'San Juan', 'hoguera'],
-  ['08-15', 'Asunción de la Virgen', 'lirio'],
-  ['10-12', 'Fiesta Nacional', 'bandera'],
-  ['11-01', 'Todos los Santos', 'flor'],
-  ['12-06', 'Día de la Constitución', 'libro'],
-  ['12-08', 'Inmaculada Concepción', 'estrella'],
-  ['12-24', 'Nochebuena', 'campana'],
-  ['12-25', 'Navidad', 'arbol'],
-  ['12-31', 'Nochevieja', 'uvas'],
+const FIJAS: readonly (readonly [mesDia: string, id: keyof Textos['fiestas']['fijas'], dibujo: Dibujo])[] = [
+  ['01-01', 'anoNuevo', 'cohete'],
+  ['01-06', 'reyes', 'corona'],
+  ['05-01', 'trabajo', 'engranaje'],
+  ['06-24', 'sanJuan', 'hoguera'],
+  ['08-15', 'asuncion', 'lirio'],
+  ['10-12', 'nacional', 'bandera'],
+  ['11-01', 'santos', 'flor'],
+  ['12-06', 'constitucion', 'libro'],
+  ['12-08', 'inmaculada', 'estrella'],
+  ['12-24', 'nochebuena', 'campana'],
+  ['12-25', 'navidad', 'arbol'],
+  ['12-31', 'nochevieja', 'uvas'],
 ]
-const SANTA = ['Domingo de Ramos', 'Lunes Santo', 'Martes Santo', 'Miércoles Santo', 'Jueves Santo', 'Viernes Santo', 'Sábado Santo', 'Domingo de Resurrección'] as const
 
 /** Los años en que se ha comprobado con lo que publicó el Ayuntamiento que la regla de abajo acierta. */
 const FERIA_COMPROBADA: readonly number[] = [2024, 2025, 2026]
@@ -61,13 +64,13 @@ export function feria(ano: number): readonly [Fecha, Fecha] {
 
 export function fiestasDe(ano: number, { andalucia, malaga }: Sitio): Fiesta[] {
   const domingo = pascua(ano)
-  const lista: Fiesta[] = FIJAS.map(([mesDia, nombre, dibujo]) => ({ fecha: `${ano}-${mesDia}`, nombre, dibujo }))
-  SANTA.forEach((nombre, i) => lista.push({ fecha: sumarDias(domingo, i - 7), nombre: `Semana Santa: ${nombre}`, dibujo: i === 0 ? 'palma' : 'cirio', periodo: true }))
-  if (andalucia) lista.push({ fecha: `${ano}-02-28`, nombre: 'Día de Andalucía', dibujo: 'andalucia' })
+  const lista: Fiesta[] = FIJAS.map(([mesDia, id, dibujo]) => ({ fecha: `${ano}-${mesDia}`, nombre: tx.fiestas.fijas[id], dibujo }))
+  tx.fiestas.santa.forEach((nombre, i) => lista.push({ fecha: sumarDias(domingo, i - 7), nombre: tx.fiestas.semanaSanta(nombre), dibujo: i === 0 ? 'palma' : 'cirio', periodo: true }))
+  if (andalucia) lista.push({ fecha: `${ano}-02-28`, nombre: tx.fiestas.andalucia, dibujo: 'andalucia' })
   if (malaga) {
-    lista.push({ fecha: `${ano}-08-19`, nombre: 'Incorporación de Málaga a la Corona de Castilla', dibujo: 'torre' })
-    lista.push({ fecha: `${ano}-09-08`, nombre: 'Virgen de la Victoria', dibujo: 'biznaga' })
-    const nombre = FERIA_COMPROBADA.includes(ano) ? 'Feria de Málaga' : 'Feria de Málaga (fechas aproximadas)'
+    lista.push({ fecha: `${ano}-08-19`, nombre: tx.fiestas.castilla, dibujo: 'torre' })
+    lista.push({ fecha: `${ano}-09-08`, nombre: tx.fiestas.victoria, dibujo: 'biznaga' })
+    const nombre = FERIA_COMPROBADA.includes(ano) ? tx.fiestas.feria : tx.fiestas.feriaAproximada
     for (let i = 0; i < 8; i++) lista.push({ fecha: sumarDias(feria(ano)[0], i), nombre, dibujo: 'farolillo', periodo: true })
   }
   // Las que duran un día van delante de las que duran una semana.

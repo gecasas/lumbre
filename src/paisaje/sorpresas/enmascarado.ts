@@ -37,7 +37,7 @@ const RETRATO = conBorde(dibujo(POSE, COLORES))
 
 // El nombre interno es el de antes: quien ya lo había descubierto lo conserva.
 const enmascarado: Sorpresa = {
-  id: 'enmascarado', nombre: 'El Boquerón', nivel: 'raro', formas: ['recorrido', 'vigía'], retrato: RETRATO, arriba: 0, puede: buenTiempo, trasDe: 'foco',
+  id: 'enmascarado', nivel: 'raro', formas: ['recorrido', 'vigía'], retrato: RETRATO, arriba: 0, puede: buenTiempo, trasDe: 'foco',
   montar({ ancho, origen, tinte, noche, cima, farola, semilla, forma }) {
     const luz = new Map<string, number>()
     // Las escamas y el sedal brillan: de noche se oscurecen menos que la ciudad.

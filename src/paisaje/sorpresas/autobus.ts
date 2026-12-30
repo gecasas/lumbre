@@ -18,7 +18,7 @@ aaaanngnnaaaaaaaaaaaaaaaaaaaanngnnaaaaaa
   { w: '#f4f1e6', a: '#2f6f9f', v: luces ? '#ffe0a0' : '#5f7f95', d: luces ? '#f4c878' : '#7f9fb0', n: '#26242e', g: '#a8adb4', r: '#d8483f', F: luces ? '#fff2c0' : '#e8e2c8' })
 
 const autobus: Sorpresa = {
-  id: 'autobus', nombre: 'El autobús', nivel: 'cotidiano', zona: 'paseo', porLaCalle: true, retrato: conBorde(bus(false)), arriba: 82,
+  id: 'autobus', nivel: 'cotidiano', zona: 'paseo', porLaCalle: true, retrato: conBorde(bus(false)), arriba: 82,
   puede: (m) => m.hora >= 6 || m.hora < 1,
   montar(l) {
     const capa = colorear(bus(l.noche), l.tinte)

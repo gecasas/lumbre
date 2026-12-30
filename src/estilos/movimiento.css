@@ -10,8 +10,8 @@
 .boton:active:enabled, label.boton:active, .boton-icono:active:enabled, .opcion:active > span, .casilla-texto:active input, .mapa-objetivo:active, .mapa-paso:active, .tema:active, .secreto-grupo button:active:enabled { transform: translateY(2px); }
 button.fila-marca:hover:enabled .casilla, .celda:hover:enabled .casilla, .boton-menu:hover .logo, .escala button:hover:enabled svg { transform: scale(1.08); }
 button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boton-menu:active .logo, .escala button:active:enabled svg { transform: scale(0.88); }
-.flechas button:first-child:hover svg, .boton-icono[aria-label*='anterior']:hover:enabled .icono { transform: translateX(-3px); }
-.flechas button:last-child:hover svg, .boton-icono[aria-label*='siguiente']:hover:enabled .icono { transform: translateX(3px); }
+.flechas button:first-child:hover svg, .boton-icono[data-hacia='antes']:hover:enabled .icono { transform: translateX(-3px); }
+.flechas button:last-child:hover svg, .boton-icono[data-hacia='despues']:hover:enabled .icono { transform: translateX(3px); }
 .flechas button:active svg { transform: scale(0.85); }
 .menu-opcion:active .icono { transform: scale(0.8); }
 .etiqueta:hover, .ano-meses button:hover, .dia-cal-mas:hover, .ciudades button:hover { transform: translateX(3px); }

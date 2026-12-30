@@ -22,7 +22,7 @@ function pintar(p: Punto, x: number, y: number, llama: boolean): void {
 }
 
 const globoAerostatico: Sorpresa = {
-  id: 'globo-aerostatico', nombre: 'Un globo aerostático', nivel: 'raro', arriba: 0, retrato: retratar(29, 43, (p) => pintar(p, 14, 0, true)),
+  id: 'globo-aerostatico', nivel: 'raro', arriba: 0, retrato: retratar(29, 43, (p) => pintar(p, 14, 0, true)),
   puede: (m) => deDia(m) && buenTiempo(m),
   montar(l) {
     const color = paleta(l)

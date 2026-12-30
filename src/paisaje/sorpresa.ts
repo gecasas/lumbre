@@ -6,7 +6,6 @@ import type { Rejilla, Rgb } from './rejilla'
 
 export const NIVELES = ['cotidiano', 'raro', 'muy-raro', 'fecha', 'logro'] as const
 export type Nivel = (typeof NIVELES)[number]
-export const NOMBRE_NIVEL: Record<Nivel, string> = { cotidiano: 'Cotidianos', raro: 'Raros', 'muy-raro': 'Muy raros', fecha: 'De unas fechas', logro: 'Por conseguir algo' }
 
 /** Dónde pasa algo pequeño: dos a la vez no comparten sitio. */
 export type Zona = 'cielo' | 'tejados' | 'paseo' | 'mar' | 'playa'
@@ -63,11 +62,10 @@ export interface Numero {
 export interface Sorpresa {
   /** No se cambia nunca: con él se recuerda cuándo salió. */
   id: string
-  nombre: string
   nivel: Nivel
   /** Solo en los pequeños. */
   zona?: Zona
-  /** Si puede salir de varias maneras, sus nombres. */
+  /** Si puede salir de varias maneras, cuáles. Como el título, lo que se lee está en `src/idioma`, en el mismo orden. */
   formas?: readonly string[]
   /** La forma que toca con lo que hay fuera. Sin esto, al azar según `PESO_FORMA`. */
   formaDe?: (m: Momento) => number

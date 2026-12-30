@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name={{name}}
-Comment={{comment}}
+Comment=Personal planner
+Comment[es]={{comment}}
 Exec={{exec}}
 Icon={{icon}}
 Terminal=false

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Abre una versión guardada con datos inventados, en `.prueba/`. Los tuyos ni se leen.
 #   npm run prueba -- bienvenida  sin nada guardado, como la primera vez; empieza de cero cada vez
+#   npm run prueba -- ingles     lo mismo, como si el sistema estuviera en inglés; `espanol`, en español
 #   npm run prueba            las Listas; lo que cambies se queda para la próxima vez
 #   npm run prueba -- google  Google Calendar con calendarios inventados: dice qué enlaces pegar
 #   npm run prueba -- google-mio  lo mismo, para conectar un calendario tuyo; en el llavero, con otro nombre que la app de diario
@@ -13,9 +14,15 @@
 #   npm run prueba -- 3       la fase 3
 #   npm run prueba -- listas nuevo  otra vez con los datos del principio
 raiz=$(cd "$(dirname "$0")/.." && pwd)
-if [ "$1" = bienvenida ]; then
+if [ "$1" = bienvenida ] || [ "$1" = ingles ] || [ "$1" = espanol ]; then
   app="$raiz/ejecutables/lumbre-bienvenida"
-  datos="$raiz/.prueba/bienvenida"
+  datos="$raiz/.prueba/$1"
+  # El idioma del sistema, solo para esta ventana: es el que se propone.
+  case $1 in
+    ingles) app="$raiz/ejecutables/lumbre-ingles" LANG=en_GB.UTF-8 LANGUAGE=en LC_ALL=en_GB.UTF-8 ;;
+    espanol) app="$raiz/ejecutables/lumbre-ingles" LANG=es_ES.UTF-8 LANGUAGE=es LC_ALL=es_ES.UTF-8 ;;
+  esac
+  [ "$1" = bienvenida ] || export LANG LANGUAGE LC_ALL
   [ -x "$app" ] || { echo "Falta $app."; exit 1; }
   # Lo de la vez anterior se aparta, no se borra.
   if [ -d "$datos" ]; then mv "$datos" "$datos-$(date +%Y%m%d-%H%M%S)" || exit 1; fi
@@ -32,7 +39,7 @@ case $fase in
   4|5|6a) version=6 ;;
   listas|trofeos) version=8 ;;
   google|google-mio) version=9 ;;
-  *) echo 'Solo hay google, google-mio, trofeos, album, listas, mil, 3, 4, 5, 6a, fuegos y bienvenida.'; exit 1 ;;
+  *) echo 'Solo hay google, google-mio, trofeos, album, listas, mil, 3, 4, 5, 6a, fuegos, bienvenida, ingles y espanol.'; exit 1 ;;
 esac
 app="$raiz/ejecutables/lumbre-fase-$fase"
 case $fase in listas|trofeos) app="$raiz/ejecutables/lumbre-$fase" ;; esac

@@ -6,7 +6,7 @@ const RETRATO = conBorde(dibujo('m.........m\nmm.......mm\nmmm.m.m.mmm\nmmmmmmmm
 const ALAS = ['m...m\nmm.mm\n.mmm.', '.....\nmmmmm\n..m..', '.m.m.\n.mmm.\nm...m']
 
 const murcielagos: Sorpresa = {
-  id: 'murcielagos', nombre: 'Murciélagos del campanario', nivel: 'cotidiano', zona: 'cielo', retrato: RETRATO, arriba: 0,
+  id: 'murcielagos', nivel: 'cotidiano', zona: 'cielo', retrato: RETRATO, arriba: 0,
   puede: (m) => m.noche && seco(m) && m.estacion !== 'invierno',
   montar(l) {
     // Más claros que la noche, para que se vean contra el cielo.

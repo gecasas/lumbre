@@ -32,6 +32,7 @@ import { useCiudad } from '../tiempo/useCiudad'
 import { useTiempo } from '../tiempo/useTiempo'
 import { useTramos } from '../tiempo/useTramos'
 import { Tour } from '../tour/Tour'
+import { tx } from '../idioma'
 
 const PanelSecreto = lazy(() => import('../paisaje/PanelSecreto'))
 
@@ -86,8 +87,8 @@ export function Hoy({ ahora, hoy, dia, listo, alIr, tour, alAcabarTour }: Props)
           <div className="letrero-dia">
             <h1 className={dia === hoy ? 'marca-hoy' : 'marca-hoy marca-otro'}>{relativo(dia, hoy)}</h1>
             <span className="flechas">
-              <button aria-label="Día anterior" onClick={() => alIr(sumarDias(dia, -1))}><Icono id="izquierda" /></button>
-              <button aria-label="Día siguiente" onClick={() => alIr(sumarDias(dia, 1))}><Icono id="derecha" /></button>
+              <button aria-label={tx.hoy.diaAnterior} onClick={() => alIr(sumarDias(dia, -1))}><Icono id="izquierda" /></button>
+              <button aria-label={tx.hoy.diaSiguiente} onClick={() => alIr(sumarDias(dia, 1))}><Icono id="derecha" /></button>
             </span>
             <span className="fecha">{fechaLarga(dia)}</span>
           </div>
@@ -116,11 +117,11 @@ function OtroDia({ dia, hoy, alVolver }: { dia: Fecha; hoy: Fecha; alVolver: () 
   return (
     <p className="otro-dia">
       <span>
-        {dia < hoy ? 'Estás viendo un día pasado. Puedes corregirlo.' : 'Estás viendo un día que aún no ha llegado.'}
+        {dia < hoy ? tx.hoy.diaPasado : tx.hoy.diaFuturo}
         {fechas.length > 0 && <strong> {fechas.join('. ')}.</strong>}
-        {recaidas.length > 0 && <strong> Ese día recaíste en {enumerar(recaidas, 8)}.</strong>}
+        {recaidas.length > 0 && <strong> {tx.hoy.recaiste(enumerar(recaidas, 8))}</strong>}
       </span>
-      <button className="boton" onClick={alVolver}>Volver a hoy</button>
+      <button className="boton" onClick={alVolver}>{tx.hoy.volver}</button>
     </p>
   )
 }
@@ -134,9 +135,9 @@ function Bloques({ dia, ahora, alIr }: { dia: Fecha; ahora: string; alIr: (dia: 
   const dinero = movimientos.length > 0 || limites.length > 0
   const metas = objetivos.some((o) => !o.archivado)
   const vacios = [
-    ...(se('delante') && !delante ? [['Evento', () => abrir({ cual: 'evento', rapido: dia })] as const] : []),
-    ...(se('dinero') && !dinero ? [['Gasto o ingreso', () => abrir({ cual: 'movimiento', dia })] as const] : []),
-    ...(se('objetivos') && !metas ? [['Objetivo', () => abrir({ cual: 'objetivo' })] as const] : []),
+    ...(se('delante') && !delante ? [[tx.calendario.clases.evento, () => abrir({ cual: 'evento', rapido: dia })] as const] : []),
+    ...(se('dinero') && !dinero ? [[tx.dinero.gastoOIngreso, () => abrir({ cual: 'movimiento', dia })] as const] : []),
+    ...(se('objetivos') && !metas ? [[tx.objetivos.objetivo, () => abrir({ cual: 'objetivo' })] as const] : []),
   ]
   return (
     <>
@@ -154,7 +155,7 @@ function Bloques({ dia, ahora, alIr }: { dia: Fecha; ahora: string; alIr: (dia: 
       {se('objetivos') && metas && <BloqueObjetivos />}
       {vacios.length > 0 && (
         <p className="bloque empezar suave">
-          {vacios.length === 3 ? 'También puedes añadir' : 'Añadir'}
+          {vacios.length === 3 ? tx.hoy.tambien : tx.comun.anadir}
           {vacios.map(([nombre, alPulsar]) => <button key={nombre} className="boton boton-suave" onClick={alPulsar}><Icono id="mas" />{nombre}</button>)}
         </p>
       )}

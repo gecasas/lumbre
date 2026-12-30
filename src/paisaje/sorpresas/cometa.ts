@@ -6,7 +6,7 @@ import { deDia, type Sorpresa } from '../sorpresa'
 const COMETA = dibujo('....r....\n...rrw...\n..rrrww..\n.rrrrwww.\nrrrrrwwww\n.aaaayyy.\n..aaayy..\n...aay...\n....a....', { r: '#d8483f', w: '#f0c04e', a: '#2f8f8a', y: '#fbf3e6' })
 
 const cometa: Sorpresa = {
-  id: 'cometa', nombre: 'Una cometa', nivel: 'cotidiano', zona: 'cielo', retrato: RETRATO, arriba: 14,
+  id: 'cometa', nivel: 'cotidiano', zona: 'cielo', retrato: RETRATO, arriba: 14,
   puede: (m) => deDia(m) && ['viento', 'nuboso', 'despejado'].includes(m.tiempo) && m.hora < 21,
   montar(l) {
     const capa = colorear(COMETA, l.tinte)

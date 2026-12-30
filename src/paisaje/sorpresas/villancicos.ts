@@ -6,7 +6,7 @@ const RETRATO = conBorde(dibujo('...rr......\n..rrrr.....\n.wwwwww....\n..cccc..
 const NOTA = conBorde(dibujo('.nn\n.n.\n.n.\nnn.', { n: '#2b2150' }), '#fff6d8')
 
 const villancicos: Sorpresa = {
-  id: 'villancicos', nombre: 'Un coro de villancicos', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: RETRATO, arriba: 58,
+  id: 'villancicos', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: RETRATO, arriba: 58,
   puede: (m) => m.fiesta === 'navidad' && seco(m) && m.hora >= 17 && m.hora < 23,
   montar(l) {
     const nota = colorear(NOTA)

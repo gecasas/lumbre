@@ -1,6 +1,7 @@
 //! Lectura y escritura de tarjetas, ánimo, pendientes y ajustes. Aquí tampoco hay reglas.
 
 use super::base::{fallo, Res};
+use crate::textos::Texto::*;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -143,7 +144,7 @@ pub fn editar_tarjeta(tx: &Transaction, id: i64, d: &DatosTarjeta) -> Res<()> {
         params![id, d.nombre, d.color, d.unidad, d.paso, d.archivada],
     )?;
     if filas != 1 {
-        return fallo("Esa tarjeta ya no existe.");
+        return fallo(TarjetaNoExiste);
     }
     Ok(())
 }
@@ -183,7 +184,7 @@ pub fn ordenar_tarjetas(tx: &Transaction, orden: &[EnTarjetas]) -> Res<()> {
             }
         };
         if filas != 1 {
-            return fallo("Alguna de esas tarjetas ya no existe.");
+            return fallo(AlgunaTarjetaNoExiste);
         }
     }
     Ok(())
@@ -217,7 +218,7 @@ pub fn guardar_pendientes(tx: &Transaction, lista: &[Pendiente]) -> Res<()> {
             )?,
         };
         if filas != 1 {
-            return fallo("Eso ya no está en la lista.");
+            return fallo(YaNoEstaEnLaLista);
         }
     }
     Ok(())

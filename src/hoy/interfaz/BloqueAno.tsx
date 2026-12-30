@@ -9,14 +9,15 @@ import { useEspeciales } from '../../fechas/useEspeciales'
 import type { Habito, Pausa } from '../../habitos/tipos'
 import { Icono } from '../../navegacion/Icono'
 import { aNumero, diaSemana, sumarDias, type Fecha } from '../../reloj/fechas'
-import { diaCorto, fechaLarga, INICIALES, mesCorto, mesYAno } from '../../reloj/textos'
+import { diaCorto, fechaLarga, mesCorto, mesYAno } from '../../reloj/textos'
 import { casillas, enumerar, tono, type Casilla } from '../ano'
+import { tx } from '../../idioma'
 
 const dos = (n: number) => String(n).padStart(2, '0')
 const finDeMes = (ano: number, mes: number): Fecha => sumarDias(mes === 12 ? `${ano + 1}-01-01` : `${ano}-${dos(mes + 1)}-01`, -1)
 
 const contar = (c: Casilla): string =>
-  c.clase === 'pausa' ? 'en pausa' : c.clase === 'futuro' ? 'aún no ha llegado' : `${c.clase === 'vacio' ? 'nada que cumplir' : `${c.enPausa ? 'en pausa, ' : ''}${c.hechos} de ${c.tocaban} cumplidos`}${c.recaidas.length ? `. Recaíste en ${enumerar(c.recaidas)}` : ''}`
+  c.clase === 'pausa' ? tx.habitos.estados.pausa : c.clase === 'futuro' ? tx.habitos.estados.futuro : `${c.clase === 'vacio' ? tx.ano.nada : tx.ano.cumplidos(c.hechos, c.tocaban, c.enPausa)}${c.recaidas.length ? `. ${tx.ano.recaiste(enumerar(c.recaidas))}` : ''}`
 
 export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => void }) {
   const { habitos, pausas, hoy } = useApp()
@@ -40,11 +41,11 @@ export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => voi
     <section className="bloque" aria-labelledby="t-ano">
       <header className="bloque-titulo">
         <h2 id="t-ano" className="titulo-ano">{vista === 'ano' ? ano : mesYAno(desde)}</h2>
-        <span className="suave" aria-hidden="true">{mirada ? `${diaCorto(mirada.dia)}: ${[...nombres, contar(mirada)].join('. ')}` : 'Pulsa un día para abrirlo'}</span>
+        <span className="suave" aria-hidden="true">{mirada ? `${diaCorto(mirada.dia)}: ${[...nombres, contar(mirada)].join('. ')}` : tx.ano.pulsa}</span>
         <span className="bloque-acciones">
-          <button className="boton-icono" aria-label={vista === 'ano' ? 'Año anterior' : 'Mes anterior'} disabled={!hayAnterior} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
-          <button className="boton-icono" aria-label={vista === 'ano' ? 'Año siguiente' : 'Mes siguiente'} disabled={!haySiguiente} onClick={() => mover(1)}><Icono id="derecha" /></button>
-          <Opciones nombre="vista-ano" etiqueta="Vista" valor={vista} alCambiar={(v) => { setVista(v); setMirada(null) }} opciones={[['ano', 'Año'], ['mes', 'Mes']]} />
+          <button className="boton-icono" data-hacia="antes" aria-label={vista === 'ano' ? tx.ano.anterior : tx.comun.mesAnterior} disabled={!hayAnterior} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
+          <button className="boton-icono" data-hacia="despues" aria-label={vista === 'ano' ? tx.ano.siguiente : tx.comun.mesSiguiente} disabled={!haySiguiente} onClick={() => mover(1)}><Icono id="derecha" /></button>
+          <Opciones nombre="vista-ano" etiqueta={tx.comun.vista} valor={vista} alCambiar={(v) => { setVista(v); setMirada(null) }} opciones={[['ano', tx.ano.ano], ['mes', tx.comun.mes]]} />
         </span>
       </header>
       <Rejilla
@@ -52,10 +53,10 @@ export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => voi
         alAmpliar={(m) => { setElegido(m); setVista('mes'); setMirada(null) }}
       />
       <p className="leyenda suave">
-        Menos {[0, 1, 2, 3, 4].map((t) => <i key={t} data-clase="dia" data-tono={t} />)} Más
-        <span><i data-clase="pausa" /> En pausa</span>
-        {vista === 'mes' && <span><Recaida /> Recaíste en algo que dejas</span>}
-        {vista === 'mes' && [...especiales.values()].some((e) => e.vacaciones.length) && <span><i className="franja-muestra" /> Vacaciones</span>}
+        {tx.ano.menos} {[0, 1, 2, 3, 4].map((t) => <i key={t} data-clase="dia" data-tono={t} />)} {tx.ano.mas}
+        <span><i data-clase="pausa" /> {tx.pausas.enPausa}</span>
+        {vista === 'mes' && <span><Recaida /> {tx.ano.recaisteAlgo}</span>}
+        {vista === 'mes' && [...especiales.values()].some((e) => e.vacaciones.length) && <span><i className="franja-muestra" /> {tx.ano.vacaciones}</span>}
       </p>
     </section>
   )
@@ -124,7 +125,7 @@ const Rejilla = memo(function Rejilla({ habitos, pausas, desde, hasta, dia, hoy,
     <button
       key={c.dia} data-i={i} data-clase={c.clase} data-tono={c.clase === 'dia' ? tono(c.parte) : undefined} data-hoy={c.dia === hoy || undefined}
       aria-current={c.dia === dia ? 'date' : undefined} tabIndex={c.dia === enfocable ? 0 : -1} aria-label={`${fechaLarga(c.dia)}: ${[...nombres, contar(c)].join('. ')}`}
-      title={(vista === 'mes' && [...nombres, ...(c.recaidas.length ? [`Recaíste en ${enumerar(c.recaidas, 8)}`] : [])].join('\n')) || undefined}
+      title={(vista === 'mes' && [...nombres, ...(c.recaidas.length ? [tx.ano.recaiste(enumerar(c.recaidas, 8))] : [])].join('\n')) || undefined}
       // En el mes todas llevan su sitio: las franjas comparten rejilla y, sin él, las empujarían.
       style={vista === 'mes' ? { gridRow: Math.floor((i + hueco) / 7) + 1, gridColumn: ((i + hueco) % 7) + 1 } : i === 0 ? { gridRowStart: hueco + 1 } : undefined}
     >
@@ -135,8 +136,8 @@ const Rejilla = memo(function Rejilla({ habitos, pausas, desde, hasta, dia, hoy,
   if (vista === 'mes')
     return (
       <div className="mes">
-        <div className="mes-dias" aria-hidden="true">{INICIALES.map((l) => <span key={l}>{l}</span>)}</div>
-        <div className="mes-rejilla" role="group" aria-label="Días del mes" data-franjas={tramos.length > 0} {...comun}>{casillasVistas}<Franjas lista={tramos} primeraFila={1} /></div>
+        <div className="mes-dias" aria-hidden="true">{tx.reloj.iniciales.map((l, i) => <span key={i}>{l}</span>)}</div>
+        <div className="mes-rejilla" role="group" aria-label={tx.ano.diasMes} data-franjas={tramos.length > 0} {...comun}>{casillasVistas}<Franjas lista={tramos} primeraFila={1} /></div>
       </div>
     )
   const semana = (f: Fecha) => Math.floor((aNumero(f) - aNumero(desde) + hueco) / 7)
@@ -145,11 +146,11 @@ const Rejilla = memo(function Rejilla({ habitos, pausas, desde, hasta, dia, hoy,
     <div className="ano">
       <div className="ano-meses">
         {meses.map((m) => (
-          <button key={m} style={{ gridColumnStart: semana(m) + 1 }} aria-label={`Ampliar ${mesYAno(m)}`} title="Ver el mes" onClick={() => alAmpliar(m.slice(0, 7))}>{mesCorto(m)}</button>
+          <button key={m} style={{ gridColumnStart: semana(m) + 1 }} aria-label={tx.ano.ampliar(mesYAno(m))} title={tx.ano.verMes} onClick={() => alAmpliar(m.slice(0, 7))}>{mesCorto(m)}</button>
         ))}
       </div>
-      <div className="ano-dias" aria-hidden="true">{INICIALES.map((l, i) => <span key={l}>{i % 2 ? '' : l}</span>)}</div>
-      <div className="ano-rejilla" role="group" aria-label="Días del año" {...comun}>{casillasVistas}</div>
+      <div className="ano-dias" aria-hidden="true">{tx.reloj.iniciales.map((l, i) => <span key={i}>{i % 2 ? '' : l}</span>)}</div>
+      <div className="ano-rejilla" role="group" aria-label={tx.ano.diasAno} {...comun}>{casillasVistas}</div>
     </div>
   )
 })

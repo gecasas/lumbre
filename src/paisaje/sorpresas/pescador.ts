@@ -12,16 +12,16 @@ const RETRATO = conBorde(dibujo('...ppp.......\n..ppppp.....m\n...ccc.....m.\n..
 /** Lo que sale en cada forma. */
 const [NADA, LA_BOTA, PESCADO, DORADO] = [0, 1, 2, 3]
 /** Lo que saca tiene su propia ficha en el álbum. No sacar nada, no. */
-export const CAPTURAS: readonly { id: string; forma: number; titulo: string; retrato: Dibujo }[] = [
-  { id: 'pescador.pez', forma: PESCADO, titulo: 'Un pez de verdad', retrato: PEZ_GRANDE },
-  { id: 'pescador.bota', forma: LA_BOTA, titulo: 'Una bota vieja', retrato: BOTA_GRANDE },
-  { id: 'pescador.dorado', forma: DORADO, titulo: 'El pez dorado', retrato: DORADO_GRANDE },
+export const CAPTURAS: readonly { id: string; forma: number; retrato: Dibujo }[] = [
+  { id: 'pescador.pez', forma: PESCADO, retrato: PEZ_GRANDE },
+  { id: 'pescador.bota', forma: LA_BOTA, retrato: BOTA_GRANDE },
+  { id: 'pescador.dorado', forma: DORADO, retrato: DORADO_GRANDE },
 ]
 /** Fotograma en que ya está fuera del agua y se ve qué es. */
 export const FUERA = TIRA + 34
 
 const pescador: Sorpresa = {
-  id: 'pescador', nombre: 'El pescador del muelle', nivel: 'cotidiano', zona: 'paseo', formas: ['no pesca nada', 'una bota', 'un pez', 'un pez dorado'], retrato: RETRATO, arriba: 74,
+  id: 'pescador', nivel: 'cotidiano', zona: 'paseo', formas: ['no pesca nada', 'una bota', 'un pez', 'un pez dorado'], retrato: RETRATO, arriba: 74,
   puede: (m) => (m.hora >= 6 || m.hora < 1) && m.tiempo !== 'tormenta',
   montar(l) {
     const e = crearPescador(l)

@@ -56,7 +56,7 @@ function villano(p: Punto, x: number, base: number, alto: number, t: number, { b
 }
 
 const pelea: Sorpresa = {
-  id: 'pelea', nombre: 'El Boquerón contra Don Chapapote', nivel: 'muy-raro', arriba: 0, tambien: () => ['enmascarado'],
+  id: 'pelea', nivel: 'muy-raro', arriba: 0, tambien: () => ['enmascarado'],
   retrato: retratar(58, 48, (p) => villano(p, 29, 46, 40, 4, { brazo: 0.2, enfado: 1 })),
   puede: seco,
   montar(l) {

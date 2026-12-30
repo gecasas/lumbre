@@ -6,7 +6,7 @@ import { buenTiempo, deDia, type Sorpresa } from '../sorpresa'
 const MOTO = dibujo('....pp.....\n....cc.....\n...rrrcn...\n...rrr.nn..\n...bbbwww..\n.wwbbwwwwww\naaaaaaaaaaa\n.aaaaaaaaa.', { p: '#3b2a26', c: '#c98d66', r: '#f0a03c', b: '#33415c', n: '#33303c', w: '#fbf3e6', a: '#d8483f' })
 
 const motoAgua: Sorpresa = {
-  id: 'moto-agua', nombre: 'Una moto de agua', nivel: 'cotidiano', zona: 'mar', retrato: MOTO_AGUA, arriba: 90,
+  id: 'moto-agua', nivel: 'cotidiano', zona: 'mar', retrato: MOTO_AGUA, arriba: 90,
   puede: (m) => deDia(m) && buenTiempo(m) && (m.estacion === 'verano' || m.estacion === 'primavera'),
   montar(l) {
     const capas = [false, true].map((r) => colorear(MOTO, l.tinte, r))

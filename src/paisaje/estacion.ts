@@ -4,7 +4,6 @@ import { suerte } from './rejilla'
 export const ESTACIONES = ['primavera', 'verano', 'otono', 'invierno'] as const
 export type Estacion = (typeof ESTACIONES)[number]
 export type Fiesta = 'navidad' | 'feria'
-export const NOMBRE_EPOCA: Record<Estacion | Fiesta, string> = { primavera: 'Primavera', verano: 'Verano', otono: 'Otoño', invierno: 'Invierno', navidad: 'Navidad', feria: 'Feria' }
 
 export interface Epoca {
   /** Cuánto hay de cada estación. Suman 1: solo se mezclan dos, y pocos días. */

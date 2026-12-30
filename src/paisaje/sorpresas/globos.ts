@@ -9,7 +9,7 @@ const RETRATO = conBorde(dibujo('..rrr..yyy..\n.rrwrryywyy.\n.rrrwryyywy.\n.rrrr
 
 /** Al completar un paso de un objetivo: pequeño, y en el momento. */
 const globos: Sorpresa = {
-  id: 'globos', nombre: 'Globos por un paso más', nivel: 'logro', zona: 'cielo', aPeticion: true, discreta: true, retrato: RETRATO, arriba: 0,
+  id: 'globos', nivel: 'logro', zona: 'cielo', aPeticion: true, discreta: true, retrato: RETRATO, arriba: 0,
   montar(l) {
     const capas = COLORES.map(([r, w]) => colorear(conBorde(dibujo(GLOBO, { r, w }), '#3a3040'), l.tinte))
     const hilo = paleta(l)('#efe6d2')

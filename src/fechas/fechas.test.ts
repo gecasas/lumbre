@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { aFecha, aNumero, diaSemana, sumarDias } from '../reloj/fechas'
 import { interpretarBusqueda, MALAGA } from '../tiempo/ciudad'
-import { cumpleEn, diasEspeciales, escribirCumple, franjas, leerCumple, nombresDe, problemaVacaciones, tocaPreguntar, type Vacaciones } from './especiales'
+import { cumpleEn, diasEspeciales, escribirCumple, franjas, leerCumple, nombresDe, partible, problemaVacaciones, tocaPreguntar, type Vacaciones } from './especiales'
 import { DIBUJOS_FECHA, LETRAS } from './dibujos'
 import { feria, fiestasDe, pascua, sitioDe } from './fiestas'
 
@@ -113,4 +113,9 @@ it('cada dibujo mide doce por doce y solo usa colores de la paleta', () => {
     expect([...new Set(filas.join('').replaceAll('.', ''))].filter((l) => !(l in LETRAS)), id).toEqual([])
     expect(Object.values(LETRAS), id).toContain(`var(--h-${color})`)
   }
+})
+
+it('las palabras largas de las fiestas se parten por su sitio, y las cortas no', () => {
+  const visto = ['Nochebuena', 'Navidad', 'Semana Santa: Domingo de Resurrección', 'Inmaculada Concepción', 'Constitution Day', 'Holy Wednesday', 'Incorporación de Málaga a la Corona de Castilla'].map((n) => partible(n).replace(/\u00AD/g, '-'))
+  expect(visto).toEqual(['Noche-buena', 'Navidad', 'Semana Santa: Domingo de Resurrec-ción', 'Inmacu-lada Concep-ción', 'Constitu-tion Day', 'Holy Wednes-day', 'Incorpora-ción de Málaga a la Corona de Castilla'])
 })

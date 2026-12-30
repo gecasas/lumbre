@@ -5,36 +5,30 @@ import { ElegirDias } from '../../componentes/ElegirDias'
 import { Opciones } from '../../componentes/Opciones'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
-import { diaYMes, plural } from '../../reloj/textos'
+import { diaYMes } from '../../reloj/textos'
 import { leerCantidad, paraEditar } from '../cantidades'
 import { cambiarConfig, inicioMaximo, rachaPrevia, type RachaPrevia } from '../cambios'
 import { COLORES } from '../colores'
 import { TODOS_LOS_DIAS, UNO, type Config, type Habito, type Margen, type TipoHabito } from '../tipos'
+import { tx, type Textos } from '../../idioma'
 
-const TIPOS: readonly (readonly [TipoHabito, string, string])[] = [
-  ['si_no', 'Sí o no', 'Se hace o no se hace'],
-  ['contador', 'Contador', 'Vasos, veces…'],
-  ['cantidad', 'Cantidad', 'Horas, páginas…'],
-  ['dejar', 'Dejar algo', 'Suma cada día sin caer'],
-]
+const TIPOS: readonly TipoHabito[] = ['si_no', 'contador', 'cantidad', 'dejar']
 /** Meta, paso y unidad con que empieza cada tipo. */
-const INICIAL: Record<TipoHabito, readonly [string, string, string]> = {
-  si_no: ['1', '1', ''],
+const INICIAL: Record<TipoHabito, readonly [string, string, keyof Textos['plantilla']['unidades'] | null]> = {
+  si_no: ['1', '1', null],
   contador: ['8', '1', 'vasos'],
-  cantidad: ['20', '5', 'páginas'],
-  dejar: ['1', '1', ''],
+  cantidad: ['20', '5', 'paginas'],
+  dejar: ['1', '1', null],
 }
-
-const MARGEN: Record<Margen, string> = {
-  0: 'Si fallas un día que toca, pierdes la racha.',
-  1: 'Puedes fallar un día sin perder la racha.',
-  2: 'Puedes fallar dos días seguidos sin perder la racha.',
-}
+const unidadInicial = (t: TipoHabito): string => { const u = INICIAL[t][2]; return u ? tx.plantilla.unidades[u] : '' }
 
 function resumenPrevia({ registros, desde, hasta, racha, enPausa }: RachaPrevia): string {
   const n = registros.length
-  const dias = n === 1 ? `Marca como hecho el ${diaYMes(registros[0]![0])}.` : `Marca como hechos los ${n} días que tocaban, del ${diaYMes(desde)} al ${diaYMes(hasta)}.`
-  return `${dias} Empezarás con una racha de ${plural(racha, 'día', 'días')}.${enPausa ? ` No marca ${plural(enPausa, 'día', 'días')} en pausa.` : ''}`
+  return [
+    n === 1 ? tx.habitos.previaUno(diaYMes(registros[0]![0])) : tx.habitos.previaVarios(n, diaYMes(desde), diaYMes(hasta)),
+    tx.habitos.previaRacha(racha),
+    ...(enPausa ? [tx.habitos.previaPausa(enPausa)] : []),
+  ].join(' ')
 }
 
 interface Props {
@@ -52,7 +46,7 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
   const [color, setColor] = useState<string>(habito?.color ?? COLORES.find((c) => !habitos.some((h) => h.color === c)) ?? COLORES[0])
   const [meta, setMeta] = useState(ultima ? paraEditar(ultima.meta) : INICIAL[tipo][0])
   const [paso, setPaso] = useState(habito ? paraEditar(habito.paso) : INICIAL[tipo][1])
-  const [unidad, setUnidad] = useState(habito?.unidad ?? INICIAL[tipo][2])
+  const [unidad, setUnidad] = useState(habito?.unidad ?? unidadInicial(tipo))
   const [dias, setDias] = useState(ultima?.dias ?? TODOS_LOS_DIAS)
   const [margen, setMargen] = useState<Margen>(ultima?.margen ?? 0)
   const [inicio, setInicio] = useState(habito?.configs[0]!.desde ?? hoy)
@@ -68,11 +62,11 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
   const pasoLeido = contable ? leerCantidad(paso) : UNO
   const tope = habito ? inicioMaximo(habito) : null
   const problema =
-    !nombre.trim() ? 'Ponle un nombre.'
-    : !metaLeida ? 'La meta tiene que ser un número mayor que cero.'
-    : !pasoLeido ? 'El paso tiene que ser un número mayor que cero.'
-    : !inicio || inicio < '1900-01-01' ? 'Pon una fecha de inicio.'
-    : tope && inicio > tope ? `Este hábito cambió después: el inicio no puede pasar del ${diaYMes(tope)}.`
+    !nombre.trim() ? tx.comun.ponleNombre
+    : !metaLeida ? tx.habitos.problema.meta
+    : !pasoLeido ? tx.habitos.problema.paso
+    : !inicio || inicio < '1900-01-01' ? tx.habitos.problema.inicio
+    : tope && inicio > tope ? tx.habitos.problema.tope(diaYMes(tope))
     : null
 
   const config: Config = { desde: inicio, activo: true, dias: dejar ? TODOS_LOS_DIAS : dias, margen: dejar ? 0 : margen, meta: metaLeida || UNO }
@@ -80,10 +74,10 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
 
   const elegirTipo = (t: TipoHabito) => {
     setTipo(t)
-    const [m, p, u] = INICIAL[t]
+    const [m, p] = INICIAL[t]
     setMeta(m)
     setPaso(p)
-    setUnidad(u)
+    setUnidad(unidadInicial(t))
   }
   const cerrarTras = (accion: () => Promise<unknown>) => void ejecutar(async () => {
     await accion()
@@ -108,22 +102,24 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
     )
   }
 
-  if (habito && borrando)
+  if (habito && borrando) {
+    const [antes, despues] = tx.habitos.seBorrara(habito.registros.size)
     return (
-      <Dialogo titulo="Borrar hábito" alCerrar={alCerrar}>
-        <p>Se borrará <strong>{habito.nombre}</strong> con {plural(habito.registros.size, 'día anotado', 'días anotados')}. No se puede deshacer.</p>
-        <p className="suave">Si solo quieres dejar de verlo, archívalo: conserva su historial y su racha.</p>
+      <Dialogo titulo={tx.habitos.borrar} alCerrar={alCerrar}>
+        <p>{antes}<strong>{habito.nombre}</strong>{despues}</p>
+        <p className="suave">{tx.habitos.mejorArchivar}</p>
         {error && <p role="alert" className="error">{error}</p>}
         <footer className="dialogo-pie">
-          <button className="boton boton-peligro" disabled={ocupado} onClick={() => cerrarTras(() => tienda.hacer((d) => d.borrarHabito(habito.id)))}>Borrar del todo</button>
-          <button className="boton" autoFocus onClick={() => setBorrando(false)}>No borrar</button>
+          <button className="boton boton-peligro" disabled={ocupado} onClick={() => cerrarTras(() => tienda.hacer((d) => d.borrarHabito(habito.id)))}>{tx.comun.borrarDelTodo}</button>
+          <button className="boton" autoFocus onClick={() => setBorrando(false)}>{tx.comun.noBorrar}</button>
         </footer>
       </Dialogo>
     )
+  }
 
   const archivado = ultima?.activo === false
   return (
-    <Dialogo titulo={habito ? 'Editar hábito' : 'Nuevo hábito'} alCerrar={alCerrar}>
+    <Dialogo titulo={habito ? tx.habitos.editar : tx.habitos.nuevo} alCerrar={alCerrar}>
       <form
         className="formulario"
         onSubmit={(e) => {
@@ -132,18 +128,18 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
         }}
       >
         <label className="campo campo-ancho">
-          Nombre
-          <input value={nombre} maxLength={80} placeholder="Leer, gimnasio, beber agua…" onChange={(e) => setNombre(e.target.value)} />
+          {tx.comun.nombre}
+          <input value={nombre} maxLength={80} placeholder={tx.habitos.ejemplo} onChange={(e) => setNombre(e.target.value)} />
         </label>
 
         {!habito && (
           <div className="campo campo-ancho">
-            Tipo
-            <div className="tipos" role="radiogroup" aria-label="Tipo">
-              {TIPOS.map(([t, titulo, ayuda]) => (
+            {tx.habitos.tipo}
+            <div className="tipos" role="radiogroup" aria-label={tx.habitos.tipo}>
+              {TIPOS.map((t) => (
                 <label key={t} className="opcion">
                   <input type="radio" name="tipo" checked={t === tipo} onChange={() => elegirTipo(t)} />
-                  <span><strong>{titulo}</strong><small>{ayuda}</small></span>
+                  <span><strong>{tx.habitos.tipos[t].nombre}</strong><small>{tx.habitos.tipos[t].ayuda}</small></span>
                 </label>
               ))}
             </div>
@@ -152,36 +148,36 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
 
         {contable && (
           <div className="campo-ancho tres">
-            <label className="campo">Meta al día<input inputMode="decimal" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
-            <label className="campo">Unidad<input value={unidad} maxLength={20} onChange={(e) => setUnidad(e.target.value)} /></label>
-            <label className="campo">Paso de − y +<input inputMode="decimal" value={paso} onChange={(e) => setPaso(e.target.value)} /></label>
+            <label className="campo">{tx.habitos.metaAlDia}<input inputMode="decimal" value={meta} onChange={(e) => setMeta(e.target.value)} /></label>
+            <label className="campo">{tx.comun.unidad}<input value={unidad} maxLength={20} onChange={(e) => setUnidad(e.target.value)} /></label>
+            <label className="campo">{tx.comun.paso}<input inputMode="decimal" value={paso} onChange={(e) => setPaso(e.target.value)} /></label>
           </div>
         )}
 
         {contable && (
           <div className="campo campo-ancho">
-            Dónde se ve en Hoy
-            <Opciones nombre="sitio" etiqueta="Dónde se ve en Hoy" valor={enTarjeta ? 'tarjeta' : 'lista'} alCambiar={(v) => setEnTarjeta(v === 'tarjeta')} opciones={[['tarjeta', 'Tarjeta con gráfica'], ['lista', 'Lista de hábitos']]} />
+            {tx.habitos.donde}
+            <Opciones nombre="sitio" etiqueta={tx.habitos.donde} valor={enTarjeta ? 'tarjeta' : 'lista'} alCambiar={(v) => setEnTarjeta(v === 'tarjeta')} opciones={[['tarjeta', tx.habitos.enTarjeta], ['lista', tx.habitos.enLista]]} />
           </div>
         )}
 
         {!dejar && (
           <>
             <div className="campo">
-              Días que tocan
-              <ElegirDias etiqueta="Días que tocan" dias={dias} alCambiar={setDias} />
+              {tx.habitos.queDias}
+              <ElegirDias etiqueta={tx.habitos.queDias} dias={dias} alCambiar={setDias} />
             </div>
             <div className="campo">
-              Margen de descanso
-              <Opciones nombre="margen" etiqueta="Margen de descanso" valor={margen} alCambiar={setMargen} opciones={[[0, 'Ninguno'], [1, '1 día'], [2, '2 días']]} />
-              <small>{MARGEN[margen]}</small>
+              {tx.habitos.margen}
+              <Opciones nombre="margen" etiqueta={tx.habitos.margen} valor={margen} alCambiar={setMargen} opciones={[[0, tx.habitos.sinMargen], [1, tx.habitos.unDia], [2, tx.habitos.dosDias]]} />
+              <small>{tx.habitos.margenes[margen]}</small>
             </div>
           </>
         )}
 
         <ElegirColor color={color} alCambiar={setColor} />
         <label className="campo">
-          Empieza el
+          {tx.habitos.empieza}
           <input type="date" value={inicio} max={tope ?? undefined} onChange={(e) => setInicio(e.target.value)} />
         </label>
 
@@ -189,7 +185,7 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
           <label className="casilla-texto campo-ancho">
             <input type="checkbox" checked={conPrevia} onChange={(e) => setConPrevia(e.target.checked)} />
             <span>
-              <strong>Ya llevaba esta racha</strong>
+              <strong>{tx.habitos.yaLlevaba}</strong>
               <small>
                 {resumenPrevia(previa)}
               </small>
@@ -198,21 +194,21 @@ export function FormularioHabito({ habito, comoTarjeta = false, alCerrar }: Prop
         )}
         <label className="casilla-texto campo-ancho">
           <input type="checkbox" checked={enRueda} onChange={(e) => setEnRueda(e.target.checked)} />
-          <span>Contar en la rueda de hábitos</span>
+          <span>{tx.habitos.enRueda}</span>
         </label>
 
-        {habito && !dejar && <p className="suave campo-ancho">Los cambios de días, margen y meta valen desde hoy: tu historial no cambia.</p>}
+        {habito && !dejar && <p className="suave campo-ancho">{tx.habitos.desdeHoy}</p>}
         {(error ?? (nombre ? problema : null)) && <p role="alert" className="error campo-ancho">{error ?? problema}</p>}
 
         <footer className="dialogo-pie campo-ancho">
-          <button className="boton boton-principal" disabled={ocupado || problema !== null}>{habito ? 'Guardar' : 'Crear hábito'}</button>
-          <button type="button" className="boton" onClick={alCerrar}>Cancelar</button>
+          <button className="boton boton-principal" disabled={ocupado || problema !== null}>{habito ? tx.comun.guardar : tx.habitos.crear}</button>
+          <button type="button" className="boton" onClick={alCerrar}>{tx.comun.cancelar}</button>
           {habito && (
             <span className="dialogo-aparte">
               <button type="button" className="boton boton-suave" disabled={ocupado} onClick={() => cerrarTras(() => tienda.hacer((d) => d.editarHabito(habito.id, { config: cambiarConfig(habito, { activo: archivado }, hoy)! })))}>
-                {archivado ? 'Recuperar' : 'Archivar'}
+                {archivado ? tx.comun.recuperar : tx.comun.archivar}
               </button>
-              <button type="button" className="boton boton-suave" onClick={() => setBorrando(true)}>Borrar</button>
+              <button type="button" className="boton boton-suave" onClick={() => setBorrando(true)}>{tx.comun.borrar}</button>
             </span>
           )}
         </footer>

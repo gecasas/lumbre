@@ -10,6 +10,8 @@ import { AjustesFechas } from '../fechas/interfaz/AjustesFechas'
 import { ElegirTema } from '../tema/ElegirTema'
 import { useCiudad } from '../tiempo/useCiudad'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
+import { tx } from '../idioma'
+import { AjusteIdioma } from '../idioma/interfaz/ElegirIdioma'
 
 export function Ajustes() {
   const { tienda, ajustes, abrir, avisar, verTour } = useApp()
@@ -26,42 +28,43 @@ export function Ajustes() {
   const estado = tienda.leer()
   return (
     <main className="contenido contenido-seccion contenido-estrecho">
-      <h1>Ajustes</h1>
+      <h1>{tx.secciones.ajustes}</h1>
+      <AjusteIdioma />
       <ElegirTema />
-      <h2 className="subtitulo">Qué se ve en Hoy</h2>
+      <h2 className="subtitulo">{tx.ajustes.queSeVe}</h2>
       <div className="elegir-bloques">
-        {BLOQUES.map(([id, nombre]) => (
+        {BLOQUES.map((id) => (
           <label key={id} className="casilla-texto">
             <input type="checkbox" checked={visible(ajustes, claveBloque(id))} onChange={(e) => tienda.ajustar(claveBloque(id), e.target.checked ? null : 'no')} />
             <span>
-              {nombre}
-              {id === 'tarjetas' && <small>Si las ocultas, tus hábitos con tarjeta vuelven a la lista.</small>}
+              {tx.bloques[id]}
+              {id === 'tarjetas' && <small>{tx.ajustes.siOcultas}</small>}
             </span>
           </label>
         ))}
       </div>
-      <h2 className="subtitulo">Tu ciudad</h2>
+      <h2 className="subtitulo">{tx.ajustes.tuCiudad}</h2>
       <p>{ciudad.nombre}<span className="suave">{ciudad.detalle && `, ${ciudad.detalle}`}</span></p>
-      <p className="suave">De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las de este ordenador.</p>
-      <p className="linea"><button className="boton" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar de ciudad</button></p>
+      <p className="suave">{tx.ajustes.deElla}</p>
+      <p className="linea"><button className="boton" onClick={() => abrir({ cual: 'ciudad' })}>{tx.ajustes.cambiarCiudad}</button></p>
       <AjustesFechas />
       <AjustesGoogle />
-      <h2 className="subtitulo">Ayuda</h2>
-      <p className="linea"><button className="boton" onClick={verTour}>Ver el tour otra vez</button></p>
-      <h2 className="subtitulo">Tus datos</h2>
-      {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">La última copia automática ha fallado. {estado.avisoCopia}</p>}
-      <p className="suave">Todo lo que apuntas se guarda solo en este ordenador, en una carpeta de tu usuario: no hay cuentas y nadie recibe lo que haces. Lumbre se conecta a Open-Meteo para saber el tiempo, y le envía el nombre de la ciudad que buscas o dónde está, más o menos. A Google, solo si conectas un calendario, y solo para leerlo.</p>
-      <p className="suave">Cada día se guarda una copia y se conservan las 14 últimas. Para estar a salvo de una avería del disco, elige una segunda carpeta en otro sitio.</p>
+      <h2 className="subtitulo">{tx.ajustes.ayuda}</h2>
+      <p className="linea"><button className="boton" onClick={verTour}>{tx.ajustes.verTour}</button></p>
+      <h2 className="subtitulo">{tx.ajustes.tusDatos}</h2>
+      {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">{tx.ajustes.copiaFallida} {estado.avisoCopia}</p>}
+      <p className="suave">{tx.ajustes.dondeEstan}</p>
+      <p className="suave">{tx.ajustes.cadaDia}</p>
       <CarpetasCopias alCopiar={releer} />
       <p className="linea">
-        <button className="boton boton-principal" disabled={ocupado} onClick={() => void ejecutar(async () => setRuta(await tienda.hacer((d) => d.exportar())))}>Exportar en JSON</button>
+        <button className="boton boton-principal" disabled={ocupado} onClick={() => void ejecutar(async () => setRuta(await tienda.hacer((d) => d.exportar())))}>{tx.ajustes.exportar}</button>
       </p>
-      {ruta && <p role="status">Guardado en <strong className="ruta">{ruta}</strong></p>}
+      {ruta && <p role="status">{tx.ajustes.guardadoEn} <strong className="ruta">{ruta}</strong></p>}
       {error && <p role="alert" className="error">{error}</p>}
-      <h2 className="subtitulo">Recuperar</h2>
+      <h2 className="subtitulo">{tx.ajustes.recuperar}</h2>
       {/* El aviso, además, retira el «Deshacer» de lo anterior: tocaría datos que ya no son esos. */}
-      <Copias tienda={tienda} copias={copias} segunda={segunda} alAcabar={() => { avisar({ texto: 'Datos sustituidos.' }); releer() }} />
-      <p className="suave credito">El tiempo es de <EnlaceOpenMeteo />, con licencia CC BY 4.0; Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), CC BY 4.0.</p>
+      <Copias tienda={tienda} copias={copias} segunda={segunda} alAcabar={() => { avisar({ texto: tx.ajustes.sustituidos }); releer() }} />
+      <p className="suave credito">{tx.ajustes.creditoAntes} <EnlaceOpenMeteo />{tx.ajustes.creditoDespues}</p>
     </main>
   )
 }

@@ -7,6 +7,7 @@ import { balanceDe, evolucion, mesDe } from '../cuentas'
 import { Balance } from './Balance'
 import { Barras6 } from './Barras6'
 import { MedidorLimite } from './Limite'
+import { tx } from '../../idioma'
 
 export function BloqueDinero({ dia }: { dia: Fecha }) {
   const { movimientos, abrir } = useApp()
@@ -16,9 +17,9 @@ export function BloqueDinero({ dia }: { dia: Fecha }) {
   return (
     <section className="bloque" aria-labelledby="t-dinero">
       <header className="bloque-titulo">
-        <h2 id="t-dinero">Dinero</h2>
+        <h2 id="t-dinero">{tx.secciones.dinero}</h2>
         <span className="suave titulo-fecha-suave">{mesYAno(`${mes}-01`)}</span>
-        <span className="bloque-acciones"><button className="boton-icono" aria-label="Añadir gasto o ingreso" title="Añadir gasto o ingreso" onClick={() => abrir({ cual: 'movimiento', dia })}><Icono id="mas" /></button></span>
+        <span className="bloque-acciones"><button className="boton-icono" aria-label={tx.dinero.anadir} title={tx.dinero.anadir} onClick={() => abrir({ cual: 'movimiento', dia })}><Icono id="mas" /></button></span>
       </header>
       <div className="dinero-hoy">
         <div>

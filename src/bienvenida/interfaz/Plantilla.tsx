@@ -6,6 +6,7 @@ import { useApp } from '../../estado/contexto'
 import { leerCantidad, paraEditar } from '../../habitos/cantidades'
 import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida'
 import { porCrear, prepararCreacion, textoCreado, textoCrear, type DePlantilla } from '../plantilla'
+import { tx, type Textos } from '../../idioma'
 
 interface Fila {
   de: DePlantilla
@@ -15,10 +16,10 @@ interface Fila {
   meta: string
 }
 
-const GRUPOS: readonly (readonly [titulo: string, ayuda: string, entra: (tipo: DePlantilla['tipo']) => boolean])[] = [
-  ['Hábitos', 'Puedes fallar un día sin perder la racha. En algunos, dos seguidos.', (t) => t !== 'dejar' && t !== 'apuntar'],
-  ['Dejar algo', 'Cuenta los días que llevas sin ello. Solo se marca si un día caes.', (t) => t === 'dejar'],
-  ['Solo apuntar', 'Un número al día, sin meta ni racha.', (t) => t === 'apuntar'],
+const GRUPOS: readonly (readonly [id: keyof Textos['plantilla']['grupos'], entra: (tipo: DePlantilla['tipo']) => boolean])[] = [
+  ['habitos', (t) => t !== 'dejar' && t !== 'apuntar'],
+  ['dejar', (t) => t === 'dejar'],
+  ['apuntar', (t) => t === 'apuntar'],
 ]
 
 /** La misma lista en la bienvenida, con los de serie ya marcados, y en Hábitos, sin nada marcado. */
@@ -34,7 +35,7 @@ export function Plantilla({ primeraVez, alCerrar }: { primeraVez: boolean; alCer
   const marcadas = filas.filter((f) => f.marcado)
   const mala = marcadas.find((f) => 'meta' in f.de && !leerCantidad(f.meta))
   const elegidos = marcadas.map((f): DePlantilla => ('meta' in f.de ? { ...f.de, dias: f.dias, meta: leerCantidad(f.meta) ?? 0 } : f.de))
-  const problema = mala ? `La meta de «${mala.de.nombre}» tiene que ser un número mayor que cero.` : null
+  const problema = mala ? tx.plantilla.metaMala(mala.de.nombre) : null
   const crear = () => {
     if (!elegidos.length || problema) return
     void ejecutar(async () => {
@@ -47,16 +48,16 @@ export function Plantilla({ primeraVez, alCerrar }: { primeraVez: boolean; alCer
 
   if (!filas.length)
     return (
-      <Dialogo titulo="Añadir desde plantilla" alCerrar={alCerrar}>
-        <p>Ya tienes todo lo de la plantilla.</p>
-        <p className="suave">Si has archivado algo, puedes recuperarlo en vez de crearlo otra vez.</p>
-        <footer className="dialogo-pie"><button className="boton" data-foco onClick={alCerrar}>Entendido</button></footer>
+      <Dialogo titulo={tx.plantilla.anadir} alCerrar={alCerrar}>
+        <p>{tx.plantilla.yaTodo}</p>
+        <p className="suave">{tx.plantilla.archivado}</p>
+        <footer className="dialogo-pie"><button className="boton" data-foco onClick={alCerrar}>{tx.comun.entendido}</button></footer>
       </Dialogo>
     )
 
   return (
-    <Dialogo titulo={primeraVez ? 'Elige tus hábitos' : 'Añadir desde plantilla'} ancho alCerrar={alCerrar}>
-      <p className="suave">Marca los que quieras y ajusta los días y la meta. Todo se puede cambiar después.</p>
+    <Dialogo titulo={primeraVez ? tx.plantilla.elige : tx.plantilla.anadir} ancho alCerrar={alCerrar}>
+      <p className="suave">{tx.plantilla.marca}</p>
       <form
         className="formulario plantilla"
         onSubmit={(e) => {
@@ -64,10 +65,11 @@ export function Plantilla({ primeraVez, alCerrar }: { primeraVez: boolean; alCer
           crear()
         }}
       >
-        {GRUPOS.map(([titulo, ayuda, entra]) => {
+        {GRUPOS.map(([id, entra]) => {
+          const { titulo, ayuda } = tx.plantilla.grupos[id]
           const suyas = filas.filter((f) => entra(f.de.tipo))
           return suyas.length > 0 && (
-            <section key={titulo} aria-label={titulo}>
+            <section key={id} aria-label={titulo}>
               <h3>{titulo}</h3>
               <p className="suave">{ayuda}</p>
               <ul>{suyas.map((f) => <FilaPlantilla key={f.de.nombre} fila={f} alCambiar={(c) => cambiar(f.de.nombre, c)} />)}</ul>
@@ -77,7 +79,7 @@ export function Plantilla({ primeraVez, alCerrar }: { primeraVez: boolean; alCer
         <footer className="dialogo-pie">
           {(error ?? problema) && <p role="alert" className="error">{error ?? problema}</p>}
           <button className="boton boton-principal" disabled={ocupado || !elegidos.length || problema !== null}>{textoCrear(elegidos)}</button>
-          <button type="button" className="boton" onClick={alCerrar}>{primeraVez ? 'Volver' : 'Cancelar'}</button>
+          <button type="button" className="boton" onClick={alCerrar}>{primeraVez ? tx.comun.volver : tx.comun.cancelar}</button>
         </footer>
       </form>
     </Dialogo>
@@ -94,14 +96,14 @@ function FilaPlantilla({ fila: { de, marcado, dias, meta }, alCambiar }: { fila:
       </label>
       {de.tipo !== 'dejar' && de.tipo !== 'apuntar' && (
         <>
-          <ElegirDias etiqueta={`Días de ${de.nombre}`} dias={dias} alCambiar={(d) => alCambiar({ dias: d })} />
+          <ElegirDias etiqueta={tx.plantilla.dias(de.nombre)} dias={dias} alCambiar={(d) => alCambiar({ dias: d })} />
           {contable ? (
             <label className="cantidad">
-              <input inputMode="decimal" aria-label={`Meta de ${de.nombre}, en ${de.unidad}`} value={meta} maxLength={8} onFocus={(e) => e.target.select()} onChange={(e) => alCambiar({ meta: e.target.value })} />
+              <input inputMode="decimal" aria-label={tx.plantilla.meta(de.nombre, de.unidad)} value={meta} maxLength={8} onFocus={(e) => e.target.select()} onChange={(e) => alCambiar({ meta: e.target.value })} />
               {de.unidad}
             </label>
           ) : (
-            <span className="suave">Sí o no</span>
+            <span className="suave">{tx.plantilla.siNo}</span>
           )}
         </>
       )}

@@ -7,6 +7,7 @@ import { Tachable } from '../../componentes/Tachable'
 import { marcarPaso } from '../celebrar'
 import { esElUltimo } from '../progreso'
 import type { Paso } from '../tipos'
+import { tx } from '../../idioma'
 
 interface Props {
   paso: Paso
@@ -29,7 +30,7 @@ export function PasoMarcable({ paso: p, pasos, conAviso = false, enMapa }: Props
       tono={ultimo ? 'meta' : 'logro'} dura={hecho ? null : ultimo ? MANTENER.objetivo : MANTENER.paso}
       alLlenar={() => {
         marcarPaso(tienda, p.id, hoy)
-        if (conAviso) avisar({ texto: `Hecho: ${p.texto}.`, deshacer: () => tienda.marcarPaso(p.id, null) })
+        if (conAviso) avisar({ texto: tx.calendario.hecho(p.texto), deshacer: () => tienda.marcarPaso(p.id, null) })
       }}
       alPulsar={() => marcarPaso(tienda, p.id, null)}
     >

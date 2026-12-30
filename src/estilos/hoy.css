@@ -79,6 +79,8 @@ figcaption .marca-energia { margin-left: 12px; background: var(--h-cielo); }
 .ejes-quitados { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
 
 .titulo-ano::first-letter { text-transform: uppercase; }
+/* Al mirar un día, lo que cede es la frase y no los botones. */
+@media (max-width: 1000px) { .titulo-ano ~ .bloque-acciones { flex: none; } }
 /* Los cinco pasos son el mismo color, de apagado a encendido. */
 .ano, .mes, .leyenda { --lado: 18px; }
 [data-clase] { background: none; }

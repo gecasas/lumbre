@@ -7,7 +7,7 @@ const ANDA = ['o.......n.n\no.......nno\n.o.oonnooVo\n..onnnoooo.\n..onnooon..\n
 const SENTADO = ['.....n.n\n.....nno\n.....oVo\n....noo.\n...nnoo.\no..nooo.\n.oooooo.', '.....n.n\n.....nno\n.....ooo\n....noo.\n...nnoo.\n...nooo.\n.oooooo.\noo......'].map((a) => conBorde(dibujo(a, COLORES)))
 
 const gato: Sorpresa = {
-  id: 'gato', nombre: 'Gato por los tejados', nivel: 'cotidiano', zona: 'tejados', retrato: GATO, arriba: 58, puede: buenTiempo,
+  id: 'gato', nivel: 'cotidiano', zona: 'tejados', retrato: GATO, arriba: 58, puede: buenTiempo,
   montar({ origen, tinte, tejado }) {
     const anda = ANDA.map((d) => colorear(d, tinte))
     const sentado = SENTADO.map((d) => colorear(d, tinte))

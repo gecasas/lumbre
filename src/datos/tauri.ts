@@ -44,6 +44,7 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
         ajustes: new Map(Object.entries(r.ajustes)),
       }
     },
+    hablar: (idioma) => sinCola('hablar', { idioma }),
     crearHabito: (nuevo) => pedir('crear_habito', { nuevo }),
     crearVarios: (varios, ajuste) => pedir('crear_varios', { varios, ajuste: ajuste ?? null }),
     editarHabito: (id, cambios) => pedir('editar_habito', { id, cambios }),

@@ -2,6 +2,7 @@
 import { aNumero, diaSemana, type Fecha } from '../reloj/fechas'
 import type { Dibujo } from './dibujos'
 import { fiestasDe, type Sitio } from './fiestas'
+import { tx } from '../idioma'
 
 export interface Vacaciones {
   id: number
@@ -56,7 +57,7 @@ export function diasEspeciales(desde: Fecha, hasta: Fecha, { cumple, vacaciones,
   }
   const dentro = (f: Fecha) => f >= desde && f <= hasta
   for (let ano = Number(desde.slice(0, 4)); ano <= Number(hasta.slice(0, 4)); ano++) {
-    if (cumple && dentro(cumpleEn(cumple, ano))) en(cumpleEn(cumple, ano)).marcas.push({ nombre: 'Tu cumpleaños', dibujo: 'tarta' })
+    if (cumple && dentro(cumpleEn(cumple, ano))) en(cumpleEn(cumple, ano)).marcas.push({ nombre: tx.fechas.tuCumple, dibujo: 'tarta' })
     if (fiestas) for (const f of fiestasDe(ano, fiestas)) if (dentro(f.fecha)) en(f.fecha).marcas.push({ nombre: f.nombre, dibujo: f.dibujo })
   }
   const [a, b] = [aNumero(desde), aNumero(hasta)]
@@ -67,9 +68,12 @@ export function diasEspeciales(desde: Fecha, hasta: Fecha, { cumple, vacaciones,
 }
 const antes = (x: Vacaciones, y: Vacaciones) => (x.desde < y.desde ? -1 : x.desde > y.desde ? 1 : x.id - y.id)
 
+/** Con un guion invisible donde se puede partir una palabra larga: solo sale en la ventana estrecha (`fechas.css`). */
+export const partible = (nombre: string): string => nombre.replace(/(?<=\p{L}{4})(?=(?:ción|tion|buena|day|lada|late)(?!\p{L}))/gu, '\u00AD')
+
 /** Todo lo que pasa ese día, para leerlo. */
 export const nombresDe = (d: DiaEspecial | undefined): string[] =>
-  d ? [...d.marcas.map((m) => m.nombre), ...d.vacaciones.map((v) => `Vacaciones: ${v.nombre}`)] : []
+  d ? [...d.marcas.map((m) => m.nombre), ...d.vacaciones.map((v) => tx.fechas.vacaciones(v.nombre))] : []
 
 export interface Franja {
   vacaciones: Vacaciones
@@ -103,9 +107,9 @@ export function franjas(dias: readonly Fecha[], especiales: ReadonlyMap<Fecha, D
 }
 
 export function problemaVacaciones({ nombre, desde, hasta }: { nombre: string; desde: string; hasta: string }): string | null {
-  if (!nombre.trim()) return 'Ponles un nombre, como «Pueblo» o «Navidad».'
-  if (!desde || desde < '1900-01-01') return 'Pon qué día empiezan.'
-  if (!hasta) return 'Pon qué día acaban.'
-  if (hasta < desde) return 'Acaban antes de empezar.'
-  return aNumero(hasta) - aNumero(desde) > 366 ? 'Son más de un año. Revisa las fechas.' : null
+  if (!nombre.trim()) return tx.fechas.problema.sinNombre
+  if (!desde || desde < '1900-01-01') return tx.fechas.problema.sinInicio
+  if (!hasta) return tx.fechas.problema.sinFin
+  if (hasta < desde) return tx.fechas.problema.alReves
+  return aNumero(hasta) - aNumero(desde) > 366 ? tx.fechas.problema.larguisimas : null
 }

@@ -17,8 +17,9 @@ pub mod ordenes;
 mod pruebas;
 pub mod segunda;
 
+use crate::textos::Texto::{self, *};
 use base::{
-    asentar, carpeta_privada, copiar, fallo, problema, ClaseProblema, Fallo, Problema, Res,
+    asentar, carpeta_privada, copiar, fallo, problema, tal, ClaseProblema, Fallo, Problema, Res,
     MIGRACIONES,
 };
 use rusqlite::{Connection, Transaction, TransactionBehavior};
@@ -70,7 +71,7 @@ pub struct Almacen {
     cerrojo: Option<File>,
     conexion: Result<Connection, Problema>,
     /// Si la última copia diaria falló, por qué. No impide usar la app, pero hay que decirlo.
-    aviso_copia: Option<String>,
+    aviso_copia: Option<Texto>,
     /// Suena con cada copia nueva, para que la segunda carpeta se ponga al día.
     timbre: Option<Sender<()>>,
 }
@@ -91,7 +92,7 @@ impl Almacen {
             reloj,
             migraciones,
             cerrojo: None,
-            conexion: Err(problema(ClaseProblema::SinAcceso, "Sin abrir.")),
+            conexion: Err(problema(ClaseProblema::SinAcceso, SinAbrir)),
             aviso_copia: None,
             timbre: None,
         };
@@ -132,15 +133,12 @@ impl Almacen {
     }
 
     fn echar_cerrojo(&mut self) -> Result<(), Problema> {
-        let sin_acceso = |e: std::io::Error| problema(ClaseProblema::SinAcceso, e.to_string());
+        let sin_acceso = |e: std::io::Error| problema(ClaseProblema::SinAcceso, tal(e));
         carpeta_privada(&self.carpeta).map_err(sin_acceso)?;
         fs::create_dir_all(self.copias()).map_err(sin_acceso)?;
         let archivo = File::create(self.carpeta.join("lumbre.lock")).map_err(sin_acceso)?;
         archivo.try_lock().map_err(|e| match e {
-            fs::TryLockError::WouldBlock => problema(
-                ClaseProblema::EnUso,
-                "Lumbre ya está abierta en otra ventana.",
-            ),
+            fs::TryLockError::WouldBlock => problema(ClaseProblema::EnUso, YaAbierta),
             fs::TryLockError::Error(e) => sin_acceso(e),
         })?;
         self.cerrojo = Some(archivo);
@@ -152,10 +150,7 @@ impl Almacen {
         let ruta = self.ruta();
         if !ruta.try_exists().map_err(|e| sin_acceso(e.into()))? {
             if !self.listar_copias().map_err(sin_acceso)?.is_empty() {
-                return Err(problema(
-                    ClaseProblema::Falta,
-                    "No está la base de datos, pero sí sus copias.",
-                ));
+                return Err(problema(ClaseProblema::Falta, FaltaConCopias));
             }
             let vacia = base::en_memoria(self.migraciones).map_err(sin_acceso)?;
             self.instalar(&vacia).map_err(sin_acceso)?;
@@ -163,15 +158,20 @@ impl Almacen {
         let mut conexion = base::abrir_existente(&ruta, self.migraciones.len())?;
         if base::version(&conexion).map_err(sin_acceso)? < self.migraciones.len() {
             // SQLite añade al motivo la migración entera: en pantalla sobra.
-            let sin_actualizar = |que: &str, e: Fallo| {
-                let motivo = e.0.split(" in --").next().unwrap_or_default();
-                problema(ClaseProblema::SinActualizar, format!("{que} {motivo}"))
+            let sin_actualizar = |que: fn(Box<Texto>) -> Texto, e: Fallo| {
+                let motivo = match e.0 {
+                    BaseDeDatos(t) => {
+                        BaseDeDatos(t.split(" in --").next().unwrap_or_default().into())
+                    }
+                    otro => otro,
+                };
+                problema(ClaseProblema::SinActualizar, que(Box::new(motivo)))
             };
             // Sin copia no se empieza.
             self.copiar_como(&conexion, "antes-de-migrar")
-                .map_err(|e| sin_actualizar("Ha fallado la copia de antes de actualizar.", e))?;
+                .map_err(|e| sin_actualizar(FalloCopiaPrevia, e))?;
             base::migrar(&mut conexion, self.migraciones)
-                .map_err(|e| sin_actualizar("Hay una copia de como estaban.", e))?;
+                .map_err(|e| sin_actualizar(HayCopiaPrevia, e))?;
         }
         Ok(conexion)
     }
@@ -292,7 +292,7 @@ impl Almacen {
     /// Una copia de la carpeta principal, como quedaría al restaurarla. No cambia nada.
     pub(crate) fn leer_copia(&self, nombre: &str) -> Res<Connection> {
         if !self.listar_copias()?.iter().any(|c| c.nombre == nombre) {
-            return fallo("Esa copia no existe.");
+            return fallo(CopiaNoExiste);
         }
         self.preparar(base::abrir_existente(
             &self.copias().join(nombre),
@@ -312,7 +312,7 @@ impl Almacen {
 
     /// La copia se lee en memoria, se actualiza si es antigua y se comprueba antes de tocar nada.
     fn preparar(&self, copia: Result<Connection, Problema>) -> Res<Connection> {
-        let copia = copia.map_err(|p| Fallo(format!("Esa copia no sirve. {}", p.detalle)))?;
+        let copia = copia.map_err(|p| Fallo(CopiaNoSirve(Box::new(p.detalle))))?;
         let mut nueva = Connection::open_in_memory()?;
         base::volcar(&copia, &mut nueva)?;
         base::migrar(&mut nueva, self.migraciones)?;
@@ -336,7 +336,7 @@ impl Almacen {
 
     fn empezar_de_cero(&mut self) -> Res<()> {
         if self.conexion.is_ok() {
-            return fallo("La base de datos funciona: no hay nada que reemplazar.");
+            return fallo(BaseFunciona);
         }
         let vacia = base::en_memoria(self.migraciones)?;
         self.reemplazar(&vacia, "")
@@ -431,7 +431,7 @@ fn nombre_de_archivo(texto: &str) -> String {
         .collect();
     let junto = limpio.split_whitespace().collect::<Vec<_>>().join("-");
     match junto.chars().take(60).collect::<String>() {
-        n if n.is_empty() => "lista".into(),
+        n if n.is_empty() => NombreDeLista.to_string(),
         n => n,
     }
 }

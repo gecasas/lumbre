@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La siguiente es la parte 4 (instaladores 1.0 y README). La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. Queda la parte 4 (instaladores 1.0 y README), sin empezar. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -17,7 +17,55 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 1. **Listas.** Aprobada el 29 de diciembre de 2026, con arreglos.
 2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura y segunda carpeta de copias. Aprobada el 30 de diciembre de 2026.
-4. **Instaladores 1.0 y README.**
+4. **Versión en inglés.** Aprobada el 30 de diciembre de 2026.
+5. **Instaladores 1.0 y README** (la «parte 4»). Sin empezar. Pendiente también: los textos del instalador de Windows en inglés, que hoy solo están en español (`src-tauri/instalador/Spanish.nsh` y `preguntas.nsh`, y los idiomas de `tauri.conf.json`).
+
+### Versión en inglés
+
+Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van después.
+
+- [x] 1. Sacar los textos de la interfaz a `src/idioma/es.ts` y `src/idioma/en.ts`, sección a sección, sin que cambie nada en español.
+- [x] 2. Formatos por idioma: fechas, plurales, decimales, orden, búsquedas, CSV, texto rápido y ciudades.
+- [x] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
+- [x] 4. Los errores y diálogos de Rust, y la entrada del menú de aplicaciones.
+- [x] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
+- [x] 6. Glosario, relectura de todo el inglés, capturas y prueba en la app compilada.
+- [x] 7. Arreglos antes de fusionar: textos cortados en español, `npm run cortes` con lo que se despliega y ciudades en los dos idiomas.
+
+Decisiones de partida:
+
+- `es.ts` manda y `en.ts` tiene su mismo tipo: si falta una traducción, no compila.
+- Los textos se leen al pintar (`tx.seccion.clave`), nunca se guardan en constantes: así el idioma cambia al instante.
+- En la base solo se guarda el ajuste `idioma`. No hace falta migración.
+- Al escribir números valen la coma y el punto. Lo que podría ser mil o uno y pico («1.234» en inglés, «1,234» en español) no se adivina: se avisa.
+- El texto rápido se escribe en el idioma de la app. En inglés, «1/2» es el 1 de febrero, y «sun» o «sat» solo son días con «on» delante o una hora detrás.
+- El CSV en inglés va con comas y punto decimal; en español sigue con punto y coma y coma decimal.
+- La primera vez se propone el idioma del sistema: español si está en español, catalán, gallego o vasco, e inglés en lo demás. A quien ya tenía datos no se le pregunta y sigue en español.
+- Al restaurar en Ajustes vuelve el idioma de la copia. Si es de antes de que hubiera idiomas, se queda el que esté puesto. En la bienvenida manda el que se acaba de elegir.
+- En Rust, un error guarda qué ha pasado y no cómo se dice (`src-tauri/src/textos/`): se escribe al enseñarlo, así que un aviso ya guardado también cambia de idioma.
+- Los textos cortados se buscan con `npm run cortes`, en un navegador: necesita un Chromium y por eso va aparte de `npm run check`.
+- Las fiestas de la semana se leen enteras en inglés siempre, y en español con la ventana estrecha: van debajo del dibujo y las palabras largas se parten con guion (`partible`). Con la ventana normal, en español se quedan en dos renglones, como estaban, por decisión de Germán.
+- En la ventana estrecha, el motivo de una pausa va debajo del número del día y ocupa el sitio de un evento.
+- `npm run cortes` pulsa todo lo que se puede pulsar, rellena los campos y pasa el puntero, a 720 y a 1280 px. A 1920 solo mira cada pantalla recién abierta. En las listas pulsa las primeras filas, no todas.
+- Una ciudad se busca en los dos idiomas a la vez y se junta por su número en Open-Meteo. A lo que solo conoce el otro idioma se le pide después su nombre en el de la app.
+- El catálogo del paisaje se ordena siempre por el título en español: el orden entra en el sorteo.
+
+Comprobado el 30 de diciembre de 2026, con datos inventados y la app compilada en un escritorio aislado:
+
+- **Español igual que antes:** las 89 pantallas de `main`, en tres fechas y con todo abierto y cerrado, dan el mismo HTML. Solo se añade «Idioma» en Ajustes.
+- **Primera vez, en los dos idiomas:** se propone el del sistema, se elige una vez y al reabrir no se pregunta. La plantilla crea los hábitos en ese idioma y el recorrido sale una vez.
+- **Cambiar en Ajustes:** al instante. En la base solo cambia la fila `idioma`.
+- **Exportar en inglés e importar en español:** las mismas filas, salvo el idioma, que es el elegido al importar.
+- **Actualizar desde la versión instalada** (`fase-6a-29-ge12e81c`), con el sistema en inglés: sigue en español, sin preguntas de idioma ni recorrido. 3.171 filas en 24 tablas, ninguna cambia. No hay migración, y la copia previa se hace igual.
+- **Errores de Rust en inglés:** base dañada y base de una versión más nueva.
+- **Textos cortados:** ninguno en los dos idiomas y los cuatro estilos, a 720, 1280 y 1920 px, salvo la excepción de abajo. Lo que se despliega sacó cortes nuevos, ya corregidos, todos en el calendario y en el año de Hoy: el motivo de una pausa, los títulos de semana largos en Editorial y los botones «Año» y «Mes» al mirar un día.
+- **Ventana normal:** a 1280 px, 32 pantallas en español (calendario, Dinero y Hoy, en los cuatro estilos) son idénticas píxel a píxel a las de antes. Solo cambia el motivo de una pausa cuando antes no cabía.
+- **Ciudades:** «Londres» y «London» contra Open-Meteo de verdad, en los dos idiomas: sale la primera y una sola vez. También Sevilla y Nueva York.
+- **CPU:** 15,0 % de un núcleo, frente al 14,7 % de la instalada.
+
+Sin comprobar: la app en Windows, y los avisos de Google en inglés contra un Google de verdad.
+
+Excepción aceptada: en español y con la ventana normal o más ancha, «Semana Santa: …» e «Incorporación de Málaga a la Corona de Castilla» se cortan en el segundo renglón de la semana, según el estilo. El nombre entero sale al pasar por encima.
 
 ### Parte 1: Listas
 

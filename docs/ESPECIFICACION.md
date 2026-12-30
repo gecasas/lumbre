@@ -1,6 +1,6 @@
 # Lumbre: especificación
 
-Planificador personal diario para un solo usuario y un solo portátil (Kubuntu). Interfaz en español. Nombre provisional: Lumbre.
+Planificador personal diario para un solo usuario y un solo portátil (Kubuntu). Interfaz en español y en inglés. Nombre provisional: Lumbre.
 
 `docs/maqueta.html` es la referencia de **funciones y flujos**, no de aspecto. Si la maqueta y este documento se contradicen, manda este documento.
 
@@ -28,7 +28,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - La interfaz accede a los datos a través de una interfaz propia, nunca con SQL directo. Así se puede cambiar Tauri por la misma web instalada desde Chrome si hiciera falta.
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
-- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
+- Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español (el inglés, pendiente para la 1.0) y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
 - Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, también en una segunda carpeta si se elige, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
@@ -64,12 +64,21 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 
 ### La primera vez
 
+- Lo primero es elegir «Español» o «English», con el del sistema ya marcado. Lo demás sigue en ese idioma. Solo se pregunta una vez.
 - La bienvenida sale solo si no hay nada guardado y nunca se ha respondido. Los ajustes que la app anota sola no cuentan. Es una pantalla, sin menú, con el paisaje arriba, una frase y tres opciones: «Usar una plantilla» (la destacada), «Empezar de cero» y «Ya tengo una copia», que importa un JSON.
 - La plantilla es una lista con casillas. Los días y la meta de cada hábito se cambian ahí mismo. Lo marcado se crea en una sola transacción, todo o nada, desde hoy y con colores distintos mientras queden.
 - Debajo de las opciones están la ciudad, con «Cambiar», y el cumpleaños, que es opcional.
 - Al terminar, elija lo que elija, empieza el tour.
 - En Hábitos, «Añadir desde plantilla» abre la misma lista sin lo que ya exista, archivado incluido, y sin nada marcado. Los nombres se comparan sin mayúsculas, tildes ni espacios de más.
 - Los textos son genéricos y sin nada personal.
+
+### Idiomas
+
+- Español e inglés británico. Se elige la primera vez y se cambia en Ajustes, al instante y sin reiniciar. Quien actualiza sigue en español, sin que se le pregunte.
+- Se traduce todo lo que dice la app, también los errores, los lectores de pantalla y la entrada del menú de aplicaciones. No se traduce lo que escribe el usuario, y lo creado desde una plantilla se queda en el idioma en que se creó.
+- Cambian con el idioma las fechas, los plurales, los decimales, el orden alfabético, las búsquedas, el texto rápido y el CSV. No cambian la semana (en lunes), las 24 h, los °C ni los euros. Al escribir números valen la coma y el punto.
+- El idioma es un ajuste más: va en la base, en las copias y en el JSON. Si una copia no lo trae, se queda el que esté puesto. En la base nunca hay textos traducidos que hagan de identificador.
+- Los textos están en `src/idioma/es.ts` y `en.ts`, y los de Rust en `src-tauri/src/textos/`: si falta uno, no compila. Los términos, en `docs/GLOSARIO.md`.
 
 ### Tour
 
@@ -247,7 +256,7 @@ Para guardar lo que se quiera recordar: películas, sitios, libros, regalos. Apu
 - **Resumen:** total, nota media, mejores, por mes, dinero y etiquetas. Solo lo que tenga sentido con los campos de la lista.
 - **«Elige por mí»** saca uno al azar de los pendientes y no repite el anterior.
 - **En el calendario:** una línea discreta al abrir un día que no es hoy y otra en «Todo el día» de la semana. No toca hábitos, rachas ni el color del mes.
-- **CSV:** una lista, con sus campos visibles. Separado por punto y coma y con coma decimal, para abrirlo tal cual en una hoja de cálculo en español.
+- **CSV:** una lista, con sus campos visibles. Con la app en español, separado por punto y coma y con coma decimal; en inglés, por comas y con punto. Así se abre tal cual en una hoja de cálculo de ese idioma.
 - Sin fotos en esta versión.
 
 ## 9. Paisaje
@@ -262,7 +271,7 @@ Málaga en pixel art, como franja superior de Hoy: Alcazaba, catedral con su ún
   - Málaga: hasta 8, 15, 24 y 32 °C. Se ajustan en `src/tiempo/tramos.ts`.
   - En otra ciudad salen del histórico de Open-Meteo, que se pide una vez por ciudad y se guarda. Si no se puede, valen los de Málaga.
 - **Datos:** Open-Meteo, sin clave. Consulta cada 30 minutos como mucho, guardando la última respuesta. Sin conexión, el sol se calcula en local y se indica que el tiempo no está actualizado. Hay que citar Open-Meteo con enlace.
-- **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
+- **Ciudad:** Málaga si no se elige otra. Se cambia en la bienvenida y en Ajustes, buscándola por su nombre en Open-Meteo, con región y país. Se busca en los dos idiomas, así que «Londres» y «London» la encuentran siempre; cada sitio sale una vez y con su nombre en el idioma de la app. Sin GPS ni detección automática, y sin preguntar nada a quien ya usaba la app.
   - De ella son el tiempo, la temperatura, el amanecer, la puesta y la luna. El dibujo es siempre Málaga, y la fecha y la hora, las del ordenador.
   - Se guardan el nombre y las coordenadas con dos decimales, en un ajuste: entra en las copias y en el JSON.
   - Al cambiarla se tira el tiempo de la anterior, también si llega tarde. Sin conexión se mantiene la actual y se explica.
@@ -367,7 +376,7 @@ Cada fase termina con la app funcionando, comprobada y con una lista de pruebas 
 6. **Estilos y pulido**, en dos partes:
    - **6A.** Interfaz, colores y estilos, estaciones, paisaje vivo, fechas especiales y mantener pulsado. Cerrada.
    - **6B.** Es ahora la parte 3 del camino a la 1.0.
-7. **Camino a la 1.0,** en cuatro partes: Listas; trofeos y álbum por rareza; Google Calendar en solo lectura, una segunda carpeta para las copias automáticas, por si falla el disco, y retoques; instaladores 1.0 y README.
+7. **Camino a la 1.0,** en cinco partes: Listas; trofeos y álbum por rareza; Google Calendar en solo lectura, una segunda carpeta para las copias automáticas, por si falla el disco, y retoques; instaladores 1.0 y README. Antes de la última se añadió la versión en inglés.
 
 ## 12. Fuera de alcance por ahora
 

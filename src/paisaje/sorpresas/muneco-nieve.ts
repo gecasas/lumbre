@@ -7,7 +7,7 @@ const COLORES = { w: '#f6fafc', s: '#c9d9ec', k: '#26242e', o: '#f08a3c', r: '#c
 const ENTERO = dibujo('...kkk...\n...kkk...\n..kkkkk..\n...www...\n...kwks..\n...wow...\nm..rrrr.m\n.mwwwrsm.\n..wwkwss.\n.wwwwwwss\n.wwwkwwss\n.wwwwwwss\n..wwwwss.', COLORES)
 
 const muneco: Sorpresa = {
-  id: 'muneco-nieve', nombre: 'Un muñeco de nieve', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: conBorde(ENTERO, '#33415c'), arriba: 78,
+  id: 'muneco-nieve', nivel: 'cotidiano', zona: 'paseo', deTemporada: true, retrato: conBorde(ENTERO, '#33415c'), arriba: 78,
   puede: (m) => (m.estacion === 'invierno' || m.tiempo === 'nieve') && (seco(m) || m.tiempo === 'nieve') && deDia(m),
   montar(l) {
     const bola = (r: number) => crearCapa(r * 2 + 1, r * 2 + 1, (x, y) => {

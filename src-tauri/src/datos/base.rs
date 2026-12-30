@@ -1,5 +1,6 @@
 //! El archivo de la base de datos: abrir, comprobar, migrar y copiar. No sabe nada de hábitos.
 
+use crate::textos::Texto::{self, *};
 use rusqlite::{backup::Backup, Connection, ErrorCode, OpenFlags};
 use serde::{Serialize, Serializer};
 use std::{
@@ -27,31 +28,31 @@ const ID_APP: u32 = 0x4C55_4D42;
 
 /// Un error que se le puede enseñar al usuario.
 #[derive(Debug)]
-pub struct Fallo(pub String);
+pub struct Fallo(pub Texto);
 pub type Res<T> = Result<T, Fallo>;
 
 impl fmt::Display for Fallo {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        f.write_str(&self.0)
+        self.0.fmt(f)
     }
 }
 impl Serialize for Fallo {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_str(&self.0)
+        self.0.serialize(s)
     }
 }
 impl From<rusqlite::Error> for Fallo {
     fn from(e: rusqlite::Error) -> Self {
-        Fallo(format!("Base de datos: {e}"))
+        Fallo(BaseDeDatos(e.to_string()))
     }
 }
 impl From<io::Error> for Fallo {
     fn from(e: io::Error) -> Self {
-        Fallo(format!("Archivo: {e}"))
+        Fallo(Archivo(e.to_string()))
     }
 }
-pub fn fallo<T>(texto: impl Into<String>) -> Res<T> {
-    Err(Fallo(texto.into()))
+pub fn fallo<T>(texto: Texto) -> Res<T> {
+    Err(Fallo(texto))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -73,19 +74,20 @@ pub enum ClaseProblema {
 #[derive(Debug, Clone, Serialize)]
 pub struct Problema {
     pub problema: ClaseProblema,
-    pub detalle: String,
+    pub detalle: Texto,
 }
-pub fn problema(problema: ClaseProblema, detalle: impl Into<String>) -> Problema {
-    Problema {
-        problema,
-        detalle: detalle.into(),
-    }
+pub fn problema(problema: ClaseProblema, detalle: Texto) -> Problema {
+    Problema { problema, detalle }
+}
+/// Con lo que diga SQLite o el sistema.
+pub fn tal(e: impl fmt::Display) -> Texto {
+    Tal(e.to_string())
 }
 
 /// Lee la versión de los bytes del archivo, sin que SQLite llegue a abrirlo.
 pub fn leer_version(ruta: &Path, maxima: usize) -> Result<usize, Problema> {
     use ClaseProblema::*;
-    let archivo = File::open(ruta).map_err(|e| problema(SinAcceso, e.to_string()))?;
+    let archivo = File::open(ruta).map_err(|e| problema(SinAcceso, tal(e)))?;
     version_de(archivo, maxima)
 }
 
@@ -95,22 +97,19 @@ fn version_de(mut origen: impl Read, maxima: usize) -> Result<usize, Problema> {
     origen
         .read_exact(&mut cabecera)
         .map_err(|e| match e.kind() {
-            io::ErrorKind::UnexpectedEof => problema(Danada, "El archivo está vacío o cortado."),
-            _ => problema(SinAcceso, e.to_string()),
+            io::ErrorKind::UnexpectedEof => problema(Danada, ArchivoCortado),
+            _ => problema(SinAcceso, tal(e)),
         })?;
     let numero = |i: usize| u32::from_be_bytes([0, 1, 2, 3].map(|n| cabecera[i + n]));
     if !cabecera.starts_with(b"SQLite format 3\0") {
-        return Err(problema(Danada, "El archivo no es una base de datos."));
+        return Err(problema(Danada, NoEsBase));
     }
     if numero(68) != ID_APP {
-        return Err(problema(Danada, "La base de datos no es de Lumbre."));
+        return Err(problema(Danada, NoEsDeLumbre));
     }
     match numero(60) as usize {
-        0 => Err(problema(Danada, "La base de datos no tiene versión.")),
-        v if v > maxima => Err(problema(
-            MasNueva,
-            format!("Es de la versión {v} y esta app solo conoce hasta la {maxima}."),
-        )),
+        0 => Err(problema(Danada, BaseSinVersion)),
+        v if v > maxima => Err(problema(MasNueva, BaseMasNueva { suya: v, maxima })),
         v => Ok(v),
     }
 }
@@ -120,9 +119,9 @@ pub fn abrir_existente(ruta: &Path, maxima: usize) -> Result<Connection, Problem
     leer_version(ruta, maxima)?;
     let clasificar = |e: rusqlite::Error| match e.sqlite_error_code() {
         Some(ErrorCode::NotADatabase | ErrorCode::DatabaseCorrupt) => {
-            problema(ClaseProblema::Danada, e.to_string())
+            problema(ClaseProblema::Danada, tal(e))
         }
-        _ => problema(ClaseProblema::SinAcceso, e.to_string()),
+        _ => problema(ClaseProblema::SinAcceso, tal(e)),
     };
     let base =
         Connection::open_with_flags(ruta, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(clasificar)?;
@@ -137,7 +136,7 @@ pub fn abrir_existente(ruta: &Path, maxima: usize) -> Result<Connection, Problem
 /// pueden fallar. Se abre y se comprueba entera, en memoria.
 pub fn abrir_bytes(bytes: &[u8], maxima: usize) -> Result<Connection, Problema> {
     version_de(bytes, maxima)?;
-    let danada = |e: rusqlite::Error| problema(ClaseProblema::Danada, e.to_string());
+    let danada = |e: rusqlite::Error| problema(ClaseProblema::Danada, tal(e));
     let mut base = Connection::open_in_memory().map_err(danada)?;
     base.deserialize_read_exact("main", bytes, bytes.len(), false)
         .map_err(danada)?;
@@ -156,17 +155,17 @@ fn configurar(base: &Connection) -> rusqlite::Result<()> {
     base.pragma_update(None, "trusted_schema", false)
 }
 
-fn revisar(base: &Connection) -> rusqlite::Result<Option<String>> {
+fn revisar(base: &Connection) -> rusqlite::Result<Option<Texto>> {
     let estado: String = base.query_row("PRAGMA integrity_check(1)", [], |f| f.get(0))?;
     if estado != "ok" {
-        return Ok(Some(estado));
+        return Ok(Some(Tal(estado)));
     }
     let suelta = base
         .prepare("PRAGMA foreign_key_check")?
         .query_map([], |f| f.get::<_, String>(0))?
         .next()
         .transpose()?;
-    Ok(suelta.map(|tabla| format!("Hay filas de «{tabla}» sueltas, que no son de nadie.")))
+    Ok(suelta.map(FilasSueltas))
 }
 
 pub fn comprobar(base: &Connection) -> Res<()> {

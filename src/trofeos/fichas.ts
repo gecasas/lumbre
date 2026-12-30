@@ -5,33 +5,45 @@ import type { Dibujo } from '../paisaje/dibujos'
 import { TIEMPOS, type Tiempo } from '../paisaje/escena'
 import { esGrande, type Sorpresa } from '../paisaje/sorpresa'
 import { CAPTURAS } from '../paisaje/sorpresas/pescador'
+import { tx } from '../idioma'
+import type { TextosEvento } from '../idioma/formatos'
 import { CLASIFICACION, RAREZAS, type Rareza } from './rareza'
-import { TEXTOS } from './textos'
 
 export interface Ficha {
   id: string
-  titulo: string
+  /** Como los demás textos, se lee cada vez, en el idioma de ese momento. */
+  readonly titulo: string
   rareza: Rareza
   retrato: Dibujo
-  cuento: string
-  pista: string
+  /** Lo que se lee cuando ya se ha visto. */
+  readonly cuento: string
+  /** Lo que se lee mientras falta: intriga y no lo dice. */
+  readonly pista: string
   sorpresa: Sorpresa
   /** Solo en las capturas: qué forma del pescador es. */
   forma?: number
 }
 
 const rarezaDe = new Map(RAREZAS.flatMap((r) => CLASIFICACION[r].map((id) => [id, r] as const)))
-const crear = (id: string, titulo: string, retrato: Dibujo, sorpresa: Sorpresa, forma?: number): Ficha => {
-  const [rareza, textos] = [rarezaDe.get(id), TEXTOS[id]]
-  if (!rareza || !textos) throw new Error(`A «${id}» le falta ${rareza ? 'el texto en textos.ts' : 'la rareza en rareza.ts'}`)
-  return { id, titulo, rareza, retrato, ...textos, sorpresa, ...(forma !== undefined && { forma }) }
+const textosDe = (id: string): TextosEvento | undefined => (tx.eventos as Readonly<Record<string, TextosEvento>>)[id]
+const crear = (id: string, retrato: Dibujo, sorpresa: Sorpresa, forma?: number): Ficha => {
+  const rareza = rarezaDe.get(id)
+  if (!rareza || !textosDe(id)) throw new Error(`A «${id}» le falta ${rareza ? 'el texto en src/idioma' : 'la rareza en rareza.ts'}`)
+  return {
+    id, rareza, retrato, sorpresa, ...(forma !== undefined && { forma }),
+    get titulo() { return textosDe(id)!.titulo },
+    get cuento() { return textosDe(id)!.cuento },
+    get pista() { return textosDe(id)!.pista },
+  }
 }
+/** Cómo se llama cada manera de salir. */
+export const formasDe = (s: Sorpresa): readonly string[] | undefined => textosDe(s.id)?.formas
 
 /** En cada trofeo, por el orden en que están escritas en `rareza.ts`. */
 export const FICHAS: readonly Ficha[] = (() => {
   const todas = CATALOGO.flatMap((s) => [
-    crear(s.id, s.nombre, s.retrato, s),
-    ...(s.id === 'pescador' ? CAPTURAS.map((c) => crear(c.id, c.titulo, c.retrato, s, c.forma)) : []),
+    crear(s.id, s.retrato, s),
+    ...(s.id === 'pescador' ? CAPTURAS.map((c) => crear(c.id, c.retrato, s, c.forma)) : []),
   ])
   const puesto = [...rarezaDe.keys()]
   return todas.sort((a, b) => puesto.indexOf(a.id) - puesto.indexOf(b.id))

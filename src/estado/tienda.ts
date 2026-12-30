@@ -5,6 +5,9 @@ import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista } from '../listas/tipos'
 import type { Fecha } from '../reloj/fechas'
+import { idioma, ponerIdioma, tx, type Idioma } from '../idioma'
+import { alArrancar, CLAVE_IDIOMA, idiomaDe, leerIdioma, type Arranque } from '../idioma/elegir'
+import { tocaBienvenida } from '../bienvenida/bienvenida'
 
 export type Estado = { clase: 'cargando' } | Apertura
 
@@ -63,8 +66,26 @@ function juntar(elementos: readonly Elemento[], nuevos: readonly Elemento[]): El
   return [...elementos.filter((e) => !ids.has(e.id)), ...nuevos].sort((a, b) => a.id - b.id)
 }
 
-export function crearTienda(datos: Datos): Tienda {
+const EN_ESPANOL: Arranque = { elegido: null, sistema: 'es', deAntes: false }
+
+export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tienda {
   let estado: Estado = { clase: 'cargando' }
+  let { elegido } = arranque
+  ponerIdioma(alArrancar(arranque))
+  /** Los textos cambian antes de avisar: quien pinte después ya los ve. Si los datos no se pueden leer, siguen los de ahora. */
+  function hablar(e: Estado): void {
+    if (e.clase !== 'lista') return
+    elegido = leerIdioma(e.ajustes.get(CLAVE_IDIOMA)) ?? elegido
+    ponerIdioma(idiomaDe(e, { ...arranque, elegido }))
+  }
+  /** El último que se le ha dicho a quien guarda los datos, que también escribe errores. */
+  let dicho: Idioma | null = null
+  async function decirIdioma(): Promise<void> {
+    if (dicho === idioma) return
+    dicho = idioma
+    // Si no se puede, sus errores saldrán en el otro idioma: no es motivo para no abrir.
+    await datos.hablar(idioma).catch(() => undefined)
+  }
   let aviso: string | null = null
   /** Sube con cada cambio al instante: si cambia mientras se lee del disco, lo leído ya es antiguo. */
   let cambios = 0
@@ -74,11 +95,23 @@ export function crearTienda(datos: Datos): Tienda {
   async function recargar(): Promise<void> {
     let antes: number
     let leido: Apertura
+    await decirIdioma()
     do {
       antes = cambios
       leido = await datos.cargar()
+      // Una copia de antes de que hubiera idiomas no trae ninguno: se queda el que ya estaba puesto.
+      if (leido.clase === 'lista' && elegido && elegido !== 'es' && !leerIdioma(leido.ajustes.get(CLAVE_IDIOMA)) && !tocaBienvenida(leido)) {
+        await datos.ajustar(CLAVE_IDIOMA, elegido)
+        leido = await datos.cargar()
+      }
     } while (antes !== cambios)
     estado = leido
+    hablar(estado)
+    if (dicho !== idioma) {
+      await decirIdioma()
+      // Lo que hubiera fallado al abrir se ha contado en el idioma de antes.
+      if (leido.clase === 'lista' && leido.avisoCopia) return recargar()
+    }
     avisar()
   }
 
@@ -86,10 +119,13 @@ export function crearTienda(datos: Datos): Tienda {
     if (estado.clase !== 'lista') return
     cambios++
     estado = { ...estado, ...cambio(estado) }
+    hablar(estado)
+    // Antes de avisar: lo que pida la pantalla al volver a pintarse ya sale en el nuevo.
+    void decirIdioma()
     aviso = null
     avisar()
     guardar().catch(async (e: Error) => {
-      aviso = `No se ha guardado. ${e.message}`
+      aviso = tx.estado.noGuardado(e.message)
       avisar()
       await recargar()
     }).catch(() => undefined)
@@ -140,7 +176,11 @@ export function crearTienda(datos: Datos): Tienda {
       alInstante(({ pendientes }) => ({ pendientes: pendientes.map((x) => (x.id === p.id ? p : x)) }), () => datos.guardarPendientes([p]))
     },
     ajustar(clave, valor) {
-      alInstante(({ ajustes }) => ({ ajustes: con(ajustes, clave, valor) }), () => datos.ajustar(clave, valor))
+      alInstante(({ ajustes }) => ({ ajustes: con(ajustes, clave, valor) }), async () => {
+        await datos.ajustar(clave, valor)
+        // Un aviso de la copia ya leído está en el idioma de antes.
+        if (clave === CLAVE_IDIOMA && estado.clase === 'lista' && estado.avisoCopia) await recargar()
+      })
     },
     cambiarEvento(e) {
       alInstante(({ eventos }) => ({ eventos: eventos.map((x) => (x.id === e.id ? e : x)) }), async () => void (await datos.guardarEvento(e)))
@@ -201,7 +241,7 @@ export function crearTienda(datos: Datos): Tienda {
     hacer,
     intentar(cambio) {
       hacer(cambio).catch((e: Error) => {
-        aviso = `No se ha guardado. ${e.message}`
+        aviso = tx.estado.noGuardado(e.message)
         avisar()
       })
     },

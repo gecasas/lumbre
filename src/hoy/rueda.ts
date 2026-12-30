@@ -4,6 +4,7 @@ import { pausasDe } from '../habitos/pausas'
 import { sumarDias, type Fecha } from '../reloj/fechas'
 import { claveEje, visible } from './bloques'
 import type { Animo } from './tipos'
+import { tx } from '../idioma'
 
 export const DIAS_RUEDA = 30
 /** Menos de una semana, o menos de tres días de los que tocan, no dice nada. */
@@ -52,7 +53,7 @@ function ejeHabito(h: Habito, pausas: readonly Pausa[], hoy: Fecha): EjeSuelto {
   const basta = transcurridos >= MINIMO_DIAS && tocaban >= MINIMO_TOCABAN
   return {
     id: `habito.${h.id}`, color: h.color, dias: transcurridos, quitado: !h.enRueda,
-    nombre: h.tipo === 'dejar' ? `Sin ${h.nombre[0]!.toLowerCase()}${h.nombre.slice(1)}` : h.nombre,
+    nombre: h.tipo === 'dejar' ? tx.rueda.sin(h.nombre) : h.nombre,
     valor: basta ? Math.min(1, suma / tocaban) : null,
   }
 }
@@ -72,8 +73,8 @@ function ejeEscala(id: 'animo' | 'energia', nombre: string, color: string, { ani
 /** Todos los ejes, estén quitados o no. Un hábito se quita en él mismo; lo demás, en los ajustes. */
 export function todosLosEjes(e: Entrada, hoy: Fecha): Eje[] {
   const ejes: EjeSuelto[] = e.habitos.filter((h) => h.configs.at(-1)!.activo).map((h) => ejeHabito(h, e.pausas, hoy))
-  ejes.push(ejeEscala('animo', 'Ánimo', 'ambar', e, hoy), ejeEscala('energia', 'Energía', 'cielo', e, hoy))
-  if (e.dinero) ejes.push({ id: 'dinero', nombre: 'Dinero', color: 'lima', dias: e.dinero.dias, valor: e.dinero.dias >= MINIMO_DIAS ? e.dinero.valor : null, quitado: !visible(e.ajustes, claveEje('dinero')) })
+  ejes.push(ejeEscala('animo', tx.animo.animo, 'ambar', e, hoy), ejeEscala('energia', tx.animo.energia, 'cielo', e, hoy))
+  if (e.dinero) ejes.push({ id: 'dinero', nombre: tx.secciones.dinero, color: 'lima', dias: e.dinero.dias, valor: e.dinero.dias >= MINIMO_DIAS ? e.dinero.valor : null, quitado: !visible(e.ajustes, claveEje('dinero')) })
   return ejes.map((eje, orden) => ({ ...eje, orden }))
 }
 

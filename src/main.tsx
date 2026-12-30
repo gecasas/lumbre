@@ -31,6 +31,7 @@ import './estilos/listas.css'
 import './estilos/ordenar.css'
 import './estilos/trofeos.css'
 import './estilos/google.css'
+import { leerArranque, seguirIdioma } from './idioma/arranque'
 import { seguirEscala } from './paisaje/escala'
 
 if (import.meta.env.MODE === 'medir') void import('./desarrollo/medicion')
@@ -40,7 +41,8 @@ const datos =
   import.meta.env.DEV || import.meta.env.MODE === 'medir'
     ? await (await import('./desarrollo/datosDePrueba')).elegirDatos()
     : crearDatosTauri()
-const tienda = crearTienda(datos)
+const tienda = crearTienda(datos, leerArranque())
+seguirIdioma(tienda)
 const cartero = crearGoogle(datos, crearLector())
 
 // En Windows, el botón derecho sacaría el menú de un navegador: recargar, imprimir… Al escribir sí hace falta, para pegar.

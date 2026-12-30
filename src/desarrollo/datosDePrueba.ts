@@ -34,6 +34,9 @@ export async function elegirDatos(): Promise<Datos> {
   // `&estilo=limpio&colores=cal` abre ya con ese aspecto, para las capturas y las medidas.
   // `&preguntar=si` deja sin contestar la pregunta del cumpleaños.
   const ajustes = new Map([['cumpleanos', '12-17'], ...['estilo', 'colores'].flatMap((c) => { const v = p.get(c); return v ? [[c, v] as [string, string]] : [] })] as [string, string][])
+  // `&idioma=en` los abre en inglés; lo escrito en ellos sigue en español.
+  const idioma = p.get('idioma')
+  if (idioma) ajustes.set('idioma', idioma)
   if (p.get('preguntar')) ajustes.delete('cumpleanos')
   // `&album=medias` trae cinco avisos pendientes; `&album=completo`, todo visto.
   const album = p.get('album')

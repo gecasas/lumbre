@@ -38,10 +38,14 @@
 .ciudades button:hover { background: var(--fondo-2); }
 .ciudades button:focus-visible { outline-offset: -3px; }
 
+/* La primera pantalla: el idioma. */
+.idiomas { display: flex; flex-wrap: wrap; gap: 15px; margin: 27px 0 21px; }
+.bienvenida .idiomas .boton { min-width: 210px; min-height: 60px; font-size: 19px; }
+
 /* El selector de colores y estilo. */
 .temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 21px 18px; margin-top: 15px; }
 /* Los estilos se distinguen por la forma: más grandes, para verla. */
-.temas[aria-label='Estilo'] { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.temas[data-lista='estilo'] { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .tema { position: relative; display: grid; cursor: pointer; }
 .tema input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .tema-miniatura { height: 126px; margin: 3px 3px 9px; overflow: hidden; box-shadow: 0 0 0 3px var(--borde-control); pointer-events: none; }
@@ -50,7 +54,7 @@
 .tema input:focus-visible + .tema-miniatura { outline: 3px solid var(--texto); outline-offset: 6px; }
 .tema input:checked ~ .tema-nombre { font-weight: 700; }
 /* Se dice también sin color. */
-.tema input:checked ~ .tema-nombre::after { content: ' · puesto'; color: var(--texto-suave); font-weight: 400; }
+.tema input:checked ~ .tema-nombre::after { content: ' · ' attr(data-puesto); color: var(--texto-suave); font-weight: 400; }
 .tema small { font-size: 15px; line-height: 1.3; }
 .tema-nota { margin-top: 15px; }
 .bienvenida .bienvenida-ciudad + .bienvenida-ciudad { margin-top: 0; }

@@ -28,7 +28,7 @@ g.ggg...................
 const ALETA = dibujo('...s.\n..ss.\n.sgg.\nsgggg', COLORES)
 
 const tiburon: Sorpresa = {
-  id: 'tiburon', nombre: 'El pescador y el tiburón', nivel: 'raro', retrato: conBorde(SALTA), arriba: 70, tambien: () => ['pescador'],
+  id: 'tiburon', nivel: 'raro', retrato: conBorde(SALTA), arriba: 70, tambien: () => ['pescador'],
   puede: (m) => m.hora >= 8 && m.hora < 23 && m.tiempo !== 'tormenta',
   montar(l) {
     const e = crearPescador(l)

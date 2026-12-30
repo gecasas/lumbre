@@ -148,13 +148,13 @@ fn si_algo_falla_al_conectar_no_queda_nada() {
         ("200 OK", ICS),
     ]);
     let conectar = |texto: &str, nombre: &str| g.conectar(&p.almacen, texto, nombre, "cielo");
-    let mal = |r: Res<i64>| r.unwrap_err().0;
+    let mal = |r: Res<i64>| r.unwrap_err().to_string();
     assert!(mal(conectar("https://malo.es", "x")).contains("no es el enlace"));
     assert!(mal(conectar(&enlace("ana"), "x")).contains("no existe"));
     assert!(mal(conectar(&enlace("ana"), "x")).contains("no es un calendario"));
     // Sin llavero se avisa, y no se guarda de otra forma.
     *p.llavero.roto.lock().unwrap() = true;
-    assert_eq!(mal(conectar(&enlace("ana"), "x")), SIN_LLAVERO);
+    assert_eq!(mal(conectar(&enlace("ana"), "x")), SinLlavero.to_string());
     *p.llavero.roto.lock().unwrap() = false;
     // Si la base no lo acepta, el enlace tampoco se queda.
     assert!(conectar(&enlace("ana"), " ").is_err());
@@ -204,7 +204,7 @@ fn al_quitarlo_se_van_su_enlace_sus_eventos_y_sus_ocultos() {
     assert!(g
         .conectar(&p.almacen, &enlace("ana"), "Otra vez", "cielo")
         .unwrap_err()
-        .0
+        .to_string()
         .contains("«Uno»"));
     let otro = g
         .conectar(&p.almacen, &enlace("eva"), "Dos", "menta")

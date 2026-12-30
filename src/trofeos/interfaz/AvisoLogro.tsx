@@ -7,7 +7,8 @@ import { porAvisar } from '../avisos'
 import { dondeCabe, MARGEN } from '../colocar'
 import { FICHA, leerVisto, type Ficha } from '../fichas'
 import { alProbar, leerPruebas, terminar, type Turno } from '../probar'
-import { NOMBRE_RAREZA, type Rareza } from '../rareza'
+import { tx } from '../../idioma'
+import type { Rareza } from '../rareza'
 import { alRitmo } from './alRitmo'
 import { Trofeo } from './Trofeo'
 
@@ -80,7 +81,7 @@ export function AvisoLogro({ ficha, fuera = false, alAcabar, alAbrir }: Props) {
           <Trofeo rareza={rareza} lado={pixel ? 82 : 72} />
           {Array.from({ length: CHISPAS[rareza] }, (_, i) => <i key={i} className="logro-chispa" style={{ '--i': i } as CSSProperties} />)}
         </span>
-        <span className="logro-texto"><small>Trofeo de {NOMBRE_RAREZA[rareza].toLowerCase()}</small><strong>{ficha.titulo}</strong></span>
+        <span className="logro-texto"><small>{tx.album.trofeoDe(tx.album.rarezas[rareza])}</small><strong>{ficha.titulo}</strong></span>
       </button>
     </div>
   )

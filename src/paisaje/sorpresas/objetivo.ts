@@ -9,7 +9,7 @@ const PAPELES = ['#ff6a5a', '#ffd84a', '#4fd09a', '#5aa8f0', '#f58ac0']
 
 /** Al cumplir un objetivo entero: una fiesta para toda la bahía. */
 const objetivo: Sorpresa = {
-  id: 'objetivo', nombre: 'La fiesta del objetivo cumplido', nivel: 'logro', aPeticion: true, retrato: ESTRELLA, arriba: 0,
+  id: 'objetivo', nivel: 'logro', aPeticion: true, retrato: ESTRELLA, arriba: 0,
   montar(l) {
     const cohetes = crearCohetes(l.ancho, 24, 7, !l.noche)
     const estrella = colorear(ESTRELLA)

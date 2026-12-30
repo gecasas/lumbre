@@ -4,10 +4,11 @@ import { crearDatosEnMemoria } from '../datos/memoria'
 import { crearTienda } from '../estado/tienda'
 import { UNO } from '../habitos/tipos'
 import { CLAVE_BIENVENIDA, HECHA, tocaBienvenida } from './bienvenida'
-import { PLANTILLA, porCrear, prepararCreacion, textoCreado, textoCrear, type DePlantilla } from './plantilla'
+import { plantilla, porCrear, prepararCreacion, textoCreado, textoCrear, type DePlantilla } from './plantilla'
 
 const HOY = '2026-12-25'
 const NADA = { habitos: [], tarjetas: [] }
+const PLANTILLA = plantilla()
 const DE_SERIE = PLANTILLA.filter((p) => p.marcado)
 const con = (c: Partial<Contenido>): Contenido => ({ ...CONTENIDO_VACIO, ...c })
 const buscar = (nombre: string): DePlantilla => PLANTILLA.find((p) => p.nombre === nombre)!

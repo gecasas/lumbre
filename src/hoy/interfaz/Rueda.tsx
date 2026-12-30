@@ -4,11 +4,12 @@ import { mostrar } from '../../habitos/cantidades'
 import { colorCss } from '../../habitos/colores'
 import { colocarNombres, curvo, enEje, petalo, recto, vertices } from '../radar'
 import type { Eje } from '../rueda'
+import { tx } from '../../idioma'
 
 const [ANCHO, RADIO, ALTO_RENGLON] = [600, 144, 18]
 const LADO = ANCHO / 2 - RADIO - 18
 const ANILLOS = [0.25, 0.5, 0.75, 1]
-export const porciento = (v: number) => `${mostrar(Math.round(v * 100) * 100)} %`
+export const porciento = (v: number) => tx.comun.porCien(mostrar(Math.round(v * 100) * 100))
 
 let pluma: CanvasRenderingContext2D | null | undefined
 /** Lo que ocupa un texto con la letra normal, con un poco de margen. */
@@ -40,7 +41,7 @@ export function Rueda({ ejes, estilo = DISENO.rueda }: { ejes: readonly EjeConNo
   return (
     <svg
       className="rueda-figura" data-rueda={estilo} viewBox={`${-ANCHO / 2} ${arriba} ${ANCHO} ${abajo - arriba}`} width={ANCHO} height={abajo - arriba}
-      role="img" aria-label={`Rueda: ${ejes.map((e) => `${e.nombre}, ${porciento(e.valor)}`).join('; ')}`}
+      role="img" aria-label={tx.rueda.dicha(ejes.map((e) => `${e.nombre}, ${porciento(e.valor)}`).join('; '))}
     >
       <g className="rueda-guias">
         {ANILLOS.map((parte) => (estilo === 'telarana' ? <path key={parte} d={recto(ejes.map((_, i) => enEje(i, n, RADIO * parte)))} /> : <circle key={parte} r={RADIO * parte} />))}

@@ -11,6 +11,7 @@ import habitos from '../estilos/habitos.css?inline'
 import hoy from '../estilos/hoy.css?inline'
 import { Casilla } from '../componentes/Casilla'
 import { ContextoEstilo, type IdEstilo } from './estilo'
+import { tx } from '../idioma'
 
 const PROPIO = `
 :host { display: block; }
@@ -48,10 +49,10 @@ export function Miniatura({ colores: c, estilo: e }: { colores: string; estilo: 
       {sombra && createPortal(
         <ContextoEstilo value={e as IdEstilo}><div className="mini" data-colores={c} data-estilo={e}>
           <div className="bloque">
-            <div className="bloque-titulo"><h2>Hábitos</h2><span className="bloque-acciones"><span className="boton boton-principal">Añadir</span></span></div>
+            <div className="bloque-titulo"><h2>{tx.secciones.habitos}</h2><span className="bloque-acciones"><span className="boton boton-principal">{tx.comun.anadir}</span></span></div>
             <div className="fila" style={{ '--color': 'var(--h-menta)' } as CSSProperties}>
-              <span className="fila-marca"><Casilla hecho /><span className="fila-nombre">Leer</span></span>
-              <span className="boton">Hoy</span>
+              <span className="fila-marca"><Casilla hecho /><span className="fila-nombre">{tx.plantilla.nombres.leer}</span></span>
+              <span className="boton">{tx.reloj.hoy}</span>
             </div>
             <div className="mini-colores">{['coral', 'ambar', 'lima', 'menta', 'cielo', 'azul', 'rosa', 'arena'].map((h) => <i key={h} style={{ background: `var(--h-${h})` }} />)}</div>
           </div>

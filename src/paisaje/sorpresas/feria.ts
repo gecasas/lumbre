@@ -9,7 +9,7 @@ const cabinas = (radio: number, giro: number) => Array.from({ length: 10 }, (_, 
 })
 
 const feria: Sorpresa = {
-  id: 'feria', nombre: 'La feria de agosto', nivel: 'fecha', retrato: NORIA, arriba: 24,
+  id: 'feria', nivel: 'fecha', retrato: NORIA, arriba: 24,
   // Aproximado: la feria de Málaga cambia de días cada año, hacia mediados de agosto.
   puede: (m) => m.mes === 8 && m.dia >= 14 && m.dia <= 22 && m.noche,
   montar({ ancho, origen, tinte }) {

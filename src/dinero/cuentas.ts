@@ -1,7 +1,7 @@
 import { aNumero, sumarDias, type Fecha } from '../reloj/fechas'
-import { plural } from '../reloj/textos'
 import { MAXIMO, mostrarEuros } from './euros'
 import type { Categoria, Limite, Movimiento } from './tipos'
+import { tx, type Textos } from '../idioma'
 
 /** Un mes, `AAAA-MM`. */
 export type Mes = string
@@ -81,8 +81,8 @@ export function notaDinero(movimientos: readonly Movimiento[], limites: readonly
 }
 
 /** Para empezar sin tener que inventarlas. No se guardan hasta que se usan. */
-export const CATEGORIAS_SUGERIDAS: readonly (readonly [nombre: string, color: string])[] = [
-  ['Comida', 'menta'], ['Casa', 'arena'], ['Transporte', 'cielo'], ['Ocio', 'rosa'], ['Salud', 'coral'], ['Ropa', 'azul'], ['Estudios', 'ambar'], ['Nómina', 'lima'],
+export const CATEGORIAS_SUGERIDAS: readonly (readonly [id: keyof Textos['dinero']['categorias'], color: string])[] = [
+  ['comida', 'menta'], ['casa', 'arena'], ['transporte', 'cielo'], ['ocio', 'rosa'], ['salud', 'coral'], ['ropa', 'azul'], ['estudios', 'ambar'], ['nomina', 'lima'],
 ]
 
 /** Los días que quedan del mes, contando hoy. */
@@ -98,16 +98,16 @@ export function categoriaParecida(movimientos: readonly Movimiento[], categorias
 /** Lo que falta para el límite de ese mes, o lo que sobra: un mes que no ha llegado aún no ha sobrado. */
 export function leerLimite(queda: number, mes: Mes, hoy: Fecha): string {
   const [cuanto, este] = [mostrarEuros(Math.abs(queda)), mesDe(hoy)]
-  if (mes === este) return queda < 0 ? `Te has pasado ${cuanto}` : `Te quedan ${cuanto} para ${plural(diasQueQuedan(hoy), 'día', 'días')}`
-  if (mes > este) return queda < 0 ? `Te pasarás ${cuanto}` : `Tendrás ${cuanto}`
-  return queda < 0 ? `Te pasaste ${cuanto}` : `Sobraron ${cuanto}`
+  if (mes === este) return queda < 0 ? tx.dinero.teHasPasado(cuanto) : tx.dinero.teQuedan(cuanto, diasQueQuedan(hoy))
+  if (mes > este) return queda < 0 ? tx.dinero.tePasaras(cuanto) : tx.dinero.tendras(cuanto)
+  return queda < 0 ? tx.dinero.tePasaste(cuanto) : tx.dinero.sobraron(cuanto)
 }
 
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaMovimiento(m: Omit<Movimiento, 'id'>): string | null {
-  if (!m.concepto.trim()) return 'Escribe en qué ha sido.'
-  if (m.concepto.length > 120) return 'El concepto es demasiado largo.'
-  if (!m.fecha || m.fecha < '1900-01-01') return 'Pon una fecha.'
-  if (!Number.isInteger(m.centimos) || m.centimos === 0 || Math.abs(m.centimos) > MAXIMO) return 'Escribe una cantidad mayor que cero.'
+  if (!m.concepto.trim()) return tx.dinero.sinConcepto
+  if (m.concepto.length > 120) return tx.dinero.conceptoLargo
+  if (!m.fecha || m.fecha < '1900-01-01') return tx.comun.ponFecha
+  if (!Number.isInteger(m.centimos) || m.centimos === 0 || Math.abs(m.centimos) > MAXIMO) return tx.dinero.sinCantidad
   return null
 }

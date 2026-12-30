@@ -5,8 +5,13 @@ mod datos;
 mod google;
 #[cfg(feature = "medir")]
 mod medir;
+mod textos;
 
-use datos::ordenes;
+use crate::textos::Texto::*;
+use datos::{
+    base::{fallo, Fallo, Res},
+    ordenes,
+};
 use std::{
     process::{Command, Stdio},
     sync::mpsc,
@@ -41,21 +46,23 @@ fn preparar_entorno() {
 
 /// Lanza el programa y dice si ha fallado. Uno que sigue en marcha pasado ese tiempo va bien: donde no hay
 /// escritorio, `xdg-open` es el propio navegador y no acaba hasta que se cierra.
-fn lanzar(mut orden: Command, espera: Duration) -> Result<(), String> {
-    const NO: &str = "No se ha podido abrir el navegador.";
-    let mut hijo = orden.stdin(Stdio::null()).spawn().map_err(|_| NO)?;
+fn lanzar(mut orden: Command, espera: Duration) -> Res<()> {
+    let mut hijo = orden
+        .stdin(Stdio::null())
+        .spawn()
+        .map_err(|_| Fallo(NavegadorNoSeAbre))?;
     let (avisar, aviso) = mpsc::channel();
     std::thread::spawn(move || avisar.send(hijo.wait()));
     match aviso.recv_timeout(espera) {
         // En Windows, `rundll32` no dice cómo ha ido.
-        Ok(Ok(fin)) if !fin.success() && !cfg!(windows) => Err(NO.into()),
-        Ok(Err(_)) => Err(NO.into()),
+        Ok(Ok(fin)) if !fin.success() && !cfg!(windows) => fallo(NavegadorNoSeAbre),
+        Ok(Err(_)) => fallo(NavegadorNoSeAbre),
         _ => Ok(()),
     }
 }
 
 /// Abre una dirección en el navegador de siempre. La ventana de la app no navega.
-fn en_el_navegador(direccion: &str) -> Result<(), String> {
+fn en_el_navegador(direccion: &str) -> Res<()> {
     let mut orden = if cfg!(windows) {
         let mut orden = Command::new("rundll32");
         orden.arg("url.dll,FileProtocolHandler");
@@ -85,9 +92,9 @@ fn es_pagina(direccion: &str) -> bool {
 
 /// Un enlace de una lista, la búsqueda en el mapa o la página de Open-Meteo. Solo al pulsarlo.
 #[tauri::command(async)]
-fn abrir_enlace(direccion: String) -> Result<(), String> {
+fn abrir_enlace(direccion: String) -> Res<()> {
     if !es_pagina(&direccion) {
-        return Err("Solo se abren enlaces que empiezan por http o https.".into());
+        return fallo(SoloEnlacesWeb);
     }
     en_el_navegador(&direccion)
 }
@@ -190,6 +197,7 @@ fn main() {
         google::ocultar_google,
         google::recuperar_google,
         abrir_enlace,
+        textos::hablar,
         #[cfg(feature = "medir")]
         medir::escena,
         #[cfg(feature = "medir")]

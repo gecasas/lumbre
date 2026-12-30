@@ -1,4 +1,5 @@
 import type { Objetivo, Paso } from './tipos'
+import { tx } from '../idioma'
 
 export interface Progreso {
   hechos: number
@@ -27,9 +28,9 @@ export function enOrden(objetivos: readonly Objetivo[]): Objetivo[] {
 
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaObjetivo(o: { nombre: string; pasos: readonly { texto: string }[] }): string | null {
-  if (!o.nombre.trim()) return 'Ponle un nombre.'
-  if (o.nombre.length > 120) return 'El nombre es demasiado largo.'
-  if (o.pasos.some((p) => !p.texto.trim())) return 'Hay un paso vacío.'
-  if (o.pasos.some((p) => p.texto.length > 200)) return 'Hay un paso demasiado largo.'
+  if (!o.nombre.trim()) return tx.comun.ponleNombre
+  if (o.nombre.length > 120) return tx.comun.nombreLargo
+  if (o.pasos.some((p) => !p.texto.trim())) return tx.objetivos.pasoVacio
+  if (o.pasos.some((p) => p.texto.length > 200)) return tx.objetivos.pasoLargo
   return null
 }

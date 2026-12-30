@@ -8,7 +8,7 @@ const ABIERTO = dibujo('...u...\n.uuruu.\nuururuu\n...m...\n...m...\n..mm...', C
 const GIRO = [ABIERTO, dibujo('.uu...\nuuu...\nruummm\nuur..m\nruu...\n.uu...', COLORES), dibujo('..mm...\n...m...\n...m...\nuururuu\n.uuruu.\n...u...', COLORES), dibujo('...uu.\n...uuu\nmmmuur\nm..ruu\n...uur\n...uu.', COLORES)]
 
 const paraguas: Sorpresa = {
-  id: 'paraguas', nombre: 'Un paraguas a la fuga', nivel: 'cotidiano', zona: 'paseo', retrato: PARAGUAS, arriba: 40,
+  id: 'paraguas', nivel: 'cotidiano', zona: 'paseo', retrato: PARAGUAS, arriba: 40,
   puede: (m) => ['viento', 'lluvia', 'tormenta'].includes(m.tiempo) && m.hora >= 8,
   montar(l) {
     const giros = GIRO.map((d) => colorear(d, l.tinte))

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { movimientoReducido } from '../../componentes/movimiento'
 import { Icono } from '../../navegacion/Icono'
 import { leerCantidad, paraEditar } from '../cantidades'
+import { tx } from '../../idioma'
 
 interface Props {
   etiqueta: string
@@ -34,7 +35,7 @@ export function EntradaCantidad({ etiqueta, valor, paso, vacio = false, deshabil
   }
   return (
     <div className="cantidad" role="group" aria-label={etiqueta}>
-      <button type="button" className="boton-icono" aria-label="Restar" disabled={deshabilitado || (valor <= 0 && !vacio)} onClick={() => alCambiar(Math.max(0, valor - paso))}>
+      <button type="button" className="boton-icono" aria-label={tx.habitos.restar} disabled={deshabilitado || (valor <= 0 && !vacio)} onClick={() => alCambiar(Math.max(0, valor - paso))}>
         <Icono id="menos" />
       </button>
       <input
@@ -51,7 +52,7 @@ export function EntradaCantidad({ etiqueta, valor, paso, vacio = false, deshabil
           if (e.key === 'Enter') confirmar()
         }}
       />
-      <button type="button" className="boton-icono" aria-label="Sumar" disabled={deshabilitado} onClick={() => alCambiar(valor + paso)}>
+      <button type="button" className="boton-icono" aria-label={tx.habitos.sumar} disabled={deshabilitado} onClick={() => alCambiar(valor + paso)}>
         <Icono id="mas" />
       </button>
     </div>

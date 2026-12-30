@@ -5,7 +5,7 @@ import type { Sorpresa } from '../sorpresa'
 const RETRATO = dibujo('..................E....\n..................E....\n................E.E.E..\n.................EEE...\n...............EEEEEEE.\n..............e..EEE...\n.............ee.E.E.E..\n...........eee....E....\n.........ee.e.....E....\n.......ee.e............\n.....e.e...............\n...e...................\n.e.....................', { E: '#fff6d0', e: '#ffdf8a' })
 
 const estrellas: Sorpresa = {
-  id: 'estrellas-fugaces', nombre: 'Estrellas fugaces', nivel: 'raro', retrato: conBorde(RETRATO), arriba: 0,
+  id: 'estrellas-fugaces', nivel: 'raro', retrato: conBorde(RETRATO), arriba: 0,
   puede: (m) => m.noche && ['despejado', 'viento'].includes(m.tiempo),
   montar({ ancho, semilla }) {
     const rnd = azar(semilla)

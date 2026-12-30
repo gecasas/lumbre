@@ -9,7 +9,7 @@ const FLOTA = dibujo('...gg.\nn.ggoo\nddggg.\n.gggg.', COLORES)
 const PICA = dibujo('n..n\ndgg.\n.ggd\n..gn\n...o', COLORES)
 
 const gaviotas: Sorpresa = {
-  id: 'gaviotas', nombre: 'Gaviotas de pesca', nivel: 'cotidiano', zona: 'mar', retrato: GAVIOTA, arriba: 44,
+  id: 'gaviotas', nivel: 'cotidiano', zona: 'mar', retrato: GAVIOTA, arriba: 44,
   puede: (m) => deDia(m) && seco(m),
   montar(l) {
     const vuela = VUELA.map((d) => [false, true].map((r) => colorear(d, l.tinte, r)))

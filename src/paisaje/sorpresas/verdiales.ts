@@ -13,7 +13,7 @@ const RETRATO = conBorde(dibujo('....r.y.g.m....\n...ryrgygmya...\n..yrgwymwrgyr
 
 /** El 28 de diciembre, la fiesta mayor de verdiales. */
 const verdiales: Sorpresa = {
-  id: 'verdiales', nombre: 'Una panda de verdiales', nivel: 'fecha', retrato: RETRATO, arriba: 56,
+  id: 'verdiales', nivel: 'fecha', retrato: RETRATO, arriba: 56,
   puede: (m) => m.mes === 12 && m.dia === 28 && m.hora >= 10 && !m.noche && m.tiempo !== 'tormenta' && m.tiempo !== 'lluvia',
   montar(l) {
     const capas = TOCAN.map((par) => par.map((d) => [colorear(d, l.tinte), colorear(d, l.tinte, true)] as const))

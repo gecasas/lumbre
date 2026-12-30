@@ -50,6 +50,7 @@ const casos: Caso[] = []
 beforeAll(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }))
   vi.stubGlobal('innerHeight', 800)
+  vi.stubGlobal('innerWidth', 1280)
   vi.stubGlobal('scrollY', 0)
   vi.stubGlobal('document', { fonts: { status: 'loaded' }, hidden: true, documentElement: {}, createElement: () => ({ getContext: () => null }) })
   const { pantallas } = await import('../desarrollo/pantallas')

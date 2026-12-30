@@ -1,46 +1,36 @@
-import { fechaLocal } from '../reloj/fechas'
-import { diaYMesCorto, relativo } from '../reloj/textos'
+import { aNumero, fechaLocal } from '../reloj/fechas'
+import { diaYMesCorto, relativoEnFrase } from '../reloj/textos'
 import type { EstadoCalendario } from './estado'
 import type { CalendarioGoogle, MotivoGoogle, PorReconectar } from './tipos'
-
-export const SOLO_SE_MIRA = 'Es de Google Calendar: aquí solo se mira. Para cambiarlo, púlsalo y ábrelo en Google.'
+import { tx } from '../idioma'
 
 /** «hoy a las 10:32», «ayer a las 20:15», «el 23 dic a las 9:00». */
 export function momento(ms: number, ahora: Date): string {
   const cuando = new Date(ms)
   const dia = fechaLocal(cuando)
-  const cerca = relativo(dia, fechaLocal(ahora))
+  const cerca = aNumero(fechaLocal(ahora)) - aNumero(dia)
   const hora = `${cuando.getHours()}:${String(cuando.getMinutes()).padStart(2, '0')}`
-  return `${cerca === 'Hoy' || cerca === 'Ayer' ? cerca.toLowerCase() : `el ${diaYMesCorto(dia)}`} a las ${hora}`
+  return cerca === 0 || cerca === 1 ? tx.google.momento.cerca(relativoEnFrase(dia, fechaLocal(ahora)), hora) : tx.google.momento.lejos(diaYMesCorto(dia), hora)
 }
 
 /** Hay que hacer algo: el enlace no vale o no está. Lo demás se arregla solo. */
 export const pideEnlace = (m: MotivoGoogle | null): boolean => m === 'enlace' || m === 'sin_enlace'
 
-const FALLOS: Record<MotivoGoogle, string> = {
-  red: 'No hay conexión con Google.',
-  enlace: 'Su enlace ya no vale. Puede que lo hayas restablecido en Google.',
-  sin_enlace: 'Falta su enlace: no viaja en las copias, solo está en el llavero del ordenador donde lo pusiste.',
-  llavero: 'El llavero del sistema está cerrado o no responde.',
-  raro: 'Google ha contestado algo que no es un calendario.',
-  ilegible: 'Lo que ha mandado Google no se entiende.',
-}
-export const textoFallo = (m: MotivoGoogle): string => FALLOS[m]
+export const textoFallo = (m: MotivoGoogle): string => tx.google.fallos[m]
 
 /** Antes de restaurar o importar. Vacío si ninguno pierde su enlace. */
 export function textoReconectar({ nombres, sinNombre }: PorReconectar): string {
-  const cuales = nombres.map((n) => `«${n}»`)
-  if (sinNombre) cuales.push(sinNombre === 1 ? 'un calendario que ahora no puedo nombrar' : `${sinNombre} calendarios que ahora no puedo nombrar`)
+  const cuales = nombres.map((n) => tx.comun.entreComillas(n))
+  if (sinNombre) cuales.push(tx.google.sinNombre(sinNombre))
   if (!cuales.length) return ''
-  const lista = cuales.length > 1 ? `${cuales.slice(0, -1).join(', ')} y ${cuales.at(-1)}` : cuales[0]
-  const [enlace, llevan] = nombres.length + sinNombre === 1 ? ['su enlace secreto', 'no lo llevan'] : ['sus enlaces secretos', 'no los llevan']
-  return `Después tendrás que volver a conectar con Google ${lista}, pegando ${enlace}: las copias ${llevan}.`
+  const lista = cuales.length > 1 ? tx.comun.y(cuales.slice(0, -1).join(', '), cuales.at(-1)!) : cuales[0]!
+  return tx.google.reconectar(lista, nombres.length + sinNombre === 1)
 }
 
 /** Lo que se dice de un calendario en Ajustes. */
 export function textoEstado(e: EstadoCalendario | undefined, ahora: Date): string {
-  const actualizado = e?.actualizado ? `Actualizado ${momento(e.actualizado, ahora)}.` : ''
-  if (!e?.fallo) return actualizado || 'Todavía sin descargar.'
+  const actualizado = e?.actualizado ? tx.google.actualizado(momento(e.actualizado, ahora)) : ''
+  if (!e?.fallo) return actualizado || tx.google.sinDescargar
   return `${textoFallo(e.fallo)}${actualizado && ` ${actualizado}`}`
 }
 
@@ -50,6 +40,6 @@ export function resumenGoogle(calendarios: readonly CalendarioGoogle[], estados:
   const fechas = suyos.flatMap((e) => (e?.actualizado ? [e.actualizado] : []))
   const fallo = suyos.find((e) => e?.fallo && !pideEnlace(e.fallo))?.fallo
   // De varios, el más atrasado: no se puede prometer más.
-  const cuando = fechas.length ? `actualizado ${momento(Math.min(...fechas), ahora)}` : 'sin descargar todavía'
-  return `${fallo ? `${textoFallo(fallo)} ` : ''}Google ${cuando}`
+  const cuando = fechas.length ? momento(Math.min(...fechas), ahora) : null
+  return `${fallo ? `${textoFallo(fallo)} ` : ''}${tx.google.resumen(cuando)}`
 }

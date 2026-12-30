@@ -2,9 +2,13 @@ import { useState } from 'react'
 import { mesCorto, mesYAno } from '../../reloj/textos'
 import type { Balance, Mes } from '../cuentas'
 import { mostrarEuros } from '../euros'
+import { tx } from '../../idioma'
 
 const PIXEL = 3
-const decir = (b: Balance) => `${mesYAno(`${b.mes}-01`)}: ${b.ingresos || b.gastos ? `${mostrarEuros(b.ingresos)} de ingresos y ${mostrarEuros(b.gastos)} de gastos` : 'sin movimientos'}`
+const decir = (b: Balance) => {
+  const mes = mesYAno(`${b.mes}-01`)
+  return b.ingresos || b.gastos ? tx.dinero.mesDicho(mes, mostrarEuros(b.ingresos), mostrarEuros(b.gastos)) : tx.dinero.mesVacio(mes)
+}
 
 /** Ingresos y gastos de cada mes, uno al lado del otro. Las barras crecen a saltos de un píxel de la escena. */
 export function Barras6({ meses, alto, elegido, alElegir }: { meses: readonly Balance[]; alto: number; elegido: Mes; alElegir?: (mes: Mes) => void }) {
@@ -30,7 +34,7 @@ export function Barras6({ meses, alto, elegido, alElegir }: { meses: readonly Ba
             : <div key={b.mes} {...comun} role="img">{dentro}</div>
         })}
       </div>
-      <figcaption>{mirado ? <span className="leido">{decir(mirado)}</span> : <><i className="ingresos" />Ingresos<i className="gastos" />Gastos</>}</figcaption>
+      <figcaption>{mirado ? <span className="leido">{decir(mirado)}</span> : <><i className="ingresos" />{tx.dinero.ingresos}<i className="gastos" />{tx.dinero.gastos}</>}</figcaption>
     </figure>
   )
 }

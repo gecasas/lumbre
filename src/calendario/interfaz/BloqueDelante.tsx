@@ -5,11 +5,12 @@ import { AvisoGoogle, useAvisosGoogle } from '../../google/interfaz/AvisoGoogle'
 import { esDeGoogle, type EventoVisto } from '../../google/tipos'
 import { unaVezCadaSerie } from '../../google/ver'
 import { Icono } from '../../navegacion/Icono'
-import type { Fecha } from '../../reloj/fechas'
-import { cuando, diaCorto, plural } from '../../reloj/textos'
+import { sumarDias, type Fecha } from '../../reloj/fechas'
+import { cuando, diaCorto } from '../../reloj/textos'
 import { comparar, cuentaAtras, proximos } from '../agenda'
 import { colorDeEvento, MarcaDe, queEs } from './clases'
 import { horarioDe, useAbrirEvento } from './TodoElDia'
+import { tx } from '../../idioma'
 
 const CUANTOS = 5
 /** En otro día se ve todo; con un calendario de Google cargado, hasta aquí y el resto al pulsar. */
@@ -28,8 +29,9 @@ export function useHayPorDelante(ahora: string): boolean {
 }
 
 const cuandoEs = (e: EventoVisto, hoy: Fecha): string => {
-  if (e.fecha === hoy) return e.hora ? `a las ${e.hora}` : esDeGoogle(e) && e.google.partes > 1 ? horarioDe(e).toLowerCase() : 'todo el día'
-  return cuando(e.fecha, e.hora, hoy).replace(/^Mañana/, diaCorto(e.fecha))
+  if (e.fecha === hoy) return e.hora ? tx.calendario.aLas(e.hora) : esDeGoogle(e) && e.google.partes > 1 ? horarioDe(e).toLowerCase() : tx.calendario.enTodoElDia
+  // «Mañana» ya lo dice la cuenta atrás.
+  return e.fecha === sumarDias(hoy, 1) ? [diaCorto(e.fecha), e.hora].filter(Boolean).join(', ') : cuando(e.fecha, e.hora, hoy)
 }
 
 /** Hoy, lo que viene con su cuenta atrás. En otro día, lo que hay ese día: los futuros se pueden planificar. */
@@ -45,9 +47,9 @@ export function BloqueDelante({ dia, ahora }: { dia: Fecha; ahora: string }) {
   return (
     <section className="bloque" aria-labelledby="t-delante">
       <header className="bloque-titulo">
-        <h2 id="t-delante">{esHoy ? 'Por delante' : 'Este día'}</h2>
-        {!lista.length && <span className="suave">Nada en el calendario</span>}
-        <span className="bloque-acciones"><button className="boton-icono" aria-label="Añadir evento" title="Añadir evento" onClick={() => abrir({ cual: 'evento', rapido: dia })}><Icono id="mas" /></button></span>
+        <h2 id="t-delante">{esHoy ? tx.bloques.delante : tx.calendario.esteDia}</h2>
+        {!lista.length && <span className="suave">{tx.calendario.nada}</span>}
+        <span className="bloque-acciones"><button className="boton-icono" aria-label={tx.calendario.anadirEvento} title={tx.calendario.anadirEvento} onClick={() => abrir({ cual: 'evento', rapido: dia })}><Icono id="mas" /></button></span>
       </header>
       <AvisoGoogle />
       {lista.length > 0 && (
@@ -57,7 +59,7 @@ export function BloqueDelante({ dia, ahora }: { dia: Fecha; ahora: string }) {
             return (
               <li key={e.id} style={{ '--color': colorDeEvento(e) } as CSSProperties}>
                 <button onClick={() => abrirEvento(e)}>
-                  {esHoy && <span className="delante-falta" data-cerca={falta.numero === null || falta.texto !== 'días'}>{falta.numero !== null && <Cifras texto={String(falta.numero)} escala={3} />}{falta.numero === 1 && falta.texto === 'días' ? 'día' : falta.texto}</span>}
+                  {esHoy && <span className="delante-falta" data-cerca={falta.cerca}>{falta.numero !== null && <Cifras texto={String(falta.numero)} escala={3} />}{falta.texto}</span>}
                   <span className="delante-texto">
                     <strong>{e.titulo}</strong>
                     <span className="suave"><MarcaDe evento={e} />{`${queEs(e)}, ${esHoy ? cuandoEs(e, hoy) : horarioDe(e).toLowerCase()}`}</span>
@@ -69,8 +71,8 @@ export function BloqueDelante({ dia, ahora }: { dia: Fecha; ahora: string }) {
         </ul>
       )}
       {resto > 0 && (esHoy
-        ? <button className="boton boton-suave" onClick={() => irASeccion('calendario')}>{plural(resto, 'evento más', 'eventos más')} en el calendario</button>
-        : <button className="boton boton-suave" onClick={() => setEntero(dia)}>Ver {plural(resto, 'evento más', 'eventos más')}</button>)}
+        ? <button className="boton boton-suave" onClick={() => irASeccion('calendario')}>{tx.calendario.masEnCalendario(resto)}</button>
+        : <button className="boton boton-suave" onClick={() => setEntero(dia)}>{tx.calendario.verMas(resto)}</button>)}
     </section>
   )
 }

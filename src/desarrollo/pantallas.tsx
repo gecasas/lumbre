@@ -1,11 +1,11 @@
-/** Todas las pantallas de la app como HTML, para los tests. Una pantalla o un diálogo nuevos se añaden aquí. */
+/** Todas las pantallas de la app, para los tests y para `npm run cortes`. Una pantalla o un diálogo nuevos se añaden aquí. */
 import type { CSSProperties, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
 import { Plantilla } from '../bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from '../calendario/interfaz/FormularioEvento'
 import { TodoElDia } from '../calendario/interfaz/TodoElDia'
-import { ABRIENDO, Abierto } from '../componentes/abrirFuera'
+import { Abierto } from '../componentes/abrirFuera'
 import { FaseInicial, Pista } from '../componentes/BotonMantener'
 import { Aviso, AvisoGuardar } from '../componentes/Aviso'
 import { Dialogo } from '../componentes/Dialogo'
@@ -65,18 +65,30 @@ import { CLASIFICACION, RAREZAS } from '../trofeos/rareza'
 import { albumDePrueba } from './albumDePrueba'
 import { contenidoDeEjemplo } from './datosDePrueba'
 import { calendariosInventados } from './googleDePrueba'
+import { idioma, tx } from '../idioma'
+import { CLAVE_IDIOMA } from '../idioma/elegir'
 
 const nada = () => undefined
 const COPIAS: EstadoCopias = { ruta: '/home/ejemplo/Lumbre/copias', ultima: '2026-12-23', cuantas: 14, segunda: { clase: 'fallo', ruta: '/media/usb', detalle: 'No queda sitio.', ultima: '2026-12-22T10-00-00', cuantas: 13 } }
 /** Una de cada trofeo. */
 const CLASIFICADAS = RAREZAS.map((r) => CLASIFICACION[r][0]!)
 
-export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; html: string }[]> {
+/** Como HTML, sin navegador. */
+export async function pantallas(...como: Parameters<typeof montadas>): Promise<{ nombre: string; html: string }[]> {
+  return (await montadas(...como)).map(({ nombre, nodo }) => ({ nombre, html: renderToStaticMarkup(nodo) }))
+}
+
+/** `envolver` da el contexto a cada pantalla: `npm run cortes` pone uno que cambia al pulsar. */
+export async function montadas(
+  hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = [],
+  envolver = (contexto: Contexto, que: ReactNode): ReactNode => <ContextoApp value={contexto}>{que}</ContextoApp>,
+): Promise<{ nombre: string; nodo: ReactNode }[]> {
   const ahora = new Date(`${hoy}T12:00:00`)
+  const elegido = idioma
   const crear = async (c: Partial<Contenido>): Promise<Contexto> => {
     const contenido: Contenido = { ...CONTENIDO_VACIO, ...c }
     const datos = crearDatosEnMemoria(contenido)
-    const tienda = crearTienda(datos)
+    const tienda = crearTienda(datos, { elegido, sistema: elegido, deAntes: false })
     await tienda.recargar()
     return { ...contenido, tienda, google: SIN_GOOGLE, cartero: crearGoogle(datos, { pedir: () => Promise.resolve({ igual: true }), olvidar: nada }), hoy, abrir: nada, avisar: nada, irASeccion: nada, abrirLista: nada, verElemento: nada, verTour: nada }
   }
@@ -137,7 +149,8 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['ficha del dragón', completo, <FichaAlbum id="dragon" {...cerrar} />],
     ['trofeos conseguidos', ano, <>{CLASIFICADAS.map((id) => <AvisoLogro key={id} ficha={FICHA.get(id)!} alAcabar={nada} alAbrir={nada} />)}</>],
     ['ajustes', ano, <Ajustes />],
-    ['bienvenida', await crear({}), <Bienvenida ahora={ahora} />],
+    ['elegir idioma', await crear({}), <Bienvenida ahora={ahora} />],
+    ['bienvenida', await crear({ ajustes: new Map([[CLAVE_IDIOMA, elegido]]) }), <Bienvenida ahora={ahora} />],
     ['plantilla', await crear({}), <Plantilla primeraVez {...cerrar} />],
     ['ciudad', ano, <ElegirCiudad {...cerrar} />],
     ['hábito nuevo', ano, <FormularioHabito comoTarjeta={false} {...cerrar} />],
@@ -182,7 +195,8 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['elige por mí', ano, <ElegirPorMi lista={cine} {...cerrar} />],
     ['en tus listas', ano, <DelDia dia={sumarDias(hoy, -3)} {...cerrar} />],
     ['tour', ano, <Tour alAcabar={nada} />],
-    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><Aviso aviso={{ texto: ABRIENDO.abierto, enlace: 'https://a.es/' }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
+    ['tour sobre hoy', ano, <Hoy ahora={ahora} hoy={hoy} dia={hoy} listo alIr={nada} tour alAcabarTour={nada} />],
+    ['avisos', ano, <><Aviso aviso={{ texto: 'Dentista, movido a mañana.', deshacer: nada }} alQuitar={nada} /><Aviso aviso={{ texto: tx.componentes.abriendo.abierto, enlace: 'https://a.es/' }} alQuitar={nada} /><AvisoGuardar texto="No se ha guardado." alQuitar={nada} /><Pista /></>],
     ['hoy, manteniendo', ano, <FaseInicial value="llena">{laHoy(hoy)}</FaseInicial>],
     ['hábitos, manteniendo', ano, <FaseInicial value="llena"><Habitos /></FaseInicial>],
     ['objetivos, manteniendo', ano, <FaseInicial value="llena"><Objetivos /></FaseInicial>],
@@ -192,5 +206,5 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
     ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]
-  return lista.map(([nombre, contexto, que]) => ({ nombre, html: renderToStaticMarkup(<ContextoEstilo value={estilo}><ContextoApp value={contexto}>{que}</ContextoApp></ContextoEstilo>) }))
+  return lista.map(([nombre, contexto, que]) => ({ nombre, nodo: <ContextoEstilo value={estilo}>{envolver(contexto, que)}</ContextoEstilo> }))
 }

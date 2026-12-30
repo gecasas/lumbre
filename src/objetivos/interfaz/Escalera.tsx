@@ -2,6 +2,7 @@ import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import { useEstilo, type IdEstilo } from '../../tema/estilo'
 import { encendidos, trazarEscalera, type Traza } from '../escalera'
 import type { Paso } from '../tipos'
+import { tx } from '../../idioma'
 
 /** Un «píxel» de la escalera, en la pantalla. */
 const P = 3
@@ -19,7 +20,7 @@ export function Escalera({ pasos }: { pasos: readonly Paso[] }) {
   const [ancho, alto] = [traza.ancho * P, traza.alto * P]
   const Pintor = PINTORES[estilo]
   return (
-    <svg className="escalera" data-largo={traza.largo} data-completa={completa} viewBox={`0 0 ${ancho} ${alto}`} width={ancho} height={alto} role="img" aria-label={`${hechos} de ${total} pasos`}>
+    <svg className="escalera" data-largo={traza.largo} data-completa={completa} viewBox={`0 0 ${ancho} ${alto}`} width={ancho} height={alto} role="img" aria-label={tx.objetivos.pasosDe(hechos, total)}>
       <Pintor traza={traza} hechos={encendidos(total, hechos)} completa={completa} />
     </svg>
   )

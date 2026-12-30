@@ -8,7 +8,7 @@ const PERRO = ['f....ff.\n.ffffffk\n.fffff..\nf.f..f.f', 'f....ff.\n.ffffffk\n.f
 const SENTADO = dibujo('...ff.\n...ffk\n..fff.\nf.fff.\n.ffff.', COLORES)
 
 const perro: Sorpresa = {
-  id: 'perro', nombre: 'Un perro con su pelota', nivel: 'cotidiano', zona: 'paseo', arriba: 74, retrato: RETRATO,
+  id: 'perro', nivel: 'cotidiano', zona: 'paseo', arriba: 74, retrato: RETRATO,
   puede: (m) => deDia(m) && seco(m),
   montar(l) {
     const amo = persona(l, vecino(l, 1))

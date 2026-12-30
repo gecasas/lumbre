@@ -220,6 +220,12 @@
   }
 }
 /* La columna de contenido es más estrecha que en los demás: aquí las gráficas van debajo hasta que haya sitio. */
+/* En la ventana estrecha, los títulos con el mes y la semana más largos caben en una línea, y «y 26 más» también. */
+@media (max-width: 900px) {
+  [data-estilo='editorial'] .seccion-calendario:has(.semana-cal) h1 { font-size: 45px; }
+  [data-estilo='editorial'] .dia-cal .dia-cal-mas { padding: 0; }
+}
+@media (max-width: 800px) { [data-estilo='editorial'] .contenido-seccion:not(.seccion-calendario) .titulo-fecha { font-size: 72px; } }
 @media (max-width: 1599px) {
   [data-estilo='editorial'] {
     .animo, .rueda { grid-template-columns: minmax(0, 1fr); }

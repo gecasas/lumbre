@@ -13,6 +13,7 @@
     "prueba": "sh scripts/prueba.sh",
     "instalar": "sh scripts/instalar.sh",
     "test": "vitest run",
+    "cortes": "node scripts/cortes.mjs",
     "tipos": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "check:rust": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets --all-features --locked -- -D warnings && cargo test --locked",

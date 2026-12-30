@@ -10,10 +10,14 @@ import { CLAVE_CIUDAD, escribirCiudad } from '../../tiempo/ciudad'
 import { CLAVE_PARTE } from '../../tiempo/parte'
 import { useCiudad } from '../../tiempo/useCiudad'
 import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida'
+import { idioma, tx } from '../../idioma'
+import { CLAVE_IDIOMA, tocaElegirIdioma } from '../../idioma/elegir'
+import { PrimerIdioma } from '../../idioma/interfaz/ElegirIdioma'
 
 /** Lo primero que ve quien abre Lumbre sin nada guardado. Sin menú: hasta responder no hay adónde ir. */
 export function Bienvenida({ ahora }: { ahora: Date }) {
-  const { tienda, ajustes, abrir, verTour } = useApp()
+  const app = useApp()
+  const { tienda, ajustes, abrir, verTour } = app
   const ciudad = useCiudad()
   const cumple = leerCumple(ajustes.get(CLAVE_CUMPLE))
   // Aquí ya se le ofrece ponerlo: después no se le vuelve a preguntar.
@@ -24,7 +28,10 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
     ejecutar(async () => {
       await tienda.hacer(async (d) => {
         const elegida = ajustes.get(CLAVE_CIUDAD)
+        const enEste = idioma
         await d.importar(await copia.text())
+        // Se acaba de elegir: manda sobre el de la copia.
+        await d.ajustar(CLAVE_IDIOMA, enEste)
         // Una copia de antes de que hubiera ciudades no trae ninguna: vale la que se acaba de elegir aquí.
         const traida = await d.cargar()
         if (elegida && traida.clase === 'lista' && !traida.ajustes.has(CLAVE_CIUDAD)) {
@@ -38,24 +45,26 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
       })
       verTour()
     })
+  const cabecera = <header className="cabecera cabecera-bienvenida"><Paisaje escena={malaga} ahora={horaDelDibujo(ahora, leerForzado())} tiempo="despejado" lugar={ciudad} /></header>
+  if (tocaElegirIdioma(app)) return <>{cabecera}<PrimerIdioma /></>
   return (
     <>
-      <header className="cabecera cabecera-bienvenida"><Paisaje escena={malaga} ahora={horaDelDibujo(ahora, leerForzado())} tiempo="despejado" lugar={ciudad} /></header>
+      {cabecera}
       <main className="contenido bienvenida">
-        <h1>Te damos la bienvenida a Lumbre</h1>
-        <p>Lumbre te ayuda con tus hábitos: cada día que cumples, el fuego crece.</p>
+        <h1>{tx.bienvenida.titulo}</h1>
+        <p>{tx.bienvenida.lema}</p>
         <ul>
           <li>
-            <button className="boton boton-principal" autoFocus disabled={ocupado} onClick={() => abrir({ cual: 'plantilla' })}>Usar una plantilla</button>
-            <span>Elige hábitos ya preparados y ajústalos a ti.</span>
+            <button className="boton boton-principal" autoFocus disabled={ocupado} onClick={() => abrir({ cual: 'plantilla' })}>{tx.bienvenida.plantilla}</button>
+            <span>{tx.bienvenida.plantillaAyuda}</span>
           </li>
           <li>
-            <button className="boton" disabled={ocupado} onClick={() => { tienda.ajustar(CLAVE_BIENVENIDA, HECHA); verTour() }}>Empezar de cero</button>
-            <span>Entras sin nada y creas los tuyos.</span>
+            <button className="boton" disabled={ocupado} onClick={() => { tienda.ajustar(CLAVE_BIENVENIDA, HECHA); verTour() }}>{tx.bienvenida.deCero}</button>
+            <span>{tx.bienvenida.deCeroAyuda}</span>
           </li>
           <li>
-            <button className="boton" disabled={ocupado} onClick={() => archivo.current?.click()}>Ya tengo una copia</button>
-            <span>Abre el archivo que guardaste con «Exportar».</span>
+            <button className="boton" disabled={ocupado} onClick={() => archivo.current?.click()}>{tx.bienvenida.copia}</button>
+            <span>{tx.bienvenida.copiaAyuda}</span>
             <input
               ref={archivo}
               type="file"
@@ -70,14 +79,14 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
           </li>
         </ul>
         <p className="bienvenida-ciudad">
-          <span>Tu ciudad: <strong>{ciudad.nombre}</strong></span>
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'ciudad' })}>Cambiar</button>
+          <span>{tx.bienvenida.ciudad} <strong>{ciudad.nombre}</strong></span>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'ciudad' })}>{tx.comun.cambiar}</button>
         </p>
         <p className="bienvenida-ciudad">
-          <span>Tu cumpleaños, si quieres verlo en el calendario{cumple && <>: <strong>{cumpleEscrito(cumple)}</strong></>}</span>
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'cumple' })}>{cumple ? 'Cambiar' : 'Añadir'}</button>
+          <span>{tx.bienvenida.cumple}{cumple && <>: <strong>{cumpleEscrito(cumple)}</strong></>}</span>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'cumple' })}>{cumple ? tx.comun.cambiar : tx.comun.anadir}</button>
         </p>
-        {error && <p role="alert" className="error">Ese archivo no sirve y no se ha guardado nada. Elige el que guardaste con «Exportar». <small>{error}</small></p>}
+        {error && <p role="alert" className="error">{tx.bienvenida.archivoMalo} <small>{error}</small></p>}
       </main>
     </>
   )

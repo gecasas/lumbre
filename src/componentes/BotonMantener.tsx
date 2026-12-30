@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { crearMantener, SENTIR, type Fase, type Mantener } from './mantener'
+import { tx } from '../idioma'
 
 /** Solo para los tests y las capturas: con qué fase nace el botón. */
 export const FaseInicial = createContext<Fase>('quieta')
@@ -14,7 +15,7 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>
   alPulsar: () => void
 }
 
-export const Pista = ({ estilo }: { estilo?: CSSProperties }) => <div role="status" className="globo" style={estilo}>Mantén pulsado</div>
+export const Pista = ({ estilo }: { estilo?: CSSProperties }) => <div role="status" className="globo" style={estilo}>{tx.componentes.manten}</div>
 
 /** Un botón que hay que mantener pulsado. Las reglas están en `mantener.ts`, y su aspecto en cada estilo, en `mantener.css`. */
 export function BotonMantener({ dura, tono, alLlenar, alPulsar, style, children, ...resto }: Props) {
@@ -59,7 +60,7 @@ export function BotonMantener({ dura, tono, alLlenar, alPulsar, style, children,
       ref={boton}
       data-mantener={tono}
       data-fase={fase === 'quieta' ? undefined : fase}
-      aria-description={dura === null ? undefined : 'Mantén pulsado'}
+      aria-description={dura === null ? undefined : tx.componentes.manten}
       style={{ ...style, '--dura': `${dura ?? 0}ms`, '--desde': parte, '--vaciar': `${SENTIR.vaciar}ms`, '--golpe': `${SENTIR.golpe}ms` } as CSSProperties}
       onPointerDown={(e) => reglas.current!.alBajar(e)}
       onKeyDown={(e) => reglas.current!.alTeclear(e)}

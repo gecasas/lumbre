@@ -263,7 +263,7 @@ fn version(a: &Almacen) -> usize {
     base::version(a.base().unwrap()).unwrap()
 }
 fn error<T>(r: Res<T>) -> String {
-    r.err().expect("tenía que fallar").0
+    r.err().expect("tenía que fallar").to_string()
 }
 
 // --- Esquema
@@ -812,7 +812,7 @@ fn sin_copia_previa_no_se_migra() {
     .unwrap();
     let a = p.abrir_con(CON_REHACER);
     assert_eq!(clase(&a), Some(SinActualizar));
-    let detalle = a.conexion.as_ref().err().unwrap().detalle.clone();
+    let detalle = a.conexion.as_ref().err().unwrap().detalle.to_string();
     assert!(detalle.starts_with("Ha fallado la copia"), "{detalle}");
     assert!(fs::read(p.db()).unwrap() == bytes);
 }

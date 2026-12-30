@@ -43,7 +43,8 @@ cat > "$menu" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Lumbre
-Comment=Planificador personal
+Comment=Personal planner
+Comment[es]=Planificador personal
 Exec="$app/lumbre"
 Icon=lumbre
 Terminal=false

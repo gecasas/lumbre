@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Icono } from '../navegacion/Icono'
 import { useDespedida } from './movimiento'
+import { tx } from '../idioma'
 
 interface Props {
   titulo: string
@@ -36,7 +37,7 @@ export function Dialogo({ titulo, ancho = false, alCerrar, children }: Props) {
     >
       <header className="dialogo-titulo">
         <h2>{titulo}</h2>
-        <button type="button" className="boton-icono" aria-label="Cerrar" onClick={alCerrar}>
+        <button type="button" className="boton-icono" aria-label={tx.componentes.cerrar} onClick={alCerrar}>
           <Icono id="cerrar" />
         </button>
       </header>

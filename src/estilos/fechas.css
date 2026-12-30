@@ -4,6 +4,11 @@
 .dia-cal[data-fecha][data-destino='true'] { box-shadow: inset 0 0 0 3px var(--texto-suave); }
 /* Si hay dibujo, el + va a su izquierda. */
 .dia-cal-numero .icono ~ .fecha-dibujo { margin: 0 3px 0 -3px; }
+/* Con el motivo de una pausa, el + solo está al pasar por encima (`calendario.css`), y el dibujo sigue a la derecha. */
+.dia-cal:not(:hover) .dia-cal-numero:has(> span:not(.oculto)) .fecha-dibujo { margin-left: auto; }
+.dia-cal-numero:has(> span:not(.oculto)):has(> .fecha-dibujo) { gap: 4px; }
+[data-estilo='limpio'] .dia-cal:not(:hover) .dia-cal-numero:has(> span:not(.oculto)):has(> .fecha-dibujo) { gap: 1px; }
+[data-estilo='limpio'] .dia-cal:not(:hover) .dia-cal-numero:has(> span:not(.oculto)) .fecha-dibujo { margin-right: 0; }
 .dia-cal[data-fuera='true'] .fecha-dibujo { opacity: 0.55; }
 
 .tramo-vacaciones {
@@ -22,7 +27,14 @@
 
 .semana-cal-franjas { display: grid; grid-column: 2 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .semana-cal-fecha { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; line-height: 1.2; }
-.semana-cal-fecha span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.semana-cal-fecha span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; -webkit-hyphens: none; hyphens: none; }
+/* En inglés las fiestas llevan palabras más largas: el nombre se lee entero. */
+[lang='en'] .semana-cal-fecha span { display: block; }
+/* En la ventana estrecha, en los dos idiomas y debajo del dibujo: al lado no cabe ni «Nochebuena». */
+@media (max-width: 1000px) {
+  .semana-cal-fecha { flex-direction: column; align-items: start; gap: 3px; }
+  .semana-cal-fecha span { display: block; max-width: 100%; -webkit-hyphens: manual; hyphens: manual; }
+}
 
 /* En el mes de hábitos, la franja va en el hueco entre semanas: no pisa ni el color ni el contorno de hoy. */
 .mes-rejilla[data-franjas='true'] { row-gap: 18px; padding-bottom: 12px; }

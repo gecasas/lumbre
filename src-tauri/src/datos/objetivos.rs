@@ -1,6 +1,7 @@
 //! Objetivos y sus pasos. Aquí tampoco hay reglas.
 
 use super::base::{fallo, Res};
+use crate::textos::Texto::*;
 use rusqlite::{params, Connection, Transaction};
 use serde::{Deserialize, Serialize};
 
@@ -73,7 +74,7 @@ pub fn guardar(tx: &Transaction, o: &Objetivo) -> Res<i64> {
                 params![id, o.nombre, o.color, o.nota, o.archivado],
             )?;
             if filas != 1 {
-                return fallo("Ese objetivo ya no existe.");
+                return fallo(ObjetivoNoExiste);
             }
             id
         }
@@ -100,7 +101,7 @@ pub fn guardar(tx: &Transaction, o: &Objetivo) -> Res<i64> {
             )?,
         };
         if filas != 1 {
-            return fallo("Uno de los pasos ya no existe.");
+            return fallo(AlgunPasoNoExiste);
         }
     }
     Ok(id)
@@ -118,7 +119,7 @@ pub fn ordenar(tx: &Transaction, orden: &[i64]) -> Res<()> {
             [*id, i as i64 + 1],
         )? != 1
         {
-            return fallo("Alguno de esos objetivos ya no existe.");
+            return fallo(AlgunObjetivoNoExiste);
         }
     }
     Ok(())
@@ -130,7 +131,7 @@ pub fn marcar_paso(tx: &Transaction, id: i64, hecho: Option<&str>) -> Res<()> {
         params![id, hecho],
     )? != 1
     {
-        return fallo("Ese paso ya no existe.");
+        return fallo(PasoNoExiste);
     }
     Ok(())
 }
