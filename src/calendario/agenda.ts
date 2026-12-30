@@ -4,7 +4,7 @@ import { pausasDe } from '../habitos/pausas'
 import type { Pausa } from '../habitos/tipos'
 import { aFecha, aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
 import type { ClaseEvento, Evento, EventoNuevo } from './tipos'
-import { tx } from '../idioma'
+import { idioma, tx, type Idioma } from '../idioma'
 
 const MINUTOS_DIA = 1440
 /** Mover y estirar van a saltos de un cuarto de hora. */
@@ -211,12 +211,20 @@ export function amontonar(colocados: readonly Colocado[], maximo: number, fijo?:
   return { sueltos, montones }
 }
 
-const CLASES: readonly (readonly [RegExp, ClaseEvento])[] = [
-  [/\bex[aá]men(es)?\b|\bparcial\b/i, 'examen'],
-  [/\bentregar?\b/i, 'entrega'],
-  [/\bcita\b|\bdentista\b|\bm[eé]dico\b/i, 'cita'],
-]
-export const adivinarClase = (titulo: string): ClaseEvento => CLASES.find(([r]) => r.test(titulo))?.[1] ?? 'evento'
+const CLASES: Readonly<Record<Idioma, readonly (readonly [RegExp, ClaseEvento])[]>> = {
+  es: [
+    [/\bex[aá]men(es)?\b|\bparcial\b/i, 'examen'],
+    [/\bentregar?\b/i, 'entrega'],
+    [/\bcita\b|\bdentista\b|\bm[eé]dico\b/i, 'cita'],
+  ],
+  en: [
+    [/\bappointment\b|\bdentist\b|\bdoctor\b|\bGP\b|\b(blood|eye|hearing) test\b/i, 'cita'],
+    // «Test» solo al final: «Maths test» es un examen y «Test the printer» no.
+    [/\bexams?\b|\bmid-?terms?\b|\btest$/i, 'examen'],
+    [/\bdeadline\b|\bhand in\b|\bdue\b|\bsubmit\b/i, 'entrega'],
+  ],
+}
+export const adivinarClase = (titulo: string): ClaseEvento => CLASES[idioma].find(([r]) => r.test(titulo))?.[1] ?? 'evento'
 
 /** «Dentista jue 16:30». Sin día escrito, es en el que se estaba. */
 export function eventoDeLinea(linea: string, hoy: Fecha, dia: Fecha): EventoNuevo {

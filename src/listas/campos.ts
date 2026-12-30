@@ -1,12 +1,16 @@
 import { leerEuros } from '../dinero/euros'
 import { aFecha, aNumero, type Fecha } from '../reloj/fechas'
 import type { Campo, CampoFijo, CampoGuardado, Elemento, ElementoGuardado, Escala, Estado, Lista, ListaGuardada, TipoCampo } from './tipos'
-import { tx } from '../idioma'
+import { idioma, porIdioma, tx } from '../idioma'
+import { aPunto, marcas } from '../idioma/numeros'
 
 /** Sin tildes, sin mayúsculas y sin espacios de más: para comparar y buscar. */
 export const llano = (t: string): string => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ')
 
-const decimal = (n: number): string => n.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 1 })
+const DECIMAL = porIdioma((locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 1 }))
+const LARGO = porIdioma((locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }))
+const ALFABETO = porIdioma((locale) => new Intl.Collator(locale))
+const decimal = (n: number): string => DECIMAL[idioma].format(n)
 
 // --- Nota
 
@@ -55,19 +59,19 @@ export function leerValor(tipo: TipoCampo, texto: string): string | null {
   if (!t || tipo === 'texto' || tipo === 'opciones') return t
   if (tipo === 'fecha') return esFecha(t) ? t : null
   if (tipo === 'si_no') return t === 'si' || t === 'no' ? t : null
-  // «1.234,5» y «12.5» valen: el punto solo es de millar si separa grupos de tres.
-  const n = /^-?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(t) ? t.replaceAll('.', '').replace(',', '.') : t.replace(',', '.')
+  // «1.234,5» y «12.5» valen: el punto solo es de millar si separa grupos de tres. En inglés, igual con la coma.
+  const n = aPunto(t)
   const m = /^(-?)0*(\d{1,12})(?:\.(\d{1,6}))?$/.exec(n)
   if (!m) return null
   const resto = (m[3] ?? '').replace(/0+$/, '')
   return `${m[1]}${m[2]}${resto ? `.${resto}` : ''}`
 }
 /** Para volver a escribirlo en su campo. */
-export const paraEditarValor = (tipo: TipoCampo, valor: string): string => (tipo === 'numero' ? valor.replace('.', ',') : valor)
+export const paraEditarValor = (tipo: TipoCampo, valor: string): string => (tipo === 'numero' ? valor.replace('.', marcas().decimal) : valor)
 export function mostrarValor(tipo: TipoCampo, valor: string, fecha: (f: Fecha) => string): string {
   if (tipo === 'si_no') return valor === 'si' ? tx.comun.si : tx.comun.no
   if (tipo === 'fecha') return esFecha(valor) ? fecha(valor) : valor
-  if (tipo === 'numero') return Number.isFinite(Number(valor)) ? Number(valor).toLocaleString('es-ES', { maximumFractionDigits: 6 }) : valor
+  if (tipo === 'numero') return Number.isFinite(Number(valor)) ? LARGO[idioma].format(Number(valor)) : valor
   return valor
 }
 export const propiosActivos = (l: Lista): Campo[] => l.propios.filter((c) => c.activo)
@@ -86,7 +90,7 @@ export function etiquetasDe(elementos: readonly Elemento[]): { etiqueta: string;
     if (ya) ya.veces++
     else suma.set(llano(etiqueta), { etiqueta, veces: 1 })
   }
-  return [...suma.values()].sort((a, b) => b.veces - a.veces || a.etiqueta.localeCompare(b.etiqueta, 'es'))
+  return [...suma.values()].sort((a, b) => b.veces - a.veces || ALFABETO[idioma].compare(a.etiqueta, b.etiqueta))
 }
 
 // --- Lo que no se puede guardar, dicho antes de intentarlo

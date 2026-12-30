@@ -1111,6 +1111,7 @@ export const es = {
     ahora: (nombre: string) => `Ahora es ${nombre}. Sirve para el tiempo, el amanecer, la puesta y la luna.`,
     noEncuentro: (que: string) => `No encuentro «${que}». Mira si está bien escrito o prueba con una ciudad grande que esté cerca.`,
     fallo: (actual: string) => `No se ha podido buscar. Mira si hay conexión a internet y prueba otra vez. Mientras tanto, sigue ${actual}.`,
+    deMalaga: 'Andalucía, España',
   },
   tiempo: {
     sinConexion: (ciudad: string) => `Sin conexión: no se sabe el tiempo de ${ciudad}`,

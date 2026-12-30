@@ -1,4 +1,5 @@
 /** La ciudad de la que se enseña el tiempo y se calculan el sol y la luna. Funciones puras: ni red ni datos. */
+import { idioma, tx } from '../idioma'
 import type { Lugar } from '../paisaje/astros'
 
 export interface Ciudad extends Lugar {
@@ -7,7 +8,8 @@ export interface Ciudad extends Lugar {
   detalle: string
 }
 
-export const MALAGA: Ciudad = { nombre: 'Málaga', detalle: 'Andalucía, España', latitud: 36.7213, longitud: -4.4214 }
+/** La de siempre no la ha escrito nadie: su detalle va en el idioma de ahora. */
+export const MALAGA: Ciudad = { nombre: 'Málaga', get detalle() { return tx.ciudad.deMalaga }, latitud: 36.7213, longitud: -4.4214 }
 export const CLAVE_CIUDAD = 'ciudad'
 
 /** Con dos decimales hay un kilómetro de margen: basta para el tiempo y no dice dónde vive nadie. */
@@ -25,7 +27,7 @@ export function leerCiudad(texto: string | undefined): Ciudad {
 }
 
 export const direccionBusqueda = (nombre: string): string =>
-  `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre.trim())}&count=10&language=es&format=json`
+  `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre.trim())}&count=10&language=${idioma}&format=json`
 
 interface Encontrada { name?: unknown; latitude?: unknown; longitude?: unknown; admin1?: unknown; admin2?: unknown; country?: unknown }
 

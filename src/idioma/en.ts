@@ -1109,6 +1109,7 @@ export const en: Textos = {
     ahora: (nombre: string) => `Right now it’s ${nombre}. It’s used for the weather, sunrise, sunset and the moon.`,
     noEncuentro: (que: string) => `I can’t find “${que}”. Check the spelling, or try a big city nearby.`,
     fallo: (actual: string) => `The search didn’t work. Check your internet connection and try again. Until then, it stays as ${actual}.`,
+    deMalaga: 'Andalusia, Spain',
   },
   tiempo: {
     sinConexion: (ciudad: string) => `Offline: no weather for ${ciudad}`,

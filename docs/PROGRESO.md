@@ -24,8 +24,8 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 
 Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van después.
 
-- [ ] 1. Sacar los textos de la interfaz a `src/idioma/es.ts` y `src/idioma/en.ts`, sección a sección, sin que cambie nada en español.
-- [ ] 2. Formatos por idioma: fechas, plurales, decimales, orden, búsquedas, CSV, texto rápido y ciudades.
+- [x] 1. Sacar los textos de la interfaz a `src/idioma/es.ts` y `src/idioma/en.ts`, sección a sección, sin que cambie nada en español.
+- [x] 2. Formatos por idioma: fechas, plurales, decimales, orden, búsquedas, CSV, texto rápido y ciudades.
 - [ ] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
 - [ ] 4. Los errores y diálogos de Rust, y la entrada del menú de aplicaciones.
 - [ ] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
@@ -36,6 +36,10 @@ Decisiones de partida:
 - `es.ts` manda y `en.ts` tiene su mismo tipo: si falta una traducción, no compila.
 - Los textos se leen al pintar (`tx.seccion.clave`), nunca se guardan en constantes: así el idioma cambia al instante.
 - En la base solo se guarda el ajuste `idioma`. No hace falta migración.
+- Al escribir números valen la coma y el punto. Lo que podría ser mil o uno y pico («1.234» en inglés, «1,234» en español) no se adivina: se avisa.
+- El texto rápido se escribe en el idioma de la app. En inglés, «1/2» es el 1 de febrero, y «sun» o «sat» solo son días con «on» delante o una hora detrás.
+- El CSV en inglés va con comas y punto decimal; en español sigue con punto y coma y coma decimal.
+- El catálogo del paisaje se ordena siempre por el título en español: el orden entra en el sorteo.
 
 ### Parte 1: Listas
 
