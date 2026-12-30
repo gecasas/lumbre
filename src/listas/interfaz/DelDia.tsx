@@ -6,6 +6,7 @@ import type { Fecha } from '../../reloj/fechas'
 import { fechaLarga } from '../../reloj/textos'
 import { delDia, type DelDia as Cosa } from '../resumen'
 import { DibujoLista } from './DibujoLista'
+import { tx } from '../../idioma'
 
 const que = ({ lista, que: q }: Cosa): string => (q === 'hecho' ? lista.estadoHecho.toLowerCase() : 'apuntado')
 
@@ -23,9 +24,9 @@ export function LineaDelDia({ dia }: { dia: Fecha }) {
   const resto = cosas.length - CABEN
   return (
     <p className="linea-listas">
-      <span className="suave">En tus listas</span>
+      <span className="suave">{tx.listas.enTusListas}</span>
       {cosas.slice(0, CABEN).map((c) => <button key={c.elemento.id} type="button" className="de-lista" style={{ '--color': colorCss(c.lista.color) } as CSSProperties} onClick={() => verElemento(c.elemento)}><DibujoLista icono={c.lista.icono} /><span>{c.elemento.nombre}</span><small>{que(c)}</small></button>)}
-      {resto > 0 && <button type="button" className="boton boton-suave" onClick={() => abrir({ cual: 'del-dia', dia })}>y {resto} más</button>}
+      {resto > 0 && <button type="button" className="boton boton-suave" onClick={() => abrir({ cual: 'del-dia', dia })}>{tx.calendario.yMas(resto)}</button>}
     </p>
   )
 }
@@ -55,7 +56,7 @@ export function DelDia({ dia, alCerrar }: { dia: Fecha; alCerrar: () => void }) 
   const { verElemento } = useApp()
   const cosas = useDelDia(dia)
   return (
-    <Dialogo titulo="En tus listas" alCerrar={alCerrar}>
+    <Dialogo titulo={tx.listas.enTusListas} alCerrar={alCerrar}>
       <p className="suave">{fechaLarga(dia)}</p>
       <ul className="del-dia">
         {cosas.map((c) => <li key={c.elemento.id}><button type="button" className="de-lista" style={{ '--color': colorCss(c.lista.color) } as CSSProperties} onClick={() => verElemento(c.elemento)}><DibujoLista icono={c.lista.icono} /><span>{c.elemento.nombre}</span><small>{c.lista.nombre}, {que(c)}</small></button></li>)}

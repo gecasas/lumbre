@@ -4,6 +4,7 @@ import { useEstilo } from '../../tema/estilo'
 import { decirNota, mediasEstrellas, mostrarNota } from '../campos'
 import { ESTRELLAS } from '../dibujos'
 import type { Escala } from '../tipos'
+import { tx } from '../../idioma'
 
 const CINCO = [0, 1, 2, 3, 4] as const
 
@@ -56,7 +57,7 @@ export function ElegirNota({ nota, escala, etiqueta, alCambiar }: { nota: number
     <span className="nota-elegir" data-escala={escala} data-mirando={mirada !== null}>
       <div
         ref={zona} className="nota-zona" role="slider" tabIndex={0} aria-label={etiqueta} aria-valuemin={0} aria-valuemax={100} aria-valuenow={nota ?? 0}
-        aria-valuetext={nota === null ? 'Sin nota' : decirNota(nota, escala)} onKeyDown={teclas}
+        aria-valuetext={nota === null ? tx.listas.sinNota : decirNota(nota, escala)} onKeyDown={teclas}
         onPointerDown={(e) => {
           if (e.button !== 0) return
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -84,7 +85,7 @@ export function ElegirNota({ nota, escala, etiqueta, alCambiar }: { nota: number
             })
           : Array.from({ length: 10 }, (_, i) => <i key={i} className="decima" data-llena={(vista ?? 0) > i * 10} style={{ '--lleno': Math.min(1, Math.max(0, ((vista ?? 0) - i * 10) / 10)), '--i': i } as CSSProperties}><b /></i>)}
       </div>
-      <span className="nota-numero" key={nota ?? 'sin'} data-gesto={antes === undefined ? undefined : 'si'}>{vista === null ? <span className="suave">Sin nota</span> : mostrarNota(vista, escala)}</span>
+      <span className="nota-numero" key={nota ?? 'sin'} data-gesto={antes === undefined ? undefined : 'si'}>{vista === null ? <span className="suave">{tx.listas.sinNota}</span> : mostrarNota(vista, escala)}</span>
     </span>
   )
 }

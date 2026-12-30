@@ -5,6 +5,7 @@
 import type { Lugar } from '../paisaje/astros'
 import { hex, mezclar, type Rgb } from '../paisaje/rejilla'
 import type { Ciudad } from './ciudad'
+import type { Textos } from '../idioma'
 
 /** Hasta qué grados, incluidos, llega cada tramo. Desde el último empieza «mucho calor». */
 export interface Tramos {
@@ -24,8 +25,7 @@ const PARTES = [0.007, 0.3, 0.76, 0.99] as const
 const HUECO = 3
 const ANOS = 5
 
-export const NOMBRE_TRAMO = { muchoFrio: 'mucho frío', fresco: 'fresco', templado: 'templado', calor: 'calor', muchoCalor: 'mucho calor' } as const
-export type Tramo = keyof typeof NOMBRE_TRAMO
+export type Tramo = keyof Textos['tiempo']['tramos']
 
 export const tramoDe = (grados: number, t: Tramos): Tramo =>
   grados <= t.muchoFrio ? 'muchoFrio' : grados <= t.fresco ? 'fresco' : grados <= t.templado ? 'templado' : grados <= t.calor ? 'calor' : 'muchoCalor'

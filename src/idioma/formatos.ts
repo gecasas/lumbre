@@ -19,3 +19,13 @@ export type Siete = readonly [string, string, string, string, string, string, st
 export type Cinco = readonly [string, string, string, string, string]
 /** Lo que va antes y después de un nombre en negrita. */
 export type Dos = readonly [antes: string, despues: string]
+/** Una plantilla de lista. Los campos propios van en el orden de `src/listas/plantillas.ts`; las opciones son del que las tiene. */
+export interface TextosPlantilla {
+  nombre: string
+  nota: string
+  estados: readonly [pendiente: string, curso: string, hecho: string]
+  propios: readonly string[]
+  opciones: readonly string[]
+}
+/** Qué se escribe en cada clase de lista: lo que se pide, lo que se lee cuando está vacía y tres ejemplos. */
+export interface Pistas { pedir: string; vacia: string; ejemplos: readonly [string, string, string] }

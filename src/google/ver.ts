@@ -2,6 +2,7 @@
 import { aFecha, aNumero, sumarDias, type Fecha } from '../reloj/fechas'
 import type { Rango } from './leer'
 import { esDeGoogle, type CalendarioGoogle, type EventoGoogle, type EventoVisto, type OcultoGoogle, type Ocurrencia } from './tipos'
+import { tx } from '../idioma'
 
 const MINUTOS_DIA = 1440
 /** Uno sin duración también tiene que poder leerse. */
@@ -47,7 +48,7 @@ export function eventosDe(calendarios: readonly CalendarioGoogle[], leidos: Read
         for (let n = 2; usados.has(id); n++) id = numeroDe(`${calendario.clave}\n${o.ficha.uid}\n${o.clave}\n${parte}\n${n}`)
         usados.add(id)
         salida.push({
-          id, titulo: o.ficha.titulo || 'Sin título', clase: 'evento', fecha: aFecha(primero + parte - 1),
+          id, titulo: o.ficha.titulo || tx.google.sinTitulo, clase: 'evento', fecha: aFecha(primero + parte - 1),
           hora: enDias ? null : o.hora, minutos: enDias ? null : Math.max(MINIMO, o.minutos!), nota: '', tarea: null,
           google: { calendario, ocurrencia: o, parte, partes },
         })
@@ -72,8 +73,8 @@ export function unaVezCadaSerie<T extends EventoVisto>(ordenados: readonly T[]):
 
 /** «De 10:00 a 11:30», «a las 10:00» o «todo el día», según lo que ponga en Google. */
 export function horasDe({ hora, horaFin, minutos }: Ocurrencia): string {
-  if (hora === null) return 'Todo el día'
-  return minutos ? `De ${hora} a ${horaFin}` : `A las ${hora}`
+  if (hora === null) return tx.calendario.todoElDia
+  return minutos ? tx.calendario.horas(hora, horaFin!) : tx.google.aLas(hora)
 }
 
 /** El día de Google Calendar, en el navegador. */

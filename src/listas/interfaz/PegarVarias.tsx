@@ -3,11 +3,11 @@ import { Dialogo } from '../../componentes/Dialogo'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
-import { plural } from '../../reloj/textos'
 import { elementoNuevo, LARGO_NOMBRE, ultimoOrden, usa } from '../campos'
 import { leerPegado } from '../pegar'
 import type { Lista } from '../tipos'
 import { nombreEstado } from './textos'
+import { tx } from '../../idioma'
 
 /** Una cosa por línea. Se ve lo que va a entrar antes de que entre, y lo repetido viene desmarcado. */
 export function PegarVarias({ lista, texto: inicial, alCerrar }: { lista: Lista; texto: string; alCerrar: () => void }) {
@@ -26,15 +26,15 @@ export function PegarVarias({ lista, texto: inicial, alCerrar }: { lista: Lista;
     const orden = ultimoOrden(suyos)
     const nuevos = await tienda.anadirElementos(elegidas.map((l, i) => elementoNuevo(lista, l.nombre, orden + i, hoy)))
     alCerrar()
-    avisar({ texto: `${plural(nuevos.length, 'añadido', 'añadidos')} a ${lista.nombre}.`, deshacer: () => tienda.borrarElementos(nuevos.map((e) => e.id)) })
+    avisar({ texto: tx.listas.anadidos(nuevos.length, lista.nombre), deshacer: () => tienda.borrarElementos(nuevos.map((e) => e.id)) })
   })
   return (
-    <Dialogo titulo="Pegar varias" alCerrar={alCerrar}>
+    <Dialogo titulo={tx.listas.pegarVarias} alCerrar={alCerrar}>
       <form className="formulario pegar" style={{ '--color': colorCss(lista.color) } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (elegidas.length && tranquilo === texto) guardar() }}>
-        <label className="campo campo-ancho">Una por línea<textarea data-foco rows={lineas.length > 4 ? 4 : 7} value={texto} placeholder={'- La primera\n- La segunda'} onChange={(e) => setTexto(e.target.value)} /></label>
+        <label className="campo campo-ancho">{tx.listas.unaPorLinea}<textarea data-foco rows={lineas.length > 4 ? 4 : 7} value={texto} placeholder={tx.listas.ejemploPegar} onChange={(e) => setTexto(e.target.value)} /></label>
         {lineas.length > 0 && (
           <div className="campo campo-ancho">
-            {usa(lista, 'estado') ? `Entrarán en «${nombreEstado(lista, { ...muestra, id: 0 })}»` : 'Entrarán'}
+            {usa(lista, 'estado') ? tx.listas.entraranEn(nombreEstado(lista, { ...muestra, id: 0 })) : tx.listas.entraran}
             <ul className="pegar-lista">
               {lineas.map((l) => (
                 <li key={l.clave}>
@@ -43,7 +43,7 @@ export function PegarVarias({ lista, texto: inicial, alCerrar }: { lista: Lista;
                       type="checkbox" checked={entra(l)} disabled={l.largo}
                       onChange={() => { const n = new Set(tocadas); if (!n.delete(l.clave)) n.add(l.clave); setTocadas(n) }}
                     />
-                    <span>{l.nombre}{l.repetido && <small>Ya está. Márcalo si quieres repetirlo.</small>}{l.largo && <small className="error">Tiene {l.nombre.length} letras y caben {LARGO_NOMBRE}.</small>}</span>
+                    <span>{l.nombre}{l.repetido && <small>{tx.listas.yaEsta}</small>}{l.largo && <small className="error">{tx.listas.problema.filaLarga(l.nombre.length, LARGO_NOMBRE)}</small>}</span>
                   </label>
                 </li>
               ))}
@@ -52,8 +52,8 @@ export function PegarVarias({ lista, texto: inicial, alCerrar }: { lista: Lista;
         )}
         {error && <p role="alert" className="error campo-ancho">{error}</p>}
         <footer className="dialogo-pie campo-ancho">
-          <button className="boton boton-principal" disabled={ocupado || elegidas.length === 0}>{elegidas.length ? `Añadir ${elegidas.length}` : 'Añadir'}</button>
-          <button type="button" className="boton" onClick={alCerrar}>Cancelar</button>
+          <button className="boton boton-principal" disabled={ocupado || elegidas.length === 0}>{elegidas.length ? tx.listas.anadirN(elegidas.length) : tx.comun.anadir}</button>
+          <button type="button" className="boton" onClick={alCerrar}>{tx.comun.cancelar}</button>
         </footer>
       </form>
     </Dialogo>

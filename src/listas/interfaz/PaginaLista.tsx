@@ -5,7 +5,6 @@ import { useReordenar } from '../../componentes/useReordenar'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
-import { plural } from '../../reloj/textos'
 import { elementoNuevo, estadosDe, estadoVisible, etiquetasDe, LARGO_NOMBRE, llano, ultimoOrden, usa } from '../campos'
 import { sonVarias } from '../pegar'
 import { pistasDe } from '../plantillas'
@@ -15,6 +14,7 @@ import { filtrar, hayFiltro, ordenar, ordenesDe, ordenVisible, repetido, SIN_FIL
 import { DibujoLista } from './DibujoLista'
 import { Ficha, Renglon } from './Filas'
 import { corta } from './textos'
+import { tx } from '../../idioma'
 
 export function PaginaLista({ lista }: { lista: Lista }) {
   const { tienda, elementos, abrir, abrirLista } = useApp()
@@ -28,15 +28,15 @@ export function PaginaLista({ lista }: { lista: Lista }) {
   const cambiar = (cambio: Partial<Lista>) => tienda.cambiarLista({ ...lista, ...cambio })
   return (
     <main className="contenido contenido-seccion seccion-listas" key={lista.id} style={{ '--color': colorCss(lista.color) } as CSSProperties}>
-      <button className="boton boton-suave lista-volver" onClick={() => abrirLista(null)}><Icono id="izquierda" />Listas</button>
+      <button className="boton boton-suave lista-volver" onClick={() => abrirLista(null)}><Icono id="izquierda" />{tx.secciones.listas}</button>
       <header className="bloque-titulo lista-titulo">
         <span className="lista-icono"><DibujoLista icono={lista.icono} /></span>
         <h1>{lista.nombre}</h1>
-        <span className="suave">{lista.archivada && 'Archivada. '}{suyos.length > 0 && plural(suyos.length, 'elemento', 'elementos')}</span>
+        <span className="suave">{lista.archivada && `${tx.listas.archivada}. `}{suyos.length > 0 && tx.listas.elementos(suyos.length)}</span>
         <span className="bloque-acciones">
-          {pendientes > 1 && <button className="boton" onClick={() => abrir({ cual: 'elegir', id: lista.id })}><Icono id="dado" />Elige por mí</button>}
-          {suyos.length > 0 && <button className="boton boton-suave" onClick={() => abrir({ cual: 'resumen', id: lista.id })}>Resumen</button>}
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'lista', id: lista.id })}><Icono id="editar" />Editar lista</button>
+          {pendientes > 1 && <button className="boton" onClick={() => abrir({ cual: 'elegir', id: lista.id })}><Icono id="dado" />{tx.listas.eligePorMi}</button>}
+          {suyos.length > 0 && <button className="boton boton-suave" onClick={() => abrir({ cual: 'resumen', id: lista.id })}>{tx.listas.resumen}</button>}
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'lista', id: lista.id })}><Icono id="editar" />{tx.listas.editarLista}</button>
         </span>
       </header>
       <AnadirRapido lista={lista} suyos={suyos} />
@@ -45,25 +45,25 @@ export function PaginaLista({ lista }: { lista: Lista }) {
           <div className="lista-barra">
             {usa(lista, 'estado') && (
               <Opciones
-                nombre="filtro-estado" etiqueta="Estado" valor={filtro.estado ?? 'todos'} alCambiar={(v) => setFiltro({ ...filtro, estado: v === 'todos' ? null : v })}
-                opciones={[['todos', <Cuantos nombre="Todo" n={suyos.length} />], ...estadosDe(lista).map(([e, nombre]) => [e, <Cuantos nombre={nombre} n={suyos.filter((x) => estadoVisible(lista, x) === e).length} />] as const)]}
+                nombre="filtro-estado" etiqueta={tx.listas.campos.estado} valor={filtro.estado ?? 'todos'} alCambiar={(v) => setFiltro({ ...filtro, estado: v === 'todos' ? null : v })}
+                opciones={[['todos', <Cuantos nombre={tx.listas.todo} n={suyos.length} />], ...estadosDe(lista).map(([e, nombre]) => [e, <Cuantos nombre={nombre} n={suyos.filter((x) => estadoVisible(lista, x) === e).length} />] as const)]}
               />
             )}
             <span className="lista-barra-derecha">
               <label className="campo">
-                <span className="oculto">Buscar en la lista</span>
-                <input type="search" value={filtro.texto} maxLength={100} placeholder="Buscar" onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} onKeyDown={(e) => e.key === 'Escape' && setFiltro({ ...filtro, texto: '' })} />
+                <span className="oculto">{tx.listas.buscarEnLista}</span>
+                <input type="search" value={filtro.texto} maxLength={100} placeholder={tx.comun.buscar} onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })} onKeyDown={(e) => e.key === 'Escape' && setFiltro({ ...filtro, texto: '' })} />
               </label>
-              <button className="boton boton-suave" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>Ordenar y filtrar<Icono id={abierto ? 'arriba' : 'abajo'} /></button>
-              <Opciones nombre="vista-lista" etiqueta="Vista" valor={lista.vista} opciones={[['compacta', 'Compacta'], ['fichas', 'Fichas']]} alCambiar={(vista) => cambiar({ vista })} />
+              <button className="boton boton-suave" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>{tx.listas.ordenarYFiltrar}<Icono id={abierto ? 'arriba' : 'abajo'} /></button>
+              <Opciones nombre="vista-lista" etiqueta={tx.comun.vista} valor={lista.vista} opciones={[['compacta', tx.listas.compacta], ['fichas', tx.listas.fichas]]} alCambiar={(vista) => cambiar({ vista })} />
             </span>
           </div>
           {abierto && <Filtros lista={lista} suyos={suyos} filtro={filtro} alFiltrar={setFiltro} alCambiar={cambiar} />}
           {hayFiltro({ ...filtro, estado: null }) && !abierto && (
-            <p className="lista-filtrada suave">Hay un filtro puesto.<button className="boton boton-suave" onClick={() => setFiltro({ ...SIN_FILTRO, estado: filtro.estado, texto: filtro.texto })}>Quitarlo</button></p>
+            <p className="lista-filtrada suave">{tx.listas.hayFiltro}<button className="boton boton-suave" onClick={() => setFiltro({ ...SIN_FILTRO, estado: filtro.estado, texto: filtro.texto })}>{tx.listas.quitarlo}</button></p>
           )}
           {visibles.length === 0
-            ? <p className="suave vacio-seccion" role="status">Nada coincide.<button className="boton boton-suave" onClick={() => setFiltro(SIN_FILTRO)}>Ver todo</button></p>
+            ? <p className="suave vacio-seccion" role="status">{tx.listas.nadaCoincide}<button className="boton boton-suave" onClick={() => setFiltro(SIN_FILTRO)}>{tx.listas.verTodo}</button></p>
             : <Elementos key={lista.vista} lista={lista} visibles={visibles} entera={visibles.length === suyos.length} />}
         </>
       )}
@@ -127,14 +127,14 @@ function AnadirRapido({ lista, suyos }: { lista: Lista; suyos: readonly Elemento
     setError(null)
     campo.current?.focus()
     tienda.anadirElementos([e]).then(
-      ([nuevo]) => avisar({ texto: `Añadido: ${e.nombre}.`, deshacer: () => tienda.borrarElementos([nuevo!.id]) }),
-      (fallo: Error) => { setNombre(e.nombre); setError(`No se ha guardado. ${fallo.message}`) },
+      ([nuevo]) => avisar({ texto: tx.listas.anadido(e.nombre), deshacer: () => tienda.borrarElementos([nuevo!.id]) }),
+      (fallo: Error) => { setNombre(e.nombre); setError(tx.estado.noGuardadoEsto(fallo.message)) },
     )
   }
   return (
     <form className="anadir" onSubmit={(e) => { e.preventDefault(); anadir() }}>
       <label className="campo anadir-campo">
-        <span className="oculto">Añadir a {lista.nombre}</span>
+        <span className="oculto">{tx.listas.anadirA(lista.nombre)}</span>
         <input
           ref={campo} value={nombre} maxLength={LARGO_NOMBRE} placeholder={`${pistasDe(lista.icono).pedir}…`} autoComplete="off" onChange={(e) => setNombre(e.target.value)}
           onPaste={(e) => {
@@ -145,16 +145,16 @@ function AnadirRapido({ lista, suyos }: { lista: Lista; suyos: readonly Elemento
           }}
         />
       </label>
-      <button className="boton boton-principal" disabled={!nombre.trim()}><Icono id="mas" />Añadir</button>
-      <button type="button" className="boton boton-suave" onClick={() => abrir({ cual: 'pegar', id: lista.id })}>Pegar varias</button>
+      <button className="boton boton-principal" disabled={!nombre.trim()}><Icono id="mas" />{tx.comun.anadir}</button>
+      <button type="button" className="boton boton-suave" onClick={() => abrir({ cual: 'pegar', id: lista.id })}>{tx.listas.pegarVarias}</button>
       {usa(lista, 'estado') && (
         <div className="anadir-estado">
-          <span className="suave">Va a</span>
-          <Opciones nombre="al-anadir" etiqueta="Con qué estado se añade" valor={estadoVisible(lista, { estado: lista.alAnadir })} opciones={estados} alCambiar={(alAnadir) => tienda.cambiarLista({ ...lista, alAnadir })} />
+          <span className="suave">{tx.listas.vaA}</span>
+          <Opciones nombre="al-anadir" etiqueta={tx.listas.conQueEstado} valor={estadoVisible(lista, { estado: lista.alAnadir })} opciones={estados} alCambiar={(alAnadir) => tienda.cambiarLista({ ...lista, alAnadir })} />
         </div>
       )}
       <p className="anadir-aviso suave" role="status">
-        {error ? <span className="error">{error}</span> : ya && <>Ya tienes «{ya.nombre}», del {corta(ya.apuntado, hoy)}.<button type="button" className="boton boton-suave" onClick={() => abrir({ cual: 'elemento', id: ya.id })}>Verlo</button></>}
+        {error ? <span className="error">{error}</span> : ya && <>{tx.listas.yaTienes(ya.nombre, corta(ya.apuntado, hoy))}<button type="button" className="boton boton-suave" onClick={() => abrir({ cual: 'elemento', id: ya.id })}>{tx.listas.verlo}</button></>}
       </p>
     </form>
   )
@@ -165,13 +165,14 @@ function ListaVacia({ lista }: { lista: Lista }) {
   return (
     <section className="lista-vacia">
       <p>{vacia}</p>
-      <ul aria-label="Por ejemplo">{ejemplos.map((e, i) => <li key={e} style={{ '--i': i } as CSSProperties}><span>{e}</span></li>)}</ul>
-      <p className="suave">Escribe un nombre arriba y pulsa Intro. Si ya tienes una lista en otro sitio, pégala entera.</p>
+      <ul aria-label={tx.listas.porEjemplo}>{ejemplos.map((e, i) => <li key={e} style={{ '--i': i } as CSSProperties}><span>{e}</span></li>)}</ul>
+      <p className="suave">{tx.listas.vaciaAyuda}</p>
     </section>
   )
 }
 
-const MINIMAS = { estrellas: [[100, '5'], [80, '4 o más'], [60, '3 o más']], diez: [[90, '9 o más'], [70, '7 o más'], [50, '5 o más']] } as const
+/** Desde qué nota, de 0 a 100, y cómo se dice en cada escala. */
+const MINIMAS = { estrellas: [[100, 5], [80, 4], [60, 3]], diez: [[90, 9], [70, 7], [50, 5]] } as const
 
 function Filtros({ lista, suyos, filtro, alFiltrar, alCambiar }: { lista: Lista; suyos: readonly Elemento[]; filtro: Filtro; alFiltrar: (f: Filtro) => void; alCambiar: (cambio: Partial<Lista>) => void }) {
   const etiquetas = useMemo(() => etiquetasDe(suyos).slice(0, 24), [suyos])
@@ -180,22 +181,22 @@ function Filtros({ lista, suyos, filtro, alFiltrar, alCambiar }: { lista: Lista;
     <Plegable>
       <div className="filtros">
         <div className="campo">
-          Ordenar por
+          {tx.listas.ordenarPor}
           <span className="filtros-orden">
-            <Opciones nombre="orden-lista" etiqueta="Ordenar por" valor={orden} opciones={ordenesDe(lista)} alCambiar={(ordenar) => alCambiar({ ordenar, alReves: false })} />
-            {orden !== 'propio' && <button type="button" className="boton boton-suave" aria-pressed={lista.alReves} onClick={() => alCambiar({ alReves: !lista.alReves })}><Icono id={lista.alReves ? 'arriba' : 'abajo'} />Al revés</button>}
+            <Opciones nombre="orden-lista" etiqueta={tx.listas.ordenarPor} valor={orden} opciones={ordenesDe(lista)} alCambiar={(ordenar) => alCambiar({ ordenar, alReves: false })} />
+            {orden !== 'propio' && <button type="button" className="boton boton-suave" aria-pressed={lista.alReves} onClick={() => alCambiar({ alReves: !lista.alReves })}><Icono id={lista.alReves ? 'arriba' : 'abajo'} />{tx.listas.alReves}</button>}
           </span>
-          {orden === 'propio' && <small>Coge cualquiera y llévalo a su sitio, o usa las flechas del teclado en su asa. Se ordena con la lista entera a la vista.</small>}
+          {orden === 'propio' && <small>{tx.listas.miOrdenAyuda}</small>}
         </div>
         {usa(lista, 'nota') && (
           <div className="campo">
-            Nota
-            <Opciones nombre="filtro-nota" etiqueta="Nota" valor={String(filtro.nota)} opciones={[['null', 'Cualquiera'], ...MINIMAS[lista.escala].map(([n, texto]) => [String(n), texto] as const), ['sin', 'Sin nota']]} alCambiar={(v) => alFiltrar({ ...filtro, nota: v === 'null' ? null : v === 'sin' ? 'sin' : Number(v) })} />
+            {tx.listas.campos.nota}
+            <Opciones nombre="filtro-nota" etiqueta={tx.listas.campos.nota} valor={String(filtro.nota)} opciones={[['null', tx.listas.cualquiera], ...MINIMAS[lista.escala].map(([n, dicha]) => [String(n), n === 100 ? String(dicha) : tx.listas.oMas(dicha)] as const), ['sin', tx.listas.sinNota]]} alCambiar={(v) => alFiltrar({ ...filtro, nota: v === 'null' ? null : v === 'sin' ? 'sin' : Number(v) })} />
           </div>
         )}
         {usa(lista, 'etiquetas') && etiquetas.length > 0 && (
           <div className="campo">
-            Etiqueta
+            {tx.listas.etiqueta}
             <span className="etiquetas-elegir">
               {etiquetas.map(({ etiqueta, veces }) => {
                 const puesta = filtro.etiqueta !== null && llano(filtro.etiqueta) === llano(etiqueta)
@@ -204,7 +205,7 @@ function Filtros({ lista, suyos, filtro, alFiltrar, alCambiar }: { lista: Lista;
             </span>
           </div>
         )}
-        {usa(lista, 'favorito') && <label className="casilla-texto"><input type="checkbox" checked={filtro.favoritos} onChange={(e) => alFiltrar({ ...filtro, favoritos: e.target.checked })} /><span>Solo favoritos</span></label>}
+        {usa(lista, 'favorito') && <label className="casilla-texto"><input type="checkbox" checked={filtro.favoritos} onChange={(e) => alFiltrar({ ...filtro, favoritos: e.target.checked })} /><span>{tx.listas.soloFavoritos}</span></label>}
       </div>
     </Plegable>
   )

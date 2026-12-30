@@ -33,7 +33,7 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
     <section className="bloque" data-bloque="habitos" aria-label={tx.secciones.habitos}>
       <header className="bloque-titulo">
         <h2>{tx.secciones.habitos}</h2>
-        {dia <= hoy && cuentan > 0 && <span className="suave">{tx.habitos.hechosDe(hechos, cuentan)}</span>}
+        {dia <= hoy && cuentan > 0 && <span className="suave">{tx.comun.nDe(hechos, cuentan)}</span>}
         <span className="bloque-acciones">
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'pausas' })}><Icono id="pausa" />{tx.pausas.titulo}</button>
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />{tx.comun.anadir}</button>

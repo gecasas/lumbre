@@ -1,25 +1,25 @@
 /** Los dos ajustes de aspecto. Uno es solo color y el otro solo forma: cualquiera va con cualquiera. */
-export interface Tema { id: string; nombre: string; nota: string }
+export interface Tema { id: string }
 
-/** Cada uno es un bloque de `estilos/colores.css`. El primero es el de siempre. */
+/** Cada uno es un bloque de `estilos/colores.css`. El primero es el de siempre. Los nombres están en `src/idioma`. */
 export const COLORES = [
-  { id: 'brasa', nombre: 'Brasa', nota: 'Noche azul y fuego' },
-  { id: 'vino', nombre: 'Vino dulce', nota: 'Moscatel sobre granate' },
-  { id: 'biznaga', nombre: 'Biznaga', nota: 'Jazmín en la noche verde' },
-  { id: 'carbon', nombre: 'Carbón', nota: 'Casi negro y una brasa' },
-  { id: 'fosforo', nombre: 'Fósforo', nota: 'Pantalla de las antiguas' },
-  { id: 'cal', nombre: 'Cal', nota: 'Pared blanca y tejas' },
-  { id: 'azulejo', nombre: 'Azulejo', nota: 'Cobalto sobre esmalte' },
-  { id: 'albero', nombre: 'Albero', nota: 'Arena de plaza' },
-  { id: 'gazpacho', nombre: 'Gazpacho', nota: 'Tomate y pepino' },
+  { id: 'brasa' },
+  { id: 'vino' },
+  { id: 'biznaga' },
+  { id: 'carbon' },
+  { id: 'fosforo' },
+  { id: 'cal' },
+  { id: 'azulejo' },
+  { id: 'albero' },
+  { id: 'gazpacho' },
 ] as const satisfies readonly Tema[]
 
 /** Cada uno es un archivo `estilos/estilo-<id>.css`. */
 export const ESTILOS = [
-  { id: 'pixel', nombre: 'Píxel', nota: 'Esquinas mordidas' },
-  { id: 'limpio', nombre: 'Limpio', nota: 'Líneas finas y mucho aire' },
-  { id: 'editorial', nombre: 'Editorial', nota: 'Titulares y trazos de tinta' },
-  { id: 'tactil', nombre: 'Táctil', nota: 'Teclas que se hunden' },
+  { id: 'pixel' },
+  { id: 'limpio' },
+  { id: 'editorial' },
+  { id: 'tactil' },
 ] as const satisfies readonly Tema[]
 
 export const CLAVE_COLORES = 'colores'

@@ -7,6 +7,7 @@ import { candidatos, elegir } from '../resumen'
 import type { Elemento, Lista } from '../tipos'
 import { DibujoLista } from './DibujoLista'
 import { datosDe } from './textos'
+import { tx } from '../../idioma'
 
 const VUELTAS = 9
 interface Tirada { vez: number; sale: Elemento | null; pasan: string[] }
@@ -21,7 +22,7 @@ export function ElegirPorMi({ lista, alCerrar }: { lista: Lista; alCerrar: () =>
   const [t, setT] = useState(() => tirar(entre, 1))
   const datos = t.sale && datosDe(lista, t.sale, hoy)
   return (
-    <Dialogo titulo="Elige por mí" alCerrar={alCerrar}>
+    <Dialogo titulo={tx.listas.eligePorMi} alCerrar={alCerrar}>
       <div className="elegir" style={{ '--color': colorCss(lista.color) } as CSSProperties}>
         {t.sale ? (
           <>
@@ -31,11 +32,11 @@ export function ElegirPorMi({ lista, alCerrar }: { lista: Lista; alCerrar: () =>
               <p className="tambor-sale" role="status"><strong>{t.sale.nombre}</strong>{datos && <span className="suave">{datos}</span>}</p>
             </div>
             <footer className="dialogo-pie">
-              <button type="button" className="boton boton-principal" onClick={() => abrir({ cual: 'elemento', id: t.sale!.id })}>Me vale</button>
-              {entre.length > 1 && <button type="button" className="boton" data-foco onClick={() => setT(tirar(entre, t.vez + 1, t.sale!.id))}><Icono id="dado" />Otra vez</button>}
+              <button type="button" className="boton boton-principal" onClick={() => abrir({ cual: 'elemento', id: t.sale!.id })}>{tx.listas.meVale}</button>
+              {entre.length > 1 && <button type="button" className="boton" data-foco onClick={() => setT(tirar(entre, t.vez + 1, t.sale!.id))}><Icono id="dado" />{tx.listas.otraVez}</button>}
             </footer>
           </>
-        ) : <p>No queda nada pendiente. Enhorabuena, o toca apuntar más.</p>}
+        ) : <p>{tx.listas.nadaPendiente}</p>}
       </div>
     </Dialogo>
   )

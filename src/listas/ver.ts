@@ -1,5 +1,6 @@
 import { llano, estadoVisible, fechaHecho, propiosActivos, usa } from './campos'
 import type { Elemento, Estado, Lista, Orden } from './tipos'
+import { tx } from '../idioma'
 
 export interface Filtro {
   texto: string
@@ -34,7 +35,7 @@ export function filtrar(l: Lista, elementos: readonly Elemento[], f: Filtro): El
 const NOMBRES = new Intl.Collator('es', { numeric: true, sensitivity: 'base' })
 /** Los órdenes que tienen sentido en esa lista. */
 export const ordenesDe = (l: Lista): [Orden, string][] =>
-  ([['apuntado', 'Último apuntado'], usa(l, 'hecho') && ['hecho', 'Fecha en que lo hice'], usa(l, 'nota') && ['nota', 'Nota'], ['nombre', 'Nombre'], ['propio', 'Mi orden']] as ([Orden, string] | false)[]).filter((x) => x !== false)
+  ([['apuntado', tx.listas.ordenes.apuntado], usa(l, 'hecho') && ['hecho', tx.listas.campos.hecho], usa(l, 'nota') && ['nota', tx.listas.campos.nota], ['nombre', tx.comun.nombre], ['propio', tx.listas.ordenes.propio]] as ([Orden, string] | false)[]).filter((x) => x !== false)
 /** El que se usa de verdad: si se quitó su campo, el de siempre. */
 export const ordenVisible = (l: Lista): Orden => (ordenesDe(l).some(([o]) => o === l.ordenar) ? l.ordenar : 'apuntado')
 

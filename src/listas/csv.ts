@@ -1,5 +1,6 @@
-import { estadosDe, estadoVisible, fechaHecho, mostrarNota, NOMBRES_CAMPO, paraEditarValor, propiosActivos, usa } from './campos'
+import { estadosDe, estadoVisible, fechaHecho, mostrarNota, paraEditarValor, propiosActivos, usa } from './campos'
 import { CAMPOS, type CampoFijo, type Elemento, type Lista } from './tipos'
+import { tx } from '../idioma'
 
 /** Un texto que empieza como una fórmula se ejecutaría al abrirlo: con el apóstrofo delante, la hoja lo lee como texto. */
 const celda = (texto: string): string => {
@@ -14,7 +15,7 @@ export function aCsv(l: Lista, elementos: readonly Elemento[]): string {
     estado: (e) => estados.get(estadoVisible(l, e)) ?? '',
     nota: (e) => (e.nota === null ? '' : mostrarNota(e.nota, l.escala)),
     hecho: (e) => fechaHecho(l, e) ?? '',
-    favorito: (e) => (e.favorito ? 'Sí' : 'No'),
+    favorito: (e) => (e.favorito ? tx.comun.si : tx.comun.no),
     comentario: (e) => e.comentario,
     ubicacion: (e) => e.ubicacion,
     precio: (e) => (e.precio === null ? '' : (e.precio / 100).toFixed(2).replace('.', ',')),
@@ -24,8 +25,8 @@ export function aCsv(l: Lista, elementos: readonly Elemento[]): string {
   const fijos = CAMPOS.filter((c) => usa(l, c))
   const propios = propiosActivos(l)
   const filas = [
-    ['Nombre', ...fijos.map((c) => NOMBRES_CAMPO[c]), ...propios.map((c) => c.nombre), 'Apuntado'],
-    ...elementos.map((e) => [e.nombre, ...fijos.map((c) => de[c](e)), ...propios.map((c) => (c.tipo === 'si_no' ? { si: 'Sí', no: 'No' }[e.valores[c.id] ?? ''] ?? '' : paraEditarValor(c.tipo, e.valores[c.id] ?? ''))), e.apuntado]),
+    [tx.comun.nombre, ...fijos.map((c) => tx.listas.campos[c]), ...propios.map((c) => c.nombre), tx.listas.apuntado],
+    ...elementos.map((e) => [e.nombre, ...fijos.map((c) => de[c](e)), ...propios.map((c) => (c.tipo === 'si_no' ? { si: tx.comun.si, no: tx.comun.no }[e.valores[c.id] ?? ''] ?? '' : paraEditarValor(c.tipo, e.valores[c.id] ?? ''))), e.apuntado]),
   ]
   return `\uFEFF${filas.map((f) => f.map(celda).join(';')).join('\r\n')}\r\n`
 }

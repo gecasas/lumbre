@@ -1,5 +1,6 @@
 import { useApp } from '../../estado/contexto'
 import { pideEnlace, textoFallo } from '../textos'
+import { tx } from '../../idioma'
 
 /** Lo que necesita que alguien haga algo. Un corte de internet no sale aquí: se dice al pie, y se arregla solo. */
 export function useAvisosGoogle() {
@@ -18,10 +19,10 @@ export function AvisoGoogle() {
     <ul className="aviso-google">
       {avisos.map(({ calendario: c, fallo }) => (
         <li key={c.id}>
-          <p><strong>{c.nombre}</strong> no se puede actualizar. <span className="suave">{textoFallo(fallo)}</span></p>
+          <p><strong>{c.nombre}</strong> {tx.google.noSePuede} <span className="suave">{textoFallo(fallo)}</span></p>
           {fallo === 'llavero'
-            ? <button className="boton" disabled={google.actualizando} onClick={() => void cartero.actualizar(true)}>Volver a intentarlo</button>
-            : <button className="boton" onClick={() => abrir({ cual: 'conectar-google', id: c.id })}>Poner otro enlace</button>}
+            ? <button className="boton" disabled={google.actualizando} onClick={() => void cartero.actualizar(true)}>{tx.google.reintentar}</button>
+            : <button className="boton" onClick={() => abrir({ cual: 'conectar-google', id: c.id })}>{tx.google.ponerOtro}</button>}
         </li>
       ))}
     </ul>

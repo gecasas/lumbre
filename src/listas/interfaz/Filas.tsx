@@ -9,6 +9,7 @@ import type { Elemento, Estado, Lista } from '../tipos'
 import { ElegirNota, Nota } from './Nota'
 import { Favorito } from './Favorito'
 import { datosDe, nombreEstado } from './textos'
+import { tx } from '../../idioma'
 
 interface Props {
   lista: Lista
@@ -43,7 +44,7 @@ export function BotonEstado({ lista, elemento: e, hoy, tienda }: Pick<Props, 'li
   const siguiente: Estado = estados[(estados.findIndex(([x]) => x === ahora) + 1) % estados.length]![0]
   const nombre = nombreEstado(lista, e)
   return (
-    <button type="button" className="elemento-estado" data-estado={ahora} aria-label={`${e.nombre}: ${nombre}. Cambiar a ${estados.find(([x]) => x === siguiente)![1]}`} title={nombre} onClick={() => cambiar(tienda, e, (x) => cambiarEstado(x, siguiente, hoy))}>
+    <button type="button" className="elemento-estado" data-estado={ahora} aria-label={tx.listas.cambiarEstado(e.nombre, nombre, estados.find(([x]) => x === siguiente)![1])} title={nombre} onClick={() => cambiar(tienda, e, (x) => cambiarEstado(x, siguiente, hoy))}>
       <Casilla chica hecho={ahora === 'hecho'} {...(ahora === 'curso' && { lleno: 0.5 })} />
     </button>
   )
@@ -87,7 +88,7 @@ export const Ficha = memo(function Ficha(p: Props) {
         {datos && <span className="elemento-datos">{datos}</span>}
         {usa(lista, 'comentario') && e.comentario && <span className="ficha-comentario">{e.comentario}</span>}
       </button>
-      {usa(lista, 'nota') && <ElegirNota nota={e.nota} escala={lista.escala} etiqueta={`Nota de ${e.nombre}`} alCambiar={(nota) => cambiar(tienda, e, (x) => ({ ...x, nota }))} />}
+      {usa(lista, 'nota') && <ElegirNota nota={e.nota} escala={lista.escala} etiqueta={tx.listas.notaDe(e.nombre)} alCambiar={(nota) => cambiar(tienda, e, (x) => ({ ...x, nota }))} />}
     </li>
   )
 }, iguales)

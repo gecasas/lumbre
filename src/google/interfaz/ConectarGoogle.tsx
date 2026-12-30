@@ -8,6 +8,7 @@ import { COLORES } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
 import { problemaEnlace } from '../enlace'
 import type { CalendarioGoogle } from '../tipos'
+import { tx } from '../../idioma'
 
 const CONFIGURACION = 'https://calendar.google.com/calendar/r/settings'
 
@@ -27,42 +28,42 @@ export function ConectarGoogle({ calendario, alCerrar }: { calendario?: Calendar
       await cartero.releer(calendario.id)
     } else await tienda.hacer((d) => d.conectarGoogle(enlace.trim(), nombre.trim(), color))
     alCerrar()
-    avisar({ texto: calendario ? `${calendario.nombre} ya tiene su enlace nuevo.` : `${nombre.trim()} ya está en tu calendario.` })
+    avisar({ texto: calendario ? tx.google.conectar.cambiado(calendario.nombre) : tx.google.conectar.conectado(nombre.trim()) })
   }
   return (
-    <Dialogo titulo={calendario ? `Otro enlace para ${calendario.nombre}` : 'Conectar Google Calendar'} alCerrar={alCerrar}>
+    <Dialogo titulo={calendario ? tx.google.conectar.otroPara(calendario.nombre) : tx.google.conectar.titulo} alCerrar={alCerrar}>
       <form onSubmit={(e) => { e.preventDefault(); if (vale && !ocupado) void ejecutar(guardar) }}>
         <ol className="pasos-google">
           <li>
-            <p>Abre la configuración de Google Calendar en un ordenador. En el móvil no sale.</p>
-            <button type="button" className="boton" data-foco onClick={() => abrirFuera(CONFIGURACION)}><Icono id="enlace" />Abrir la configuración</button>
+            <p>{tx.google.conectar.abre}</p>
+            <button type="button" className="boton" data-foco onClick={() => abrirFuera(CONFIGURACION)}><Icono id="enlace" />{tx.google.conectar.abrir}</button>
             {abierto && <Abierto {...abierto} />}
           </li>
-          <li><p>En la columna de la izquierda, debajo de «Configuración de mis calendarios», pulsa el que quieras ver.</p></li>
-          <li><p>Baja hasta «Integrar el calendario» y busca <strong>«Dirección secreta en formato iCal»</strong>. La pública, que está más arriba, no sirve.</p></li>
+          <li><p>{tx.google.conectar.columna}</p></li>
+          <li><p>{tx.google.conectar.baja} <strong>{tx.google.conectar.secreta}</strong>{tx.google.conectar.laPublica}</p></li>
           <li>
-            <p>Cópiala con su botón y pégala aquí.</p>
+            <p>{tx.google.conectar.copiala}</p>
             <label className="campo">
-              Dirección secreta
+              {tx.google.conectar.direccion}
               <input type="password" value={enlace} maxLength={2000} autoComplete="off" spellCheck={false} aria-invalid={problema !== null} aria-describedby="t-enlace" onChange={(e) => setEnlace(e.target.value)} />
             </label>
-            <p id="t-enlace" aria-live="polite" className={problema ? 'error' : 'suave'}>{problema ?? (enlace.trim() ? 'Es del tipo correcto. Al conectar se comprueba con Google.' : 'Empieza por https://calendar.google.com/calendar/ical/')}</p>
+            <p id="t-enlace" aria-live="polite" className={problema ? 'error' : 'suave'}>{problema ?? (enlace.trim() ? tx.google.conectar.correcto : tx.google.conectar.empieza)}</p>
           </li>
         </ol>
         {!calendario && (
           <>
             <label className="campo">
-              Cómo quieres llamarlo
-              <input value={nombre} maxLength={60} placeholder="Trabajo" onChange={(e) => setNombre(e.target.value)} />
+              {tx.google.conectar.nombre}
+              <input value={nombre} maxLength={60} placeholder={tx.google.conectar.ejemplo} onChange={(e) => setNombre(e.target.value)} />
             </label>
             <ElegirColor color={color} alCambiar={setColor} />
           </>
         )}
-        <p className="suave">Quien tenga ese enlace puede leer el calendario entero, como si fuera una contraseña. Lumbre lo guarda solo en el llavero de tu sistema y no lo vuelve a enseñar. No puede cambiar nada en Google.</p>
+        <p className="suave">{tx.google.conectar.contrasena}</p>
         {error && <p role="alert" className="error">{error}</p>}
         <footer className="dialogo-pie">
-          <button className="boton boton-principal" disabled={!vale || ocupado}>{ocupado ? 'Comprobando…' : calendario ? 'Cambiar el enlace' : 'Conectar'}</button>
-          <button type="button" className="boton" onClick={alCerrar}>Cancelar</button>
+          <button className="boton boton-principal" disabled={!vale || ocupado}>{ocupado ? tx.google.conectar.comprobando : calendario ? tx.google.conectar.cambiar : tx.google.conectar.conectar}</button>
+          <button type="button" className="boton" onClick={alCerrar}>{tx.comun.cancelar}</button>
         </footer>
       </form>
     </Dialogo>

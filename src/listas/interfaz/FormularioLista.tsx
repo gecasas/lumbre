@@ -8,21 +8,15 @@ import { useReordenar } from '../../componentes/useReordenar'
 import { useApp } from '../../estado/contexto'
 import { colorCss } from '../../habitos/colores'
 import { Icono } from '../../navegacion/Icono'
-import { plural } from '../../reloj/textos'
-import { limpios, nombreDeCopia, NOMBRES_CAMPO, NOMBRES_TIPO, problemaLista, ultimoOrden } from '../campos'
+import { limpios, nombreDeCopia, problemaLista, ultimoOrden } from '../campos'
 import { aCsv } from '../csv'
 import { dePlantilla, PLANTILLAS } from '../plantillas'
-import { CAMPOS, ICONOS_LISTA, type CampoFijo, type CampoGuardado, type Elemento, type Lista, type ListaGuardada, type TipoCampo } from '../tipos'
+import { CAMPOS, ICONOS_LISTA, type CampoGuardado, type Elemento, type Lista, type ListaGuardada, type TipoCampo } from '../tipos'
 import { ordenar } from '../ver'
 import { DibujoLista } from './DibujoLista'
 import { ElegirPlantilla } from './Portada'
+import { tx } from '../../idioma'
 
-const NOMBRES_ICONO: Record<(typeof ICONOS_LISTA)[number], string> = {
-  cine: 'Claqueta', tele: 'Televisor', libro: 'Libro', mando: 'Mando', cubiertos: 'Cubiertos', maleta: 'Maleta', regalo: 'Regalo', papel: 'Papel', musica: 'Música', copa: 'Copa', planta: 'Planta', corazon: 'Corazón', bombilla: 'Bombilla', casa: 'Casa',
-}
-const PARA_QUE: Record<CampoFijo, string> = {
-  estado: 'Lo pendiente y lo hecho', nota: 'Con estrellas o de 0 a 10', hecho: 'Aparte de cuándo lo apuntaste', favorito: 'Para encontrarlo antes', comentario: 'Lo que quieras contar', ubicacion: 'Con un botón para buscarla en el mapa', precio: 'En euros', enlace: 'Una página de internet', etiquetas: 'Para agrupar a tu manera',
-}
 interface Borrador extends CampoGuardado { clave: number }
 
 export function FormularioLista({ lista, plantilla, alCerrar }: { lista?: Lista; plantilla?: string; alCerrar: () => void }) {
@@ -31,8 +25,8 @@ export function FormularioLista({ lista, plantilla, alCerrar }: { lista?: Lista;
   const [inicial, setInicial] = useState<ListaGuardada | null>(() => lista ?? (plantilla ? partir(plantilla) : null))
   if (!inicial)
     return (
-      <Dialogo titulo="¿Qué quieres recordar?" ancho alCerrar={alCerrar}>
-        <p className="suave">Cada una trae los campos que le pegan. Se pueden cambiar cuando quieras.</p>
+      <Dialogo titulo={tx.listas.queRecordar} ancho alCerrar={alCerrar}>
+        <p className="suave">{tx.listas.cadaUna}</p>
         <ElegirPlantilla alElegir={(id) => setInicial(partir(id))} />
       </Dialogo>
     )
@@ -57,22 +51,22 @@ function Formulario({ inicial, lista, alCerrar }: { inicial: ListaGuardada; list
   const guardar = () => void ejecutar(async () => {
     const id = await tienda.hacer((d) => d.guardarLista(datos))
     alCerrar()
-    if (lista) return avisar({ texto: `Guardada: ${datos.nombre}.` })
+    if (lista) return avisar({ texto: tx.listas.guardada(datos.nombre) })
     abrirLista(id)
-    avisar({ texto: `Lista creada: ${datos.nombre}.`, deshacer: () => tienda.hacer((d) => d.borrarLista(id)) })
+    avisar({ texto: tx.listas.creada(datos.nombre), deshacer: () => tienda.hacer((d) => d.borrarLista(id)) })
   })
 
   if (lista && borrando) return <Borrar lista={lista} suyos={suyos} alCerrar={alCerrar} alVolver={() => setBorrando(false)} />
   return (
-    <Dialogo titulo={lista ? 'Editar lista' : 'Nueva lista'} alCerrar={alCerrar}>
+    <Dialogo titulo={lista ? tx.listas.editarLista : tx.listas.nuevaLista} alCerrar={alCerrar}>
       <form className="formulario formulario-lista" style={{ '--color': colorCss(l.color) } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (!problema) guardar() }}>
-        <label className="campo campo-ancho">Nombre<input data-foco value={l.nombre} maxLength={60} placeholder="Mi lista" onChange={(e) => cambiar({ nombre: e.target.value })} /></label>
+        <label className="campo campo-ancho">{tx.comun.nombre}<input data-foco value={l.nombre} maxLength={60} placeholder={tx.listas.miLista} onChange={(e) => cambiar({ nombre: e.target.value })} /></label>
         <div className="campo campo-ancho">
-          Icono
-          <div className="opciones iconos" role="radiogroup" aria-label="Icono">
+          {tx.listas.icono}
+          <div className="opciones iconos" role="radiogroup" aria-label={tx.listas.icono}>
             {ICONOS_LISTA.map((i) => (
-              <label key={i} className="opcion" title={NOMBRES_ICONO[i]}>
-                <input type="radio" name="icono" aria-label={NOMBRES_ICONO[i]} checked={i === l.icono} onChange={() => cambiar({ icono: i })} />
+              <label key={i} className="opcion" title={tx.listas.iconos[i]}>
+                <input type="radio" name="icono" aria-label={tx.listas.iconos[i]} checked={i === l.icono} onChange={() => cambiar({ icono: i })} />
                 <span><DibujoLista icono={i} /></span>
               </label>
             ))}
@@ -81,22 +75,22 @@ function Formulario({ inicial, lista, alCerrar }: { inicial: ListaGuardada; list
         <div className="campo-ancho"><ElegirColor color={l.color} alCambiar={(color) => cambiar({ color })} /></div>
 
         <fieldset className="campo-ancho lista-campos">
-          <legend>Qué guarda de cada cosa</legend>
-          <p className="suave">El día en que lo apuntas se guarda siempre. Quitar un campo solo lo esconde: lo escrito vuelve si lo pones otra vez.</p>
+          <legend>{tx.listas.queGuarda}</legend>
+          <p className="suave">{tx.listas.queGuardaAyuda}</p>
           {CAMPOS.map((c) => {
             const puesto = l.campos.includes(c)
             return (
               <div key={c} className="lista-campo">
                 <label className="casilla-texto">
                   <input type="checkbox" checked={puesto} onChange={() => cambiar({ campos: puesto ? l.campos.filter((x) => x !== c) : [...l.campos, c] })} />
-                  <span>{NOMBRES_CAMPO[c]}<small>{PARA_QUE[c]}</small></span>
+                  <span>{tx.listas.campos[c]}<small>{tx.listas.paraQue[c]}</small></span>
                 </label>
-                {puesto && c === 'nota' && <Opciones nombre="escala" etiqueta="Escala de la nota" valor={l.escala} opciones={[['estrellas', '5 estrellas'], ['diez', 'De 0 a 10']]} alCambiar={(escala) => cambiar({ escala })} />}
+                {puesto && c === 'nota' && <Opciones nombre="escala" etiqueta={tx.listas.escala} valor={l.escala} opciones={[['estrellas', tx.listas.cincoEstrellas], ['diez', tx.listas.deCeroADiez]]} alCambiar={(escala) => cambiar({ escala })} />}
                 {puesto && c === 'estado' && (
                   <div className="lista-estados">
-                    <label className="campo">Pendiente<input value={l.estadoPendiente} maxLength={30} onChange={(e) => cambiar({ estadoPendiente: e.target.value })} /></label>
-                    <label className="campo">A medias, si quieres<input value={l.estadoCurso} maxLength={30} placeholder="No se usa" onChange={(e) => cambiar({ estadoCurso: e.target.value })} /></label>
-                    <label className="campo">Hecho<input value={l.estadoHecho} maxLength={30} onChange={(e) => cambiar({ estadoHecho: e.target.value })} /></label>
+                    <label className="campo">{tx.listas.pendiente}<input value={l.estadoPendiente} maxLength={30} onChange={(e) => cambiar({ estadoPendiente: e.target.value })} /></label>
+                    <label className="campo">{tx.listas.aMedias}<input value={l.estadoCurso} maxLength={30} placeholder={tx.listas.noSeUsa} onChange={(e) => cambiar({ estadoCurso: e.target.value })} /></label>
+                    <label className="campo">{tx.comun.hecho}<input value={l.estadoHecho} maxLength={30} onChange={(e) => cambiar({ estadoHecho: e.target.value })} /></label>
                   </div>
                 )}
               </div>
@@ -108,8 +102,8 @@ function Formulario({ inicial, lista, alCerrar }: { inicial: ListaGuardada; list
 
         {(error ?? (l.nombre ? problema : null)) && <p role="alert" className="error campo-ancho">{error ?? problema}</p>}
         <footer className="dialogo-pie campo-ancho">
-          <button className="boton boton-principal" disabled={ocupado || problema !== null}>{lista ? 'Guardar' : 'Crear lista'}</button>
-          <button type="button" className="boton" onClick={alCerrar}>Cancelar</button>
+          <button className="boton boton-principal" disabled={ocupado || problema !== null}>{lista ? tx.comun.guardar : tx.listas.crear}</button>
+          <button type="button" className="boton" onClick={alCerrar}>{tx.comun.cancelar}</button>
           {lista && <MasAcciones lista={lista} suyos={suyos} ocupado={ocupado} ejecutar={ejecutar} alCerrar={alCerrar} alBorrar={() => setBorrando(true)} />}
         </footer>
       </form>
@@ -125,25 +119,25 @@ function MasAcciones({ lista, suyos, ocupado, ejecutar, alCerrar, alBorrar }: { 
     const id = await tienda.hacer((d) => d.duplicarLista(lista.id, nombre, hoy, true))
     alCerrar()
     abrirLista(id)
-    avisar({ texto: `Duplicada: ${nombre}.`, deshacer: async () => { await tienda.hacer((d) => d.borrarLista(id)); abrirLista(lista.id) } })
+    avisar({ texto: tx.listas.duplicada(nombre), deshacer: async () => { await tienda.hacer((d) => d.borrarLista(id)); abrirLista(lista.id) } })
   })
   const archivar = () => {
     tienda.cambiarLista({ ...lista, archivada: !lista.archivada })
     alCerrar()
     if (!lista.archivada) abrirLista(null)
-    avisar({ texto: `${lista.archivada ? 'Recuperada' : 'Archivada'}: ${lista.nombre}.`, deshacer: () => tienda.cambiarLista(lista) })
+    avisar({ texto: `${lista.archivada ? tx.listas.recuperada : tx.listas.archivada}: ${lista.nombre}.`, deshacer: () => tienda.cambiarLista(lista) })
   }
   const exportar = () => void ejecutar(async () => {
     const ruta = await tienda.exportarCsv(lista.nombre, aCsv(lista, ordenar(lista, suyos)))
     alCerrar()
-    avisar({ texto: `Guardada en ${ruta}` })
+    avisar({ texto: tx.listas.guardadaEn(ruta) })
   })
   return (
     <span className="dialogo-aparte lista-acciones">
-      <button type="button" className="boton boton-suave" disabled={ocupado} onClick={duplicar}>Duplicar</button>
-      {suyos.length > 0 && <button type="button" className="boton boton-suave" disabled={ocupado} onClick={exportar}>Exportar a CSV</button>}
-      <button type="button" className="boton boton-suave" disabled={ocupado} onClick={archivar}>{lista.archivada ? 'Recuperar' : 'Archivar'}</button>
-      <button type="button" className="boton boton-suave" disabled={ocupado} onClick={alBorrar}>Borrar</button>
+      <button type="button" className="boton boton-suave" disabled={ocupado} onClick={duplicar}>{tx.listas.duplicar}</button>
+      {suyos.length > 0 && <button type="button" className="boton boton-suave" disabled={ocupado} onClick={exportar}>{tx.listas.exportar}</button>}
+      <button type="button" className="boton boton-suave" disabled={ocupado} onClick={archivar}>{lista.archivada ? tx.comun.recuperar : tx.comun.archivar}</button>
+      <button type="button" className="boton boton-suave" disabled={ocupado} onClick={alBorrar}>{tx.comun.borrar}</button>
     </span>
   )
 }
@@ -159,7 +153,7 @@ function Borrar({ lista, suyos, alCerrar, alVolver }: { lista: Lista; suyos: rea
     alCerrar()
     abrirLista(null)
     avisar({
-      texto: `Borrada: ${lista.nombre}.`,
+      texto: tx.listas.borrada(lista.nombre),
       deshacer: () => tienda.hacer(async (d) => {
         await d.reponer(lista, [...suyos])
         if (!deFuera.length) return
@@ -170,20 +164,21 @@ function Borrar({ lista, suyos, alCerrar, alVolver }: { lista: Lista; suyos: rea
       }),
     })
   })
+  const [antes, despues] = tx.listas.seBorrara(suyos.length)
   return (
-    <Dialogo titulo="Borrar lista" alCerrar={alCerrar}>
-      <p>Se borrará <strong>{lista.nombre}</strong>{suyos.length > 0 && <> con {plural(suyos.length, 'elemento', 'elementos')}</>}.</p>
-      <p className="suave">Si solo quieres dejar de verla, archívala: lo conserva todo.</p>
+    <Dialogo titulo={tx.listas.borrarLista} alCerrar={alCerrar}>
+      <p>{antes}<strong>{lista.nombre}</strong>{despues}</p>
+      <p className="suave">{tx.listas.mejorArchivar}</p>
       {error && <p role="alert" className="error">{error}</p>}
       <footer className="dialogo-pie">
-        <button className="boton boton-peligro" disabled={ocupado} onClick={borrar}>Borrar</button>
-        <button className="boton" autoFocus onClick={alVolver}>No borrar</button>
+        <button className="boton boton-peligro" disabled={ocupado} onClick={borrar}>{tx.comun.borrar}</button>
+        <button className="boton" autoFocus onClick={alVolver}>{tx.comun.noBorrar}</button>
       </footer>
     </Dialogo>
   )
 }
 
-const TIPOS = Object.entries(NOMBRES_TIPO) as [TipoCampo, string][]
+const tipos = () => Object.entries(tx.listas.tiposCampo) as [TipoCampo, string][]
 
 function CamposPropios({ campos, suyos, alCambiar, nuevaClave }: { campos: readonly Borrador[]; suyos: readonly Elemento[]; alCambiar: (campos: Borrador[]) => void; nuevaClave: () => number }) {
   const [quitando, setQuitando] = useState<number | null>(null)
@@ -195,36 +190,36 @@ function CamposPropios({ campos, suyos, alCambiar, nuevaClave }: { campos: reado
   }
   return (
     <fieldset className="campo-ancho lista-campos">
-      <legend>Campos tuyos</legend>
+      <legend>{tx.listas.camposTuyos}</legend>
       <ul className="campos-propios" {...mandos}>
         {campos.map((c, i) => {
           const escritos = c.id === null ? 0 : suyos.filter((e) => e.valores[c.id!] !== undefined).length
           return (
             <li key={c.clave} data-orden={c.clave} data-activo={c.activo}>
               <div className="campo-propio">
-                {campos.length > 1 && <Asa nombre={c.nombre || 'el campo'} />}
-                <label className="campo"><span className="oculto">Nombre del campo {i + 1}</span><input value={c.nombre} maxLength={40} placeholder="Nombre del campo" onChange={(e) => poner(c.clave, { nombre: e.target.value })} /></label>
-                {c.id !== null && <span className="suave">{NOMBRES_TIPO[c.tipo]}{!c.activo && ', oculto'}</span>}
-                <button type="button" className="boton-icono" aria-label={`Subir ${c.nombre || 'el campo'}`} disabled={i === 0} onClick={() => mover(c.clave, i - 1)}><Icono id="arriba" /></button>
-                <button type="button" className="boton-icono" aria-label={`Bajar ${c.nombre || 'el campo'}`} disabled={i === campos.length - 1} onClick={() => mover(c.clave, i + 1)}><Icono id="abajo" /></button>
-                {c.id !== null && <button type="button" className="boton boton-suave" aria-label={`${c.activo ? 'Ocultar' : 'Mostrar'} ${c.nombre}`} onClick={() => poner(c.clave, { activo: !c.activo })}>{c.activo ? 'Ocultar' : 'Mostrar'}</button>}
-                <button type="button" className="boton-icono" aria-label={`Quitar ${c.nombre || 'el campo'}`} onClick={() => (escritos ? setQuitando(c.clave) : quitar(c.clave))}><Icono id="cerrar" /></button>
+                {campos.length > 1 && <Asa nombre={c.nombre || tx.listas.elCampo} />}
+                <label className="campo"><span className="oculto">{tx.listas.nombreCampoN(i + 1)}</span><input value={c.nombre} maxLength={40} placeholder={tx.listas.nombreCampo} onChange={(e) => poner(c.clave, { nombre: e.target.value })} /></label>
+                {c.id !== null && <span className="suave">{tx.listas.tiposCampo[c.tipo]}{!c.activo && tx.listas.yOculto}</span>}
+                <button type="button" className="boton-icono" aria-label={tx.comun.subir(c.nombre || tx.listas.elCampo)} disabled={i === 0} onClick={() => mover(c.clave, i - 1)}><Icono id="arriba" /></button>
+                <button type="button" className="boton-icono" aria-label={tx.comun.bajar(c.nombre || tx.listas.elCampo)} disabled={i === campos.length - 1} onClick={() => mover(c.clave, i + 1)}><Icono id="abajo" /></button>
+                {c.id !== null && <button type="button" className="boton boton-suave" aria-label={`${c.activo ? tx.listas.ocultar : tx.listas.mostrar} ${c.nombre}`} onClick={() => poner(c.clave, { activo: !c.activo })}>{c.activo ? tx.listas.ocultar : tx.listas.mostrar}</button>}
+                <button type="button" className="boton-icono" aria-label={tx.comun.quitarEste(c.nombre || tx.listas.elCampo)} onClick={() => (escritos ? setQuitando(c.clave) : quitar(c.clave))}><Icono id="cerrar" /></button>
               </div>
               {/* El tipo de uno que ya existe no se cambia: lo escrito podría dejar de valer. */}
-              {c.id === null && <Opciones nombre={`tipo${c.clave}`} etiqueta={`Tipo de ${c.nombre || 'el campo'}`} valor={c.tipo} opciones={TIPOS} alCambiar={(tipo) => poner(c.clave, { tipo })} />}
-              {c.tipo === 'opciones' && <label className="campo">Opciones, una por línea<textarea rows={3} value={c.opciones.join('\n')} maxLength={4000} placeholder={'En el cine\nEn casa'} onChange={(e) => poner(c.clave, { opciones: e.target.value.split('\n') })} /></label>}
+              {c.id === null && <Opciones nombre={`tipo${c.clave}`} etiqueta={tx.listas.tipoDe(c.nombre || tx.listas.elCampo)} valor={c.tipo} opciones={tipos()} alCambiar={(tipo) => poner(c.clave, { tipo })} />}
+              {c.tipo === 'opciones' && <label className="campo">{tx.listas.opcionesPorLinea}<textarea rows={3} value={c.opciones.join('\n')} maxLength={4000} placeholder={tx.listas.ejemploOpciones} onChange={(e) => poner(c.clave, { opciones: e.target.value.split('\n') })} /></label>}
               {quitando === c.clave && (
                 <p role="alert" className="campo-quitar">
-                  {plural(escritos, 'elemento tiene', 'elementos tienen')} algo escrito aquí. Si lo quitas y guardas la lista, se borra.
-                  <button type="button" className="boton boton-peligro" onClick={() => quitar(c.clave)}>Quitarlo</button>
-                  <button type="button" className="boton" onClick={() => { setQuitando(null); poner(c.clave, { activo: false }) }}>Mejor ocultarlo</button>
+                  {tx.listas.hayEscrito(escritos)}
+                  <button type="button" className="boton boton-peligro" onClick={() => quitar(c.clave)}>{tx.listas.quitarlo}</button>
+                  <button type="button" className="boton" onClick={() => { setQuitando(null); poner(c.clave, { activo: false }) }}>{tx.listas.mejorOcultarlo}</button>
                 </p>
               )}
             </li>
           )
         })}
       </ul>
-      <button type="button" className="boton boton-suave" disabled={campos.length >= 20} onClick={() => alCambiar([...campos, { clave: nuevaClave(), id: null, nombre: '', tipo: 'texto', opciones: [], activo: true }])}><Icono id="mas" />Añadir un campo</button>
+      <button type="button" className="boton boton-suave" disabled={campos.length >= 20} onClick={() => alCambiar([...campos, { clave: nuevaClave(), id: null, nombre: '', tipo: 'texto', opciones: [], activo: true }])}><Icono id="mas" />{tx.listas.anadirCampo}</button>
     </fieldset>
   )
 }

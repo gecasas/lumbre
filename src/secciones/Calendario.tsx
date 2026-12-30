@@ -15,7 +15,7 @@ import { Franjas } from '../fechas/interfaz/Franjas'
 import { Globo } from '../fechas/interfaz/Globo'
 import { useEspeciales } from '../fechas/useEspeciales'
 import { AvisoGoogle } from '../google/interfaz/AvisoGoogle'
-import { resumenGoogle, SOLO_SE_MIRA } from '../google/textos'
+import { resumenGoogle } from '../google/textos'
 import { esDeGoogle, type EventoVisto } from '../google/tipos'
 import { colorCss } from '../habitos/colores'
 import { motivo } from '../habitos/interfaz/textosPausa'
@@ -55,7 +55,7 @@ export function Calendario({ ahora }: { ahora: Date }) {
   const [dia, setDia] = useState(hoy)
   const arrastre = useArrastre({
     alCrear: (nuevo) => abrir({ cual: 'evento', nuevo }),
-    alIntentar: () => avisar({ texto: SOLO_SE_MIRA }),
+    alIntentar: () => avisar({ texto: tx.google.soloSeMira }),
     alCambiar: (antes, despues) => {
       tienda.cambiarEvento(despues)
       const movido = antes.fecha !== despues.fecha || antes.hora !== despues.hora

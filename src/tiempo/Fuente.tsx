@@ -22,12 +22,12 @@ export function EnlaceOpenMeteo() {
 
 /** De dónde sale el tiempo y, si hace falta, desde cuándo no se actualiza. */
 export function Fuente({ ciudad, parte, fallo, ahora }: { ciudad: string; parte: Parte | null; fallo: boolean; ahora: Date }) {
-  if (!parte) return fallo ? <p className="fuente" role="status">Sin conexión: no se sabe el tiempo de {ciudad}</p> : null
+  if (!parte) return fallo ? <p className="fuente" role="status">{tx.tiempo.sinConexion(ciudad)}</p> : null
   const pedido = new Date(parte.pedido)
   const cuando = `${fechaLocal(pedido) === fechaLocal(ahora) ? '' : `${diaYMes(fechaLocal(pedido))}, `}${HORA.format(pedido)}`
   return (
     <p className="fuente">
-      {ciudad} · {sinActualizar(parte, ahora) && <span role="status">Tiempo sin actualizar desde las {cuando} · </span>}
+      {ciudad} · {sinActualizar(parte, ahora) && <span role="status">{tx.tiempo.sinActualizar(cuando)} · </span>}
       <EnlaceOpenMeteo />
     </p>
   )

@@ -5,6 +5,7 @@ import { malaga } from '../paisaje/malaga'
 import { useCiudad } from '../tiempo/useCiudad'
 import { colocar, dondeBajar, type Rect } from './colocar'
 import { pasosDelTour, textoSecreto, type Paso } from './pasos'
+import { tx } from '../idioma'
 
 const suma = (rects: DOMRect[]): Rect | null => {
   if (!rects.length) return null
@@ -106,7 +107,7 @@ export function Tour({ alAcabar }: { alAcabar: () => void }) {
     <dialog
       ref={dialogo}
       className="tour"
-      aria-label="Tour por Lumbre"
+      aria-label={tx.tour.nombre}
       onCancel={(e) => {
         e.preventDefault()
         alAcabar()
@@ -134,15 +135,15 @@ export function Tour({ alAcabar }: { alAcabar: () => void }) {
           <p>{paso.id === 'farola' ? textoSecreto(sitio?.conFaro ?? true) : paso.texto}</p>
         </div>
         <footer>
-          <span className="suave">{n + 1} de {pasos.length}</span>
-          {!ultimo && <button className="boton boton-suave" onClick={alAcabar}>Saltar</button>}
+          <span className="suave">{tx.comun.nDe(n + 1, pasos.length)}</span>
+          {!ultimo && <button className="boton boton-suave" onClick={alAcabar}>{tx.tour.saltar}</button>}
           <span className="tour-pasos">
-            {n > 0 && <button className="boton" onClick={() => mover(-1)}>Atrás</button>}
-            <button ref={seguir} className="boton boton-principal" onClick={() => (ultimo ? alAcabar() : mover(1))}>{ultimo ? 'Terminar' : 'Siguiente'}</button>
+            {n > 0 && <button className="boton" onClick={() => mover(-1)}>{tx.tour.atras}</button>}
+            <button ref={seguir} className="boton boton-principal" onClick={() => (ultimo ? alAcabar() : mover(1))}>{ultimo ? tx.tour.terminar : tx.tour.siguiente}</button>
           </span>
         </footer>
       </div>
-      {h && sitio?.conFaro && <button className="tour-faro" aria-label="El faro: tres clics seguidos" style={enPx({ x: h.x + 9, y: h.y + 9, ancho: h.ancho - 18, alto: h.alto - 18 })} onClick={alFaro} />}
+      {h && sitio?.conFaro && <button className="tour-faro" aria-label={tx.tour.faro} style={enPx({ x: h.x + 9, y: h.y + 9, ancho: h.ancho - 18, alto: h.alto - 18 })} onClick={alFaro} />}
     </dialog>
   )
 }
