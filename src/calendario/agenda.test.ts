@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adivinarClase, agarre, cambiarHoras, colocar, comparar, cuentaAtras, estirar, estirarHasta, eventoDeLinea, eventoDePendiente, faltan, fin, hueco, leerHora, minutosEntre, mover, pasadas, pausaEn, primeraHora, problemaEvento, proximos, recolocar, semanasDelMes, soltar } from './agenda'
+import { adivinarClase, agarre, cambiarHoras, amontonar, colocar, comparar, cuentaAtras, estirar, estirarHasta, eventoDeLinea, eventoDePendiente, faltan, fin, hueco, leerHora, minutosEntre, mover, pasadas, pausaEn, primeraHora, problemaEvento, proximos, recolocar, semanasDelMes, soltar } from './agenda'
 import type { Evento } from './tipos'
 import type { Horas } from './agenda'
 
@@ -159,5 +159,25 @@ describe('las horas del formulario', () => {
     const larga = escribir(una, 'hasta', '12:15')
     expect(larga.minutos).toBe(135)
     expect(escribir(larga, 'desde', '08:00').hasta).toBe('10:15')
+  })
+})
+
+describe('muchos a la vez', () => {
+  const uno = (id: number, hora: string, minutos = 60): Evento => ({ id, titulo: `E${id}`, clase: 'evento', fecha: '2026-12-23', hora, minutos, nota: '', tarea: null })
+  const ver = (lista: Evento[], fijo?: number) => amontonar(colocar(lista, '2026-12-23'), 2, fijo)
+  it('hasta dos se quedan como están', () => {
+    const lista = [uno(1, '10:00'), uno(2, '10:30'), uno(3, '15:00')]
+    expect(ver(lista)).toEqual({ sueltos: colocar(lista, '2026-12-23'), montones: [] })
+  })
+  it('los demás se cuentan juntos y no se pierde ninguno', () => {
+    const { sueltos, montones } = ver([1, 2, 3, 4, 5].map((n) => uno(n, '10:00', n * 15)).concat(uno(6, '16:00')))
+    expect(sueltos).toHaveLength(3)
+    expect(sueltos.at(-1)).toMatchObject({ columnas: 1 })
+    expect(montones).toEqual([{ desde: 600, hasta: 645, cuantos: 3 }])
+  })
+  it('el que se arrastra se ve siempre', () => {
+    const lista = [1, 2, 3, 4].map((n) => uno(n, '10:00'))
+    expect(ver(lista, 4).sueltos.map((c) => c.evento.id)).toContain(4)
+    expect(ver(lista, 4).montones[0]!.cuantos).toBe(1)
   })
 })

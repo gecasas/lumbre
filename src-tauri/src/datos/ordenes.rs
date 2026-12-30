@@ -4,21 +4,24 @@ use super::{
     base::{fallo, Problema, Res},
     calendario::{self, Evento, Vacaciones},
     dinero::{self, Categoria, Dinero, Limite, Movimiento},
+    google::{self, Calendario, Oculto},
     habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
     hoy::{self, Animo, DatosTarjeta, EnTarjetas, Hoy, Pendiente},
     listas::{self, Elemento, Lista},
     objetivos::{self, Objetivo},
+    segunda::{self, Segunda},
     Almacen, Copia,
 };
+use crate::google::{Google, PorReconectar};
 use serde::{Deserialize, Serialize};
 use std::{
     env,
     path::{Path, PathBuf},
-    sync::{Mutex, MutexGuard},
+    sync::{mpsc, Arc, Mutex, MutexGuard},
 };
-use tauri::{App, Manager, State};
+use tauri::{App, AppHandle, Emitter, Manager, State};
 
-type Compartido<'a> = State<'a, Mutex<Almacen>>;
+pub type Compartido<'a> = State<'a, Mutex<Almacen>>;
 
 /// Lo real, el desarrollo y la medición no comparten carpeta.
 const VARIANTE: &str = if cfg!(feature = "medir") {
@@ -42,14 +45,35 @@ pub fn preparar(app: &App) -> tauri::Result<()> {
         &app.config().identifier,
         forzada,
     );
-    app.manage(Mutex::new(Almacen::abrir(
+    let mut almacen = Almacen::abrir(&carpeta, &app.package_info().version.to_string());
+    let (timbre, llamadas) = mpsc::channel();
+    // Otra ventana no puede llevar las copias a la vez que la que manda.
+    if almacen.cerrojo.is_some() {
+        almacen.timbre = Some(timbre);
+    }
+    app.manage(Mutex::new(almacen));
+    app.manage(Google::nuevo(
         &carpeta,
-        &app.package_info().version.to_string(),
-    )));
+        es_la_real(),
+        env::var("LUMBRE_GOOGLE").ok(),
+    ));
+    let segunda = Arc::new(Segunda::abrir(&carpeta));
+    app.manage(segunda.clone());
+    let aviso = app.handle().clone();
+    std::thread::spawn(move || {
+        segunda::vigilar(&segunda, &llamadas, || {
+            let _ = aviso.emit("copias", ());
+        })
+    });
     Ok(())
 }
 
-fn tomar<'a>(almacen: &'a Compartido) -> Res<MutexGuard<'a, Almacen>> {
+/// La app de diario con sus datos de siempre. Con otra carpeta es una prueba.
+fn es_la_real() -> bool {
+    VARIANTE.is_empty() && env::var_os("LUMBRE_DATOS").is_none()
+}
+
+pub fn tomar(almacen: &Mutex<Almacen>) -> Res<MutexGuard<'_, Almacen>> {
     almacen
         .lock()
         .or_else(|_| fallo("La app se ha quedado en mal estado. Ciérrala y ábrela."))
@@ -69,6 +93,9 @@ pub struct Contenido {
     objetivos: Vec<Objetivo>,
     listas: Vec<Lista>,
     elementos: Vec<Elemento>,
+    /// Los de Google. Sus eventos no están en la base: se piden aparte.
+    calendarios: Vec<Calendario>,
+    ocultos: Vec<Oculto>,
 }
 
 #[derive(Serialize)]
@@ -109,6 +136,8 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
                     objetivos: objetivos::leer(base)?,
                     listas: listas::leer(base)?,
                     elementos: listas::leer_elementos(base)?,
+                    calendarios: google::leer(base)?,
+                    ocultos: google::leer_ocultos(base)?,
                 }),
                 aviso_copia: almacen.aviso_copia.clone(),
             }
@@ -361,32 +390,155 @@ pub fn reponer(almacen: Compartido, lista: Option<Lista>, elementos: Vec<Element
     tomar(&almacen)?.escribir(|tx| listas::reponer(tx, lista.as_ref(), &elementos))
 }
 
+/// En un hilo aparte: la segunda carpeta puede ser un USB lento o una de red.
+async fn aparte<T: Send + 'static>(
+    app: AppHandle,
+    hacer: impl FnOnce(&AppHandle, &Segunda) -> Res<T> + Send + 'static,
+) -> Res<T> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let segunda = app.state::<Arc<Segunda>>().inner().clone();
+        hacer(&app, &segunda)
+    })
+    .await
+    .unwrap_or_else(|_| fallo("Algo ha fallado al hacer la copia."))
+}
+
+#[derive(Serialize)]
+pub struct EstadoCopias {
+    ruta: String,
+    ultima: Option<String>,
+    cuantas: usize,
+    segunda: segunda::Estado,
+}
+
+fn estado(app: &AppHandle, segunda: &Segunda) -> Res<EstadoCopias> {
+    let almacen = app.state::<Mutex<Almacen>>();
+    let almacen = tomar(&almacen)?;
+    let copias = almacen.listar_copias()?;
+    Ok(EstadoCopias {
+        ruta: almacen.copias().display().to_string(),
+        ultima: copias.first().map(|c| c.fecha.clone()),
+        cuantas: copias.len(),
+        segunda: segunda.estado(),
+    })
+}
+
+#[tauri::command]
+pub async fn estado_copias(app: AppHandle) -> Res<EstadoCopias> {
+    aparte(app, estado).await
+}
+
+/// En las dos carpetas. Si la segunda no puede, lo dice su estado: la principal ya está hecha.
+#[tauri::command]
+pub async fn copiar_ahora(app: AppHandle) -> Res<EstadoCopias> {
+    aparte(app, |app, segunda| {
+        tomar(&app.state::<Mutex<Almacen>>())?.copia_a_mano()?;
+        segunda.poner_al_dia();
+        estado(app, segunda)
+    })
+    .await
+}
+
+/// Abre la ventana del sistema y dice qué carpeta se ha elegido, si vale. Todavía no cambia nada.
+#[tauri::command]
+pub async fn elegir_segunda(app: AppHandle) -> Res<Option<String>> {
+    aparte(app, |app, segunda| match crate::carpeta::elegir(app)? {
+        Some(ruta) => segunda.revisar(&ruta).map(Some),
+        None => Ok(None),
+    })
+    .await
+}
+
+/// Sin ruta, deja de usarse.
+#[tauri::command]
+pub async fn usar_segunda(app: AppHandle, ruta: Option<String>) -> Res<EstadoCopias> {
+    aparte(app, |app, segunda| {
+        match ruta {
+            Some(ruta) => {
+                segunda.usar(Path::new(&ruta))?;
+                segunda.poner_al_dia();
+            }
+            None => segunda.dejar()?,
+        }
+        estado(app, segunda)
+    })
+    .await
+}
+
 #[tauri::command(async)]
 pub fn listar_copias(almacen: Compartido) -> Res<Vec<Copia>> {
     tomar(&almacen)?.listar_copias()
 }
 
-#[tauri::command(async)]
-pub fn restaurar_copia(almacen: Compartido, nombre: String) -> Res<()> {
-    tomar(&almacen)?.restaurar(&nombre)
+#[tauri::command]
+pub async fn listar_segunda(app: AppHandle) -> Res<Vec<Copia>> {
+    aparte(app, |_, segunda| segunda.listar()).await
 }
 
-#[tauri::command(async)]
-pub fn importar(almacen: Compartido, texto: String) -> Res<()> {
-    tomar(&almacen)?.importar(&texto)
+/// Los de Google que desaparezcan con el cambio no dejan su enlace en el llavero.
+async fn sustituir(
+    app: AppHandle,
+    cambio: impl FnOnce(&mut Almacen, &Segunda) -> Res<()> + Send + 'static,
+) -> Res<()> {
+    aparte(app, |app, segunda| {
+        app.state::<Google>()
+            .tras_sustituir(&app.state::<Mutex<Almacen>>(), |a| cambio(a, segunda))
+    })
+    .await
 }
 
-#[tauri::command(async)]
-pub fn empezar_de_cero(almacen: Compartido) -> Res<()> {
-    tomar(&almacen)?.empezar_de_cero()
+/// De dónde saldrían los datos nuevos.
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Origen {
+    Copia { nombre: String, segunda: bool },
+    Archivo(String),
+}
+
+/// Los calendarios de Google que habría que volver a conectar después. Falla si esos datos no sirven. No cambia nada.
+#[tauri::command]
+pub async fn por_reconectar(app: AppHandle, origen: Origen) -> Res<PorReconectar> {
+    aparte(app, |app, otra| {
+        let almacen = app.state::<Mutex<Almacen>>();
+        let nueva = match origen {
+            Origen::Copia {
+                nombre,
+                segunda: true,
+            } => {
+                let bytes = otra.leer(&nombre)?;
+                tomar(&almacen)?.leer_bytes(&bytes)?
+            }
+            Origen::Copia { nombre, .. } => tomar(&almacen)?.leer_copia(&nombre)?,
+            Origen::Archivo(texto) => tomar(&almacen)?.leer_archivo(&texto)?,
+        };
+        app.state::<Google>().por_reconectar(&almacen, &nueva)
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn restaurar_copia(app: AppHandle, nombre: String, segunda: bool) -> Res<()> {
+    sustituir(app, move |almacen, otra| match segunda {
+        true => almacen.restaurar_bytes(&otra.leer(&nombre)?),
+        false => almacen.restaurar(&nombre),
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn importar(app: AppHandle, texto: String) -> Res<()> {
+    sustituir(app, move |almacen, _| almacen.importar(&texto)).await
+}
+
+#[tauri::command]
+pub async fn empezar_de_cero(app: AppHandle) -> Res<()> {
+    sustituir(app, |almacen, _| almacen.empezar_de_cero()).await
 }
 
 /// Solo la app real, con sus datos de siempre, escribe en Documentos.
 fn carpeta_para_exportar(app: &tauri::AppHandle, almacen: &Almacen) -> PathBuf {
     match app.path().document_dir() {
-        Ok(documentos) if VARIANTE.is_empty() && env::var_os("LUMBRE_DATOS").is_none() => {
-            documentos.join("Lumbre")
-        }
+        Ok(documentos) if es_la_real() => documentos.join("Lumbre"),
         _ => almacen.carpeta.join("exportaciones"),
     }
 }

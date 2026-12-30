@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Contenido } from '../datos/datos'
 import type { EventoNuevo } from '../calendario/tipos'
+import type { Google, VistaGoogle } from '../google/estado'
 import type { Elemento } from '../listas/tipos'
 import type { IdSeccion } from '../navegacion/secciones'
 import type { Fecha } from '../reloj/fechas'
@@ -33,6 +34,13 @@ export type Dialogo =
   | { cual: 'elegir'; id: number }
   /** Lo que se hizo o se apuntó ese día en las listas. */
   | { cual: 'del-dia'; dia: Fecha }
+  /** Todo lo que hay ese día en el calendario, cuando no cabe a la vista. */
+  | { cual: 'dia'; dia: Fecha }
+  /** Uno de Google, para mirarlo. */
+  | { cual: 'google'; id: number }
+  /** Sin `id`, un calendario nuevo; con él, solo se le cambia el enlace. */
+  | { cual: 'conectar-google'; id?: number }
+  | { cual: 'editar-google'; id: number }
   /** Un evento del paisaje ya visto, en el álbum. */
   | { cual: 'ficha'; ficha: string }
 
@@ -46,6 +54,10 @@ export interface Aviso {
 
 export interface Contexto extends Readonly<Contenido> {
   tienda: Tienda
+  /** Lo que se ve de Google Calendar. Va aparte de `eventos`: ni se edita ni cuenta para nada más. */
+  google: VistaGoogle
+  /** Quien lo mantiene al día. */
+  cartero: Google
   hoy: Fecha
   abrir: (dialogo: Dialogo) => void
   avisar: (aviso: Aviso) => void

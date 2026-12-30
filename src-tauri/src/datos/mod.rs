@@ -3,9 +3,10 @@
 //! Regla principal: ante la duda no se escribe. Si la base de datos falta, está dañada o es de otra
 //! versión, queda como está hasta que el usuario elija, y al sustituirla se aparta, no se borra.
 
-mod base;
+pub(crate) mod base;
 mod calendario;
 mod dinero;
+pub(crate) mod google;
 mod habitos;
 mod hoy;
 mod json;
@@ -14,6 +15,7 @@ mod objetivos;
 pub mod ordenes;
 #[cfg(test)]
 mod pruebas;
+pub mod segunda;
 
 use base::{
     asentar, carpeta_privada, copiar, fallo, problema, ClaseProblema, Fallo, Problema, Res,
@@ -24,11 +26,15 @@ use serde::Serialize;
 use std::{
     fs::{self, File},
     path::{Path, PathBuf},
+    sync::mpsc::Sender,
 };
 
-const DIARIAS: usize = 14;
-const TIPOS_DE_COPIA: [&str; 5] = [
+/// Cuántas quedan de las que se renuevan. Las de antes de un cambio grande no se borran solas.
+const CONSERVAR: usize = 14;
+const SE_RENUEVAN: [&str; 2] = ["diaria", "a-mano"];
+const TIPOS_DE_COPIA: [&str; 6] = [
     "diaria",
+    "a-mano",
     "antes-de-actualizar",
     "antes-de-migrar",
     "antes-de-restaurar",
@@ -65,6 +71,8 @@ pub struct Almacen {
     conexion: Result<Connection, Problema>,
     /// Si la última copia diaria falló, por qué. No impide usar la app, pero hay que decirlo.
     aviso_copia: Option<String>,
+    /// Suena con cada copia nueva, para que la segunda carpeta se ponga al día.
+    timbre: Option<Sender<()>>,
 }
 
 impl Almacen {
@@ -85,6 +93,7 @@ impl Almacen {
             cerrojo: None,
             conexion: Err(problema(ClaseProblema::SinAcceso, "Sin abrir.")),
             aviso_copia: None,
+            timbre: None,
         };
         let cerrojo = almacen.echar_cerrojo();
         let estrena = almacen.estrena(version);
@@ -191,12 +200,12 @@ impl Almacen {
         asentar(&provisional, &self.ruta())
     }
 
-    fn base(&self) -> Res<&Connection> {
+    pub(crate) fn base(&self) -> Res<&Connection> {
         self.conexion.as_ref().map_err(|p| Fallo(p.detalle.clone()))
     }
 
     /// Todo cambio pasa por aquí: una transacción, y antes la copia del día si aún no está hecha.
-    fn escribir<T>(&mut self, cambio: impl FnOnce(&Transaction) -> Res<T>) -> Res<T> {
+    pub(crate) fn escribir<T>(&mut self, cambio: impl FnOnce(&Transaction) -> Res<T>) -> Res<T> {
         self.copia_diaria();
         let conexion = self
             .conexion
@@ -223,63 +232,105 @@ impl Almacen {
             return Ok(());
         }
         copiar(conexion, &ruta)?;
+        self.avisar();
         // Solo se llega aquí si la nueva está completa y sana.
+        self.podar("diaria")
+    }
+
+    fn podar(&self, tipo: &str) -> Res<()> {
         for vieja in self
             .listar_copias()?
             .iter()
-            .filter(|c| c.tipo == "diaria")
-            .skip(DIARIAS)
+            .filter(|c| c.tipo == tipo)
+            .skip(CONSERVAR)
         {
             fs::remove_file(self.copias().join(&vieja.nombre))?;
         }
         Ok(())
     }
 
-    fn copiar_como(&self, conexion: &Connection, tipo: &str) -> Res<()> {
+    fn avisar(&self) {
+        if let Some(timbre) = &self.timbre {
+            let _ = timbre.send(());
+        }
+    }
+
+    /// Devuelve el nombre del archivo.
+    fn copiar_como(&self, conexion: &Connection, tipo: &str) -> Res<String> {
         let nombre = format!("{tipo}-{}", (self.reloj)()?);
-        copiar(conexion, &libre(&self.copias(), &nombre, ".db"))
+        let ruta = libre(&self.copias(), &nombre, ".db");
+        copiar(conexion, &ruta)?;
+        self.avisar();
+        Ok(ruta
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned())
+    }
+
+    /// «Copiar ahora».
+    pub(crate) fn copia_a_mano(&self) -> Res<String> {
+        let nombre = self.copiar_como(self.base()?, "a-mano")?;
+        self.podar("a-mano")?;
+        Ok(nombre)
+    }
+
+    /// 128 bits al azar, en hexadecimal.
+    pub(crate) fn clave_al_azar() -> Res<String> {
+        Ok(Connection::open_in_memory()?.query_row(
+            "SELECT lower(hex(randomblob(16)))",
+            [],
+            |f| f.get(0),
+        )?)
     }
 
     /// De la más reciente a la más antigua.
     fn listar_copias(&self) -> Res<Vec<Copia>> {
-        let mut copias = vec![];
-        for entrada in fs::read_dir(self.copias())? {
-            let entrada = entrada?;
-            let nombre = entrada.file_name().to_string_lossy().into_owned();
-            let Some(tallo) = nombre.strip_suffix(".db") else {
-                continue;
-            };
-            let partes = TIPOS_DE_COPIA
-                .iter()
-                .find_map(|t| Some((*t, tallo.strip_prefix(t)?.strip_prefix('-')?)));
-            if let Some((tipo, fecha)) = partes {
-                copias.push(Copia {
-                    tipo,
-                    fecha: fecha.to_string(),
-                    bytes: entrada.metadata()?.len(),
-                    nombre,
-                });
-            }
-        }
-        copias.sort_by(|a, b| b.fecha.cmp(&a.fecha));
-        Ok(copias)
+        listar_en(&self.copias())
     }
 
-    /// La copia se lee en memoria, se actualiza si es antigua y se comprueba antes de tocar nada.
-    fn restaurar(&mut self, nombre: &str) -> Res<()> {
+    /// Una copia de la carpeta principal, como quedaría al restaurarla. No cambia nada.
+    pub(crate) fn leer_copia(&self, nombre: &str) -> Res<Connection> {
         if !self.listar_copias()?.iter().any(|c| c.nombre == nombre) {
             return fallo("Esa copia no existe.");
         }
-        let copia = base::abrir_existente(&self.copias().join(nombre), self.migraciones.len())
-            .map_err(|p| Fallo(format!("Esa copia no sirve. {}", p.detalle)))?;
+        self.preparar(base::abrir_existente(
+            &self.copias().join(nombre),
+            self.migraciones.len(),
+        ))
+    }
+
+    /// Lo mismo con una de la segunda carpeta, ya leída.
+    fn leer_bytes(&self, bytes: &[u8]) -> Res<Connection> {
+        self.preparar(base::abrir_bytes(bytes, self.migraciones.len()))
+    }
+
+    /// Lo mismo con un archivo exportado.
+    fn leer_archivo(&self, texto: &str) -> Res<Connection> {
+        json::leer(texto, self.migraciones)
+    }
+
+    /// La copia se lee en memoria, se actualiza si es antigua y se comprueba antes de tocar nada.
+    fn preparar(&self, copia: Result<Connection, Problema>) -> Res<Connection> {
+        let copia = copia.map_err(|p| Fallo(format!("Esa copia no sirve. {}", p.detalle)))?;
         let mut nueva = Connection::open_in_memory()?;
         base::volcar(&copia, &mut nueva)?;
         base::migrar(&mut nueva, self.migraciones)?;
+        Ok(nueva)
+    }
+
+    pub(crate) fn restaurar(&mut self, nombre: &str) -> Res<()> {
+        let nueva = self.leer_copia(nombre)?;
+        self.reemplazar(&nueva, "antes-de-restaurar")
+    }
+
+    fn restaurar_bytes(&mut self, bytes: &[u8]) -> Res<()> {
+        let nueva = self.leer_bytes(bytes)?;
         self.reemplazar(&nueva, "antes-de-restaurar")
     }
 
     fn importar(&mut self, texto: &str) -> Res<()> {
-        let nueva = json::leer(texto, self.migraciones)?;
+        let nueva = self.leer_archivo(texto)?;
         self.reemplazar(&nueva, "antes-de-importar")
     }
 
@@ -309,7 +360,7 @@ impl Almacen {
         }
     }
 
-    fn exportar(&self, carpeta: &Path) -> Res<PathBuf> {
+    pub(crate) fn exportar(&self, carpeta: &Path) -> Res<PathBuf> {
         let ahora = (self.reloj)()?;
         let texto = json::escribir(self.base()?, &ahora)?;
         escribir_en(carpeta, &format!("lumbre-{ahora}"), "json", &texto)
@@ -325,6 +376,38 @@ impl Almacen {
             texto,
         )
     }
+}
+
+/// El tipo y la fecha de una copia, por su nombre. Vacío si el archivo no es de Lumbre.
+fn partes(nombre: &str) -> Option<(&'static str, &str)> {
+    let tallo = nombre.strip_suffix(".db")?;
+    TIPOS_DE_COPIA.iter().find_map(|t| {
+        let fecha = tallo.strip_prefix(t)?.strip_prefix('-')?;
+        let es_fecha = fecha.len() >= 10
+            && fecha.bytes().take(10).enumerate().all(|(i, b)| match i {
+                4 | 7 => b == b'-',
+                _ => b.is_ascii_digit(),
+            });
+        es_fecha.then_some((*t, fecha))
+    })
+}
+
+fn listar_en(carpeta: &Path) -> Res<Vec<Copia>> {
+    let mut copias = vec![];
+    for entrada in fs::read_dir(carpeta)? {
+        let entrada = entrada?;
+        let nombre = entrada.file_name().to_string_lossy().into_owned();
+        if let Some((tipo, fecha)) = partes(&nombre) {
+            copias.push(Copia {
+                tipo,
+                fecha: fecha.to_string(),
+                bytes: entrada.metadata()?.len(),
+                nombre,
+            });
+        }
+    }
+    copias.sort_by(|a, b| b.fecha.cmp(&a.fecha));
+    Ok(copias)
 }
 
 /// Aparece con su nombre cuando está completo, y nunca pisa otro.

@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod carpeta;
 mod datos;
+mod google;
 #[cfg(feature = "medir")]
 mod medir;
 
@@ -167,11 +169,26 @@ fn main() {
         ordenes::ordenar_elementos,
         ordenes::reponer,
         ordenes::exportar_csv,
+        ordenes::estado_copias,
+        ordenes::copiar_ahora,
+        ordenes::elegir_segunda,
+        ordenes::usar_segunda,
         ordenes::listar_copias,
+        ordenes::listar_segunda,
+        ordenes::por_reconectar,
         ordenes::restaurar_copia,
         ordenes::exportar,
         ordenes::importar,
         ordenes::empezar_de_cero,
+        google::conectar_google,
+        google::cambiar_enlace_google,
+        google::quitar_google,
+        google::actualizar_google,
+        google::leer_google,
+        google::estado_google,
+        google::editar_google,
+        google::ocultar_google,
+        google::recuperar_google,
         abrir_enlace,
         #[cfg(feature = "medir")]
         medir::escena,

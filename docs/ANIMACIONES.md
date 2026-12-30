@@ -81,6 +81,9 @@ La excepción: «He caído» y completar un paso esperan a que se llene la barra
 | Objetivos | Mapa mental | Se levanta | Se hunde; en los pasos, se llena la barra | Casilla y tachado, como en la lista |
 | Calendario | Eventos, «y 2 más» | Se desplazan | Vuelven | |
 | Calendario | Días | Sale el + | El número encoge | |
+| Calendario | Eventos de Google | Como los demás | Como los demás | No se arrastran: al intentarlo, el cursor lo niega y sale una pista |
+| Calendario | «+3» de una hora llena | Se aclara | Encoge | |
+| Calendario, Ajustes | Actualizar Google | La flecha gira un poco | El icono encoge | En el calendario, da vueltas mientras actualiza, 11 segundos como mucho. En Píxel, a saltos |
 | Dinero | Barras de los meses, movimientos | Contorno o fondo | Encoge | |
 | Listas | Una lista de la portada | El cartucho sale de la balda, el nombre se corre, se pone en cursiva o sube la tecla | Se hunde | La lista entra desde abajo; al volver, la portada entra desde arriba |
 | Listas | Añadir, deshacer un borrado | | | Lo nuevo cae en su sitio |

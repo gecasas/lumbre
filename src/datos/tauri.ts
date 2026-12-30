@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import type { Habito } from '../habitos/tipos'
 import type { Animo, Tarjeta } from '../hoy/tipos'
 import type { Fecha } from '../reloj/fechas'
@@ -86,7 +87,34 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     // No toca los datos y puede tardar: lo que se guarde mientras tanto no lo espera.
     abrirEnlace: (direccion) => sinCola('abrir_enlace', { direccion }),
     listarCopias: () => pedir('listar_copias'),
-    restaurarCopia: (nombre) => pedir('restaurar_copia', { nombre }),
+    porReconectar: async (origen) => {
+      await cola
+      return sinCola('por_reconectar', { origen })
+    },
+    restaurarCopia: (nombre, segunda) => pedir('restaurar_copia', { nombre, segunda }),
+    // Un USB lento, la red o el llavero pueden tardar: nada de esto hace esperar a lo que se guarde mientras tanto.
+    listarSegunda: () => sinCola('listar_segunda'),
+    estadoCopias: () => sinCola('estado_copias'),
+    copiarAhora: async () => {
+      // Con lo último ya guardado dentro.
+      await cola
+      return sinCola('copiar_ahora')
+    },
+    elegirSegunda: () => sinCola('elegir_segunda'),
+    usarSegunda: (ruta) => sinCola('usar_segunda', { ruta }),
+    alCambiarCopias(f) {
+      const escucha = listen('copias', f)
+      return () => void escucha.then((dejar) => dejar())
+    },
+    conectarGoogle: (enlace, nombre, color) => sinCola('conectar_google', { enlace, nombre, color }),
+    cambiarEnlaceGoogle: (id, enlace) => sinCola('cambiar_enlace_google', { id, enlace }),
+    quitarGoogle: (id, aunqueQuede) => sinCola('quitar_google', { id, aunqueQuede }),
+    actualizarGoogle: (id) => sinCola('actualizar_google', { id }),
+    leerGoogle: (id) => sinCola('leer_google', { id }),
+    estadoGoogle: () => sinCola('estado_google'),
+    editarGoogle: (calendario) => pedir('editar_google', { calendario }),
+    ocultarGoogle: (oculto) => pedir('ocultar_google', { oculto: { ...oculto, id: null } }),
+    recuperarGoogle: (id) => pedir('recuperar_google', { id }),
     exportar: () => pedir('exportar'),
     importar: (texto) => pedir('importar', { texto }),
     empezarDeCero: () => pedir('empezar_de_cero'),

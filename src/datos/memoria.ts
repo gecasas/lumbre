@@ -2,9 +2,9 @@ import type { Habito } from '../habitos/tipos'
 import { CONTENIDO_VACIO, type Contenido, type Datos } from './datos'
 
 /** Datos que viven en la página y se pierden al cerrarla: para `npm run dev`, las capturas y los tests. */
-export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
+export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}, ics: (id: number) => string = () => ''): Datos {
   const c: Contenido = { ...CONTENIDO_VACIO, ...inicial }
-  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.vacaciones, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos), c.listas, c.listas.flatMap((l) => l.propios), c.elementos].flatMap((l) => l.map((x) => x.id)))
+  let siguiente = 1 + Math.max(0, ...[c.habitos, c.pausas, c.tarjetas, c.pendientes, c.eventos, c.vacaciones, c.movimientos, c.categorias, c.objetivos, c.objetivos.flatMap((o) => o.pasos), c.listas, c.listas.flatMap((l) => l.propios), c.elementos, c.calendarios, c.ocultos].flatMap((l) => l.map((x) => x.id)))
   const hecho = () => Promise.resolve()
   const cambiar = (id: number, f: (h: Habito) => Habito) => {
     c.habitos = c.habitos.map((h) => (h.id === id ? f(h) : h))
@@ -231,7 +231,37 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}): Datos {
     exportarCsv: noDisponible,
     abrirEnlace: noDisponible,
     listarCopias: () => Promise.resolve([]),
+    listarSegunda: () => Promise.resolve([]),
+    porReconectar: () => Promise.resolve({ nombres: c.calendarios.map((x) => x.nombre), sinNombre: 0 }),
     restaurarCopia: noDisponible,
+    estadoCopias: () => Promise.resolve({ ruta: '/home/ejemplo/Lumbre/copias', ultima: '2026-12-30', cuantas: 14, segunda: { clase: 'sin_elegir', ruta: null, detalle: null, ultima: null, cuantas: 0 } }),
+    copiarAhora: noDisponible,
+    elegirSegunda: noDisponible,
+    usarSegunda: noDisponible,
+    alCambiarCopias: () => () => undefined,
+    conectarGoogle: noDisponible,
+    cambiarEnlaceGoogle: noDisponible,
+    editarGoogle(calendario) {
+      c.calendarios = c.calendarios.map((x) => (x.id === calendario.id ? calendario : x))
+      return hecho()
+    },
+    quitarGoogle(id) {
+      c.calendarios = c.calendarios.filter((x) => x.id !== id)
+      c.ocultos = c.ocultos.filter((x) => x.calendarioId !== id)
+      return hecho()
+    },
+    actualizarGoogle: () => Promise.resolve({ actualizado: Date.now() }),
+    leerGoogle: (id) => Promise.resolve(new TextEncoder().encode(ics(id)).buffer),
+    estadoGoogle: () => Promise.resolve(c.calendarios.map((x) => [x.id, Date.now()])),
+    ocultarGoogle(oculto) {
+      const id = siguiente++
+      c.ocultos = [...c.ocultos, { ...oculto, id }]
+      return Promise.resolve(id)
+    },
+    recuperarGoogle(id) {
+      c.ocultos = c.ocultos.filter((x) => x.id !== id)
+      return hecho()
+    },
     exportar: noDisponible,
     importar: noDisponible,
     empezarDeCero: noDisponible,

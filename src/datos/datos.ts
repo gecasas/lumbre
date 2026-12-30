@@ -1,6 +1,7 @@
 import type { Config, DatosHabito, Habito, Pausa, TipoHabito } from '../habitos/tipos'
 import type { Evento } from '../calendario/tipos'
 import type { Vacaciones } from '../fechas/especiales'
+import type { Actualizado, CalendarioGoogle, OcultoGoogle, PorReconectar } from '../google/tipos'
 import type { Categoria, Limite, Movimiento } from '../dinero/tipos'
 import type { Animo, DatosTarjeta, Pendiente, Tarjeta } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista, ListaGuardada } from '../listas/tipos'
@@ -11,9 +12,27 @@ export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_a
 
 export interface Copia {
   nombre: string
-  tipo: 'diaria' | 'antes-de-actualizar' | 'antes-de-migrar' | 'antes-de-restaurar' | 'antes-de-importar'
+  tipo: 'diaria' | 'a-mano' | 'antes-de-actualizar' | 'antes-de-migrar' | 'antes-de-restaurar' | 'antes-de-importar'
   fecha: string
   bytes: number
+}
+
+/** De dónde saldrían los datos al sustituirlos: una copia o el texto de un archivo exportado. */
+export type OrigenDatos = { copia: { nombre: string; segunda: boolean } } | { archivo: string }
+
+export interface CarpetaCopias {
+  ruta: string
+  /** `null` si todavía no hay ninguna. */
+  ultima: string | null
+  cuantas: number
+}
+export interface EstadoCopias extends CarpetaCopias {
+  /** La otra carpeta. Sin elegir, `ruta` es `null`. */
+  segunda: Omit<CarpetaCopias, 'ruta'> & {
+    clase: 'sin_elegir' | 'copiando' | 'al_dia' | 'no_disponible' | 'fallo'
+    ruta: string | null
+    detalle: string | null
+  }
 }
 
 /** Todo lo que se enseña, ya en la memoria. */
@@ -34,9 +53,12 @@ export interface Contenido {
   /** En su orden, también las archivadas. */
   listas: Lista[]
   elementos: Elemento[]
+  /** Los de Google. Sus eventos no están aquí: los lleva `src/google/estado.ts`. */
+  calendarios: CalendarioGoogle[]
+  ocultos: OcultoGoogle[]
 }
 export const CONTENIDO_VACIO: Contenido = {
-  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], vacaciones: [], movimientos: [], categorias: [], limites: [], objetivos: [], listas: [], elementos: [],
+  habitos: [], pausas: [], tarjetas: [], animos: new Map(), pendientes: [], ajustes: new Map(), eventos: [], vacaciones: [], movimientos: [], categorias: [], limites: [], objetivos: [], listas: [], elementos: [], calendarios: [], ocultos: [],
 }
 
 export type Apertura =
@@ -146,7 +168,34 @@ export interface Datos {
   /** En el navegador, y solo páginas http y https. */
   abrirEnlace(direccion: string): Promise<void>
   listarCopias(): Promise<Copia[]>
-  restaurarCopia(nombre: string): Promise<void>
+  /** Las de la segunda carpeta. Vacío si no hay o no está conectada. */
+  listarSegunda(): Promise<Copia[]>
+  /** Qué calendarios de Google habría que volver a conectar tras restaurar o importar eso. Falla si no sirve. No cambia nada. */
+  porReconectar(origen: OrigenDatos): Promise<PorReconectar>
+  restaurarCopia(nombre: string, segunda: boolean): Promise<void>
+  estadoCopias(): Promise<EstadoCopias>
+  /** En las dos carpetas. Si la segunda no puede, lo dice su estado. */
+  copiarAhora(): Promise<EstadoCopias>
+  /** Abre la ventana del sistema. `null` si se cancela; falla si esa carpeta no puede ser. No cambia nada. */
+  elegirSegunda(): Promise<string | null>
+  /** Con `null` deja de usarse, sin borrar lo que haya en ella. */
+  usarSegunda(ruta: string | null): Promise<EstadoCopias>
+  /** Avisa cuando cambia el estado de la segunda carpeta. Devuelve cómo dejar de escuchar. */
+  alCambiarCopias(f: () => void): () => void
+  /** Comprueba el enlace, lo guarda en el llavero y apunta el calendario. El enlace no vuelve a salir de ahí. */
+  conectarGoogle(enlace: string, nombre: string, color: string): Promise<number>
+  cambiarEnlaceGoogle(id: number, enlace: string): Promise<void>
+  editarGoogle(calendario: CalendarioGoogle): Promise<void>
+  /** Con su enlace y lo descargado. `aunqueQuede`, también si el llavero no deja borrarlo. */
+  quitarGoogle(id: number, aunqueQuede: boolean): Promise<void>
+  /** Vuelve a descargar uno. No rechaza por falta de red: lo dice el resultado. */
+  actualizarGoogle(id: number): Promise<Actualizado>
+  /** Lo último descargado, en iCal. Vacío si no hay nada. */
+  leerGoogle(id: number): Promise<ArrayBuffer>
+  /** Cuándo se descargó cada uno, en milisegundos. */
+  estadoGoogle(): Promise<[id: number, actualizado: number | null][]>
+  ocultarGoogle(oculto: Omit<OcultoGoogle, 'id'>): Promise<number>
+  recuperarGoogle(id: number): Promise<void>
   /** Devuelve la ruta del archivo. */
   exportar(): Promise<string>
   /** Sustituye todo, después de guardar una copia. */

@@ -1,22 +1,47 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { Cifras } from '../../componentes/Cifras'
 import { useApp } from '../../estado/contexto'
+import { AvisoGoogle, useAvisosGoogle } from '../../google/interfaz/AvisoGoogle'
+import { esDeGoogle, type EventoVisto } from '../../google/tipos'
+import { unaVezCadaSerie } from '../../google/ver'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
 import { cuando, diaCorto, plural } from '../../reloj/textos'
-import { comparar, cuentaAtras, fin, proximos } from '../agenda'
-import type { Evento } from '../tipos'
-import { claseDe, Marca } from './clases'
+import { comparar, cuentaAtras, proximos } from '../agenda'
+import { colorDeEvento, MarcaDe, queEs } from './clases'
+import { horarioDe, useAbrirEvento } from './TodoElDia'
 
 const CUANTOS = 5
-export const hayPorDelante = (eventos: readonly Evento[], hoy: Fecha, ahora: string): boolean => proximos(eventos, hoy, ahora, 1).length > 0
+/** En otro día se ve todo; con un calendario de Google cargado, hasta aquí y el resto al pulsar. */
+const EN_OTRO_DIA = 8
+/** Los de Lumbre y los de Google. */
+const useTodos = (): readonly EventoVisto[] => {
+  const { eventos, google } = useApp()
+  return useMemo(() => (google.eventos.length ? [...eventos, ...google.eventos] : eventos), [eventos, google.eventos])
+}
+/** Si hay algo que enseñar: un evento por venir o un calendario que necesita otro enlace. */
+export function useHayPorDelante(ahora: string): boolean {
+  const { hoy } = useApp()
+  const todos = useTodos()
+  const avisos = useAvisosGoogle().length > 0
+  return useMemo(() => avisos || proximos(todos, hoy, ahora, 1).length > 0, [avisos, todos, hoy, ahora])
+}
+
+const cuandoEs = (e: EventoVisto, hoy: Fecha): string => {
+  if (e.fecha === hoy) return e.hora ? `a las ${e.hora}` : esDeGoogle(e) && e.google.partes > 1 ? horarioDe(e).toLowerCase() : 'todo el día'
+  return cuando(e.fecha, e.hora, hoy).replace(/^Mañana/, diaCorto(e.fecha))
+}
 
 /** Hoy, lo que viene con su cuenta atrás. En otro día, lo que hay ese día: los futuros se pueden planificar. */
 export function BloqueDelante({ dia, ahora }: { dia: Fecha; ahora: string }) {
-  const { eventos, hoy, abrir, irASeccion } = useApp()
+  const { hoy, abrir, irASeccion } = useApp()
+  const eventos = useTodos()
+  const abrirEvento = useAbrirEvento()
+  const [entero, setEntero] = useState<Fecha | null>(null)
   const esHoy = dia === hoy
-  const todos = useMemo(() => (esHoy ? proximos(eventos, hoy, ahora, Infinity) : eventos.filter((e) => e.fecha === dia).sort(comparar)), [eventos, esHoy, hoy, ahora, dia])
-  const lista = esHoy ? todos.slice(0, CUANTOS) : todos
+  const todos = useMemo(() => (esHoy ? unaVezCadaSerie(proximos(eventos, hoy, ahora, Infinity)) : eventos.filter((e) => e.fecha === dia).sort(comparar)), [eventos, esHoy, hoy, ahora, dia])
+  const lista = esHoy ? todos.slice(0, CUANTOS) : entero === dia || todos.length <= EN_OTRO_DIA || !todos.some(esDeGoogle) ? todos : todos.slice(0, EN_OTRO_DIA - 1)
+  const resto = todos.length - lista.length
   return (
     <section className="bloque" aria-labelledby="t-delante">
       <header className="bloque-titulo">
@@ -24,17 +49,18 @@ export function BloqueDelante({ dia, ahora }: { dia: Fecha; ahora: string }) {
         {!lista.length && <span className="suave">Nada en el calendario</span>}
         <span className="bloque-acciones"><button className="boton-icono" aria-label="Añadir evento" title="Añadir evento" onClick={() => abrir({ cual: 'evento', rapido: dia })}><Icono id="mas" /></button></span>
       </header>
+      <AvisoGoogle />
       {lista.length > 0 && (
         <ul className="delante">
           {lista.map((e) => {
             const falta = cuentaAtras(e, hoy, ahora)
             return (
-              <li key={e.id} style={{ '--color': `var(--h-${claseDe(e.clase).color})` } as CSSProperties}>
-                <button onClick={() => abrir({ cual: 'evento', id: e.id })}>
+              <li key={e.id} style={{ '--color': colorDeEvento(e) } as CSSProperties}>
+                <button onClick={() => abrirEvento(e)}>
                   {esHoy && <span className="delante-falta" data-cerca={falta.numero === null || falta.texto !== 'días'}>{falta.numero !== null && <Cifras texto={String(falta.numero)} escala={3} />}{falta.numero === 1 && falta.texto === 'días' ? 'día' : falta.texto}</span>}
                   <span className="delante-texto">
                     <strong>{e.titulo}</strong>
-                    <span className="suave"><Marca clase={e.clase} />{esHoy ? `${claseDe(e.clase).nombre}, ${(e.fecha === hoy ? (e.hora ? `a las ${e.hora}` : 'todo el día') : cuando(e.fecha, e.hora, hoy).replace(/^Mañana/, diaCorto(e.fecha)))}` : `${claseDe(e.clase).nombre}, ${e.hora ? `de ${e.hora} a ${fin(e).hora}` : 'todo el día'}`}</span>
+                    <span className="suave"><MarcaDe evento={e} />{`${queEs(e)}, ${esHoy ? cuandoEs(e, hoy) : horarioDe(e).toLowerCase()}`}</span>
                   </span>
                 </button>
               </li>
@@ -42,7 +68,9 @@ export function BloqueDelante({ dia, ahora }: { dia: Fecha; ahora: string }) {
           })}
         </ul>
       )}
-      {todos.length > lista.length && <button className="boton boton-suave" onClick={() => irASeccion('calendario')}>{plural(todos.length - lista.length, 'evento más', 'eventos más')} en el calendario</button>}
+      {resto > 0 && (esHoy
+        ? <button className="boton boton-suave" onClick={() => irASeccion('calendario')}>{plural(resto, 'evento más', 'eventos más')} en el calendario</button>
+        : <button className="boton boton-suave" onClick={() => setEntero(dia)}>Ver {plural(resto, 'evento más', 'eventos más')}</button>)}
     </section>
   )
 }

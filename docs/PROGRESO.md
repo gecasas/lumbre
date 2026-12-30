@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 no está empezada. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La siguiente es la parte 4 (instaladores 1.0 y README). La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -16,7 +16,7 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 
 1. **Listas.** Aprobada el 29 de diciembre de 2026, con arreglos.
 2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
-3. **Google Calendar** de solo lectura, segunda carpeta de copias y retoques.
+3. **Google Calendar** de solo lectura y segunda carpeta de copias. Aprobada el 30 de diciembre de 2026.
 4. **Instaladores 1.0 y README.**
 
 ### Parte 1: Listas
@@ -112,6 +112,54 @@ Pedido por Germán el 30 de diciembre de 2026, para ver los avisos cuando quiera
 - **Cola aparte y solo en memoria** (`src/trofeos/probar.ts`). La de verdad sigue en su ajuste y espera a que acaben las muestras.
 - «Parar» sale en una barra al pie del panel mientras quede alguna: así está a mano aunque se haya bajado por la lista.
 - **Comprobado:** un test prueba los 55 avisos y compara todo lo guardado antes y después. En Chrome, con clics, en los cuatro estilos y de 720 a 1920 px: cinco segundos cada uno, de uno en uno, sin tomar el foco; «Parar» deja intactos los reales pendientes; lanzar el dragón no avisa; con «reducir movimiento» no se mueven.
+
+### Parte 3: Google Calendar y segunda carpeta
+
+Pedida y aprobada el 30 de diciembre de 2026.
+
+- [x] 1. Rust: migración 9, el enlace en el llavero, la descarga y la segunda carpeta de copias, con tests.
+- [x] 2. Leer el iCal, en funciones puras con tests: repeticiones, excepciones, zonas, cambio de hora y contenido hostil.
+- [x] 3. Los eventos en el calendario, en Hoy y en «Por delante», y su detalle.
+- [x] 4. Ajustes: conectar, editar, quitar, ocultos y las dos carpetas de copias.
+- [x] 5. Los cuatro estilos, animaciones y contraste en las 36 combinaciones.
+- [x] 6. Calendarios inventados para probar, ensayo de la migración, rendimiento, búsqueda del enlace y capturas.
+- [x] 7. Al restaurar o importar, decir antes de confirmar qué calendarios habrá que volver a conectar.
+
+Decisiones de partida:
+
+- **El enlace** vive solo en el llavero, con una clave al azar que no es secreta y que sí está en la base. Si el llavero falla, no se guarda en ningún otro sitio.
+- **Los eventos descargados** están en la carpeta `google/`, fuera de la base: ni copias ni exportaciones los llevan.
+- **La segunda carpeta** se apunta en `segunda.json`, también fuera de la base: hace falta justo cuando la base no se puede abrir.
+- **Lleva una marca** (`lumbre-copias.txt`). Sin ella, Lumbre no escribe: así no llena por error el sitio donde se monta un USB que no está puesto.
+- **Dependencias nuevas:** `keyring` 4.2.0 (el llavero; licencia MIT o Apache 2.0) e `ical.js` 2.2.1 (leer iCal; licencia MPL 2.0, sin modificar). Están en `CREDITOS.md`. `gtk`, `soup3` y `windows` se nombran ahora en `Cargo.toml`, pero Tauri ya las traía.
+
+Comprobado el 30 de diciembre de 2026, en la app compilada, en un escritorio aislado con su propio llavero (GNOME) y calendarios inventados:
+
+- **Google:** enlace equivocado, enlace que no existe, conectar dos (uno con 3.000 eventos), detalle, ocultar, sin conexión, enlace que caduca y quitar, que borra también su entrada del llavero. Sin llavero, avisa y no guarda nada.
+- **Segunda carpeta:** elegirla con la ventana del sistema, quitarla, ponerla al día al volver, copias idénticas byte a byte y restaurar desde ella. Con el sitio del USB vacío no escribe.
+- **Migración 8 a 9** desde la versión de Trofeos, con 3.171 filas inventadas: ninguna cambia, y la copia previa es idéntica.
+- **El enlace de prueba** no aparece en la base, las copias, la exportación, la salida de la app ni lo que guarda WebKit.
+- **Rendimiento**, a 1920 × 1080: 14-15 % de un núcleo con y sin Google. Arranque hasta usar Hoy: 1,6 s en los dos casos.
+- **Contraste** en las 36 combinaciones y `npm run check` en verde.
+
+**Probado por Germán** el 30 de diciembre de 2026, en su sesión: conectar su calendario de Google en la app de prueba. Va bien.
+
+Pendiente de probar:
+
+- **Un USB de verdad** como segunda carpeta: elegirlo, sacarlo, seguir usando Lumbre y volver a ponerlo. Solo se ha hecho quitando y poniendo una carpeta.
+- **En un Windows de verdad.** Todo esto compila, pero no se ha ejecutado:
+  - guardar, leer y borrar el enlace en el Administrador de credenciales, también tras reiniciar;
+  - descargar un calendario, que ahí se hace con el `curl` del sistema, y quedarse sin conexión;
+  - la ventana de elegir la segunda carpeta, y un USB que cambia de letra;
+  - renombrar y comparar las copias en un USB con FAT o exFAT;
+  - actualizar desde la 0.6.0 con la migración a la versión 9.
+
+Decidido por Germán:
+
+- Al restaurar o importar se borra del llavero el enlace de los calendarios que no están en esos datos. Antes de confirmar se dice cuáles habrá que volver a conectar: esos y los que vuelven sin enlace por haberse quitado después de la copia. Con la base dañada no se sabe su nombre, y se dice cuántos son.
+- 14 copias diarias y 14 hechas a mano, cada cuenta por su lado.
+
+Para volver a la versión de Trofeos hace falta también la copia `antes-de-migrar` que se guarda al abrir esta: no abre la base en la versión 9. Su programa está en `ejecutables/lumbre-trofeos`.
 
 ## Marcar en pausa
 

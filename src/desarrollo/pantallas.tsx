@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
 import { Plantilla } from '../bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from '../calendario/interfaz/FormularioEvento'
+import { TodoElDia } from '../calendario/interfaz/TodoElDia'
 import { ABRIENDO, Abierto } from '../componentes/abrirFuera'
 import { FaseInicial, Pista } from '../componentes/BotonMantener'
 import { Aviso, AvisoGuardar } from '../componentes/Aviso'
@@ -17,6 +18,13 @@ import { ContextoApp, type Contexto } from '../estado/contexto'
 import { crearTienda } from '../estado/tienda'
 import { FormularioCumple } from '../fechas/interfaz/FormularioCumple'
 import { FormularioVacaciones } from '../fechas/interfaz/FormularioVacaciones'
+import { crearGoogle, SIN_GOOGLE, type VistaGoogle } from '../google/estado'
+import { ConectarGoogle } from '../google/interfaz/ConectarGoogle'
+import { DetalleGoogle } from '../google/interfaz/DetalleGoogle'
+import { EditarGoogle } from '../google/interfaz/EditarGoogle'
+import { expandirVarios, leer } from '../google/leer'
+import type { MotivoGoogle } from '../google/tipos'
+import { eventosDe, rangosPara } from '../google/ver'
 import { colorCss } from '../habitos/colores'
 import { FormularioHabito } from '../habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from '../habitos/interfaz/FormularioPausas'
@@ -36,6 +44,8 @@ import { MenuLateral } from '../navegacion/MenuLateral'
 import { FormularioObjetivo } from '../objetivos/interfaz/FormularioObjetivo'
 import PanelSecreto, { PararPruebas } from '../paisaje/PanelSecreto'
 import { sumarDias, type Fecha } from '../reloj/fechas'
+import { Carpetas } from '../ajustes/SegundaCarpeta'
+import type { EstadoCopias } from '../datos/datos'
 import { Ajustes } from '../secciones/Ajustes'
 import { Album } from '../secciones/Album'
 import { Calendario } from '../secciones/Calendario'
@@ -54,8 +64,10 @@ import { FichaAlbum } from '../trofeos/interfaz/FichaAlbum'
 import { CLASIFICACION, RAREZAS } from '../trofeos/rareza'
 import { albumDePrueba } from './albumDePrueba'
 import { contenidoDeEjemplo } from './datosDePrueba'
+import { calendariosInventados } from './googleDePrueba'
 
 const nada = () => undefined
+const COPIAS: EstadoCopias = { ruta: '/home/ejemplo/Lumbre/copias', ultima: '2026-12-23', cuantas: 14, segunda: { clase: 'fallo', ruta: '/media/usb', detalle: 'No queda sitio.', ultima: '2026-12-22T10-00-00', cuantas: 13 } }
 /** Una de cada trofeo. */
 const CLASIFICADAS = RAREZAS.map((r) => CLASIFICACION[r][0]!)
 
@@ -63,12 +75,25 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
   const ahora = new Date(`${hoy}T12:00:00`)
   const crear = async (c: Partial<Contenido>): Promise<Contexto> => {
     const contenido: Contenido = { ...CONTENIDO_VACIO, ...c }
-    const tienda = crearTienda(crearDatosEnMemoria(contenido))
+    const datos = crearDatosEnMemoria(contenido)
+    const tienda = crearTienda(datos)
     await tienda.recargar()
-    return { ...contenido, tienda, hoy, abrir: nada, avisar: nada, irASeccion: nada, abrirLista: nada, verElemento: nada, verTour: nada }
+    return { ...contenido, tienda, google: SIN_GOOGLE, cartero: crearGoogle(datos, { pedir: () => Promise.resolve({ igual: true }), olvidar: nada }), hoy, abrir: nada, avisar: nada, irASeccion: nada, abrirLista: nada, verElemento: nada, verTour: nada }
   }
   const con = async (ejemplo: string, mas: readonly (readonly [string, string])[] = []) => crear({ ...contenidoDeEjemplo(ejemplo, hoy), ajustes: new Map([...ajustes, ...mas]) })
   const ano = await con('ano')
+  const inventados = calendariosInventados(hoy, 5)
+  const calendarios = inventados.map((c, i) => ({ id: i + 1, clave: c.id, nombre: c.nombre, color: c.color, visible: i < 3 }))
+  const eventosGoogle = eventosDe(calendarios, new Map(inventados.map((c) => [c.id, expandirVarios(leer(c.ics), rangosPara(hoy, null), 'Europe/Madrid')])), [], rangosPara(hoy, null))
+  /** Con calendarios de Google, y a cada uno lo que le pase. */
+  const conGoogle = async (fallos: (MotivoGoogle | null)[] = [], mas: readonly (readonly [string, string])[] = []): Promise<Contexto> => {
+    const google: VistaGoogle = { eventos: eventosGoogle, estados: new Map(calendarios.map((c, i) => [c.id, { actualizado: ahora.getTime() - 60_000, fallo: fallos[i] ?? null }])), actualizando: fallos.length > 2 }
+    const ocultos = [null, hoy].map((ocurrencia, i) => ({ id: i + 1, calendarioId: 1, uid: 'x', ocurrencia, titulo: 'Reunión', fecha: hoy }))
+    return { ...(await crear({ ...contenidoDeEjemplo('ano', hoy), calendarios, ocultos, ajustes: new Map([...ajustes, ...mas]) })), google }
+  }
+  const google = await conGoogle()
+  const googleMal = await conGoogle(['red', 'enlace', 'llavero'])
+  const suyo = (titulo: string) => eventosGoogle.find((e) => e.titulo.startsWith(titulo))!
   const laHoy = (dia: Fecha) => <Hoy ahora={ahora} hoy={hoy} dia={dia} listo alIr={nada} tour={false} alAcabarTour={nada} />
   const cerrar = { alCerrar: nada }
   const [cine, comer, , , regalos, vacia] = ano.listas as [Lista, Lista, Lista, Lista, Lista, Lista]
@@ -87,6 +112,20 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['hoy vacío', await crear({}), laHoy(hoy)],
     ['calendario', ano, <Calendario ahora={ahora} />],
     ['calendario por semanas', await con('ano', [['calendario.vista', 'semana']]), <Calendario ahora={ahora} />],
+    ['calendario con Google', google, <Calendario ahora={ahora} />],
+    ['calendario por semanas con Google', await conGoogle([], [['calendario.vista', 'semana']]), <Calendario ahora={ahora} />],
+    ['calendario con Google, sin enlace', googleMal, <Calendario ahora={ahora} />],
+    ['hoy con Google', googleMal, laHoy(hoy)],
+    ['mañana con Google', google, laHoy(sumarDias(hoy, 1))],
+    ['evento de Google', google, <DetalleGoogle evento={suyo('Cena')} {...cerrar} />],
+    ['serie de Google', google, <DetalleGoogle evento={suyo('Reunión')} {...cerrar} />],
+    ['todo el día', google, <TodoElDia dia={sumarDias(hoy, 1)} {...cerrar} />],
+    ['conectar Google', google, <ConectarGoogle {...cerrar} />],
+    ['otro enlace de Google', google, <ConectarGoogle calendario={calendarios[0]} {...cerrar} />],
+    ['editar un calendario de Google', google, <EditarGoogle calendario={calendarios[0]!} {...cerrar} />],
+    ['ajustes con Google', google, <Ajustes />],
+    ['ajustes con Google, sin enlace', googleMal, <Ajustes />],
+    ['las dos carpetas', ano, <><Carpetas estado={COPIAS} elegida="/media/usb/Lumbre" ocupado={false} error="No se ha podido." alPulsar={nada} /><Carpetas estado={{ ...COPIAS, segunda: { ...COPIAS.segunda, clase: 'no_disponible' } }} elegida={null} ocupado error={null} alPulsar={nada} /></>],
     ['hábitos', ano, <Habitos />],
     ['dinero', ano, <Dinero />],
     ['dinero vacío', await crear({}), <Dinero />],

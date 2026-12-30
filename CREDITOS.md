@@ -18,4 +18,6 @@ Jersey 15 y Atkinson Hyperlegible se incluyen a través de los paquetes de [Font
 
 La base de datos es [SQLite](https://sqlite.org), de dominio público, a través de [rusqlite](https://github.com/rusqlite/rusqlite) (MIT).
 
+Los calendarios de Google se leen con [ical.js](https://github.com/kewisch/ical.js) ([MPL 2.0](https://www.mozilla.org/MPL/2.0/)), sin cambios. Sus enlaces se guardan en el llavero del sistema con [keyring](https://github.com/open-source-cooperative/keyring-rs) (MIT o Apache 2.0). Google Calendar es una marca de Google; Lumbre no tiene relación con Google.
+
 El paisaje, los iconos y las cifras son propios. La posición del sol usa las fórmulas públicas de la [NOAA](https://gml.noaa.gov/grad/solcalc/calcdetails.html).

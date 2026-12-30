@@ -735,6 +735,7 @@ const CON_REHACER: &[&str] = &[
     MIGRACIONES[5],
     MIGRACIONES[6],
     MIGRACIONES[7],
+    MIGRACIONES[8],
     "CREATE TABLE habito_nuevo (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, color TEXT NOT NULL,
        unidad TEXT NOT NULL, paso INTEGER NOT NULL, en_rueda INTEGER NOT NULL, orden INTEGER NOT NULL, tarjeta INTEGER) STRICT;
      INSERT INTO habito_nuevo SELECT * FROM habito;
@@ -751,6 +752,7 @@ const CON_FALLO: &[&str] = &[
     MIGRACIONES[5],
     MIGRACIONES[6],
     MIGRACIONES[7],
+    MIGRACIONES[8],
     "DELETE FROM registro; ALTER TABLE no_existe ADD COLUMN x TEXT;",
 ];
 
@@ -1481,7 +1483,7 @@ fn la_version_7_gana_las_listas_sin_que_cambie_nada_mas() {
     let vieja = todo(&a);
     drop(a);
 
-    let mut a = p.abrir();
+    let mut a = p.abrir_con(&MIGRACIONES[..8]);
     assert_eq!(version(&a), 8);
     let copia = p
         .carpeta
@@ -1502,6 +1504,87 @@ fn la_version_7_gana_las_listas_sin_que_cambie_nada_mas() {
     let entera = todo(&a);
     a.importar(&vieja).unwrap();
     assert_eq!(todo(&a), entera);
+}
+
+#[test]
+fn la_version_8_gana_los_calendarios_sin_que_cambie_nada_mas() {
+    let p = Prueba::nueva();
+    let mut a = p.abrir_con(&MIGRACIONES[..8]);
+    llenar(&mut a);
+    llenar_listas(&mut a);
+    let vieja = todo(&a);
+    drop(a);
+
+    let mut a = p.abrir();
+    assert_eq!(version(&a), 9);
+    let copia = p
+        .carpeta
+        .join("copias/antes-de-migrar-2026-12-23T10-00-00.db");
+    let copia = base::abrir_existente(&copia, 8).unwrap();
+    assert_eq!(json::escribir(&copia, "").unwrap(), vieja);
+
+    let mut nueva = todo(&a).replace("\"version\": 9", "\"version\": 8");
+    for tabla in ["calendario_google", "oculto_google"] {
+        let vacia = format!(",\n\"{tabla}\": []");
+        assert!(nueva.contains(&vacia), "{tabla}");
+        nueva = nueva.replace(&vacia, "");
+    }
+    assert_eq!(nueva, vieja);
+    let entera = todo(&a);
+    a.importar(&vieja).unwrap();
+    assert_eq!(todo(&a), entera);
+}
+
+#[test]
+fn los_calendarios_y_lo_oculto_entran_en_copias_y_exportacion() {
+    let (p, q) = (Prueba::nueva(), Prueba::nueva());
+    let mut a = p.abrir();
+    let oculto = |ocurrencia: Option<&str>| google::Oculto {
+        id: None,
+        calendario_id: 1,
+        uid: "serie@google.com".into(),
+        ocurrencia: ocurrencia.map(Into::into),
+        titulo: "Reunión 🎉".into(),
+        fecha: "2026-12-30".into(),
+    };
+    let clave = Almacen::clave_al_azar().unwrap();
+    a.escribir(|tx| {
+        google::crear(tx, &clave, "Trabajo", "cielo")?;
+        // El mismo dos veces es uno. Un día y la serie son dos cosas.
+        let uno = google::ocultar(tx, &oculto(Some("2026-12-30T09:00:00Z")))?;
+        assert_eq!(
+            google::ocultar(tx, &oculto(Some("2026-12-30T09:00:00Z")))?,
+            uno
+        );
+        google::ocultar(tx, &oculto(None))?;
+        assert_eq!(google::ocultar(tx, &oculto(None))?, uno + 1);
+        Ok(())
+    })
+    .unwrap();
+    let mut c = google::leer(a.base().unwrap()).unwrap().remove(0);
+    c.visible = false;
+    c.nombre = "Curro".into();
+    a.escribir(|tx| google::editar(tx, &c)).unwrap();
+
+    let texto = todo(&a);
+    let mut b = q.abrir();
+    b.importar(&texto).unwrap();
+    assert_eq!(google::leer(b.base().unwrap()).unwrap(), vec![c]);
+    assert_eq!(google::leer_ocultos(b.base().unwrap()).unwrap().len(), 2);
+    assert_eq!(todo(&b), texto);
+
+    let copia = a.copia_a_mano().unwrap();
+    a.escribir(|tx| google::borrar(tx, 1)).unwrap();
+    assert_eq!(contar(&a, "oculto_google"), 0);
+    a.restaurar(&copia).unwrap();
+    assert_eq!(todo(&a), texto);
+
+    // Ni una clave que no sea de las nuestras ni un color que no sea un nombre.
+    for (clave, color) in [("https://x", "cielo"), (clave.as_str(), "#fff")] {
+        assert!(a
+            .escribir(|tx| google::crear(tx, clave, "x", color))
+            .is_err());
+    }
 }
 
 #[test]
@@ -1677,7 +1760,7 @@ fn exportar_e_importar_en_otro_equipo() {
     llenar(&mut a);
     let ruta = a.exportar(&p.carpeta).unwrap();
     let texto = fs::read_to_string(&ruta).unwrap();
-    assert!(texto.contains("\"version\": 8"));
+    assert!(texto.contains("\"version\": 9"));
     assert_ne!(a.exportar(&p.carpeta).unwrap(), ruta, "no pisa la anterior");
     let mut b = q.abrir();
     b.importar(&texto).unwrap();
@@ -1751,9 +1834,9 @@ fn importar_mal_no_cambia_nada() {
             "\"formato\": \"otra\"",
             "no es una exportación",
         ),
-        ("\"version\": 8", "\"version\": 9", "versión 9"),
-        ("\"version\": 8", "\"version\": 0", "qué versión"),
-        ("\"version\": 8", "\"version\": \"1\"", "qué versión"),
+        ("\"version\": 9", "\"version\": 10", "versión 10"),
+        ("\"version\": 9", "\"version\": 0", "qué versión"),
+        ("\"version\": 9", "\"version\": \"1\"", "qué versión"),
         ("\"pausa\": [", "\"pausas\": [", "tabla desconocida"),
         (
             "\"motivo\":\"viaje\"",
@@ -1829,4 +1912,235 @@ fn una_exportacion_antigua_se_actualiza_al_importarla() {
     b.importar(&todo(&a)).unwrap();
     assert_eq!(version(&b), CON_REHACER.len());
     assert!(todo(&b).contains("Gimnasio"));
+}
+
+// --- La segunda carpeta
+
+use segunda::{Clase, Segunda};
+
+struct DosCarpetas {
+    p: Prueba,
+    usb: PathBuf,
+}
+impl DosCarpetas {
+    fn nuevas() -> (Self, Almacen, Segunda) {
+        let p = Prueba::nueva();
+        let usb = p.carpeta.with_extension("usb");
+        fs::create_dir_all(&usb).unwrap();
+        let mut a = p.abrir();
+        llenar(&mut a);
+        let s = Segunda::abrir(&p.carpeta);
+        assert_eq!(clase_de(&s), Clase::SinElegir);
+        s.usar(&usb).unwrap();
+        (DosCarpetas { p, usb }, a, s)
+    }
+    fn alli(&self) -> Vec<String> {
+        let mut nombres: Vec<String> = fs::read_dir(&self.usb)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .filter(|n| n != "lumbre-copias.txt")
+            .collect();
+        nombres.sort();
+        nombres
+    }
+    /// Quita el USB y deja en su sitio la carpeta vacía donde se monta.
+    fn quitar(&self) {
+        fs::rename(&self.usb, self.usb.with_extension("fuera")).unwrap();
+        fs::create_dir(&self.usb).unwrap();
+    }
+    fn poner(&self) {
+        fs::remove_dir_all(&self.usb).unwrap();
+        fs::rename(self.usb.with_extension("fuera"), &self.usb).unwrap();
+    }
+}
+impl Drop for DosCarpetas {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.usb);
+        let _ = fs::remove_dir_all(self.usb.with_extension("fuera"));
+    }
+}
+fn clase_de(s: &Segunda) -> Clase {
+    serde_json::from_value::<String>(serde_json::to_value(s.estado()).unwrap()["clase"].take())
+        .map(|c| match c.as_str() {
+            "sin_elegir" => Clase::SinElegir,
+            "copiando" => Clase::Copiando,
+            "al_dia" => Clase::AlDia,
+            "no_disponible" => Clase::NoDisponible,
+            _ => Clase::Fallo,
+        })
+        .unwrap()
+}
+
+#[test]
+fn cada_copia_va_tambien_a_la_segunda_carpeta_y_se_puede_abrir() {
+    let (d, mut a, s) = DosCarpetas::nuevas();
+    assert!(s.poner_al_dia());
+    assert_eq!(clase_de(&s), Clase::AlDia);
+    a.copia_a_mano().unwrap();
+    d.p.es("2026-12-24");
+    a.escribir(|tx| habitos::borrar(tx, 1)).unwrap();
+    s.poner_al_dia();
+    assert_eq!(d.alli(), d.p.copias());
+    assert_eq!(d.alli().len(), 3);
+    for nombre in d.alli() {
+        base::abrir_existente(&d.usb.join(nombre), MIGRACIONES.len()).unwrap();
+    }
+    // Repetirlo no cambia nada, y abrir otra vez la app se acuerda.
+    assert!(!s.poner_al_dia());
+    let otra = Segunda::abrir(&d.p.carpeta);
+    otra.poner_al_dia();
+    assert_eq!(otra.estado(), s.estado());
+}
+
+#[test]
+fn sin_la_segunda_carpeta_la_principal_se_hace_igual_y_luego_se_pone_al_dia() {
+    let (d, mut a, s) = DosCarpetas::nuevas();
+    s.poner_al_dia();
+    d.quitar();
+    for dia in ["2026-12-24", "2026-12-25"] {
+        d.p.es(dia);
+        a.escribir(|tx| hoy::ajustar(tx, "x", Some(dia))).unwrap();
+        assert!(d.p.copias().contains(&format!("diaria-{dia}.db")));
+        s.poner_al_dia();
+        assert_eq!(clase_de(&s), Clase::NoDisponible);
+    }
+    // En la carpeta vacía donde se monta no se escribe nada.
+    assert!(d.alli().is_empty() && !d.usb.join("lumbre-copias.txt").exists());
+    d.poner();
+    assert!(s.poner_al_dia());
+    assert_eq!(d.alli(), d.p.copias());
+    assert_eq!(clase_de(&s), Clase::AlDia);
+}
+
+#[test]
+fn la_segunda_conserva_las_14_ultimas_y_solo_borra_lo_suyo() {
+    let (d, mut a, s) = DosCarpetas::nuevas();
+    // De otro ordenador, del usuario, y a medias de un apagón nuestro.
+    fs::write(d.usb.join("diaria-2020-01-01.db"), "de otro sitio").unwrap();
+    fs::write(d.usb.join("diaria-2026-12-24.db"), "de otro ordenador").unwrap();
+    fs::write(d.usb.join("diario.db"), "mis cosas").unwrap();
+    fs::write(d.usb.join("diaria-2026-12-01.db.tmp"), "a medias").unwrap();
+    fs::write(d.usb.join("foto.tmp"), "mía").unwrap();
+    for i in 0..20 {
+        d.p.es(&format!("2027-01-{:02}", i + 1));
+        if i == 0 {
+            d.p.es("2026-12-24");
+        }
+        a.escribir(|tx| hoy::ajustar(tx, "x", Some(&i.to_string())))
+            .unwrap();
+        s.poner_al_dia();
+    }
+    let ajenas = [
+        "diaria-2020-01-01.db",
+        "diaria-2026-12-24.db",
+        "diario.db",
+        "foto.tmp",
+    ];
+    for ajena in ajenas {
+        assert!(d.alli().contains(&ajena.to_string()), "{ajena}");
+    }
+    assert_eq!(
+        fs::read_to_string(d.usb.join("diaria-2026-12-24.db")).unwrap(),
+        "de otro ordenador"
+    );
+    let nuestras: Vec<String> = d
+        .alli()
+        .into_iter()
+        .filter(|n| !ajenas.contains(&n.as_str()))
+        .collect();
+    assert_eq!(nuestras, d.p.copias());
+    assert_eq!(nuestras.len(), 14);
+
+    // Las hechas a mano siguen la misma cuenta, sin quitarle sitio a las diarias.
+    for i in 0..16 {
+        *d.p.ahora.lock().unwrap() = format!("2027-01-20T11-00-{i:02}");
+        a.copia_a_mano().unwrap();
+        s.poner_al_dia();
+    }
+    let a_mano = |l: Vec<String>| l.iter().filter(|n| n.starts_with("a-mano")).count();
+    assert_eq!((a_mano(d.alli()), a_mano(d.p.copias())), (14, 14));
+}
+
+#[test]
+fn una_copia_mala_no_llega_y_no_impide_las_demas() {
+    let (d, a, s) = DosCarpetas::nuevas();
+    fs::write(d.p.carpeta.join("copias/diaria-2026-12-20.db"), "rota").unwrap();
+    a.copia_a_mano().unwrap();
+    s.poner_al_dia();
+    assert_eq!(clase_de(&s), Clase::Fallo);
+    assert_eq!(d.alli().len(), 2);
+    assert!(d
+        .alli()
+        .iter()
+        .all(|n| !n.contains("12-20") && n.ends_with(".db")));
+}
+
+#[test]
+fn no_deja_elegir_la_principal() {
+    let (d, _a, s) = DosCarpetas::nuevas();
+    let otra = Prueba::nueva();
+    let _b = otra.abrir();
+    let dentro = d.p.carpeta.join("copias/dentro");
+    fs::create_dir(&dentro).unwrap();
+    let enlace = d.usb.join("enlace");
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(d.p.carpeta.join("copias"), &enlace).unwrap();
+    for mala in [
+        d.p.carpeta.clone(),
+        d.p.carpeta.join("copias"),
+        dentro,
+        enlace,
+        otra.carpeta.join("copias"),
+        otra.carpeta.clone(),
+    ] {
+        assert!(error(s.usar(&mala)).contains("Ahí ya están"), "{mala:?}");
+    }
+    assert!(s.usar(Path::new("/no/existe")).is_err());
+    s.poner_al_dia();
+    assert_eq!(clase_de(&s), Clase::AlDia);
+}
+
+#[test]
+fn se_restaura_desde_la_segunda_aunque_la_principal_no_este() {
+    let (d, mut a, s) = DosCarpetas::nuevas();
+    let buena = todo(&a);
+    let nombre = a.copia_a_mano().unwrap();
+    s.poner_al_dia();
+    a.escribir(|tx| habitos::borrar(tx, 1)).unwrap();
+    let cambiada = todo(&a);
+    fs::remove_file(d.p.carpeta.join("copias").join(&nombre)).unwrap();
+    assert!(s.listar().unwrap().iter().any(|c| c.nombre == nombre));
+    a.restaurar_bytes(&s.leer(&nombre).unwrap()).unwrap();
+    assert_eq!(todo(&a), buena);
+    // Antes ha guardado lo que había.
+    let previa =
+        d.p.copias()
+            .into_iter()
+            .find(|n| n.starts_with("antes-de-restaurar"))
+            .unwrap();
+    a.restaurar(&previa).unwrap();
+    assert_eq!(todo(&a), cambiada);
+
+    // Nada que no sea una copia de esa carpeta, y una rota no cambia nada.
+    for mal in ["../lumbre.db", "lumbre-copias.txt", "diaria-1999-01-01.db"] {
+        assert!(s.leer(mal).is_err(), "{mal}");
+    }
+    assert!(a.restaurar_bytes(b"rota").is_err());
+    assert_eq!(todo(&a), cambiada);
+}
+
+#[test]
+fn dejar_de_usarla_no_borra_nada_y_volver_a_elegirla_no_repite() {
+    let (d, _a, s) = DosCarpetas::nuevas();
+    s.poner_al_dia();
+    let habia = d.alli();
+    s.dejar().unwrap();
+    assert_eq!(clase_de(&s), Clase::SinElegir);
+    assert_eq!(d.alli(), habia);
+    s.usar(&d.usb).unwrap();
+    s.poner_al_dia();
+    assert_eq!(d.alli(), habia);
+    // Si se pierde lo anotado, se dice: callarlo sería dejar de hacer copias.
+    fs::write(d.p.carpeta.join("segunda.json"), "{roto").unwrap();
+    assert_eq!(clase_de(&Segunda::abrir(&d.p.carpeta)), Clase::Fallo);
 }

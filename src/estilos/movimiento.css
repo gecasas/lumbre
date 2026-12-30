@@ -31,6 +31,7 @@ button.fila-marca:active:enabled .casilla, .celda:active:enabled .casilla, .boto
   [data-icono='cerrar'] { transform: rotate(90deg); }
   [data-icono='editar'] { transform: rotate(-14deg); }
   [data-icono='deshacer'] { transform: rotate(-35deg); }
+  [data-icono='actualizar'] { transform: rotate(60deg); }
   [data-icono='pausa'] { transform: scale(0.85, 1.12); }
   [data-icono='arriba'] { transform: translateY(-3px); }
   [data-icono='abajo'] { transform: translateY(3px); }

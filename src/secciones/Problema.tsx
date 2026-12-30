@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Copias } from '../ajustes/Copias'
 import { useAccion } from '../componentes/useAccion'
-import type { Apertura, ClaseProblema } from '../datos/datos'
+import type { Apertura, ClaseProblema, Copia } from '../datos/datos'
 import type { Tienda } from '../estado/tienda'
 import { Fuego } from '../fuego/Fuego'
 
@@ -19,6 +19,9 @@ export function Problema({ apertura, tienda }: { apertura: Extract<Apertura, { c
   const [titulo, explicacion] = TEXTOS[apertura.problema]
   const [seguro, setSeguro] = useState(false)
   const { ocupado, error, ejecutar } = useAccion()
+  const [segunda, setSegunda] = useState<Copia[]>([])
+  // Es justo para esto: el disco de siempre puede haber fallado.
+  useEffect(() => void tienda.copias.listarSegunda().then(setSegunda).catch(() => undefined), [tienda])
   return (
     <main className="contenido contenido-estrecho">
       <Fuego nivel={3} modo="apagado" />
@@ -28,7 +31,7 @@ export function Problema({ apertura, tienda }: { apertura: Extract<Apertura, { c
       {apertura.problema !== 'en_uso' && (
         <>
           <h2 className="subtitulo">Recuperar</h2>
-          <Copias tienda={tienda} copias={apertura.copias} alAcabar={() => undefined} />
+          <Copias tienda={tienda} copias={apertura.copias} segunda={segunda} alAcabar={() => undefined} />
           <h2 className="subtitulo">Empezar de cero</h2>
           {seguro ? (
             <div className="franja" role="alertdialog" aria-label="Confirmar">

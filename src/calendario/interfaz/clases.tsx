@@ -1,5 +1,7 @@
 import { useEstilo } from '../../tema/estilo'
 import { trazar } from '../../navegacion/trazar'
+import { colorCss } from '../../habitos/colores'
+import { esDeGoogle, type EventoVisto } from '../../google/tipos'
 import type { ClaseEvento } from '../tipos'
 
 /** Cada clase tiene color y también dibujo: no se distinguen solo por el color. 6×6 píxeles. */
@@ -16,12 +18,21 @@ const SUAVES: Record<ClaseEvento, string> = {
 }
 export const claseDe = (id: ClaseEvento) => CLASES.find((c) => c.id === id)!
 
-export function Marca({ clase }: { clase: ClaseEvento }) {
+/** Una G: lo que viene de Google se distingue también sin mirar el color. */
+const GOOGLE = { pixel: trazar(['.####.', '##....', '##.###', '##..##', '##..##', '.####.']), suave: 'M11.4 5H6v2.1h3a3.2 3.2 0 1 1-.7-3.3l1.5-1.5A5.4 5.4 0 1 0 11.4 5z' }
+
+/** El color de un evento: el de su clase o, si es de Google, el de su calendario. */
+export const colorDeEvento = (e: EventoVisto): string => (esDeGoogle(e) ? colorCss(e.google.calendario.color) : `var(--h-${claseDe(e.clase).color})`)
+/** «Examen», o el nombre del calendario. */
+export const queEs = (e: EventoVisto): string => (esDeGoogle(e) ? e.google.calendario.nombre : claseDe(e.clase).nombre)
+export const MarcaDe = ({ evento: e }: { evento: EventoVisto }) => <Marca clase={esDeGoogle(e) ? 'google' : e.clase} />
+
+export function Marca({ clase }: { clase: ClaseEvento | 'google' }) {
   const estilo = useEstilo()
-  if (estilo !== 'pixel') return <svg className="marca-clase" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d={SUAVES[clase]} fill="currentColor" fillRule="evenodd" /></svg>
+  if (estilo !== 'pixel') return <svg className="marca-clase" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d={clase === 'google' ? GOOGLE.suave : SUAVES[clase]} fill="currentColor" fillRule="evenodd" /></svg>
   return (
     <svg className="marca-clase" viewBox="0 0 6 6" width="12" height="12" shapeRendering="crispEdges" aria-hidden="true">
-      <path d={claseDe(clase).dibujo} fill="currentColor" />
+      <path d={clase === 'google' ? GOOGLE.pixel : claseDe(clase).dibujo} fill="currentColor" />
     </svg>
   )
 }

@@ -24,10 +24,10 @@ export function semanasDelMes(mes: Fecha): Fecha[] {
   return Array.from({ length: domingo - lunes + 1 }, (_, i) => aFecha(lunes + i))
 }
 
-/** Los de todo el día, primero. */
+/** Los de todo el día, primero. A la misma hora, los de Lumbre antes que los de Google, que llevan número negativo. */
 export function comparar(a: Evento, b: Evento): number {
   const clave = (e: Evento) => `${e.fecha} ${e.hora ?? ''}`
-  return clave(a) < clave(b) ? -1 : clave(a) > clave(b) ? 1 : a.id - b.id
+  return clave(a) < clave(b) ? -1 : clave(a) > clave(b) ? 1 : Number(a.id < 0) - Number(b.id < 0) || Math.abs(a.id) - Math.abs(b.id)
 }
 
 /** Cuándo acaba. A las 23:30 y dos horas, acaba el día siguiente a la 1:30. */
@@ -44,7 +44,7 @@ function queda(e: Evento, hoy: Fecha, ahora: string): boolean {
 }
 
 /** Lo que queda por delante: lo de hoy sigue saliendo hasta que acaba. */
-export const proximos = (eventos: readonly Evento[], hoy: Fecha, ahora: string, cuantos: number): Evento[] =>
+export const proximos = <T extends Evento>(eventos: readonly T[], hoy: Fecha, ahora: string, cuantos: number): T[] =>
   eventos.filter((e) => queda(e, hoy, ahora)).sort(comparar).slice(0, cuantos)
 
 /** «Se te pasó»: lo que vino de Cuando pueda, era para otro día y sigue sin hacer. Lo último, primero. */
@@ -182,6 +182,30 @@ export function colocar(eventos: readonly Evento[], dia: Fecha): Colocado[] {
   }
   cerrar()
   return tramos
+}
+
+/** Lo que no cabe a la misma hora, junto: se pinta como un «+N». */
+export interface Monton { desde: number; hasta: number; cuantos: number }
+
+/**
+ * Con muchos a la vez, las columnas salen tan estrechas que no se lee ninguna: se dejan `maximo` y el resto se
+ * amontona al lado, en una franja. `fijo` es el que se está arrastrando, que tiene que verse siempre.
+ */
+export function amontonar(colocados: readonly Colocado[], maximo: number, fijo?: number): { sueltos: (Colocado & { junto?: boolean })[]; montones: Monton[] } {
+  const sueltos: (Colocado & { junto?: boolean })[] = []
+  const montones: Monton[] = []
+  for (const c of colocados) {
+    if (c.columnas <= maximo) sueltos.push(c)
+    else if (c.columna < maximo || c.evento.id === fijo) sueltos.push({ ...c, columna: Math.min(c.columna, maximo - 1), columnas: maximo, junto: true })
+    else {
+      const ultimo = montones.at(-1)
+      if (ultimo && c.desde < ultimo.hasta) {
+        ultimo.hasta = Math.max(ultimo.hasta, c.hasta)
+        ultimo.cuantos++
+      } else montones.push({ desde: c.desde, hasta: c.hasta, cuantos: 1 })
+    }
+  }
+  return { sueltos, montones }
 }
 
 const CLASES: readonly (readonly [RegExp, ClaseEvento])[] = [

@@ -4,7 +4,7 @@ import type { IdSeccion } from './secciones'
 import { trazar } from './trazar'
 
 /** Iconos propios: cada # es un píxel. Los de 24×24 miden lo mismo que los de 12×12, con píxeles la mitad de grandes. */
-export type IdIcono = IdSeccion | 'izquierda' | 'derecha' | 'mas' | 'menos' | 'hecho' | 'cerrar' | 'pausa' | 'aviso' | 'editar' | 'deshacer' | 'arriba' | 'abajo' | 'dado' | 'sitio' | 'enlace' | 'asa'
+export type IdIcono = IdSeccion | 'izquierda' | 'derecha' | 'mas' | 'menos' | 'hecho' | 'cerrar' | 'pausa' | 'aviso' | 'editar' | 'deshacer' | 'arriba' | 'abajo' | 'dado' | 'sitio' | 'enlace' | 'asa' | 'actualizar'
 const DIBUJOS: Record<IdIcono, string> = {
   izquierda: `
 ............
@@ -122,6 +122,19 @@ const DIBUJOS: Record<IdIcono, string> = {
 .##.##......
 .####.......
 .##.........
+............`,
+  actualizar: `
+.........#..
+...####..##.
+..##########
+.##....####.
+.##....###..
+.##.........
+.##......##.
+.##......##.
+..##....##..
+..########..
+...######...
 ............`,
   deshacer: `
 ............

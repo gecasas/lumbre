@@ -24,6 +24,7 @@
 - `npm run compilar`: binario de producción en `src-tauri/target/release/lumbre`.
 - `npm run compilar:medir`: igual, con el panel y anotando fps y arranque. `LUMBRE_ESCENA='minutos=780&tiempo=lluvia'` fija la escena.
 - `npm run instalar`: solo desde `main` y con una fase aprobada. Compila y sustituye la app de diario de Germán, que usa sus datos reales. No la abras.
+- `npm run prueba -- google`: app de prueba con calendarios inventados y un servidor local que hace de Google.
 - Durante el trabajo, ejecuta solo los tests afectados. `npm run check` completo antes de cada commit, sin repetirlo si nada ha cambiado (el hook pre-commit lo pasa).
 
 ## Rendimiento
@@ -47,6 +48,10 @@
 - Cada evento nuevo del paisaje necesita rareza (`src/trofeos/rareza.ts`), textos, miniatura, cuándo se reconoce y su fila en `docs/TROFEOS.md`. Un test falla si falta algo.
 - Al álbum solo llega lo visto de forma natural. Nada del panel secreto guarda nada: ni lanzar, ni simular, ni «Probar logros» (`src/trofeos/probar.ts`).
 - Las pruebas sin pantalla usan su propio `XDG_RUNTIME_DIR`. Con el de Germán rompen su sesión.
+- El enlace de un calendario de Google es una contraseña: solo en el llavero. Nunca en la base, copias, exportación, registros, errores ni repo. Los eventos descargados van en `google/`, fuera de la base, y se tratan siempre como texto.
+- Ninguna prueba usa el llavero de Germán ni sus calendarios: llavero de mentira en los tests y uno aparte en la app compilada.
+- Todo lo que sustituye los datos pasa por `tras_sustituir` y, si pregunta antes, avisa con `por_reconectar` (`src-tauri/src/google/mod.rs`).
+- En la segunda carpeta de copias solo se escribe si tiene su marca, `lumbre-copias.txt`, y solo se borra lo que puso Lumbre.
 - La interfaz nunca usa SQL directo. Fechas `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
 - Nunca subas claves, bases de datos, copias de seguridad ni correos personales.
 

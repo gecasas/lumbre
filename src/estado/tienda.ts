@@ -1,3 +1,4 @@
+import type { DatosCopias } from '../ajustes/useCopias'
 import type { Evento } from '../calendario/tipos'
 import type { Apertura, Contenido, Datos, EnTarjetas } from '../datos/datos'
 import type { Habito } from '../habitos/tipos'
@@ -37,6 +38,8 @@ export interface Tienda {
   reponerElementos: (es: Elemento[]) => void
   /** Se ven en cuanto están guardados, sin volver a leer todo lo demás. Rechaza la promesa si algo falla. */
   anadirElementos: (es: ElementoGuardado[]) => Promise<Elemento[]>
+  /** Lo de las copias no cambia lo que se ve, así que no hace falta releer nada. */
+  copias: DatosCopias
   // Salen de la app y no cambian ningún dato.
   abrirEnlace: (direccion: string) => Promise<void>
   exportarCsv: (lista: string, texto: string) => Promise<string>
@@ -167,6 +170,7 @@ export function crearTienda(datos: Datos): Tienda {
         () => datos.ordenarTarjetas(orden),
       )
     },
+    copias: datos,
     abrirEnlace: (direccion) => datos.abrirEnlace(direccion),
     exportarCsv: (lista, texto) => datos.exportarCsv(lista, texto),
     cambiarElementos(es) {
