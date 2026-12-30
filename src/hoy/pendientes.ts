@@ -1,5 +1,6 @@
 import { aFecha, aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
 import type { Pendiente } from './tipos'
+import { tx } from '../idioma'
 
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']
 const CORTOS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom']
@@ -86,7 +87,7 @@ export const LARGO = 300
 /** Se dice antes de guardar: recortarla perdería el final sin que se note. */
 export function problemaLista(lista: readonly PendienteNuevo[]): string | null {
   const larga = lista.find((p) => p.texto.length > LARGO)
-  return larga ? `«${larga.texto.slice(0, 30).trim()}…» tiene ${larga.texto.length} letras y caben ${LARGO}. Pártela en dos líneas.` : null
+  return larga ? tx.pendientes.larga(larga.texto.slice(0, 30).trim(), larga.texto.length, LARGO) : null
 }
 
 /** Primero lo que lleva fecha, por orden; después, lo demás como se apuntó. Lo hecho hoy se queda tachado hasta mañana. */

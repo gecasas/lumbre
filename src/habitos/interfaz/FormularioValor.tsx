@@ -7,6 +7,7 @@ import { mostrar } from '../cantidades'
 import { configVigente } from '../cambios'
 import type { Habito } from '../tipos'
 import { EntradaCantidad } from './EntradaCantidad'
+import { tx } from '../../idioma'
 
 /** Poner el valor de un contador o una cantidad desde la semana. */
 export function FormularioValor({ habito, dia, alCerrar }: { habito: Habito; dia: Fecha; alCerrar: () => void }) {
@@ -17,11 +18,11 @@ export function FormularioValor({ habito, dia, alCerrar }: { habito: Habito; dia
       <p className="suave">{fechaLarga(dia)}</p>
       <div className="linea">
         <EntradaCantidad etiqueta={habito.nombre} valor={valor} paso={habito.paso} alCambiar={setValor} />
-        <span className="suave">de {mostrar(configVigente(habito, dia).meta)} {habito.unidad}</span>
+        <span className="suave">{tx.comun.de(`${mostrar(configVigente(habito, dia).meta)} ${habito.unidad}`)}</span>
       </div>
       <footer className="dialogo-pie">
-        <button className="boton boton-principal" onClick={() => { tienda.marcar(habito.id, dia, valor); alCerrar() }}>Guardar</button>
-        <button className="boton" onClick={alCerrar}>Cancelar</button>
+        <button className="boton boton-principal" onClick={() => { tienda.marcar(habito.id, dia, valor); alCerrar() }}>{tx.comun.guardar}</button>
+        <button className="boton" onClick={alCerrar}>{tx.comun.cancelar}</button>
       </footer>
     </Dialogo>
   )

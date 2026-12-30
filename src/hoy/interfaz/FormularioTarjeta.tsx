@@ -6,8 +6,8 @@ import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { leerCantidad, paraEditar } from '../../habitos/cantidades'
 import { COLORES } from '../../habitos/colores'
-import { plural } from '../../reloj/textos'
 import type { Tarjeta } from '../tipos'
+import { tx } from '../../idioma'
 
 /** Una tarjeta suelta. Si se quiere con meta y racha, eso es un hábito y se crea como tal. */
 export function FormularioTarjeta({ tarjeta, alCerrar }: { tarjeta?: Tarjeta; alCerrar: () => void }) {
@@ -19,7 +19,7 @@ export function FormularioTarjeta({ tarjeta, alCerrar }: { tarjeta?: Tarjeta; al
   const [borrando, setBorrando] = useState(false)
   const { ocupado, error, ejecutar } = useAccion()
   const pasoLeido = leerCantidad(paso)
-  const problema = !nombre.trim() ? 'Ponle un nombre.' : !pasoLeido ? 'El paso tiene que ser un número mayor que cero.' : null
+  const problema = !nombre.trim() ? tx.comun.ponleNombre : !pasoLeido ? tx.habitos.problema.paso : null
   const cerrarTras = (accion: () => Promise<unknown>) => void ejecutar(async () => {
     await accion()
     alCerrar()
@@ -30,21 +30,23 @@ export function FormularioTarjeta({ tarjeta, alCerrar }: { tarjeta?: Tarjeta; al
     cerrarTras(() => tienda.hacer<unknown>((d) => (tarjeta ? d.editarTarjeta(tarjeta.id, datos) : d.crearTarjeta(datos))))
   }
 
-  if (tarjeta && borrando)
+  if (tarjeta && borrando) {
+    const [antes, despues] = tx.tarjetas.seBorrara(tarjeta.apuntes.size)
     return (
-      <Dialogo titulo="Borrar tarjeta" alCerrar={alCerrar}>
-        <p>Se borrará <strong>{tarjeta.nombre}</strong> con {plural(tarjeta.apuntes.size, 'día apuntado', 'días apuntados')}. No se puede deshacer.</p>
-        <p className="suave">Si solo quieres dejar de verla, archívala: conserva sus datos.</p>
+      <Dialogo titulo={tx.tarjetas.borrar} alCerrar={alCerrar}>
+        <p>{antes}<strong>{tarjeta.nombre}</strong>{despues}</p>
+        <p className="suave">{tx.tarjetas.mejorArchivar}</p>
         {error && <p role="alert" className="error">{error}</p>}
         <footer className="dialogo-pie">
-          <button className="boton boton-peligro" disabled={ocupado} onClick={() => cerrarTras(() => tienda.hacer((d) => d.borrarTarjeta(tarjeta.id)))}>Borrar del todo</button>
-          <button className="boton" autoFocus onClick={() => setBorrando(false)}>No borrar</button>
+          <button className="boton boton-peligro" disabled={ocupado} onClick={() => cerrarTras(() => tienda.hacer((d) => d.borrarTarjeta(tarjeta.id)))}>{tx.comun.borrarDelTodo}</button>
+          <button className="boton" autoFocus onClick={() => setBorrando(false)}>{tx.comun.noBorrar}</button>
         </footer>
       </Dialogo>
     )
+  }
 
   return (
-    <Dialogo titulo={tarjeta ? 'Editar tarjeta' : 'Nueva tarjeta'} alCerrar={alCerrar}>
+    <Dialogo titulo={tarjeta ? tx.tarjetas.editar : tx.tarjetas.nueva} alCerrar={alCerrar}>
       <form
         className="formulario"
         onSubmit={(e) => {
@@ -54,29 +56,29 @@ export function FormularioTarjeta({ tarjeta, alCerrar }: { tarjeta?: Tarjeta; al
       >
         {!tarjeta && (
           <div className="campo campo-ancho">
-            Para qué
+            {tx.tarjetas.paraQue}
             <Opciones
-              nombre="clase" etiqueta="Para qué" valor="suelta" opciones={[['suelta', 'Solo apuntar'], ['habito', 'Con meta y racha']]}
+              nombre="clase" etiqueta={tx.tarjetas.paraQue} valor="suelta" opciones={[['suelta', tx.tarjetas.soloApuntar], ['habito', tx.tarjetas.conMeta]]}
               alCambiar={(v) => v === 'habito' && abrir({ cual: 'habito', tarjeta: true })}
             />
-            <small>Solo apuntar: un número al día, sin meta ni racha. Con meta y racha es un hábito.</small>
+            <small>{tx.tarjetas.ayuda}</small>
           </div>
         )}
         <label className="campo campo-ancho">
-          Nombre
-          <input value={nombre} maxLength={80} placeholder="Cafés, peso, minutos de guitarra…" onChange={(e) => setNombre(e.target.value)} />
+          {tx.comun.nombre}
+          <input value={nombre} maxLength={80} placeholder={tx.tarjetas.ejemplo} onChange={(e) => setNombre(e.target.value)} />
         </label>
-        <label className="campo">Unidad<input value={unidad} maxLength={20} placeholder="Opcional" onChange={(e) => setUnidad(e.target.value)} /></label>
-        <label className="campo">Paso de − y +<input inputMode="decimal" value={paso} onChange={(e) => setPaso(e.target.value)} /></label>
+        <label className="campo">{tx.comun.unidad}<input value={unidad} maxLength={20} placeholder={tx.comun.opcional} onChange={(e) => setUnidad(e.target.value)} /></label>
+        <label className="campo">{tx.comun.paso}<input inputMode="decimal" value={paso} onChange={(e) => setPaso(e.target.value)} /></label>
         <ElegirColor color={color} alCambiar={setColor} />
         {(error ?? (nombre ? problema : null)) && <p role="alert" className="error campo-ancho">{error ?? problema}</p>}
         <footer className="dialogo-pie campo-ancho">
-          <button className="boton boton-principal" disabled={ocupado || problema !== null}>{tarjeta ? 'Guardar' : 'Crear tarjeta'}</button>
-          <button type="button" className="boton" onClick={alCerrar}>Cancelar</button>
+          <button className="boton boton-principal" disabled={ocupado || problema !== null}>{tarjeta ? tx.comun.guardar : tx.tarjetas.crear}</button>
+          <button type="button" className="boton" onClick={alCerrar}>{tx.comun.cancelar}</button>
           {tarjeta && (
             <span className="dialogo-aparte">
-              <button type="button" className="boton boton-suave" disabled={ocupado || problema !== null} onClick={() => guardar(!tarjeta.archivada)}>{tarjeta.archivada ? 'Recuperar' : 'Archivar'}</button>
-              <button type="button" className="boton boton-suave" onClick={() => setBorrando(true)}>Borrar</button>
+              <button type="button" className="boton boton-suave" disabled={ocupado || problema !== null} onClick={() => guardar(!tarjeta.archivada)}>{tarjeta.archivada ? tx.comun.recuperar : tx.comun.archivar}</button>
+              <button type="button" className="boton boton-suave" onClick={() => setBorrando(true)}>{tx.comun.borrar}</button>
             </span>
           )}
         </footer>

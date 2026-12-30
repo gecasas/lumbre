@@ -13,12 +13,13 @@ import { evaluarRango, sePuedeMarcar } from '../../habitos/racha'
 import type { Habito, Pausa } from '../../habitos/tipos'
 import { Icono } from '../../navegacion/Icono'
 import { sumarDias, ultimosDias, type Fecha } from '../../reloj/fechas'
-import { diaCorto, relativo } from '../../reloj/textos'
+import { diaCorto, relativoEnFrase } from '../../reloj/textos'
 import type { Tarjeta } from '../tipos'
 import { Barras14, type Barra } from './Barras14'
+import { tx } from '../../idioma'
 
 const DIAS = 14
-const pieDe = (dia: Fecha, hoy: Fecha) => (dia === hoy ? 'Últimos 14 días' : `14 días hasta ${relativo(dia, hoy).toLowerCase()}`)
+const pieDe = (dia: Fecha, hoy: Fecha) => (dia === hoy ? tx.hoy.catorce : tx.hoy.catorceHasta(relativoEnFrase(dia, hoy)))
 
 type Vista = { orden: number; habito: Habito } | { orden: number; suelta: Tarjeta }
 const seVe = (v: Vista, dia: Fecha): boolean => ('habito' in v ? v.habito.configs.at(-1)!.activo && v.habito.configs[0]!.desde <= dia : !v.suelta.archivada)
@@ -49,11 +50,11 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
   return (
     <section className="bloque" aria-labelledby="t-tarjetas">
       <header className="bloque-titulo">
-        <h2 id="t-tarjetas">Seguimiento</h2>
+        <h2 id="t-tarjetas">{tx.tarjetas.titulo}</h2>
         {vistas.length > 0 && <span className="suave">{pieDe(dia, hoy)}</span>}
         <span className="bloque-acciones">
-          {(vistas.length > 0 || archivadas.length > 0) && <button className="boton boton-suave" aria-pressed={organizando} onClick={() => setOrganizando(!organizando)}><Icono id={organizando ? 'hecho' : 'editar'} />{organizando ? 'Listo' : 'Organizar'}</button>}
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'tarjeta' })}><Icono id="mas" />Añadir</button>
+          {(vistas.length > 0 || archivadas.length > 0) && <button className="boton boton-suave" aria-pressed={organizando} onClick={() => setOrganizando(!organizando)}><Icono id={organizando ? 'hecho' : 'editar'} />{organizando ? tx.comun.listo : tx.comun.organizar}</button>}
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'tarjeta' })}><Icono id="mas" />{tx.comun.anadir}</button>
         </span>
       </header>
       {vistas.length > 0 ? (
@@ -63,9 +64,9 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
             const acciones = organizando && (
               <span className="tarjeta-organizar">
                 {enMano && <Asa nombre={nombre} />}
-                <button className="boton-icono" aria-label={`Adelantar ${nombre}`} disabled={i === 0} onClick={() => mover(claveDe(v), i - 1)}><Icono id="izquierda" /></button>
-                <button className="boton-icono" aria-label={`Retrasar ${nombre}`} disabled={i === vistas.length - 1} onClick={() => mover(claveDe(v), i + 1)}><Icono id="derecha" /></button>
-                <button className="boton-icono" aria-label={`Editar ${nombre}`} onClick={() => abrir('habito' in v ? { cual: 'habito', id: v.habito.id } : { cual: 'tarjeta', id: v.suelta.id })}><Icono id="editar" /></button>
+                <button className="boton-icono" aria-label={tx.tarjetas.adelantar(nombre)} disabled={i === 0} onClick={() => mover(claveDe(v), i - 1)}><Icono id="izquierda" /></button>
+                <button className="boton-icono" aria-label={tx.tarjetas.retrasar(nombre)} disabled={i === vistas.length - 1} onClick={() => mover(claveDe(v), i + 1)}><Icono id="derecha" /></button>
+                <button className="boton-icono" aria-label={tx.comun.editarEste(nombre)} onClick={() => abrir('habito' in v ? { cual: 'habito', id: v.habito.id } : { cual: 'tarjeta', id: v.suelta.id })}><Icono id="editar" /></button>
               </span>
             )
             return 'habito' in v
@@ -74,7 +75,7 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
           })}
         </ul>
       ) : (
-        <p className="suave">Agua, sueño, cafés… Lo que cuentes aquí se ve con su gráfica.</p>
+        <p className="suave">{tx.tarjetas.vacio}</p>
       )}
       {organizando && archivadas.length > 0 && <Archivadas tarjetas={archivadas} tienda={tienda} abrir={abrir} />}
     </section>
@@ -84,13 +85,13 @@ export function BloqueTarjetas({ dia }: { dia: Fecha }) {
 function Archivadas({ tarjetas, tienda, abrir }: { tarjetas: readonly Tarjeta[]; tienda: Tienda; abrir: (d: Dialogo) => void }) {
   return (
     <>
-      <h3 className="subtitulo">Tarjetas archivadas</h3>
+      <h3 className="subtitulo">{tx.tarjetas.archivadas}</h3>
       <ul className="lista">
         {tarjetas.map(({ id, nombre, color, unidad, paso }) => (
           <li key={id}>
             <span>{nombre}</span>
-            <button className="boton boton-suave" onClick={() => tienda.intentar((d) => d.editarTarjeta(id, { nombre, color, unidad, paso, archivada: false }))}>Recuperar</button>
-            <button className="boton boton-suave" onClick={() => abrir({ cual: 'tarjeta', id })}>Editar</button>
+            <button className="boton boton-suave" onClick={() => tienda.intentar((d) => d.editarTarjeta(id, { nombre, color, unidad, paso, archivada: false }))}>{tx.comun.recuperar}</button>
+            <button className="boton boton-suave" onClick={() => abrir({ cual: 'tarjeta', id })}>{tx.comun.editar}</button>
           </li>
         ))}
       </ul>
@@ -114,18 +115,18 @@ const TarjetaHabito = memo(function TarjetaHabito({ habito: h, pausas, dia, hoy,
         const meta = configVigente(h, x.dia).meta
         // Con algo apuntado se ve la barra, aunque no llegue a la meta.
         const pausa = x.enPausa && !valor
-        return { dia: x.dia, valor, meta, pausa, texto: `${x.dia === hoy ? 'Hoy' : diaCorto(x.dia)}: ${pausa ? 'en pausa' : x.estado === 'sin_empezar' ? 'aún no había empezado' : `${mostrar(valor ?? 0)} de ${mostrar(meta)} ${h.unidad}`.trim() + (x.enPausa ? ', en pausa' : '')}` }
+        return { dia: x.dia, valor, meta, pausa, texto: `${x.dia === hoy ? tx.reloj.hoy : diaCorto(x.dia)}: ${pausa ? tx.habitos.estados.pausa : x.estado === 'sin_empezar' ? tx.habitos.estados.sin_empezar : tx.tarjetas.valorDe(mostrar(valor ?? 0), `${mostrar(meta)} ${h.unidad}`.trim()) + (x.enPausa ? tx.pausas.yEnPausa : '')}` }
       }),
     [h, pausas, dia, hoy],
   )
-  const { meta } = configVigente(h, dia)
+  const conUnidad = `${mostrar(configVigente(h, dia).meta)} ${h.unidad}`
   const [mirada, setMirada] = useState<string | null>(null)
   return (
     <li className="tarjeta" data-orden={claveDe({ habito: h })} data-pausado={s.enPausa || undefined} style={{ '--color': colorCss(h.color) } as CSSProperties}>
       <div className="tarjeta-texto">
         <h3>{h.nombre}</h3>
         <p className={mirada ? 'fila-nota leido' : s.aviso ? 'fila-riesgo' : 'fila-nota'}>
-          {mirada ? mirada : s.enPausa ? <span className="en-pausa"><Icono id="pausa" />{fuego.pendienteDeAyer ? 'En pausa, pendiente de ayer' : `En pausa. Meta: ${mostrar(meta)} ${h.unidad}`}</span> : s.aviso ? <><Icono id="aviso" />Hoy toca o pierdes la racha</> : fuego.pendienteDeAyer ? 'Pendiente de ayer' : s.estado === 'libre' ? `Hoy no toca. Meta: ${mostrar(meta)} ${h.unidad}` : `Meta: ${mostrar(meta)} ${h.unidad}`}
+          {mirada ? mirada : s.enPausa ? <span className="en-pausa"><Icono id="pausa" />{fuego.pendienteDeAyer ? tx.pausas.pendienteAyer : tx.pausas.conMeta(conUnidad)}</span> : s.aviso ? <><Icono id="aviso" />{tx.habitos.hoyToca}</> : fuego.pendienteDeAyer ? tx.habitos.pendienteAyer : s.estado === 'libre' ? tx.habitos.noToca(conUnidad) : tx.habitos.meta(conUnidad)}
         </p>
       </div>
       <RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
@@ -140,7 +141,7 @@ const TarjetaSuelta = memo(function TarjetaSuelta({ tarjeta: t, dia, hoy, tienda
     () =>
       ultimosDias(dia, DIAS).map((d): Barra => {
         const valor = t.apuntes.get(d) ?? null
-        return { dia: d, valor, texto: `${d === hoy ? 'Hoy' : diaCorto(d)}: ${valor === null ? 'sin apuntar' : `${mostrar(valor)} ${t.unidad}`.trim()}` }
+        return { dia: d, valor, texto: `${d === hoy ? tx.reloj.hoy : diaCorto(d)}: ${valor === null ? tx.tarjetas.sinApuntar : `${mostrar(valor)} ${t.unidad}`.trim()}` }
       }),
     [t, dia, hoy],
   )
@@ -152,14 +153,14 @@ const TarjetaSuelta = memo(function TarjetaSuelta({ tarjeta: t, dia, hoy, tienda
     <li className="tarjeta" data-orden={claveDe({ suelta: t })} style={{ '--color': colorCss(t.color) } as CSSProperties}>
       <div className="tarjeta-texto">
         <h3>{t.nombre}</h3>
-        <p className={mirada ? 'fila-nota leido' : 'fila-nota'}>{mirada ? mirada : media === null ? 'Sin meta, solo para apuntar' : `Media de ${mostrar(media)} ${t.unidad} al día`}</p>
+        <p className={mirada ? 'fila-nota leido' : 'fila-nota'}>{mirada ? mirada : media === null ? tx.tarjetas.sinMeta : tx.tarjetas.media(`${mostrar(media)} ${t.unidad}`)}</p>
       </div>
       <Barras14 barras={barras} etiqueta={t.nombre} alMirar={setMirada} />
       {acciones || (
         <div className="tarjeta-apunte">
           <EntradaCantidad etiqueta={t.nombre} valor={valor ?? 0} vacio={valor === undefined} paso={t.paso} deshabilitado={dia > hoy} alCambiar={(v) => tienda.apuntar(t.id, dia, v)} />
           {/* Un cero apuntado y un día sin apuntar son cosas distintas: hay que poder volver a lo segundo. */}
-          {valor !== undefined && <button className="boton boton-suave" onClick={() => tienda.apuntar(t.id, dia, null)}>Quitar</button>}
+          {valor !== undefined && <button className="boton boton-suave" onClick={() => tienda.apuntar(t.id, dia, null)}>{tx.comun.quitar}</button>}
         </div>
       )}
     </li>

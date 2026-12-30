@@ -3,13 +3,14 @@ import { trazar } from '../../navegacion/trazar'
 import { colorCss } from '../../habitos/colores'
 import { esDeGoogle, type EventoVisto } from '../../google/tipos'
 import type { ClaseEvento } from '../tipos'
+import { tx } from '../../idioma'
 
 /** Cada clase tiene color y también dibujo: no se distinguen solo por el color. 6×6 píxeles. */
-export const CLASES: readonly { id: ClaseEvento; nombre: string; color: string; dibujo: string }[] = [
-  { id: 'evento', nombre: 'Evento', color: 'cielo', dibujo: trazar(['######', '######', '######', '######', '######', '######']) },
-  { id: 'examen', nombre: 'Examen', color: 'coral', dibujo: trazar(['..##..', '.####.', '######', '######', '.####.', '..##..']) },
-  { id: 'entrega', nombre: 'Entrega', color: 'ambar', dibujo: trazar(['######', '######', '.####.', '.####.', '..##..', '..##..']) },
-  { id: 'cita', nombre: 'Cita', color: 'menta', dibujo: trazar(['######', '##..##', '#....#', '#....#', '##..##', '######']) },
+export const CLASES: readonly { id: ClaseEvento; color: string; dibujo: string }[] = [
+  { id: 'evento', color: 'cielo', dibujo: trazar(['######', '######', '######', '######', '######', '######']) },
+  { id: 'examen', color: 'coral', dibujo: trazar(['..##..', '.####.', '######', '######', '.####.', '..##..']) },
+  { id: 'entrega', color: 'ambar', dibujo: trazar(['######', '######', '.####.', '.####.', '..##..', '..##..']) },
+  { id: 'cita', color: 'menta', dibujo: trazar(['######', '##..##', '#....#', '#....#', '##..##', '######']) },
 ]
 /** Las mismas cuatro formas, sin escalones. */
 const SUAVES: Record<ClaseEvento, string> = {
@@ -24,7 +25,7 @@ const GOOGLE = { pixel: trazar(['.####.', '##....', '##.###', '##..##', '##..##'
 /** El color de un evento: el de su clase o, si es de Google, el de su calendario. */
 export const colorDeEvento = (e: EventoVisto): string => (esDeGoogle(e) ? colorCss(e.google.calendario.color) : `var(--h-${claseDe(e.clase).color})`)
 /** «Examen», o el nombre del calendario. */
-export const queEs = (e: EventoVisto): string => (esDeGoogle(e) ? e.google.calendario.nombre : claseDe(e.clase).nombre)
+export const queEs = (e: EventoVisto): string => (esDeGoogle(e) ? e.google.calendario.nombre : tx.calendario.clases[e.clase])
 export const MarcaDe = ({ evento: e }: { evento: EventoVisto }) => <Marca clase={esDeGoogle(e) ? 'google' : e.clase} />
 
 export function Marca({ clase }: { clase: ClaseEvento | 'google' }) {

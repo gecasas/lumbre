@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { DIAS, INICIALES } from '../reloj/textos'
+import { tx } from '../idioma'
 
 /** Los siete días. Con el tabulador se entra una vez y dentro se va con las flechas: en una lista larga, si no, no se acaba nunca. */
 export function ElegirDias({ etiqueta, dias, alCambiar }: { etiqueta: string; dias: number; alCambiar: (dias: number) => void }) {
@@ -12,11 +12,11 @@ export function ElegirDias({ etiqueta, dias, alCambiar }: { etiqueta: string; di
   }
   return (
     <div className="opciones iguales" role="group" aria-label={etiqueta} onKeyDown={alPulsar}>
-      {INICIALES.map((letra, i) => (
-        <label key={i} className="opcion" title={DIAS[i]}>
+      {tx.reloj.iniciales.map((letra, i) => (
+        <label key={i} className="opcion" title={tx.reloj.dias[i]}>
           <input
             type="checkbox"
-            aria-label={DIAS[i]}
+            aria-label={tx.reloj.dias[i]}
             tabIndex={i === parada ? 0 : -1}
             checked={((dias >> i) & 1) === 1}
             onFocus={() => setParada(i)}

@@ -4,8 +4,8 @@ import { ElegirColor } from '../../componentes/ElegirColor'
 import { useAccion } from '../../componentes/useAccion'
 import { useApp } from '../../estado/contexto'
 import { COLORES, colorCss } from '../../habitos/colores'
-import { plural } from '../../reloj/textos'
 import type { Categoria } from '../tipos'
+import { tx } from '../../idioma'
 
 export function FormularioCategorias({ alCerrar }: { alCerrar: () => void }) {
   const { tienda, categorias, movimientos, avisar } = useApp()
@@ -32,7 +32,7 @@ export function FormularioCategorias({ alCerrar }: { alCerrar: () => void }) {
     editar(null)
   })
   return (
-    <Dialogo titulo="Categorías" alCerrar={alCerrar}>
+    <Dialogo titulo={tx.dinero.titulos.categorias} alCerrar={alCerrar}>
       <form
         className="formulario"
         onSubmit={(e) => {
@@ -40,12 +40,12 @@ export function FormularioCategorias({ alCerrar }: { alCerrar: () => void }) {
           if (nombre.trim() && !repetida) void guardar({ id: editada?.id ?? null, nombre: nombre.trim(), color, archivada: editada?.archivada ?? false })
         }}
       >
-        <label className="campo campo-ancho">{editada ? `Cambiar «${editada.nombre}»` : 'Nueva categoría'}<input value={nombre} maxLength={40} placeholder="Regalos" onChange={(e) => setNombre(e.target.value)} /></label>
+        <label className="campo campo-ancho">{editada ? tx.dinero.cambiarCategoria(editada.nombre) : tx.dinero.nuevaCategoria}<input value={nombre} maxLength={40} placeholder={tx.dinero.ejemploCategoria} onChange={(e) => setNombre(e.target.value)} /></label>
         <div className="campo-ancho"><ElegirColor color={color} alCambiar={setColor} /></div>
-        {(error ?? (repetida && 'Ya hay una con ese nombre.')) && <p role="alert" className="error campo-ancho">{error ?? 'Ya hay una con ese nombre.'}</p>}
+        {(error ?? (repetida && tx.dinero.repetida)) && <p role="alert" className="error campo-ancho">{error ?? tx.dinero.repetida}</p>}
         <div className="dialogo-pie-normal campo-ancho">
-          <button className="boton boton-principal" disabled={!nombre.trim() || repetida || ocupado}>{editada ? 'Guardar' : 'Crear'}</button>
-          {editada && <button type="button" className="boton" onClick={() => editar(null)}>Cancelar</button>}
+          <button className="boton boton-principal" disabled={!nombre.trim() || repetida || ocupado}>{editada ? tx.comun.guardar : tx.comun.crear}</button>
+          {editada && <button type="button" className="boton" onClick={() => editar(null)}>{tx.comun.cancelar}</button>}
         </div>
       </form>
       {categorias.length > 0 && (
@@ -57,18 +57,18 @@ export function FormularioCategorias({ alCerrar }: { alCerrar: () => void }) {
                 <span className="con-marca">
                   <i className="cuadro" style={{ '--color': colorCss(c.color) } as CSSProperties} />
                   <strong>{c.nombre}</strong>
-                  <span className="suave">{borrando === c.id && n > 0 ? `Sus ${plural(n, 'movimiento se queda', 'movimientos se quedan')} sin categoría` : `${plural(n, 'movimiento', 'movimientos')}${c.archivada ? ', archivada' : ''}`}</span>
+                  <span className="suave">{borrando === c.id && n > 0 ? tx.dinero.seQuedanSin(n) : tx.dinero.movimientos(n, c.archivada)}</span>
                 </span>
                 {borrando === c.id ? (
                   <>
-                    <button className="boton boton-peligro" disabled={ocupado} onClick={() => void ejecutar(async () => { await tienda.hacer((d) => d.borrarCategoria(c.id)); avisar({ texto: `Borrada: ${c.nombre}.` }); editar(null) })}>Borrar</button>
-                    <button className="boton boton-suave" onClick={() => setBorrando(null)}>No borrar</button>
+                    <button className="boton boton-peligro" disabled={ocupado} onClick={() => void ejecutar(async () => { await tienda.hacer((d) => d.borrarCategoria(c.id)); avisar({ texto: tx.dinero.categoriaBorrada(c.nombre) }); editar(null) })}>{tx.comun.borrar}</button>
+                    <button className="boton boton-suave" onClick={() => setBorrando(null)}>{tx.comun.noBorrar}</button>
                   </>
                 ) : (
                   <>
-                    <button className="boton boton-suave" onClick={() => editar(c)}>Editar</button>
-                    <button className="boton boton-suave" disabled={ocupado} onClick={() => void guardar({ ...c, archivada: !c.archivada })}>{c.archivada ? 'Recuperar' : 'Archivar'}</button>
-                    <button className="boton boton-suave" onClick={() => setBorrando(c.id)}>Borrar</button>
+                    <button className="boton boton-suave" onClick={() => editar(c)}>{tx.comun.editar}</button>
+                    <button className="boton boton-suave" disabled={ocupado} onClick={() => void guardar({ ...c, archivada: !c.archivada })}>{c.archivada ? tx.comun.recuperar : tx.comun.archivar}</button>
+                    <button className="boton boton-suave" onClick={() => setBorrando(c.id)}>{tx.comun.borrar}</button>
                   </>
                 )}
               </li>

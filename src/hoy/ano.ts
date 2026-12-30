@@ -2,6 +2,7 @@ import { evaluarRango, type Situacion } from '../habitos/racha'
 import { unirPausas } from '../habitos/pausas'
 import type { Habito, Pausa } from '../habitos/tipos'
 import { aFecha, aNumero, type Fecha } from '../reloj/fechas'
+import { tx } from '../idioma'
 
 export interface Casilla {
   dia: Fecha
@@ -63,7 +64,7 @@ export function enumerar(nombres: readonly string[], caben = 3): string {
   if (nombres.length <= 1) return nombres[0] ?? ''
   const sobran = nombres.length - caben
   const vistos = sobran > 0 ? nombres.slice(0, caben) : nombres.slice(0, -1)
-  return `${vistos.join(', ')} y ${sobran > 0 ? `${sobran} más` : nombres.at(-1)}`
+  return tx.comun.y(vistos.join(', '), sobran > 0 ? tx.comun.mas(sobran) : nombres.at(-1)!)
 }
 /** En qué se recayó un solo día, para cuando se abre. */
 export const recaidasEl = (habitos: readonly Habito[], pausas: readonly Pausa[], dia: Fecha, hoy: Fecha): readonly string[] =>

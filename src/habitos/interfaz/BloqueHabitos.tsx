@@ -11,6 +11,7 @@ import { contarDia, evaluar } from '../racha'
 import { FilaHabito } from './FilaHabito'
 import { FranjaAyer } from './FranjaAyer'
 import { motivo, periodo } from './textosPausa'
+import { tx } from '../../idioma'
 
 export function BloqueHabitos({ dia }: { dia: Fecha }) {
   const { tienda, habitos, pausas, ajustes, hoy, abrir } = useApp()
@@ -29,22 +30,22 @@ export function BloqueHabitos({ dia }: { dia: Fecha }) {
     return <SinHabitos />
 
   return (
-    <section className="bloque" aria-label="Hábitos">
+    <section className="bloque" data-bloque="habitos" aria-label={tx.secciones.habitos}>
       <header className="bloque-titulo">
-        <h2>Hábitos</h2>
-        {dia <= hoy && cuentan > 0 && <span className="suave">{hechos} de {cuentan}</span>}
+        <h2>{tx.secciones.habitos}</h2>
+        {dia <= hoy && cuentan > 0 && <span className="suave">{tx.habitos.hechosDe(hechos, cuentan)}</span>}
         <span className="bloque-acciones">
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'pausas' })}><Icono id="pausa" />Pausas</button>
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />Añadir</button>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'pausas' })}><Icono id="pausa" />{tx.pausas.titulo}</button>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />{tx.comun.anadir}</button>
         </span>
       </header>
       <FranjaPausa dia={dia} />
       {deAyer.length > 0 && <FranjaAyer habitos={deAyer} hoy={hoy} tienda={tienda} />}
-      {dia > hoy && hacer.length > 0 && <p className="suave">Los hábitos se marcan cuando llegue el día.</p>}
-      {hacer.length > 0 ? <ul className="filas">{hacer.map(fila)}</ul> : <p className="suave">{deLista.some((h) => h.configs.at(-1)!.activo) ? 'Ningún hábito toca este día.' : 'Tus hábitos están abajo, en Seguimiento.'}</p>}
+      {dia > hoy && hacer.length > 0 && <p className="suave">{tx.habitos.cuandoLlegue}</p>}
+      {hacer.length > 0 ? <ul className="filas">{hacer.map(fila)}</ul> : <p className="suave">{deLista.some((h) => h.configs.at(-1)!.activo) ? tx.habitos.ningunoToca : tx.habitos.estanAbajo}</p>}
       {dejar.length > 0 && (
         <>
-          <h3 className="subtitulo">Lo que estás dejando</h3>
+          <h3 className="subtitulo">{tx.habitos.dejando}</h3>
           <ul className="filas">{dejar.map(fila)}</ul>
         </>
       )}
@@ -58,9 +59,9 @@ export function SinHabitos() {
   return (
     <section className="vacio-habitos">
       <Fuego nivel={5} modo="apagado" aumento={2} />
-      <h2>La hoguera está lista</h2>
-      <p className="suave">Crea tu primer hábito. Al cumplirlo se enciende, y crece con cada día de racha.</p>
-      <button className="boton boton-principal" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />Nuevo hábito</button>
+      <h2>{tx.habitos.hogueraLista}</h2>
+      <p className="suave">{tx.habitos.creaElPrimero}</p>
+      <button className="boton boton-principal" onClick={() => abrir({ cual: 'habito' })}><Icono id="mas" />{tx.habitos.nuevo}</button>
     </section>
   )
 }
@@ -71,16 +72,16 @@ function FranjaPausa({ dia }: { dia: Fecha }) {
   const activas = pausasDe(pausas, dia)
   if (!activas.length) return null
   return (
-    <section className="franja franja-pausa" aria-label="Pausa">
+    <section className="franja franja-pausa" aria-label={tx.pausas.pausa}>
       <Icono id="pausa" />
       <p>
-        <strong>En pausa. {activas.map((p) => `${motivo(p)}, ${periodo(p)}`).join(' · ')}</strong>
-        <span className="suave">Lo que no hagas no rompe la racha. Lo que hagas, suma.</span>
+        <strong>{tx.pausas.enPausa}. {activas.map((p) => `${motivo(p)}, ${periodo(p)}`).join(' · ')}</strong>
+        <span className="suave">{tx.pausas.ayuda}</span>
         {error && <span role="alert" className="error">{error}</span>}
       </p>
       {dia === hoy && (
         <button className="boton" disabled={ocupado} onClick={() => void ejecutar(() => tienda.hacer((d) => d.cambiarPausas(terminarPausas(pausas, hoy))))}>
-          Terminar pausa
+          {tx.pausas.terminar}
         </button>
       )}
     </section>

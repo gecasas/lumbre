@@ -10,6 +10,7 @@ import { colorCss } from '../habitos/colores'
 import { mostrar } from '../habitos/cantidades'
 import { Icono } from '../navegacion/Icono'
 import { diaCorto, mesYAno } from '../reloj/textos'
+import { tx } from '../idioma'
 
 export function Dinero() {
   const { movimientos, categorias, limites, hoy, abrir } = useApp()
@@ -32,36 +33,36 @@ export function Dinero() {
     <main className="contenido contenido-seccion">
       <header className="bloque-titulo">
         <h1 className="titulo-fecha">{mesYAno(`${mes}-01`)}</h1>
-        <button className="boton-icono" aria-label="Mes anterior" onClick={() => elegir(sumarMeses(mes, -1))}><Icono id="izquierda" /></button>
-        <button className="boton-icono" aria-label="Mes siguiente" onClick={() => elegir(sumarMeses(mes, 1))}><Icono id="derecha" /></button>
-        {!actual && <button className="boton boton-suave" onClick={() => { setMes(mesDe(hoy)); setFinal(mesDe(hoy)) }}>Este mes</button>}
+        <button className="boton-icono" aria-label={tx.comun.mesAnterior} onClick={() => elegir(sumarMeses(mes, -1))}><Icono id="izquierda" /></button>
+        <button className="boton-icono" aria-label={tx.comun.mesSiguiente} onClick={() => elegir(sumarMeses(mes, 1))}><Icono id="derecha" /></button>
+        {!actual && <button className="boton boton-suave" onClick={() => { setMes(mesDe(hoy)); setFinal(mesDe(hoy)) }}>{tx.dinero.esteMes}</button>}
         <span className="bloque-acciones">
-          <button className="boton boton-suave" onClick={() => abrir({ cual: 'categorias' })}>Categorías</button>
-          <button className="boton boton-principal" onClick={nuevo}><Icono id="mas" />Añadir</button>
+          <button className="boton boton-suave" onClick={() => abrir({ cual: 'categorias' })}>{tx.dinero.titulos.categorias}</button>
+          <button className="boton boton-principal" onClick={nuevo}><Icono id="mas" />{tx.comun.anadir}</button>
         </span>
       </header>
       {movimientos.length === 0 && limites.length === 0 ? (
-        <p className="suave vacio-seccion">Apunta lo que entra y lo que sale. Aquí verás el balance de cada mes y en qué se va.</p>
+        <p className="suave vacio-seccion">{tx.dinero.vacio}</p>
       ) : (
         <div className="dinero">
-          <section aria-label="Balance del mes">
+          <section aria-label={tx.dinero.balance}>
             <Balance ingresos={balance.ingresos} gastos={balance.gastos} total={balance.balance} escala={6} />
             <MedidorLimite balance={balance} />
-            {actual && <button className="boton boton-suave limite-boton" onClick={() => abrir({ cual: 'limite' })}>{limiteDe(limites, mes) === null ? <><Icono id="mas" />Poner un límite de gasto</> : <><Icono id="editar" />Cambiar el límite</>}</button>}
+            {actual && <button className="boton boton-suave limite-boton" onClick={() => abrir({ cual: 'limite' })}>{limiteDe(limites, mes) === null ? <><Icono id="mas" />{tx.dinero.ponerLimite}</> : <><Icono id="editar" />{tx.dinero.cambiarLimite}</>}</button>}
           </section>
           <section aria-labelledby="t-meses">
-            <h2 id="t-meses">Seis meses</h2>
+            <h2 id="t-meses">{tx.dinero.titulos.meses}</h2>
             <Barras6 meses={meses} alto={150} elegido={mes} alElegir={elegir} />
           </section>
           <section aria-labelledby="t-reparto">
-            <h2 id="t-reparto">En qué se va</h2>
+            <h2 id="t-reparto">{tx.dinero.titulos.reparto}</h2>
             {partes.length ? (
               <ul className="reparto">
                 {partes.map((p) => {
                   const c = categoria(p.categoriaId)
                   return (
                     <li key={p.categoriaId ?? 0} style={{ '--color': c ? colorCss(c.color) : 'var(--linea)', '--lleno': p.centimos / partes[0]!.centimos } as CSSProperties}>
-                      <span className="eje-nombre">{c?.nombre ?? 'Sin categoría'}</span>
+                      <span className="eje-nombre">{c?.nombre ?? tx.dinero.sinCategoria}</span>
                       <span className="eje-barra"><span /></span>
                       <strong>{mostrarEuros(p.centimos)}</strong>
                       <span className="suave">{mostrar(Math.round(p.parte * 100) * 100)} %</span>
@@ -69,17 +70,17 @@ export function Dinero() {
                   )
                 })}
               </ul>
-            ) : <p className="suave">Sin gastos este mes.</p>}
+            ) : <p className="suave">{tx.dinero.sinGastos}</p>}
           </section>
           <section aria-labelledby="t-movimientos">
-            <h2 id="t-movimientos">Movimientos</h2>
+            <h2 id="t-movimientos">{tx.dinero.titulos.movimientos}</h2>
             {lista.length ? (
               <ul className="movimientos">
                 {lista.map((m, i) => {
                   const c = categoria(m.categoriaId)
                   return (
                     <li key={m.id}>
-                      <button onClick={() => abrir({ cual: 'movimiento', id: m.id })} aria-label={`Editar ${m.concepto}, ${diaCorto(m.fecha)}, ${conSigno(m.centimos)}`}>
+                      <button onClick={() => abrir({ cual: 'movimiento', id: m.id })} aria-label={tx.dinero.editarEste(m.concepto, diaCorto(m.fecha), conSigno(m.centimos))}>
                         <span className="suave movimiento-dia">{lista[i - 1]?.fecha === m.fecha ? '' : diaCorto(m.fecha)}</span>
                         <i className="cuadro" title={c?.nombre} style={{ '--color': c ? colorCss(c.color) : 'var(--linea)' } as CSSProperties} />
                         <span className="movimiento-texto">{m.concepto}</span>
@@ -90,7 +91,7 @@ export function Dinero() {
                   )
                 })}
               </ul>
-            ) : <p className="suave">Nada apuntado este mes.</p>}
+            ) : <p className="suave">{tx.dinero.nadaApuntado}</p>}
           </section>
         </div>
       )}

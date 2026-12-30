@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Fecha } from '../../reloj/fechas'
+import { tx } from '../../idioma'
 
 export interface Barra {
   dia: Fecha
@@ -27,7 +28,7 @@ export function Barras14({ barras, etiqueta, alMirar }: { barras: readonly Barra
     alMirar(i === null ? null : barras[i]!.texto)
   }
   return (
-      <svg className="barras" onPointerLeave={() => mirar(null)} viewBox={`0 0 ${ancho} ${ALTO + PIXEL}`} width={ancho} height={ALTO + PIXEL} shapeRendering="crispEdges" role="img" aria-label={`${etiqueta}, últimos 14 días. ${barras.map((b) => b.texto).join('. ')}`}>
+      <svg className="barras" onPointerLeave={() => mirar(null)} viewBox={`0 0 ${ancho} ${ALTO + PIXEL}`} width={ancho} height={ALTO + PIXEL} shapeRendering="crispEdges" role="img" aria-label={tx.hoy.catorceDe(etiqueta, barras.map((b) => b.texto).join('. '))}>
         {barras.map((b, i) => {
           const alto = b.valor === null ? 0 : Math.max(PIXEL, ALTO - y(b.valor))
           return (

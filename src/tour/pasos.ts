@@ -32,7 +32,7 @@ export function pasosDelTour({ ajustes, ciudad, hayHabitos, hayTarjetas }: Situa
     se('habitos') && {
       id: 'habitos', titulo: 'Tus hábitos',
       texto: `${hayHabitos ? 'Cuando cumplas un hábito, pulsa sobre él; si es algo que quieres dejar y caes, mantén pulsado «He caído».' : 'Aquí estarán tus hábitos: cuando cumplas uno, pulsa sobre él, y si caes en algo que quieres dejar, mantén pulsado «He caído».'} Los días seguidos son tu racha y hacen crecer el fuego; el margen de descanso te deja fallar algún día sin perderla.`,
-      zonas: ['section.bloque[aria-label="Hábitos"], .vacio-habitos'], corte: 'principio',
+      zonas: ['section.bloque[data-bloque="habitos"], .vacio-habitos'], corte: 'principio',
     },
     se('animo') && { id: 'animo', titulo: 'Cómo estás', texto: 'Pulsa una cara para el ánimo y una pila para la energía. Con los días verás en la gráfica cómo cambian.', zonas: ['section[aria-labelledby="t-animo"]'], corte: 'principio' },
     se('tarjetas') && {

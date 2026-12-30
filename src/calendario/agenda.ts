@@ -4,6 +4,7 @@ import { pausasDe } from '../habitos/pausas'
 import type { Pausa } from '../habitos/tipos'
 import { aFecha, aNumero, diaSemana, sumarDias, type Fecha } from '../reloj/fechas'
 import type { ClaseEvento, Evento, EventoNuevo } from './tipos'
+import { tx } from '../idioma'
 
 const MINUTOS_DIA = 1440
 /** Mover y estirar van a saltos de un cuarto de hora. */
@@ -128,17 +129,19 @@ export interface CuentaAtras {
   /** Lo que se lee en grande: un número, si lo hay. */
   numero: number | null
   texto: string
+  /** Un día o menos. */
+  cerca: boolean
 }
 /** «En 6 días», «mañana», «en 3 h», «en 20 min» o «ahora». `ahora` es `HH:MM`. */
 export function cuentaAtras(e: Evento, hoy: Fecha, ahora: string): CuentaAtras {
   const dias = faltan(e, hoy)
-  if (dias > 1) return { numero: dias, texto: 'días' }
-  if (dias === 1) return { numero: null, texto: 'Mañana' }
-  if (dias < 0) return { numero: null, texto: 'Ahora' }
-  if (e.hora === null) return { numero: null, texto: 'Hoy' }
+  if (dias > 1) return { numero: dias, texto: tx.calendario.cuenta.dias, cerca: false }
+  if (dias === 1) return { numero: null, texto: tx.reloj.manana, cerca: true }
+  if (dias < 0) return { numero: null, texto: tx.calendario.cuenta.ahora, cerca: true }
+  if (e.hora === null) return { numero: null, texto: tx.reloj.hoy, cerca: true }
   const minutos = aMinutos(e.hora) - aMinutos(ahora)
-  if (minutos <= 0) return { numero: null, texto: 'Ahora' }
-  return minutos < 60 ? { numero: minutos, texto: 'min' } : { numero: Math.floor(minutos / 60), texto: 'h' }
+  if (minutos <= 0) return { numero: null, texto: tx.calendario.cuenta.ahora, cerca: true }
+  return minutos < 60 ? { numero: minutos, texto: 'min', cerca: true } : { numero: Math.floor(minutos / 60), texto: 'h', cerca: true }
 }
 
 /** Cambiar cuánto dura. Uno de todo el día no se puede estirar. */
@@ -227,11 +230,11 @@ export const eventoDePendiente = (p: Pendiente): EventoNuevo | null =>
 
 /** El motivo por el que no se puede guardar, o `null`. */
 export function problemaEvento(e: EventoNuevo): string | null {
-  if (!e.titulo.trim()) return 'Ponle un título.'
-  if (e.titulo.length > 300) return 'El título es demasiado largo.'
-  if (!e.fecha || e.fecha < '1900-01-01') return 'Pon una fecha.'
-  if (e.hora !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(e.hora)) return 'La hora no es válida.'
-  if (e.hora !== null && (e.minutos === null || e.minutos < 5)) return 'Tiene que durar al menos 5 minutos.'
-  if (e.minutos !== null && e.minutos > MINUTOS_DIA) return 'No puede durar más de un día.'
+  if (!e.titulo.trim()) return tx.calendario.problema.sinTitulo
+  if (e.titulo.length > 300) return tx.calendario.problema.tituloLargo
+  if (!e.fecha || e.fecha < '1900-01-01') return tx.comun.ponFecha
+  if (e.hora !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(e.hora)) return tx.calendario.problema.hora
+  if (e.hora !== null && (e.minutos === null || e.minutos < 5)) return tx.calendario.problema.corto
+  if (e.minutos !== null && e.minutos > MINUTOS_DIA) return tx.calendario.problema.largo
   return null
 }

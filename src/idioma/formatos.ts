@@ -12,3 +12,10 @@ export const pluralEn = (idioma: Idioma) => {
 
 /** Uno por idioma, hecho una sola vez: crear un formato de `Intl` cuesta mucho más que usarlo. */
 export const porIdioma = <T>(hacer: (locale: string) => T): Readonly<Record<Idioma, T>> => ({ es: hacer(LOCALE.es), en: hacer(LOCALE.en) })
+
+/** Algo por cada día de la semana, desde el lunes. */
+export type Siete = readonly [string, string, string, string, string, string, string]
+/** Algo por cada nivel de ánimo o de energía, del 1 al 5. */
+export type Cinco = readonly [string, string, string, string, string]
+/** Lo que va antes y después de un nombre en negrita. */
+export type Dos = readonly [antes: string, despues: string]

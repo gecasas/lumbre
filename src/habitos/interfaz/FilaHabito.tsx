@@ -5,7 +5,6 @@ import { MANTENER } from '../../componentes/mantener'
 import type { Tienda } from '../../estado/tienda'
 import { Icono } from '../../navegacion/Icono'
 import type { Fecha } from '../../reloj/fechas'
-import { plural } from '../../reloj/textos'
 import { verHabito, type Vista } from '../ayer'
 import { mostrar } from '../cantidades'
 import { colorCss } from '../colores'
@@ -14,6 +13,7 @@ import { sePuedeMarcar } from '../racha'
 import { UNO, type Habito, type Pausa } from '../tipos'
 import { EntradaCantidad } from './EntradaCantidad'
 import { RachaConFuego } from './RachaConFuego'
+import { tx } from '../../idioma'
 
 interface Props {
   habito: Habito
@@ -24,11 +24,11 @@ interface Props {
 }
 
 function detalle(h: Habito, { situacion: s, fuego }: Vista, esHoy: boolean, margen: number): ReactNode {
-  if (s.enPausa && h.tipo !== 'dejar') return <span className="en-pausa"><Icono id="pausa" />{fuego.pendienteDeAyer ? 'En pausa, pendiente de ayer' : 'En pausa'}</span>
-  if (s.aviso) return <span className="fila-riesgo"><Icono id="aviso" />Hoy toca o pierdes la racha</span>
-  if (fuego.pendienteDeAyer) return 'Pendiente de ayer'
-  if (h.tipo === 'dejar') return s.estado === 'fallo' ? (esHoy ? 'Hoy has caído' : 'Ese día caíste') : null
-  if (esHoy && s.estado === 'pendiente' && s.racha > 0 && s.fallos > 0) return `Te queda ${plural(margen - s.fallos, 'día', 'días')} de margen`
+  if (s.enPausa && h.tipo !== 'dejar') return <span className="en-pausa"><Icono id="pausa" />{fuego.pendienteDeAyer ? tx.pausas.pendienteAyer : tx.pausas.enPausa}</span>
+  if (s.aviso) return <span className="fila-riesgo"><Icono id="aviso" />{tx.habitos.hoyToca}</span>
+  if (fuego.pendienteDeAyer) return tx.habitos.pendienteAyer
+  if (h.tipo === 'dejar') return s.estado === 'fallo' ? (esHoy ? tx.habitos.hasCaido : tx.habitos.caiste) : null
+  if (esHoy && s.estado === 'pendiente' && s.racha > 0 && s.fallos > 0) return tx.habitos.teQueda(margen - s.fallos)
   return null
 }
 
@@ -60,7 +60,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
           <Casilla key={dia} hecho={hecho} caido={h.tipo === 'dejar' && situacion.estado === 'fallo'} {...(contable && { lleno: Math.min(1, valor / config.meta) })} />
           <span className="fila-texto">
             <span className="fila-nombre">{h.nombre}</span>
-            {contable && <span className="fila-nota">Meta: {mostrar(config.meta)} {h.unidad}</span>}
+            {contable && <span className="fila-nota">{tx.habitos.meta(`${mostrar(config.meta)} ${h.unidad}`)}</span>}
             {nota && <span className="fila-nota">{nota}</span>}
           </span>
         </div>
@@ -68,7 +68,7 @@ export const FilaHabito = memo(function FilaHabito({ habito: h, pausas, dia, hoy
       {contable && <EntradaCantidad etiqueta={h.nombre} valor={valor} paso={h.paso} deshabilitado={!libre} alCambiar={poner} />}
       {h.tipo === 'dejar' && libre && (
         <BotonMantener className={valor ? 'boton' : 'boton boton-suave'} tono="caida" dura={valor ? null : MANTENER.caida} alLlenar={() => poner(UNO)} alPulsar={() => poner(0)}>
-          {valor ? <><Icono id="deshacer" />Deshacer</> : 'He caído'}
+          {valor ? <><Icono id="deshacer" />{tx.componentes.deshacer}</> : tx.habitos.heCaido}
         </BotonMantener>
       )}
       <RachaConFuego fuego={fuego} habito={h} pausas={pausas} dia={dia} hoy={hoy} tienda={tienda} />
