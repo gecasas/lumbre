@@ -25,6 +25,7 @@
 - `npm run compilar`: binario de producción en `src-tauri/target/release/lumbre`.
 - `npm run compilar:medir`: igual, con el panel y anotando fps y arranque. `LUMBRE_ESCENA='minutos=780&tiempo=lluvia'` fija la escena.
 - `npm run instalar`: solo desde `main` y con una fase aprobada. Compila y sustituye la app de diario de Germán, que usa sus datos reales. No la abras.
+- `npm run licencias`: rehace el archivo con las licencias de terceros. Hay que pasarlo al cambiar una dependencia.
 - `npm run prueba -- google`: app de prueba con calendarios inventados y un servidor local que hace de Google.
 - Durante el trabajo, ejecuta solo los tests afectados. `npm run check` completo antes de cada commit, sin repetirlo si nada ha cambiado (el hook pre-commit lo pasa).
 

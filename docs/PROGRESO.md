@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. Queda la parte 4 (instaladores 1.0 y README), sin empezar. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** versión 1.0.0, preparada y sin publicar. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La parte 4 (instaladores 1.0 y README) está hecha y espera las pruebas de Germán. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -18,7 +18,30 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura y segunda carpeta de copias. Aprobada el 30 de diciembre de 2026.
 4. **Versión en inglés.** Aprobada el 30 de diciembre de 2026.
-5. **Instaladores 1.0 y README** (la «parte 4»). Sin empezar. Pendiente también: los textos del instalador de Windows en inglés, que hoy solo están en español (`src-tauri/instalador/Spanish.nsh` y `preguntas.nsh`, y los idiomas de `tauri.conf.json`).
+5. **Instaladores 1.0 y README** (la «parte 4»). Hecha en la rama `version-1.0`; falta que Germán la pruebe en su Windows, abra el repositorio y publique la versión. Está en «Versión 1.0.0», justo debajo.
+
+### Versión 1.0.0
+
+Pedida por Germán el 30 de diciembre de 2026. Hacer público el repositorio, publicar la versión y crear la etiqueta `v1.0.0` lo hace él.
+
+**Revisión antes de abrir el repositorio.** Mirados los archivos, los 115 commits que había, las ramas, las etiquetas, los autores, los mensajes y los registros y artefactos de las 18 ejecuciones de Actions: sin claves, enlaces de calendario reales, bases de datos, copias ni correos personales. En los archivos se han quitado la ruta de una carpeta personal, el nombre de un navegador y unos ejemplos de la maqueta. El historial no se ha tocado.
+
+**Cambios en la app**
+
+- Los nombres de las fiestas se leen enteros en la semana, aunque ocupen otro renglón.
+- **Fallo corregido:** al actualizar desde la 0.5.1 hay varias migraciones, y cada una entraba por su lado. Si fallaba la segunda, la base se quedaba a medio camino, aunque el aviso decía que estaba como antes. No se perdían datos, y la copia previa estaba. Ahora entran todas o ninguna (`migrar`, en `src-tauri/src/datos/base.rs`). Lo encontró la prueba del `.deb` y tiene su test.
+- El aviso de ese fallo ya no dice «avisa a quien te la pasó».
+
+**Licencias.** MIT para Lumbre. `npm run licencias` hace el archivo con las de terceros y las pruebas de Actions miran que esté al día. Va dentro de los dos instaladores.
+
+**Instaladores**
+
+- El de Windows pregunta el idioma, español o inglés, y lo recuerda. Al actualizar sigue sin ofrecer desinstalar ni borrar los datos.
+- `publisher` se queda en «Lumbre»: es parte de la clave del registro donde se busca la versión anterior. Si cambia, al actualizar no la encuentra.
+- Las pruebas actualizan desde la 0.5.1 y la 0.6.0, y tienen una fase nueva, `novedades`: listas, enlaces, un calendario inventado, el llavero y la segunda carpeta, en la app ya instalada.
+- Los `.deb` y `.exe` de esas dos versiones caducan en Actions el 1 de enero de 2027. Para la siguiente, el flujo tiene que bajar la anterior de la publicación `v1.0.0`.
+
+**Capturas y GIF.** Los hace la app 1.0.0 compilada con `npm run compilar:medir`, con datos inventados: `scripts/imagenes/`. Primero `datos.py`, después `hacer.mjs` y al final `preparar.py`.
 
 ### Versión en inglés
 
