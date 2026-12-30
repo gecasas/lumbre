@@ -65,7 +65,8 @@ import { CLASIFICACION, RAREZAS } from '../trofeos/rareza'
 import { albumDePrueba } from './albumDePrueba'
 import { contenidoDeEjemplo } from './datosDePrueba'
 import { calendariosInventados } from './googleDePrueba'
-import { tx } from '../idioma'
+import { idioma, tx } from '../idioma'
+import { CLAVE_IDIOMA } from '../idioma/elegir'
 
 const nada = () => undefined
 const COPIAS: EstadoCopias = { ruta: '/home/ejemplo/Lumbre/copias', ultima: '2026-12-23', cuantas: 14, segunda: { clase: 'fallo', ruta: '/media/usb', detalle: 'No queda sitio.', ultima: '2026-12-22T10-00-00', cuantas: 13 } }
@@ -74,10 +75,11 @@ const CLASIFICADAS = RAREZAS.map((r) => CLASIFICACION[r][0]!)
 
 export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; html: string }[]> {
   const ahora = new Date(`${hoy}T12:00:00`)
+  const elegido = idioma
   const crear = async (c: Partial<Contenido>): Promise<Contexto> => {
     const contenido: Contenido = { ...CONTENIDO_VACIO, ...c }
     const datos = crearDatosEnMemoria(contenido)
-    const tienda = crearTienda(datos)
+    const tienda = crearTienda(datos, { elegido, sistema: elegido, deAntes: false })
     await tienda.recargar()
     return { ...contenido, tienda, google: SIN_GOOGLE, cartero: crearGoogle(datos, { pedir: () => Promise.resolve({ igual: true }), olvidar: nada }), hoy, abrir: nada, avisar: nada, irASeccion: nada, abrirLista: nada, verElemento: nada, verTour: nada }
   }
@@ -138,7 +140,8 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['ficha del dragón', completo, <FichaAlbum id="dragon" {...cerrar} />],
     ['trofeos conseguidos', ano, <>{CLASIFICADAS.map((id) => <AvisoLogro key={id} ficha={FICHA.get(id)!} alAcabar={nada} alAbrir={nada} />)}</>],
     ['ajustes', ano, <Ajustes />],
-    ['bienvenida', await crear({}), <Bienvenida ahora={ahora} />],
+    ['elegir idioma', await crear({}), <Bienvenida ahora={ahora} />],
+    ['bienvenida', await crear({ ajustes: new Map([[CLAVE_IDIOMA, elegido]]) }), <Bienvenida ahora={ahora} />],
     ['plantilla', await crear({}), <Plantilla primeraVez {...cerrar} />],
     ['ciudad', ano, <ElegirCiudad {...cerrar} />],
     ['hábito nuevo', ano, <FormularioHabito comoTarjeta={false} {...cerrar} />],

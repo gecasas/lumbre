@@ -10,11 +10,14 @@ import { CLAVE_CIUDAD, escribirCiudad } from '../../tiempo/ciudad'
 import { CLAVE_PARTE } from '../../tiempo/parte'
 import { useCiudad } from '../../tiempo/useCiudad'
 import { CLAVE_BIENVENIDA, HECHA } from '../bienvenida'
-import { tx } from '../../idioma'
+import { idioma, tx } from '../../idioma'
+import { CLAVE_IDIOMA, tocaElegirIdioma } from '../../idioma/elegir'
+import { PrimerIdioma } from '../../idioma/interfaz/ElegirIdioma'
 
 /** Lo primero que ve quien abre Lumbre sin nada guardado. Sin menú: hasta responder no hay adónde ir. */
 export function Bienvenida({ ahora }: { ahora: Date }) {
-  const { tienda, ajustes, abrir, verTour } = useApp()
+  const app = useApp()
+  const { tienda, ajustes, abrir, verTour } = app
   const ciudad = useCiudad()
   const cumple = leerCumple(ajustes.get(CLAVE_CUMPLE))
   // Aquí ya se le ofrece ponerlo: después no se le vuelve a preguntar.
@@ -25,7 +28,10 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
     ejecutar(async () => {
       await tienda.hacer(async (d) => {
         const elegida = ajustes.get(CLAVE_CIUDAD)
+        const enEste = idioma
         await d.importar(await copia.text())
+        // Se acaba de elegir: manda sobre el de la copia.
+        await d.ajustar(CLAVE_IDIOMA, enEste)
         // Una copia de antes de que hubiera ciudades no trae ninguna: vale la que se acaba de elegir aquí.
         const traida = await d.cargar()
         if (elegida && traida.clase === 'lista' && !traida.ajustes.has(CLAVE_CIUDAD)) {
@@ -39,9 +45,11 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
       })
       verTour()
     })
+  const cabecera = <header className="cabecera cabecera-bienvenida"><Paisaje escena={malaga} ahora={horaDelDibujo(ahora, leerForzado())} tiempo="despejado" lugar={ciudad} /></header>
+  if (tocaElegirIdioma(app)) return <>{cabecera}<PrimerIdioma /></>
   return (
     <>
-      <header className="cabecera cabecera-bienvenida"><Paisaje escena={malaga} ahora={horaDelDibujo(ahora, leerForzado())} tiempo="despejado" lugar={ciudad} /></header>
+      {cabecera}
       <main className="contenido bienvenida">
         <h1>{tx.bienvenida.titulo}</h1>
         <p>{tx.bienvenida.lema}</p>

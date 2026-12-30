@@ -84,8 +84,8 @@ export function Calendario({ ahora }: { ahora: Date }) {
     <main className="contenido contenido-seccion seccion-calendario">
       <header className="bloque-titulo">
         <h1 className="titulo-fecha">{vista === 'mes' ? mesYAno(mes) : lunes.slice(0, 7) === domingo.slice(0, 7) ? `${Number(lunes.slice(8))} – ${diaYMes(domingo)}` : `${diaYMes(lunes)} – ${diaYMes(domingo)}`}</h1>
-        <button className="boton-icono" aria-label={vista === 'mes' ? tx.comun.mesAnterior : tx.comun.semanaAnterior} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
-        <button className="boton-icono" aria-label={vista === 'mes' ? tx.comun.mesSiguiente : tx.comun.semanaSiguiente} onClick={() => mover(1)}><Icono id="derecha" /></button>
+        <button className="boton-icono" data-hacia="antes" aria-label={vista === 'mes' ? tx.comun.mesAnterior : tx.comun.semanaAnterior} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
+        <button className="boton-icono" data-hacia="despues" aria-label={vista === 'mes' ? tx.comun.mesSiguiente : tx.comun.semanaSiguiente} onClick={() => mover(1)}><Icono id="derecha" /></button>
         <button className="boton boton-suave" onClick={() => setDia(hoy)}>{tx.calendario.irAHoy}</button>
         <span className="bloque-acciones">
           <Opciones nombre="vista" etiqueta={tx.comun.vista} valor={vista} opciones={[['mes', tx.comun.mes], ['semana', tx.comun.semana]]} alCambiar={(v) => tienda.ajustar('calendario.vista', v === 'mes' ? null : v)} />

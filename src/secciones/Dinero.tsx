@@ -33,8 +33,8 @@ export function Dinero() {
     <main className="contenido contenido-seccion">
       <header className="bloque-titulo">
         <h1 className="titulo-fecha">{mesYAno(`${mes}-01`)}</h1>
-        <button className="boton-icono" aria-label={tx.comun.mesAnterior} onClick={() => elegir(sumarMeses(mes, -1))}><Icono id="izquierda" /></button>
-        <button className="boton-icono" aria-label={tx.comun.mesSiguiente} onClick={() => elegir(sumarMeses(mes, 1))}><Icono id="derecha" /></button>
+        <button className="boton-icono" data-hacia="antes" aria-label={tx.comun.mesAnterior} onClick={() => elegir(sumarMeses(mes, -1))}><Icono id="izquierda" /></button>
+        <button className="boton-icono" data-hacia="despues" aria-label={tx.comun.mesSiguiente} onClick={() => elegir(sumarMeses(mes, 1))}><Icono id="derecha" /></button>
         {!actual && <button className="boton boton-suave" onClick={() => { setMes(mesDe(hoy)); setFinal(mesDe(hoy)) }}>{tx.dinero.esteMes}</button>}
         <span className="bloque-acciones">
           <button className="boton boton-suave" onClick={() => abrir({ cual: 'categorias' })}>{tx.dinero.titulos.categorias}</button>

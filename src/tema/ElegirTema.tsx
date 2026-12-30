@@ -29,12 +29,12 @@ interface PropsLista {
 }
 function Lista({ nombre, temas, elegido, alElegir, mini }: PropsLista) {
   return (
-    <div className="temas" role="radiogroup" aria-label={nombre === 'colores' ? tx.temas.titulos.colores : tx.temas.titulos.estilo}>
+    <div className="temas" data-lista={nombre} role="radiogroup" aria-label={nombre === 'colores' ? tx.temas.titulos.colores : tx.temas.titulos.estilo}>
       {temas.map((t) => (
         <label key={t.id} className="tema">
           <input type="radio" name={`tema-${nombre}`} checked={t.id === elegido} onChange={() => alElegir(t.id)} />
           {mini(t.id)}
-          <span className="tema-nombre">{t.nombre}</span>
+          <span className="tema-nombre" data-puesto={tx.temas.puesto}>{t.nombre}</span>
           <small className="suave">{t.nota}</small>
         </label>
       ))}

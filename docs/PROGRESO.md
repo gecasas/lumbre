@@ -26,7 +26,7 @@ Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van 
 
 - [x] 1. Sacar los textos de la interfaz a `src/idioma/es.ts` y `src/idioma/en.ts`, sección a sección, sin que cambie nada en español.
 - [x] 2. Formatos por idioma: fechas, plurales, decimales, orden, búsquedas, CSV, texto rápido y ciudades.
-- [ ] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
+- [x] 3. Elegir idioma: la primera vez, en Ajustes y al importar o restaurar.
 - [ ] 4. Los errores y diálogos de Rust, y la entrada del menú de aplicaciones.
 - [ ] 5. Tests: sin textos del otro idioma, nada cortado, cambiar de idioma no toca datos.
 - [ ] 6. Glosario, relectura de todo el inglés, capturas y prueba en la app compilada.
@@ -39,6 +39,8 @@ Decisiones de partida:
 - Al escribir números valen la coma y el punto. Lo que podría ser mil o uno y pico («1.234» en inglés, «1,234» en español) no se adivina: se avisa.
 - El texto rápido se escribe en el idioma de la app. En inglés, «1/2» es el 1 de febrero, y «sun» o «sat» solo son días con «on» delante o una hora detrás.
 - El CSV en inglés va con comas y punto decimal; en español sigue con punto y coma y coma decimal.
+- La primera vez se propone el idioma del sistema: español si está en español, catalán, gallego o vasco, e inglés en lo demás. A quien ya tenía datos no se le pregunta y sigue en español.
+- Al restaurar en Ajustes vuelve el idioma de la copia. Si es de antes de que hubiera idiomas, se queda el que esté puesto. En la bienvenida manda el que se acaba de elegir.
 - El catálogo del paisaje se ordena siempre por el título en español: el orden entra en el sorteo.
 
 ### Parte 1: Listas

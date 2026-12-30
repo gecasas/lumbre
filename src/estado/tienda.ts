@@ -5,7 +5,9 @@ import type { Habito } from '../habitos/tipos'
 import type { Animo, Pendiente } from '../hoy/tipos'
 import type { Elemento, ElementoGuardado, Lista } from '../listas/tipos'
 import type { Fecha } from '../reloj/fechas'
-import { tx } from '../idioma'
+import { ponerIdioma, tx } from '../idioma'
+import { alArrancar, CLAVE_IDIOMA, idiomaDe, leerIdioma, type Arranque } from '../idioma/elegir'
+import { tocaBienvenida } from '../bienvenida/bienvenida'
 
 export type Estado = { clase: 'cargando' } | Apertura
 
@@ -64,8 +66,18 @@ function juntar(elementos: readonly Elemento[], nuevos: readonly Elemento[]): El
   return [...elementos.filter((e) => !ids.has(e.id)), ...nuevos].sort((a, b) => a.id - b.id)
 }
 
-export function crearTienda(datos: Datos): Tienda {
+const EN_ESPANOL: Arranque = { elegido: null, sistema: 'es', deAntes: false }
+
+export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tienda {
   let estado: Estado = { clase: 'cargando' }
+  let { elegido } = arranque
+  ponerIdioma(alArrancar(arranque))
+  /** Los textos cambian antes de avisar: quien pinte después ya los ve. Si los datos no se pueden leer, siguen los de ahora. */
+  function hablar(e: Estado): void {
+    if (e.clase !== 'lista') return
+    elegido = leerIdioma(e.ajustes.get(CLAVE_IDIOMA)) ?? elegido
+    ponerIdioma(idiomaDe(e, { ...arranque, elegido }))
+  }
   let aviso: string | null = null
   /** Sube con cada cambio al instante: si cambia mientras se lee del disco, lo leído ya es antiguo. */
   let cambios = 0
@@ -78,8 +90,14 @@ export function crearTienda(datos: Datos): Tienda {
     do {
       antes = cambios
       leido = await datos.cargar()
+      // Una copia de antes de que hubiera idiomas no trae ninguno: se queda el que ya estaba puesto.
+      if (leido.clase === 'lista' && elegido && elegido !== 'es' && !leerIdioma(leido.ajustes.get(CLAVE_IDIOMA)) && !tocaBienvenida(leido)) {
+        await datos.ajustar(CLAVE_IDIOMA, elegido)
+        leido = await datos.cargar()
+      }
     } while (antes !== cambios)
     estado = leido
+    hablar(estado)
     avisar()
   }
 
@@ -87,6 +105,7 @@ export function crearTienda(datos: Datos): Tienda {
     if (estado.clase !== 'lista') return
     cambios++
     estado = { ...estado, ...cambio(estado) }
+    hablar(estado)
     aviso = null
     avisar()
     guardar().catch(async (e: Error) => {

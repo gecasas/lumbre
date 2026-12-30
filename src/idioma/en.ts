@@ -1100,6 +1100,7 @@ export const en: Textos = {
       editorial: { nombre: 'Editorial', nota: 'Headlines and strokes of ink' },
       tactil: { nombre: 'Tactile', nota: 'Keys that sink when pressed' },
     },
+    puesto: 'in use',
   },
   ciudad: {
     puesta: (nombre: string) => `Your city is ${nombre}.`,
@@ -1528,5 +1529,10 @@ export const en: Textos = {
       cuento: 'A hundred days, one after another. Luck doesn’t give you this one: you lit it yourself.',
       pista: 'You don’t wait for it, you earn it. And it takes a hundred days without a miss.',
     },
+  },
+  idioma: {
+    titulo: 'Language',
+    elige: 'Choose your language',
+    cuando: 'You can change it whenever you like in Settings.',
   },
 }

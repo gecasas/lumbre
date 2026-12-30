@@ -64,8 +64,8 @@ export function Habitos() {
           <thead>
             <tr>
               <th className="semana-nav">
-                <button className="boton-icono" aria-label={tx.comun.semanaAnterior} onClick={() => setSemanas(semanas - 1)}><Icono id="izquierda" /></button>
-                <button className="boton-icono" aria-label={tx.comun.semanaSiguiente} onClick={() => setSemanas(semanas + 1)}><Icono id="derecha" /></button>
+                <button className="boton-icono" data-hacia="antes" aria-label={tx.comun.semanaAnterior} onClick={() => setSemanas(semanas - 1)}><Icono id="izquierda" /></button>
+                <button className="boton-icono" data-hacia="despues" aria-label={tx.comun.semanaSiguiente} onClick={() => setSemanas(semanas + 1)}><Icono id="derecha" /></button>
                 {semanas === 0 ? (cuantas === 1 ? tx.habitos.estaSemana : tx.habitos.dosSemanas) : `${diaYMesCorto(dias[0]!)} – ${diaYMesCorto(dias.at(-1)!)}`}
               </th>
               {dias.map((d, i) => (

@@ -11,6 +11,7 @@ import { ElegirTema } from '../tema/ElegirTema'
 import { useCiudad } from '../tiempo/useCiudad'
 import { BLOQUES, claveBloque, visible } from '../hoy/bloques'
 import { tx } from '../idioma'
+import { AjusteIdioma } from '../idioma/interfaz/ElegirIdioma'
 
 export function Ajustes() {
   const { tienda, ajustes, abrir, avisar, verTour } = useApp()
@@ -28,6 +29,7 @@ export function Ajustes() {
   return (
     <main className="contenido contenido-seccion contenido-estrecho">
       <h1>{tx.secciones.ajustes}</h1>
+      <AjusteIdioma />
       <ElegirTema />
       <h2 className="subtitulo">{tx.ajustes.queSeVe}</h2>
       <div className="elegir-bloques">

@@ -1102,6 +1102,7 @@ export const es = {
       editorial: { nombre: 'Editorial', nota: 'Titulares y trazos de tinta' },
       tactil: { nombre: 'Táctil', nota: 'Teclas que se hunden' },
     },
+    puesto: 'puesto',
   },
   ciudad: {
     puesta: (nombre: string) => `Tu ciudad es ${nombre}.`,
@@ -1530,6 +1531,11 @@ export const es = {
       cuento: 'Cien días, uno detrás de otro. Esto no lo da la suerte: esto lo has encendido tú.',
       pista: 'No se espera, se gana. Y hacen falta cien días sin fallar.',
     },
+  },
+  idioma: {
+    titulo: 'Idioma',
+    elige: 'Elige tu idioma',
+    cuando: 'Puedes cambiarlo cuando quieras en Ajustes.',
   },
 }
 

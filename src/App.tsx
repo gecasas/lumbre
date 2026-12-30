@@ -54,7 +54,7 @@ import { Logros } from './trofeos/interfaz/AvisoLogro'
 import { FichaAlbum } from './trofeos/interfaz/FichaAlbum'
 import { ContextoEstilo, type IdEstilo } from './tema/estilo'
 import { temaDe } from './tema/temas'
-import { tx } from './idioma'
+import { idioma, tx } from './idioma'
 
 // En la app final la condición es falsa y el panel ni siquiera entra en el paquete.
 const Panel =
@@ -140,7 +140,8 @@ export function App({ tienda, cartero }: { tienda: Tienda; cartero: Google }) {
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
-    <ContextoEstilo value={estilo}>
+    // Con otro idioma se monta todo de nuevo: hay textos ya calculados que, si no, se quedarían en el de antes.
+    <ContextoEstilo key={idioma} value={estilo}>
     <ContextoApp value={contexto}>
       <BarraDesplazamiento />
       {!bienvenida && <MenuLateral actual={seccion} alElegir={irASeccion} />}

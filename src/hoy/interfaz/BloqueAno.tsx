@@ -43,8 +43,8 @@ export function BloqueAno({ dia, alIr }: { dia: Fecha; alIr: (dia: Fecha) => voi
         <h2 id="t-ano" className="titulo-ano">{vista === 'ano' ? ano : mesYAno(desde)}</h2>
         <span className="suave" aria-hidden="true">{mirada ? `${diaCorto(mirada.dia)}: ${[...nombres, contar(mirada)].join('. ')}` : tx.ano.pulsa}</span>
         <span className="bloque-acciones">
-          <button className="boton-icono" aria-label={vista === 'ano' ? tx.ano.anterior : tx.comun.mesAnterior} disabled={!hayAnterior} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
-          <button className="boton-icono" aria-label={vista === 'ano' ? tx.ano.siguiente : tx.comun.mesSiguiente} disabled={!haySiguiente} onClick={() => mover(1)}><Icono id="derecha" /></button>
+          <button className="boton-icono" data-hacia="antes" aria-label={vista === 'ano' ? tx.ano.anterior : tx.comun.mesAnterior} disabled={!hayAnterior} onClick={() => mover(-1)}><Icono id="izquierda" /></button>
+          <button className="boton-icono" data-hacia="despues" aria-label={vista === 'ano' ? tx.ano.siguiente : tx.comun.mesSiguiente} disabled={!haySiguiente} onClick={() => mover(1)}><Icono id="derecha" /></button>
           <Opciones nombre="vista-ano" etiqueta={tx.comun.vista} valor={vista} alCambiar={(v) => { setVista(v); setMirada(null) }} opciones={[['ano', tx.ano.ano], ['mes', tx.comun.mes]]} />
         </span>
       </header>
