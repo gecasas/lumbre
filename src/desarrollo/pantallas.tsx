@@ -1,4 +1,4 @@
-/** Todas las pantallas de la app como HTML, para los tests. Una pantalla o un diálogo nuevos se añaden aquí. */
+/** Todas las pantallas de la app, para los tests y para `npm run cortes`. Una pantalla o un diálogo nuevos se añaden aquí. */
 import type { CSSProperties, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
@@ -73,7 +73,12 @@ const COPIAS: EstadoCopias = { ruta: '/home/ejemplo/Lumbre/copias', ultima: '202
 /** Una de cada trofeo. */
 const CLASIFICADAS = RAREZAS.map((r) => CLASIFICACION[r][0]!)
 
-export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; html: string }[]> {
+/** Como HTML, sin navegador. */
+export async function pantallas(...como: Parameters<typeof montadas>): Promise<{ nombre: string; html: string }[]> {
+  return (await montadas(...como)).map(({ nombre, nodo }) => ({ nombre, html: renderToStaticMarkup(nodo) }))
+}
+
+export async function montadas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes: readonly (readonly [string, string])[] = []): Promise<{ nombre: string; nodo: ReactNode }[]> {
   const ahora = new Date(`${hoy}T12:00:00`)
   const elegido = idioma
   const crear = async (c: Partial<Contenido>): Promise<Contexto> => {
@@ -196,5 +201,5 @@ export async function pantallas(hoy: Fecha, estilo: IdEstilo = 'pixel', ajustes:
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
     ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]
-  return lista.map(([nombre, contexto, que]) => ({ nombre, html: renderToStaticMarkup(<ContextoEstilo value={estilo}><ContextoApp value={contexto}>{que}</ContextoApp></ContextoEstilo>) }))
+  return lista.map(([nombre, contexto, que]) => ({ nombre, nodo: <ContextoEstilo value={estilo}><ContextoApp value={contexto}>{que}</ContextoApp></ContextoEstilo> }))
 }

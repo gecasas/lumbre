@@ -155,7 +155,7 @@ export const en: Textos = {
     queSeVe: 'What you see in Today',
     siOcultas: 'If you hide them, habits with a card go back to the list.',
     tuCiudad: 'Your city',
-    deElla: 'It sets the weather, temperature, sunrise, sunset and moon. The scenery is always Málaga, and the date and time are this computer’s.',
+    deElla: 'It sets the weather, temperature, sunrise, sunset and moon. The landscape is always Málaga, and the date and time are this computer’s.',
     cambiarCiudad: 'Change city',
     ayuda: 'Help',
     verTour: 'Take the tour again',
@@ -382,7 +382,7 @@ export const en: Textos = {
   fiestas: {
     andalucia: 'Andalusia Day',
     castilla: 'Málaga joins the Crown of Castile',
-    victoria: 'Our Lady of Victory, patron of Málaga',
+    victoria: 'Málaga’s patron saint',
     feria: 'Málaga Fair',
     feriaAproximada: 'Málaga Fair (approximate dates)',
     fijas: {
@@ -400,7 +400,7 @@ export const en: Textos = {
       nochevieja: 'New Year’s Eve',
     },
     santa: ['Palm Sunday', 'Holy Monday', 'Holy Tuesday', 'Holy Wednesday', 'Maundy Thursday', 'Good Friday', 'Holy Saturday', 'Easter Sunday'],
-    semanaSanta: (dia: string) => `Holy Week: ${dia}`,
+    semanaSanta: (dia: string) => dia,
   },
   calendario: {
     cuenta: {
@@ -805,6 +805,7 @@ export const en: Textos = {
     estrellas: (n: string) => `${n} ${n === '1' ? 'star' : 'stars'}`,
     copia: (n: number) => (n === 1 ? ' (copy)' : ` (copy ${n})`),
     apuntado: 'Added',
+    apuntadoSolo: 'added',
     enTusListas: 'In your lists',
     buscarEnMapa: 'Find on the map',
     gratis: 'Free',
@@ -954,7 +955,7 @@ export const en: Textos = {
       propio: 'My own order',
     },
     plantillas: {
-      peliculas: { nombre: 'Films', nota: 'The ones you’ve seen and the ones to go', estados: ['Want to watch', '', 'Watched'], propios: ['Where I saw it'], opciones: ['At the cinema', 'At home'] },
+      peliculas: { nombre: 'Films', nota: 'What you’ve seen and what’s still to watch', estados: ['Want to watch', '', 'Watched'], propios: ['Where I saw it'], opciones: ['At the cinema', 'At home'] },
       series: { nombre: 'Series', nota: 'And which season you’re on', estados: ['Want to watch', 'Watching', 'Watched'], propios: ['Season'], opciones: [] },
       libros: { nombre: 'Books', nota: 'With the author and what you thought', estados: ['Want to read', 'Reading', 'Read'], propios: ['Author'], opciones: [] },
       videojuegos: { nombre: 'Video games', nota: 'To play, half played and finished', estados: ['Want to play', 'Playing', 'Finished'], propios: ['Platform'], opciones: ['PC', 'PlayStation', 'Xbox', 'Switch', 'Phone'] },

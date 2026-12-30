@@ -23,6 +23,9 @@
 .semana-cal-franjas { display: grid; grid-column: 2 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .semana-cal-fecha { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; line-height: 1.2; }
 .semana-cal-fecha span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* En inglés las fiestas llevan palabras más largas: el nombre se lee entero, y en la ventana estrecha va debajo del dibujo. */
+[lang='en'] .semana-cal-fecha span { display: block; }
+@media (max-width: 1000px) { [lang='en'] .semana-cal-fecha { flex-direction: column; align-items: start; gap: 3px; } }
 
 /* En el mes de hábitos, la franja va en el hueco entre semanas: no pisa ni el color ni el contorno de hoy. */
 .mes-rejilla[data-franjas='true'] { row-gap: 18px; padding-bottom: 12px; }

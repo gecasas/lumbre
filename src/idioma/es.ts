@@ -807,6 +807,7 @@ export const es = {
     estrellas: (n: string) => `${n} ${n === '1' ? 'estrella' : 'estrellas'}`,
     copia: (n: number) => (n === 1 ? ' (copia)' : ` (copia ${n})`),
     apuntado: 'Apuntado',
+    apuntadoSolo: 'apuntado',
     enTusListas: 'En tus listas',
     buscarEnMapa: 'Buscar en el mapa',
     gratis: 'Gratis',

@@ -8,7 +8,7 @@ import { delDia, type DelDia as Cosa } from '../resumen'
 import { DibujoLista } from './DibujoLista'
 import { tx } from '../../idioma'
 
-const que = ({ lista, que: q }: Cosa): string => (q === 'hecho' ? lista.estadoHecho.toLowerCase() : 'apuntado')
+const que = ({ lista, que: q }: Cosa): string => (q === 'hecho' ? lista.estadoHecho.toLowerCase() : tx.listas.apuntadoSolo)
 
 function useDelDia(dia: Fecha): Cosa[] {
   const { listas, elementos } = useApp()
