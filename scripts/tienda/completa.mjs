@@ -90,6 +90,8 @@ const FASES = {
     if (await app.evaluar(`document.querySelectorAll('.idiomas button').length`)) await pulsar('.idiomas button[lang=es]')
     await pulsar('button', 'Usar una plantilla')
     await pulsar('.plantilla .boton-principal')
+    // Recién abierto, el tour se está colocando y el clic caería al lado.
+    await espera(2000)
     await pulsar('.tour button', 'Saltar')
     await espera(800)
     await llenar(app, VIEJA)

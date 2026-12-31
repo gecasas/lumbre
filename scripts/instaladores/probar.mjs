@@ -199,6 +199,8 @@ async function segunda() {
 async function vieja() {
   await pulsar('button', 'Usar una plantilla')
   await pulsar('.plantilla .boton-principal')
+  // Recién abierto, el tour se está colocando y el clic caería al lado.
+  await espera(2000)
   await pulsar('.tour button', 'Saltar')
   await espera(800)
   await llenar(app, VIEJA)
@@ -333,6 +335,8 @@ async function ventanas() {
 async function novedades() {
   await elegirIdioma()
   await pulsar('button', 'Empezar de cero')
+  // Recién abierto, el tour se está colocando y el clic caería al lado.
+  await espera(2000)
   await pulsar('.tour button', 'Saltar')
   await espera(800)
 
