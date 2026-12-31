@@ -5,7 +5,7 @@ name: Instaladores
 on:
   workflow_dispatch:
     inputs:
-      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux], default: todo }
+      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux, tienda-minima], default: todo }
       de: { description: 'Con «probar-…»: número de la ejecución que los compiló', default: '' }
 permissions:
   contents: read
@@ -161,3 +161,35 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'capturas-${{ steps.nombre.outputs.nombre }}', path: capturas, retention-days: 7 }
+
+  # Con un paquete minimo: que Windows no toca la carpeta de los datos. Uno de los equipos es un Windows 11 de verdad.
+  tienda-minima:
+    if: ${{ inputs.que == 'tienda-minima' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2022, winapp: x64 }
+          - { sistema: windows-2025, winapp: x64 }
+          - { sistema: windows-11-arm, winapp: arm64 }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}", WINAPP: v0.9.0 }
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: winapp CLI y la 1.0.0 publicada
+        run: |
+          gh release download $env:WINAPP -R microsoft/winappcli -p winappcli-${{ matrix.winapp }}.zip -D bajado
+          Expand-Archive bajado/winappcli-${{ matrix.winapp }}.zip C:/winapp
+          $exe = Get-ChildItem C:/winapp -Recurse -Filter winapp.exe | Select-Object -First 1
+          $exe.DirectoryName | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+          gh release download v1.0.0 -p Lumbre-1.0.0-Windows.exe -D bajado
+          7z x -y -oC:/publicada bajado/Lumbre-1.0.0-Windows.exe | Out-Null
+          Test-Path C:/publicada/lumbre.exe
+      - run: ./scripts/tienda/minima.ps1 C:/publicada/lumbre.exe "$PWD\capturas"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'minima-${{ matrix.sistema }}', path: capturas, retention-days: 7 }

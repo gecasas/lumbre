@@ -5,7 +5,8 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const WINDOWS = process.platform === 'win32'
-export const APP = WINDOWS ? `${process.env.LOCALAPPDATA}\\Lumbre\\lumbre.exe` : '/usr/bin/lumbre'
+/** `LUMBRE_APP` lanza otra: la que va dentro del paquete de la tienda. */
+export const APP = process.env.LUMBRE_APP ?? (WINDOWS ? `${process.env.LOCALAPPDATA}\\Lumbre\\lumbre.exe` : '/usr/bin/lumbre')
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export async function hasta(que, prueba, ms = 20000) {

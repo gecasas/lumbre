@@ -13,20 +13,20 @@ const COLOR = { '.': [0, 0, 0, 0] }
 for (const [letra, c] of Object.entries(COLORES_LOGO)) COLOR[letra] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).concat(255)
 
 /** El dibujo es de 16×16. En los tamaños que no son múltiplo va centrado, con aire alrededor: así ningún píxel sale borroso. */
-function dibujar(lado) {
-  const escala = Math.floor(lado / 16)
-  const margen = (lado - escala * 16) / 2
+function dibujar(ancho, alto = ancho, parte = 1) {
+  const escala = Math.max(1, Math.floor((Math.min(ancho, alto) * parte) / 16))
+  const [izquierda, arriba] = [ancho, alto].map((lado) => Math.floor((lado - escala * 16) / 2))
   const puntos = []
-  for (let y = 0; y < lado; y++)
-    for (let x = 0; x < lado; x++) {
-      puntos.push(COLOR[DIBUJO[Math.floor((y - margen) / escala)]?.[Math.floor((x - margen) / escala)] ?? '.'])
+  for (let y = 0; y < alto; y++)
+    for (let x = 0; x < ancho; x++) {
+      puntos.push(COLOR[DIBUJO[Math.floor((y - arriba) / escala)]?.[Math.floor((x - izquierda) / escala)] ?? '.'])
     }
   return puntos
 }
 
-function png(lado) {
-  const filas = Buffer.alloc(lado * (lado * 4 + 1))
-  dibujar(lado).forEach((color, i) => filas.set(color, i * 4 + Math.floor(i / lado) + 1))
+function png(ancho, alto = ancho, parte = 1) {
+  const filas = Buffer.alloc(alto * (ancho * 4 + 1))
+  dibujar(ancho, alto, parte).forEach((color, i) => filas.set(color, i * 4 + Math.floor(i / ancho) + 1))
   const trozo = (tipo, datos) => {
     const cuerpo = Buffer.concat([Buffer.from(tipo), datos])
     const salida = Buffer.alloc(cuerpo.length + 8)
@@ -36,8 +36,8 @@ function png(lado) {
     return salida
   }
   const cabecera = Buffer.alloc(13)
-  cabecera.writeUInt32BE(lado, 0)
-  cabecera.writeUInt32BE(lado, 4)
+  cabecera.writeUInt32BE(ancho, 0)
+  cabecera.writeUInt32BE(alto, 4)
   cabecera.set([8, 6, 0, 0, 0], 8)
   return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), trozo('IHDR', cabecera), trozo('IDAT', deflateSync(filas)), trozo('IEND', Buffer.alloc(0))])
 }
@@ -99,7 +99,20 @@ const carpeta = new URL('../src-tauri/icons/', import.meta.url)
 mkdirSync(carpeta, { recursive: true })
 // Los tamaños que pide KDE. `scripts/instalar.sh` pone todos los que haya aquí. Los de Windows, para cada escala de pantalla.
 const archivos = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512].map((lado) => [`${lado}x${lado}.png`, png(lado)])
-for (const [nombre, nuevo] of [...archivos, ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])], ['../instalador/lateral.bmp', lateral()]]) {
+/** Los del paquete de la Microsoft Store: cada uno en las cinco escalas de Windows, y el de la barra de tareas también por tamaños. */
+function deLaTienda() {
+  const suyos = []
+  const poner = (nombre, ...medidas) => suyos.push([`../tienda/Assets/${nombre}.png`, png(...medidas)])
+  // En las baldosas grandes el logo respira; en los pequeños ocupa todo.
+  for (const [nombre, ancho, alto, parte] of [['StoreLogo', 50, 50, 1], ['Square44x44Logo', 44, 44, 1], ['Square71x71Logo', 71, 71, 0.7], ['Square150x150Logo', 150, 150, 0.6], ['Square310x310Logo', 310, 310, 0.6], ['Wide310x150Logo', 310, 150, 0.6]])
+    for (const escala of [100, 125, 150, 200, 400]) poner(`${nombre}.scale-${escala}`, ...[ancho, alto].map((m) => Math.round((m * escala) / 100)), parte)
+  for (const lado of [16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256])
+    // Sin «unplated», Windows le pone detrás un cuadrado de color; la otra es para la barra de tareas clara.
+    for (const forma of ['', '_altform-unplated', '_altform-lightunplated']) poner(`Square44x44Logo.targetsize-${lado}${forma}`, lado)
+  return suyos
+}
+mkdirSync(new URL('../tienda/Assets/', carpeta), { recursive: true })
+for (const [nombre, nuevo] of [...archivos, ...deLaTienda(), ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])], ['../instalador/lateral.bmp', lateral()]]) {
   const ruta = new URL(nombre, carpeta)
   // Si no cambia, no se toca: si no, Rust recompilaría cada vez.
   let viejo
