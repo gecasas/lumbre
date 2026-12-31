@@ -26,10 +26,14 @@ fase() { node --no-warnings "$aqui/completa.mjs" "$1" "$sitio/capturas" || mal=1
 echo "== desde la $version"
 LUMBRE_APP="$web" LUMBRE_DATOS="$VIEJOS" fase vieja
 export LUMBRE_APP="$tienda" LUMBRE_DATOS="$NUEVOS" LUMBRE_VIEJA="$VIEJOS"
+fase permiso
 fase mudanza
 [ "$version" != 1.0.0 ] || fase juntas
 fase ajustes
 # Como al desinstalar la otra y pedir que borre sus datos.
 rm -rf "$VIEJOS"
 fase sigue
+# Como quien retira el permiso.
+rm -rf "$NUEVOS"
+fase retirar
 exit $mal

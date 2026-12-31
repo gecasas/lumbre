@@ -1,7 +1,7 @@
 # En un Windows de usar y tirar, el paquete de la tienda tal como se sube, firmado aqui con un certificado de usar y tirar:
 # junto a una version de la web con datos inventados, desde cero en los dos idiomas, al actualizar y al desinstalar.
-#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView] [-SinEscritorio]
-param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView, [switch]$SinEscritorio)
+#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView] [-Despejar]
+param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView, [switch]$Despejar)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Solo en GitHub Actions: instala y quita programas.' }
 $ProgressPreference = 'SilentlyContinue'
@@ -14,10 +14,9 @@ $nueva = "$env:USERPROFILE\Lumbre"; $web1 = "$env:LOCALAPPDATA\io.github.gecasas
 $env:VIEJA = $Vieja; $env:VIEJOS = $web1; $env:NUEVOS = $nueva; $env:SEGUNDA = "$([Environment]::GetFolderPath('MyDocuments'))\segunda-lumbre"
 # Fuera de AppData, que con un paquete va a otro sitio.
 $pruebas = "$env:USERPROFILE\pruebas"
-if ($SinEscritorio) { $env:SIN_ESCRITORIO = '1' }
 # Abierta desde el menu Inicio no la hereda, y las dos versiones pondrian horas distintas a sus copias.
 Remove-Item Env:TZ -ErrorAction SilentlyContinue
-$env:SISTEMA = 'en'; $env:VERSION = $Version
+$env:SISTEMA = 'en'; $env:VERSION = $Version; $env:TIENDA = '1'
 $probar = Resolve-Path "$PSScriptRoot\..\instaladores\probar.mjs"
 
 function Pantalla($nombre) {
@@ -37,6 +36,8 @@ function Fase($guion, $fase, $donde = $Capturas) {
     Get-Process lumbre -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
   }
 }
+# Antes de cada ventana del sistema: lo que se quita puede volver.
+function Despejado { if ($Despejar) { try { & "$PSScriptRoot\despejar.ps1" | Out-Host } catch { "      sin despejar: $_" } } }
 function Hashes($carpeta) { (Get-ChildItem $carpeta -Recurse -File | Where-Object Name -ne 'lumbre.lock' | Sort-Object FullName | ForEach-Object { "$($_.FullName) $((Get-FileHash $_.FullName).Hash)" }) -join "`n" }
 
 # Lo que se guarda no es un enlace: asi Lumbre no llama a Google. Solo se mira que cada version toque su entrada.
@@ -58,7 +59,7 @@ $siguiente = ([version]$Version).Major, ([version]$Version).Minor, (([version]$V
 Remove-Item $cert
 function Instalar($cual) { Add-AppxPackage "C:\tienda\$cual.msix"; $script:p = Get-AppxPackage gecasas.Lumbre; "instalada $($p.PackageFullName)" }
 
-Canal 9222
+Despejado; Canal 9222
 Parte "la $Vieja de la web, con datos" {
   $i = Start-Process $Web '/S' -Wait -PassThru; Bien 'se instala' ($i.ExitCode -eq 0 -and (Test-Path $programa))
   $env:LUMBRE_APP = $programa; Fase "$PSScriptRoot\completa.mjs" vieja
@@ -71,6 +72,10 @@ Parte 'instalar el paquete' {
   Bien 'todavia no hay carpeta nueva' (-not (Test-Path $nueva))
 }
 $env:LUMBRE_APP = "shell:AppsFolder\$($p.PackageFamilyName)!Lumbre"
+Parte 'pedir permiso, y salir sin aceptar' {
+  Fase "$PSScriptRoot\completa.mjs" permiso
+  Bien 'sigue sin haber carpeta nueva' (-not (Test-Path $nueva))
+}
 Parte 'pasar los datos' {
   Canal 9333; $otra = Start-Process $programa -PassThru
   for ($i = 0; $i -lt 60 -and $otra.MainWindowTitle -ne 'Lumbre'; $i++) { Start-Sleep 1; $otra.Refresh() }
@@ -79,6 +84,7 @@ Parte 'pasar los datos' {
   Fase "$PSScriptRoot\completa.mjs" mudanza
   if ($Vieja -eq '1.0.0') {
     Credencial 'Lumbre (Microsoft Store) - Google Calendar'
+    Despejado; Pantalla 'escritorio-despejado'
     Fase "$PSScriptRoot\completa.mjs" juntas
   }
   Fase "$PSScriptRoot\completa.mjs" ajustes
@@ -104,6 +110,8 @@ Parte 'actualizar, desinstalar y volver' {
   Bien 'de lo privado no queda nada' (-not (Test-Path "$env:LOCALAPPDATA\Packages\$($p.PackageFamilyName)"))
   Instalar firmado
   $env:TRAS = 'reinstalar'; Fase "$PSScriptRoot\completa.mjs" sigue
+  Remove-Item $nueva -Recurse -Force
+  Fase "$PSScriptRoot\completa.mjs" retirar
 }
 foreach ($idioma in 'en', 'es') {
   Parte "desde cero ($idioma)" {
@@ -116,7 +124,7 @@ foreach ($idioma in 'en', 'es') {
 Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
   Get-AppxPackage gecasas.Lumbre | Remove-AppxPackage; Start-Sleep 3; Instalar firmado
   $env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$pruebas\novedades"
-  Fase $probar novedades; Fase $probar novedades-despues
+  Despejado; Fase $probar novedades; Fase $probar novedades-despues
 }
 Remove-Item Env:LUMBRE_DATOS -ErrorAction SilentlyContinue
 foreach ($v in 'LUMBRE_DATOS', 'LUMBRE_GOOGLE', 'LUMBRE_VIEJA', 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS') { [Environment]::SetEnvironmentVariable($v, $null, 'User') }

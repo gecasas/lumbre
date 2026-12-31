@@ -1,8 +1,9 @@
 // La versión de la tienda junto a la de la web, como las usaría una persona. En Windows, con el paquete instalado; en
 // Linux, con `completa.sh` y carpetas de mentira.
 //   node completa.mjs fase carpeta-de-capturas
-// `vieja` llena la de la web; `mudanza` abre la de la tienda con la otra abierta, la cierra y mira que esté todo; `juntas`,
-// la segunda carpeta; `ajustes`, la carpeta, exportar e importar; `sigue`, que no falte nada tras actualizar o reinstalar.
+// `vieja` llena la de la web; `permiso` sale sin aceptar, dos veces, y mira que no haya nada; `mudanza` acepta, abre la de la tienda con la otra abierta, la cierra y mira que esté todo; `juntas`,
+// la segunda carpeta; `ajustes`, la carpeta, exportar e importar; `sigue`, que no falte nada tras actualizar o reinstalar;
+// `retirar`, que al borrar la carpeta se vuelva a preguntar.
 // `VIEJOS` y `NUEVOS` son las dos carpetas de datos, y `VIEJA`, la versión de la web.
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -55,6 +56,29 @@ const datosIguales = (que) => {
   const distinto = comparar(guardado().tablas, volcado(db(NUEVOS)), false)
   ok(`${que}: ${Object.values(guardado().tablas).flat().length} filas iguales`, !distinto.length, distinto.slice(0, 5).join(' | '))
 }
+/** Con el teclado, como quien no usa el ratón: del título, tabulador hasta el botón e Intro. */
+async function conTeclado(rotulo) {
+  for (let i = 0; i < 6; i++) {
+    await app.tecla('Tab')
+    await espera(150)
+    if ((await app.evaluar('document.activeElement.textContent')).trim() === rotulo) return app.tecla('Enter')
+  }
+  throw new Error(`Con el tabulador no se llega a ${rotulo}`)
+}
+const permiso = () => JSON.parse(readFileSync(join(NUEVOS, 'consentimiento.json'), 'utf8'))
+/** El idioma y lo que se lee antes de decidir. Devuelve qué idioma proponía. */
+async function hastaElPermiso(idioma) {
+  await hasta('la pregunta del idioma', () => app.evaluar(`document.querySelectorAll('.idiomas button[lang]').length`), 90000)
+  const propuesto = await app.evaluar(`document.querySelector('.idiomas .boton-principal').lang`)
+  await pulsar(`.idiomas button[lang=${idioma}]`)
+  await hasta('el permiso', () => texto('.permiso h1'))
+  await espera(600)
+  return propuesto
+}
+/** Si queda abierta la de la tienda que usa esta prueba. */
+const sigueAbierta = () => (WINDOWS
+  ? spawnSync('tasklist', ['/FI', 'IMAGENAME eq lumbre.exe'], { encoding: 'utf8' }).stdout.includes('lumbre.exe')
+  : readdirSync('/proc').some((p) => { try { return /^lumbre/.test(readFileSync(`/proc/${p}/comm`, 'utf8')) && readFileSync(`/proc/${p}/environ`, 'utf8').includes(`LUMBRE_DATOS=${NUEVOS}\0`) } catch { return false } }))
 const enUnaLinea = (r) => (r.stdout + r.stderr).trim().replaceAll(/\s+/g, ' ').slice(0, 400)
 const powershell = (orden) => spawnSync('powershell', ['-NoProfile', '-Command', orden], { encoding: 'utf8', timeout: 60000 })
 
@@ -86,12 +110,53 @@ const FASES = {
     writeFileSync(REFERENCIA, JSON.stringify({ tablas, copias: copias(join(VIEJOS, 'copias')) }))
   },
 
+  async permiso() {
+    const antes = foto(VIEJOS)
+    const TEXTO = {
+      en: ['habits, mood, sleep and money', 'only on this computer, and nobody else receives it', 'copy the data from the Lumbre you installed from the website'],
+      es: ['tus hábitos, tu ánimo, tu sueño y tu dinero', 'solo en este ordenador, y nadie más lo recibe', 'copiaré aquí los datos de la Lumbre que instalaste desde la web'],
+    }
+    const propuestos = []
+    for (const [idioma, salir] of [['en', 'Leave without saving anything'], ['es', 'Salir sin guardar nada']]) {
+      app = await abrir()
+      propuestos.push(await hastaElPermiso(idioma))
+      const dice = await texto('.permiso')
+      ok(`dice qué guarda, dónde y que copiará lo de la otra (${idioma})`, TEXTO[idioma].every((t) => dice.includes(t)), dice)
+      await captura(`00-permiso-${idioma}`)
+      ok('nada viene aceptado: el foco está en el título y no hay casillas', await app.evaluar(`document.activeElement === document.querySelector('.permiso h1') && !document.querySelector('.permiso input')`))
+      await app.tecla('Enter')
+      await espera(500)
+      ok('un Intro de más no acepta', Boolean(await texto('.permiso h1')) && !existsSync(NUEVOS))
+      if (idioma === 'es') {
+        await pulsar('.permiso a', 'Política de privacidad')
+        const abierta = () => (WINDOWS
+          ? /PRIVACIDAD\.md/.test(powershell(`Get-CimInstance Win32_Process | Where-Object { $_.Name -ne 'powershell.exe' -and $_.Name -ne 'node.exe' } | Select-Object -ExpandProperty CommandLine`).stdout)
+          : readFileSync(process.env.XDG_OPEN, 'utf8').includes('github.com/gecasas/lumbre/blob/main/PRIVACIDAD.md'))
+        ok('la política se abre en el navegador', await hasta('el navegador', abierta, 30000).catch(() => false))
+        if (WINDOWS) ventana('restaurar')
+        // Se vuelve al principio: el enlace se ha quedado con el foco.
+        await app.evaluar(`document.querySelector('.permiso h1').focus()`)
+      }
+      await conTeclado(salir).catch((e) => { if (!/cerrado|session|fetch|contesta/i.test(e.message)) throw e })
+      ok('salir la cierra', await hasta('que se cierre', () => !sigueAbierta(), 20000).catch(() => false))
+      app.abandonar()
+      app = null
+      await espera(1500)
+      ok('y no ha guardado nada: ni la carpeta', !existsSync(NUEVOS))
+    }
+    ok('tampoco el idioma: la segunda vez propone el mismo', propuestos[0] === propuestos[1], propuestos.join())
+    ok('la de la web no se toca', iguales(antes, foto(VIEJOS)))
+  },
+
   async mudanza() {
-    ok('la carpeta nueva está sin estrenar', !existsSync(db(NUEVOS)))
+    ok('la carpeta nueva está sin estrenar', !existsSync(NUEVOS))
     const cerrojo = !WINDOWS && spawn('flock', ['-n', join(VIEJOS, 'lumbre.lock'), 'sleep', '600'], { detached: true })
     app = await abrir()
+    await hastaElPermiso('es')
+    await conTeclado('Aceptar')
     await hasta('que pida cerrar la otra', async () => /Cierra la otra Lumbre|Close the other Lumbre/.test(await texto('h1')), 90000)
     ok('con la otra abierta, lo dice y no copia nada', !existsSync(db(NUEVOS)) && !existsSync(join(NUEVOS, 'mudanza-de-lumbre')), await texto('main'))
+    ok('el permiso queda anotado, con su fecha y su texto', permiso().texto === 1 && /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d$/.test(permiso().fecha), JSON.stringify(permiso()))
     await captura('01-cierra-la-otra')
     if (cerrojo) process.kill(-cerrojo.pid)
     else {
@@ -142,9 +207,7 @@ const FASES = {
     const suyas = foto(SEGUNDA)
     await ir('Ajustes')
     let elegida = false
-    // En el Windows 11 de GitHub, la bienvenida del sistema tapa el escritorio y no se puede pulsar nada.
-    if (process.env.SIN_ESCRITORIO) console.log('      sin la ventana de elegir carpeta: aquí no se puede pulsar')
-    else if (WINDOWS) {
+    if (WINDOWS) {
       await pulsar('main button', 'Elegir una segunda carpeta')
       const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('../instaladores/elegir-carpeta.ps1', import.meta.url)), SEGUNDA, join(capturas, '10-elegir.png')], { encoding: 'utf8', timeout: 60000 })
       console.log(`      ${enUnaLinea(r)}`)
@@ -179,6 +242,15 @@ const FASES = {
     await app.evaluar(`document.querySelector('dialog[open] .boton-icono')?.click()`)
     await ir('Ajustes')
     ok('dice dónde están los datos', (await texto('main')).includes(NUEVOS), NUEVOS)
+    ok('dice cuándo se aceptó', (await texto('main')).includes('Aceptaste que Lumbre los guarde aquí el') && (await texto('main')).includes(permiso().fecha.slice(11, 16).replace('-', ':')))
+    await pulsar('main button', 'Leer lo que acepté')
+    const leido = await hasta('lo que aceptaste', () => texto('dialog[open]'))
+    ok('se vuelve a leer, con cómo retirarlo', leido.includes('nadie más lo recibe') && leido.includes('Para retirarlo, borra tus datos') && leido.includes(NUEVOS), leido)
+    await espera(400)
+    await captura('19-lo-que-aceptaste')
+    await pulsar('dialog[open] .boton-principal', 'Entendido')
+    await hasta('que se cierre', async () => !(await texto('dialog[open]')))
+    const aceptado = permiso()
     ok('y que desinstalar no los borra', (await texto('main')).includes('Desinstalar Lumbre no los borra'))
     await pulsar('main button', 'Abrir la carpeta')
     if (WINDOWS) {
@@ -199,6 +271,7 @@ const FASES = {
     await pedir('ajustar', { clave: 'prueba.tienda', valor: 'cambiado' })
     await pedir('importar', { texto: json })
     datosIguales('después de importar')
+    ok('importar no cambia el permiso', iguales(permiso(), aceptado))
     ok('importar lo deja como al exportar', volcado(db(NUEVOS)).ajuste.some(([c, v]) => c === 'prueba.tienda' && v === 'solo aquí'))
     await pedir('importar', { texto: '{"no": "vale"}' }).then(() => ok('rechaza lo que no es suyo', false), () => ok('rechaza lo que no es suyo', true))
     // El enlace que la prueba puso en el Administrador de credenciales, con el nombre de esta versión.
@@ -221,7 +294,21 @@ const FASES = {
     ok('sin bienvenida ni aviso', !(await app.evaluar('document.body.textContent')).includes('Tus datos ya están aquí') && !(await app.evaluar(`document.querySelectorAll('.idiomas, .bienvenida').length`)))
     datosIguales('sigue todo')
     ok('también lo apuntado aquí', volcado(db(NUEVOS)).ajuste.some(([c]) => c === 'prueba.tienda'))
+    ok('conserva el permiso', permiso().texto === 1)
     await captura(`30-sigue-${process.env.TRAS ?? ''}`)
+  },
+
+  /** La carpeta ya se ha borrado, que es como se retira. */
+  async retirar() {
+    ok('no hay carpeta', !existsSync(NUEVOS))
+    app = await abrir()
+    await hastaElPermiso('es')
+    ok('sin sus datos, vuelve a preguntar', !existsSync(NUEVOS))
+    if (!existsSync(VIEJOS)) ok('sin la de la web, no habla de copiar', !(await texto('.permiso')).includes('copiaré'))
+    await espera(300)
+    await app.cerrar()
+    app = null
+    ok('y al cerrar con la X tampoco guarda', !existsSync(NUEVOS))
   },
 }
 try {

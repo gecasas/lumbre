@@ -250,7 +250,7 @@ jobs:
           - { sistema: windows-2022, vieja: 0.5.1, winapp: x64 }
           - { sistema: windows-2025, vieja: 0.6.0, winapp: x64, extra: '-SinWebView' }
           - { sistema: windows-2025, vieja: 1.0.0, winapp: x64 }
-          - { sistema: windows-11-arm, vieja: 1.0.0, winapp: arm64, extra: '-SinEscritorio' }
+          - { sistema: windows-11-arm, vieja: 1.0.0, winapp: arm64, extra: '-Despejar' }
     runs-on: ${{ matrix.sistema }}
     timeout-minutes: 45
     env: { GH_TOKEN: "${{ github.token }}", WINAPP: v0.9.0 }

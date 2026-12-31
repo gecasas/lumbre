@@ -76,8 +76,9 @@ async function conectar(pagina) {
     },
     async tecla(key, { ctrl = false, mayus = false } = {}) {
       const modifiers = (ctrl ? 2 : 0) + (mayus ? 8 : 0)
-      const codigo = { Escape: 27, Enter: 13 }[key] ?? key.toUpperCase().charCodeAt(0)
-      for (const type of ['rawKeyDown', 'keyUp']) await pedir('Input.dispatchKeyEvent', { type, key, modifiers, windowsVirtualKeyCode: codigo, code: key.length === 1 ? `Key${key.toUpperCase()}` : key })
+      const codigo = { Escape: 27, Enter: 13, Tab: 9 }[key] ?? key.toUpperCase().charCodeAt(0)
+      // Sin su texto, Intro no pulsa los botones.
+      for (const type of [key === 'Enter' ? 'keyDown' : 'rawKeyDown', 'keyUp']) await pedir('Input.dispatchKeyEvent', { type, key, ...(key === 'Enter' && type === 'keyDown' && { text: '\r' }), modifiers, windowsVirtualKeyCode: codigo, code: key.length === 1 ? `Key${key.toUpperCase()}` : key })
     },
     async captura(ruta) { writeFileSync(ruta, Buffer.from((await pedir('Page.captureScreenshot')).data, 'base64')) },
     soltar: () => ws.close(),
@@ -125,7 +126,7 @@ async function abrirEnLinux() {
     clic: (x, y) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }),
     mantener: (x, y, ms) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }] }] }),
     tecla(key, { ctrl = false, mayus = false } = {}) {
-      const teclas = [...(ctrl ? ['\uE009'] : []), ...(mayus ? ['\uE008'] : []), { Escape: '\uE00C', Enter: '\uE007' }[key] ?? key]
+      const teclas = [...(ctrl ? ['\uE009'] : []), ...(mayus ? ['\uE008'] : []), { Escape: '\uE00C', Enter: '\uE007', Tab: '\uE004' }[key] ?? key]
       return pedir('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'teclado', actions: [...teclas.map((value) => ({ type: 'keyDown', value })), ...teclas.toReversed().map((value) => ({ type: 'keyUp', value }))] }] })
     },
     captura: async (ruta) => writeFileSync(ruta, Buffer.from(await pedir('GET', `${s}/screenshot`), 'base64')),
