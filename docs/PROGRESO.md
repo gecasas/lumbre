@@ -64,6 +64,14 @@ Falta, y lo hace Germán: probarla en su Windows, abrir el repositorio y publica
 
 **Capturas y GIF.** Los hace la app 1.0.0 compilada con `npm run compilar:medir`, con datos inventados: `scripts/imagenes/`. Primero `datos.py`, después `hacer.mjs` y al final `preparar.py`.
 
+### Microsoft Store
+
+Pedida por Germán el 31 de diciembre de 2026, en la rama `tienda`, sin fusionar y sin enviar nada. Eligió que los datos de esta versión vayan en `C:\Users\<usuario>\Lumbre`.
+
+- **Comprobado antes de construir** (ejecución 52994657881, paquete mínimo, en Windows Server 2022 y 2025 y en un Windows 11): la carpeta no se redirige, sobrevive a actualizar, restablecer y desinstalar, y se reutiliza al reinstalar. Las entradas del Administrador de credenciales también se quedan. Lo de AppData se borra.
+- **Hecho:** paso desde la versión de la web, aviso, segunda carpeta y llavero separados, dónde están los datos en Ajustes, paquete, política de privacidad y ficha. Las reglas están en la especificación.
+- **En Linux,** con la app compilada para la tienda, el paso desde la 0.5.1, la 0.6.0 y la 1.0.0 va bien con `completa.sh`.
+
 ### Versión en inglés
 
 Pedida por Germán el 30 de diciembre de 2026. Los instaladores y el README van después.

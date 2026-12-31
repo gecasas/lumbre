@@ -5,7 +5,7 @@ name: Instaladores
 on:
   workflow_dispatch:
     inputs:
-      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux, tienda-minima], default: todo }
+      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux, tienda-minima, tienda, probar-tienda], default: todo }
       de: { description: 'Con «probar-…»: número de la ejecución que los compiló', default: '' }
 permissions:
   contents: read
@@ -193,3 +193,83 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'minima-${{ matrix.sistema }}', path: capturas, retention-days: 7 }
+
+  # El paquete para la Microsoft Store, sin firmar: lo firma Microsoft.
+  tienda:
+    if: ${{ inputs.que == 'tienda' }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}", WINAPP: v0.9.0 }
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: node scripts/licencias.mjs --comprobar
+      - run: npx tauri build --no-bundle --features tienda --config src-tauri/tauri.tienda.conf.json
+      - name: Empaquetar
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download $env:WINAPP -R microsoft/winappcli -p winappcli-x64.zip -D bajado
+          Expand-Archive bajado/winappcli-x64.zip C:/winapp
+          $env:PATH = "$((Get-ChildItem C:/winapp -Recurse -Filter winapp.exe | Select-Object -First 1).DirectoryName);$env:PATH"
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force tienda | Out-Null
+          Copy-Item src-tauri/target/release/lumbre.exe tienda
+          ./scripts/tienda/empaquetar.ps1 -Exe tienda/lumbre.exe -Version $v -Salida "$PWD\tienda\Lumbre-$v-Tienda.msix"
+          Get-FileHash "tienda\Lumbre-$v-Tienda.msix" | Format-List
+          7z x -y -oabierto "tienda\Lumbre-$v-Tienda.msix" | Out-Null
+          if (Select-String -Path abierto/lumbre.exe -Pattern 'VCRUNTIME140' -Encoding ascii -Quiet) { throw 'Necesita las bibliotecas de Visual C++' }
+          # La identidad de Partner Center va ahi, y es lo unico que tiene que llevar el nombre del editor.
+          Remove-Item abierto/AppxManifest.xml
+          python scripts/instaladores/revisar.py abierto
+          if ($LASTEXITCODE) { throw 'El paquete lleva algo que no deberia' }
+      - uses: actions/upload-artifact@v7
+        with: { name: tienda, path: tienda, retention-days: 30, if-no-files-found: error }
+      # Despues de guardar el paquete: asi, si falla un test, lo compilado no se pierde.
+      - name: Tests en Windows
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+  probar-tienda:
+    needs: tienda
+    if: ${{ !cancelled() && (needs.tienda.result != 'skipped' || inputs.que == 'probar-tienda') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2022, vieja: 0.5.1, winapp: x64 }
+          - { sistema: windows-2025, vieja: 0.6.0, winapp: x64, extra: '-SinWebView' }
+          - { sistema: windows-2025, vieja: 1.0.0, winapp: x64 }
+          - { sistema: windows-11-arm, vieja: 1.0.0, winapp: arm64 }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}", WINAPP: v0.9.0 }
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: tienda, path: bajado/tienda, run-id: "${{ inputs.de || github.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v8
+        if: matrix.vieja != '1.0.0'
+        with: { name: windows, path: bajado/web, run-id: "${{ matrix.vieja == '0.5.1' && env.V051 || env.V060 }}", github-token: "${{ github.token }}" }
+      - run: |
+          $ErrorActionPreference = 'Stop'
+          if ('${{ matrix.vieja }}' -eq '1.0.0') { gh release download v1.0.0 -p Lumbre-1.0.0-Windows.exe -D bajado/web }
+          gh release download $env:WINAPP -R microsoft/winappcli -p winappcli-${{ matrix.winapp }}.zip -D bajado
+          Expand-Archive bajado/winappcli-${{ matrix.winapp }}.zip C:/winapp
+          (Get-ChildItem C:/winapp -Recurse -Filter winapp.exe | Select-Object -First 1).DirectoryName | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+      - run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          ./scripts/tienda/completa.ps1 -Paquete (Get-Item bajado/tienda/*.msix).FullName -Exe (Get-Item bajado/tienda/lumbre.exe).FullName -Web (Get-Item bajado/web/*.exe).FullName -Vieja ${{ matrix.vieja }} -Version $v -Capturas "$PWD\capturas" ${{ matrix.extra }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'tienda-${{ matrix.sistema }}-${{ matrix.vieja }}', path: capturas, retention-days: 7 }

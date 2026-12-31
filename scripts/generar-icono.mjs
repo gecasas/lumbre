@@ -112,7 +112,7 @@ function deLaTienda() {
   return suyos
 }
 mkdirSync(new URL('../tienda/Assets/', carpeta), { recursive: true })
-for (const [nombre, nuevo] of [...archivos, ...deLaTienda(), ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])], ['../instalador/lateral.bmp', lateral()]]) {
+for (const [nombre, nuevo] of [...archivos, ...deLaTienda(), ['lumbre.ico', ico([16, 20, 24, 32, 40, 48, 64, 256])], ['../instalador/lateral.bmp', lateral()], ['../../docs/tienda/icono-300.png', png(300, 300, 0.8)]]) {
   const ruta = new URL(nombre, carpeta)
   // Si no cambia, no se toca: si no, Rust recompilaría cada vez.
   let viejo

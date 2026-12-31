@@ -1,0 +1,122 @@
+# En un Windows de usar y tirar, el paquete de la tienda tal como se sube, firmado aqui con un certificado de usar y tirar:
+# junto a una version de la web con datos inventados, desde cero en los dos idiomas, al actualizar y al desinstalar.
+#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView]
+param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView)
+$ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Solo en GitHub Actions: instala y quita programas.' }
+$ProgressPreference = 'SilentlyContinue'
+$script:malas = 0
+function Bien($que, $si, $detalle = '') { if ($si) { "bien  $que $detalle" } else { "FALLA $que $detalle"; $script:malas++ } }
+function Parte($nombre, [scriptblock]$que) { "== $nombre"; try { & $que } catch { "FALLA $nombre se corta: $_ $($_.InvocationInfo.PositionMessage)"; $script:malas++ } }
+$so = Get-CimInstance Win32_OperatingSystem; "$($so.Caption) $($so.Version), $env:PROCESSOR_ARCHITECTURE, desde la $Vieja"
+New-Item -ItemType Directory -Force $Capturas, C:\tienda | Out-Null
+$nueva = "$env:USERPROFILE\Lumbre"; $web1 = "$env:LOCALAPPDATA\io.github.gecasas.lumbre"; $programa = "$env:LOCALAPPDATA\Lumbre\lumbre.exe"
+$env:VIEJA = $Vieja; $env:VIEJOS = $web1; $env:NUEVOS = $nueva; $env:SEGUNDA = "$([Environment]::GetFolderPath('MyDocuments'))\segunda-lumbre"
+$env:SISTEMA = 'en'; $env:VERSION = $Version
+$probar = Resolve-Path "$PSScriptRoot\..\instaladores\probar.mjs"
+
+function Pantalla($nombre) {
+  try {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+    [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $b.Size); $i.Save("$Capturas\$nombre.png")
+  } catch { "      sin captura: $_" }
+}
+# El canal de pruebas de WebView2. Con las dos Lumbres abiertas, solo lo puede usar una.
+function Canal($puerto) { foreach ($r in 'HKLM:', 'HKCU:') { $k = "$r\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"; New-Item $k -Force | Out-Null; Set-ItemProperty $k 'lumbre.exe' "--remote-debugging-port=$puerto" } }
+function Fase($guion, $fase, $donde = $Capturas) {
+  node --no-warnings $guion $fase $donde | Out-Host
+  if ($LASTEXITCODE) {
+    $script:malas++; Pantalla "escritorio-$fase"
+    Get-Process lumbre -ErrorAction SilentlyContinue | Select-Object Id, Responding, MainWindowTitle, Path | Format-List | Out-String | Out-Host
+    Get-Process lumbre -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+  }
+}
+function Hashes($carpeta) { (Get-ChildItem $carpeta -Recurse -File | Where-Object Name -ne 'lumbre.lock' | Sort-Object FullName | ForEach-Object { "$($_.FullName) $((Get-FileHash $_.FullName).Hash)" }) -join "`n" }
+
+# --- El paquete que se sube, firmado; y otro igual con un numero mas, para actualizar.
+$clave = [guid]::NewGuid().ToString(); $cert = 'C:\tienda\prueba.pfx'
+winapp cert generate --publisher 'CN=63C55E4C-5ED3-4AFD-896A-3B642DA4BA1B' --output $cert --password $clave --install
+Copy-Item $Paquete C:\tienda\firmado.msix
+winapp sign C:\tienda\firmado.msix $cert --password $clave
+if ($LASTEXITCODE) { throw 'No se firma' }
+$siguiente = ([version]$Version).Major, ([version]$Version).Minor, (([version]$Version).Build + 1) -join '.'
+& "$PSScriptRoot\empaquetar.ps1" -Exe $Exe -Version $siguiente -Salida C:\tienda\siguiente.msix -Cert $cert -Clave $clave
+Remove-Item $cert
+function Instalar($cual) { Add-AppxPackage "C:\tienda\$cual.msix"; $script:p = Get-AppxPackage gecasas.Lumbre; "instalada $($p.PackageFullName)" }
+
+Canal 9222
+Parte "la $Vieja de la web, con datos" {
+  $i = Start-Process $Web '/S' -Wait -PassThru; Bien 'se instala' ($i.ExitCode -eq 0 -and (Test-Path $programa))
+  $env:LUMBRE_APP = $programa; Fase "$PSScriptRoot\completa.mjs" vieja
+  # No es un enlace: asi Lumbre no llama a Google. Solo se mira que cada version toque su entrada.
+  if ($Vieja -eq '1.0.0') { cmdkey "/generic:abcdef0123456789abcdef0123456789.Lumbre - Google Calendar" "/user:abcdef0123456789abcdef0123456789" /pass:inventada | Out-Null }
+}
+Parte 'instalar el paquete' {
+  Instalar firmado
+  Bien 'es el de Partner Center' ($p.Name -eq 'gecasas.Lumbre' -and $p.Publisher -eq 'CN=63C55E4C-5ED3-4AFD-896A-3B642DA4BA1B' -and "$($p.Version)" -eq "$Version.0") $p.PackageFamilyName
+  Bien 'sale en el menu Inicio' ([bool](Get-StartApps | Where-Object AppID -eq "$($p.PackageFamilyName)!Lumbre"))
+  Bien 'todavia no hay carpeta nueva' (-not (Test-Path $nueva))
+}
+$env:LUMBRE_APP = "shell:AppsFolder\$($p.PackageFamilyName)!Lumbre"
+Parte 'pasar los datos' {
+  Canal 9333; Start-Process $programa; Start-Sleep 12; Canal 9222
+  Bien 'la de la web esta abierta' ([bool](Get-Process lumbre -ErrorAction SilentlyContinue))
+  Fase "$PSScriptRoot\completa.mjs" mudanza
+  if ($Vieja -eq '1.0.0') {
+    cmdkey "/generic:abcdef0123456789abcdef0123456789.Lumbre (Microsoft Store) - Google Calendar" "/user:abcdef0123456789abcdef0123456789" /pass:inventada | Out-Null
+    Fase "$PSScriptRoot\completa.mjs" juntas
+  }
+  Fase "$PSScriptRoot\completa.mjs" ajustes
+  icacls $nueva
+  Bien 'los demas usuarios no pueden leer los datos' ((icacls $nueva | Out-String) -notmatch 'Everyone|BUILTIN\\Users|Authenticated Users')
+}
+Parte 'quitar la de la web, con sus datos' {
+  $antes = Hashes $nueva
+  Start-Process "$env:LOCALAPPDATA\Lumbre\uninstall.exe" '/S /DELETEAPPDATA' -Wait
+  for ($i = 0; $i -lt 60 -and (Test-Path $programa); $i++) { Start-Sleep -Milliseconds 500 }; Start-Sleep 2
+  Bien 'se quita, y sus datos con ella' (-not (Test-Path $programa) -and -not (Test-Path "$web1\lumbre.db"))
+  Bien 'no toca la carpeta nueva' ((Hashes $nueva) -eq $antes)
+  $env:TRAS = 'quitar-la-otra'; Fase "$PSScriptRoot\completa.mjs" sigue
+}
+Parte 'actualizar, desinstalar y volver' {
+  $antes = Hashes $nueva
+  Instalar siguiente; Bien 'actualiza' ("$($p.Version)" -eq "$siguiente.0"); Bien 'los datos, iguales' ((Hashes $nueva) -eq $antes)
+  $env:TRAS = 'actualizar'; Fase "$PSScriptRoot\completa.mjs" sigue
+  $antes = Hashes $nueva
+  $p | Remove-AppxPackage; Start-Sleep 3
+  Bien 'se desinstala' (-not (Get-AppxPackage gecasas.Lumbre))
+  Bien 'los datos siguen, byte a byte' ((Hashes $nueva) -eq $antes)
+  Bien 'de lo privado no queda nada' (-not (Test-Path "$env:LOCALAPPDATA\Packages\$($p.PackageFamilyName)"))
+  Instalar firmado
+  $env:TRAS = 'reinstalar'; Fase "$PSScriptRoot\completa.mjs" sigue
+}
+foreach ($idioma in 'en', 'es') {
+  Parte "desde cero ($idioma)" {
+    $env:IDIOMA = $idioma; $env:LUMBRE_DATOS = "$env:TEMP\cero-$idioma"
+    Fase $probar primera; Fase $probar segunda
+  }
+}
+Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
+  $env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$env:TEMP\novedades"
+  Fase $probar novedades; Fase $probar novedades-despues
+}
+Remove-Item Env:LUMBRE_DATOS -ErrorAction SilentlyContinue
+foreach ($v in 'LUMBRE_DATOS', 'LUMBRE_GOOGLE', 'LUMBRE_VIEJA', 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS') { [Environment]::SetEnvironmentVariable($v, $null, 'User') }
+if (Test-Path "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe") {
+  Parte 'kit de certificacion' { & "$PSScriptRoot\certificar.ps1" C:\tienda\firmado.msix "$Capturas\kit.xml"; Bien 'el kit no encuentra fallos obligatorios' ($LASTEXITCODE -eq 0) }
+} else { 'Este Windows no trae el kit de certificacion: se pasa en los otros.' }
+
+if ($SinWebView) {
+  Parte 'sin WebView2' {
+    if (-not (Get-AppxPackage gecasas.Lumbre)) { Instalar firmado }
+    Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\Installer\setup.exe" | ForEach-Object { Start-Process $_ '--uninstall --msedgewebview --system-level --force-uninstall --verbose-logging' -Wait }
+    Start-Process $env:LUMBRE_APP; Start-Sleep 8; Pantalla 'sin-webview'
+    $l = Get-Process lumbre -ErrorAction SilentlyContinue
+    Bien 'lo dice en una ventana' ($l -and $l.MainWindowTitle -eq 'Lumbre') "$($l.MainWindowTitle)"
+    $l | ForEach-Object { $null = $_.CloseMainWindow(); $null = $_.WaitForExit(10000) }
+    Bien 'y al cerrarla no se queda colgada' (-not (Get-Process lumbre -ErrorAction SilentlyContinue))
+  }
+}
+if ($script:malas) { throw "$($script:malas) fallos" }
+'Todo bien.'

@@ -24,7 +24,15 @@ export async function hasta(que, prueba, ms = 20000) {
 
 const PUERTO = 9222
 const paginas = async () => (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).filter((p) => p.type === 'page' && p.url.includes('tauri.localhost'))
-const lanzar = () => spawn(APP, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }, stdio: 'ignore', detached: true }).unref()
+/** Una app de la tienda se abre como desde el menú Inicio, y así no hereda las variables: van a las del usuario. */
+function lanzarDeLaTienda() {
+  const { LUMBRE_DATOS, LUMBRE_VIEJA, LUMBRE_GOOGLE } = process.env
+  const variables = { LUMBRE_DATOS, LUMBRE_VIEJA, LUMBRE_GOOGLE, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }
+  const poner = Object.entries(variables).map(([v, valor]) => `[Environment]::SetEnvironmentVariable('${v}', ${valor ? `'${valor}'` : '$null'}, 'User')`)
+  const r = spawnSync('powershell', ['-NoProfile', '-Command', `${poner.join('; ')}; Start-Process '${APP}'`], { encoding: 'utf8', timeout: 60000 })
+  if (r.status) throw new Error(`No se abre: ${r.stderr}`)
+}
+const lanzar = () => APP.startsWith('shell:') ? lanzarDeLaTienda() : spawn(APP, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }, stdio: 'ignore', detached: true }).unref()
 
 /** Lo mismo que los botones de la ventana y la barra de tareas: `minimizar`, `restaurar`, `cerrar` o `cerrar-otra`. */
 export function ventana(que) {

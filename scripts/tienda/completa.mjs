@@ -1,0 +1,224 @@
+// La versión de la tienda junto a la de la web, como las usaría una persona. En Windows, con el paquete instalado; en
+// Linux, con `completa.sh` y carpetas de mentira.
+//   node completa.mjs fase carpeta-de-capturas
+// `vieja` llena la de la web; `mudanza` abre la de la tienda con la otra abierta, la cierra y mira que esté todo; `juntas`,
+// la segunda carpeta; `ajustes`, la carpeta, exportar e importar; `sigue`, que no falte nada tras actualizar o reinstalar.
+// `VIEJOS` y `NUEVOS` son las dos carpetas de datos, y `VIEJA`, la versión de la web.
+import { spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
+import { abrir, espera, hasta, ventana, WINDOWS } from '../instaladores/conducir.mjs'
+import { comparar, llenar, volcado } from '../instaladores/datos.mjs'
+
+if (process.env.GITHUB_ACTIONS !== 'true' && !process.env.LUMBRE_DATOS) {
+  console.error('Fuera de GitHub Actions, solo con completa.sh: esto escribe en las carpetas de datos.')
+  process.exit(1)
+}
+const [fase, capturas] = process.argv.slice(2)
+const { VIEJOS, NUEVOS, VIEJA, SEGUNDA } = process.env
+mkdirSync(capturas, { recursive: true })
+const REFERENCIA = join(capturas, 'referencia.json')
+const CLAVE = 'abcdef0123456789abcdef0123456789'
+const db = (carpeta) => join(carpeta, 'lumbre.db')
+
+let fallos = 0
+const ok = (que, bien, detalle = '') => { if (!bien) fallos++; console.log(`${bien ? 'bien ' : 'FALLA'} ${que}${detalle && ` · ${detalle}`}`) }
+let app
+const texto = (selector) => app.evaluar(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ''`)
+const pedir = (orden, datos = {}) => app.evaluar(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(orden)}, ${JSON.stringify(datos)})`)
+const captura = (nombre) => app.captura(join(capturas, `${nombre}.png`)).catch((e) => console.log(`      sin captura: ${e.message}`))
+async function pulsar(selector, contiene = '') {
+  let antes = ''
+  const sitio = await hasta(`${selector} ${contiene}`, async () => {
+    const c = await app.evaluar(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.includes(${JSON.stringify(contiene)})); if (!e) return null; e.scrollIntoView({ block: 'center', behavior: 'instant' }); const c = e.getBoundingClientRect(); return { x: c.x + c.width / 2, y: c.y + c.height / 2 } })()`)
+    const quieto = c && JSON.stringify(c) === antes
+    antes = JSON.stringify(c)
+    return quieto && c
+  })
+  await app.clic(sitio.x, sitio.y)
+}
+const ir = async (seccion) => { await app.evaluar('scrollTo(0, 0)'); await espera(400); await pulsar('.boton-menu'); await pulsar('.menu-opcion', seccion); await espera(500) }
+/** Lo que hay en una carpeta, sin lo que guarda WebView2 ni el cerrojo, que cambian con solo abrir. */
+const foto = (carpeta) => Object.fromEntries(readdirSync(carpeta, { recursive: true }).map(String).filter((a) => !/^(EBWebView|sistema|lumbre\.lock)/.test(a) && statSync(join(carpeta, a)).isFile()).sort().map((a) => [a, createHash('sha256').update(readFileSync(join(carpeta, a))).digest('hex')]))
+const iguales = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const copias = (c) => (existsSync(c) ? readdirSync(c).filter((a) => a.endsWith('.db')).sort() : [])
+const guardado = () => JSON.parse(readFileSync(REFERENCIA, 'utf8'))
+const datosIguales = (que) => {
+  const distinto = comparar(guardado().tablas, volcado(db(NUEVOS)), false)
+  ok(`${que}: ${Object.values(guardado().tablas).flat().length} filas iguales`, !distinto.length, distinto.slice(0, 5).join(' | '))
+}
+const enUnaLinea = (r) => (r.stdout + r.stderr).trim().replaceAll(/\s+/g, ' ').slice(0, 400)
+const powershell = (orden) => spawnSync('powershell', ['-NoProfile', '-Command', orden], { encoding: 'utf8', timeout: 60000 })
+
+const FASES = {
+  async vieja() {
+    app = await abrir()
+    await hasta('la primera pantalla', () => app.evaluar(`document.querySelectorAll('.idiomas button').length || document.body.textContent.includes('Usar una plantilla')`), 90000)
+    if (await app.evaluar(`document.querySelectorAll('.idiomas button').length`)) await pulsar('.idiomas button[lang=es]')
+    await pulsar('button', 'Usar una plantilla')
+    await pulsar('.plantilla .boton-principal')
+    await pulsar('.tour button', 'Saltar')
+    await espera(800)
+    await llenar(app, VIEJA)
+    if (VIEJA === '1.0.0') {
+      mkdirSync(SEGUNDA, { recursive: true })
+      await pedir('usar_segunda', { ruta: SEGUNDA })
+      await pedir('copiar_ahora')
+    }
+    await app.cerrar()
+    app = null
+    if (VIEJA === '1.0.0') {
+      // Conectar uno de verdad pide hablar con Google. Así queda igual que después de hacerlo; su enlace lo pone la prueba.
+      const base = new DatabaseSync(db(VIEJOS))
+      base.prepare(`INSERT INTO calendario_google (clave, nombre, color) VALUES (?, 'Inventado', 'cielo')`).run(CLAVE)
+      base.close()
+    }
+    const tablas = volcado(db(VIEJOS))
+    ok('la de la web tiene datos', Object.values(tablas).flat().length > 100, `${Object.values(tablas).flat().length} filas, ${copias(join(VIEJOS, 'copias')).join()}`)
+    writeFileSync(REFERENCIA, JSON.stringify({ tablas, copias: copias(join(VIEJOS, 'copias')) }))
+  },
+
+  async mudanza() {
+    ok('la carpeta nueva está sin estrenar', !existsSync(db(NUEVOS)))
+    const cerrojo = !WINDOWS && spawn('flock', ['-n', join(VIEJOS, 'lumbre.lock'), 'sleep', '600'], { detached: true })
+    app = await abrir()
+    await hasta('que pida cerrar la otra', async () => /Cierra la otra Lumbre|Close the other Lumbre/.test(await texto('h1')), 90000)
+    ok('con la otra abierta, lo dice y no copia nada', !existsSync(db(NUEVOS)) && !existsSync(join(NUEVOS, 'mudanza-de-lumbre')), await texto('main'))
+    await captura('01-cierra-la-otra')
+    if (cerrojo) process.kill(-cerrojo.pid)
+    else {
+      // Con la 0.6.0, de golpe, como en un apagón.
+      const cerrar = VIEJA === '0.6.0' ? '$_ | Stop-Process -Force' : '$null = $_.CloseMainWindow()'
+      const laOtra = `Get-Process lumbre -ErrorAction SilentlyContinue | Where-Object Path -like '*\\AppData\\Local\\Lumbre\\*'`
+      console.log(`      cierra la otra: ${enUnaLinea(powershell(`${laOtra} | ForEach-Object { ${cerrar}; $null = $_.WaitForExit(20000) }; Start-Sleep 2; "quedan $(@(${laOtra}).Count)"`))}`)
+    }
+    await espera(1000)
+    // Al abrirse ha podido apuntar el tiempo que hace: lo que no puede cambiar es lo que hay desde aquí.
+    const antes = foto(VIEJOS)
+    console.log(`      ${Object.keys(antes).join()}`)
+    await pulsar('main .boton-principal')
+    await hasta('el aviso', async () => /Tus datos ya están aquí/.test(await texto('dialog[open] h2')), 60000)
+    await espera(600)
+    const aviso = await texto('dialog[open]')
+    ok('después sigue sola, y avisa', aviso.includes('usa solo esta') && aviso.includes('desinstala la otra'), aviso)
+    if (VIEJA === '1.0.0') ok('dice qué segunda carpeta había y qué calendario falta', aviso.includes(SEGUNDA) && aviso.includes('«Inventado»'))
+    else ok('sin segunda carpeta ni calendarios, no los nombra', !/segunda|Google/.test(aviso))
+    await captura('02-tus-datos-ya-estan-aqui')
+    datosIguales('los datos')
+    const { copias: suyas } = guardado()
+    const aqui = copias(join(NUEVOS, 'copias'))
+    const igual = (c) => aqui.includes(c) && readFileSync(join(NUEVOS, 'copias', c)).equals(readFileSync(join(VIEJOS, 'copias', c)))
+    ok('sus copias, byte a byte', suyas.length > 0 && suyas.every(igual), aqui.join())
+    if (VIEJA !== '1.0.0') ok('y una de antes de actualizar', aqui.some((c) => c.startsWith('antes-de-')))
+    ok('no trae la segunda carpeta ni lo descargado', !existsSync(join(NUEVOS, 'segunda.json')) && !existsSync(join(NUEVOS, 'google')))
+    ok('no quedan restos', !existsSync(join(NUEVOS, 'mudanza-de-lumbre')))
+    const despues = foto(VIEJOS)
+    ok('la de la web sigue igual, byte a byte', iguales(antes, despues), Object.keys({ ...antes, ...despues }).filter((k) => antes[k] !== despues[k]).join())
+    await pulsar('dialog[open] .boton-principal', 'Entendido')
+    await espera(1500)
+    await app.cerrar()
+    app = await abrir()
+    await hasta('Hoy', () => app.evaluar(`document.querySelectorAll('.fila').length`), 60000)
+    await espera(2500)
+    ok('el aviso sale una sola vez', !(await app.evaluar('document.body.textContent')).includes('Tus datos ya están aquí'))
+    await pedir('ajustar', { clave: 'prueba.tienda', valor: 'solo aquí' })
+    ok('lo que se apunta aquí no llega a la otra', iguales(foto(VIEJOS), antes))
+  },
+
+  /** La misma segunda carpeta que la otra, elegida en la ventana del sistema. */
+  async juntas() {
+    app = await abrir()
+    await hasta('Hoy', () => app.evaluar(`document.querySelectorAll('.fila').length`), 60000)
+    await espera(1500)
+    await app.evaluar(`document.querySelector('dialog[open] .boton-icono')?.click()`)
+    const suyas = foto(SEGUNDA)
+    await ir('Ajustes')
+    let elegida = false
+    if (WINDOWS) {
+      await pulsar('main button', 'Elegir una segunda carpeta')
+      const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('../instaladores/elegir-carpeta.ps1', import.meta.url)), SEGUNDA, join(capturas, '10-elegir.png')], { encoding: 'utf8', timeout: 60000 })
+      console.log(`      ${enUnaLinea(r)}`)
+      elegida = r.status === 0
+      ok('la carpeta se elige en la ventana de Windows', elegida)
+    }
+    const dentro = join(SEGUNDA, 'Lumbre Store')
+    if (elegida) {
+      ok('propone una suya, dentro', (await hasta('la carpeta elegida', () => texto('[role=alertdialog] .ruta'))).endsWith('Lumbre Store'), await texto('[role=alertdialog] .ruta'))
+      await captura('11-segunda')
+      await pulsar('[role=alertdialog] button', 'Usar esta carpeta')
+    } else await pedir('usar_segunda', { ruta: dentro })
+    await hasta('las copias', () => copias(dentro).length >= copias(join(NUEVOS, 'copias')).length, 30000)
+    ok('las copias van a la suya', copias(dentro).join() === copias(join(NUEVOS, 'copias')).join(), copias(dentro).join())
+    const ahora = Object.fromEntries(Object.entries(foto(SEGUNDA)).filter(([a]) => !a.startsWith('Lumbre Store')))
+    ok('y las de la otra no se tocan', iguales(ahora, suyas), Object.keys(ahora).join())
+    await pedir('copiar_ahora')
+    const vistas = await pedir('listar_segunda')
+    ok('restaura desde la segunda', vistas.length >= copias(dentro).length)
+    await pedir('restaurar_copia', { nombre: vistas[0].nombre, segunda: true })
+    datosIguales('después de restaurar')
+    await espera(1000)
+    await captura('12-ajustes')
+  },
+
+  async ajustes() {
+    app = await abrir()
+    await hasta('Hoy', () => app.evaluar(`document.querySelectorAll('.fila').length`), 60000)
+    await espera(1500)
+    await app.evaluar(`document.querySelector('dialog[open] .boton-icono')?.click()`)
+    await ir('Ajustes')
+    ok('dice dónde están los datos', (await texto('main')).includes(NUEVOS), NUEVOS)
+    ok('y que desinstalar no los borra', (await texto('main')).includes('Desinstalar Lumbre no los borra'))
+    await pulsar('main button', 'Abrir la carpeta')
+    if (WINDOWS) {
+      const abierta = () => powershell(`(New-Object -ComObject Shell.Application).Windows() | ForEach-Object LocationURL`).stdout.trim()
+      ok('el botón abre esa carpeta en el explorador', (await hasta('el explorador', () => abierta().endsWith('/Lumbre') && abierta(), 30000).catch(() => '')) !== '', abierta())
+      ventana('restaurar')
+    } else await hasta('la carpeta abierta', () => readFileSync(process.env.XDG_OPEN, 'utf8').includes(NUEVOS))
+    await app.evaluar(`[...document.querySelectorAll('main button')].find((b) => b.textContent.includes('Abrir la carpeta')).scrollIntoView({ block: 'center' })`)
+    await espera(500)
+    await captura('20-tus-datos')
+    await pulsar('button', 'Exportar en JSON')
+    const ruta = await hasta('la exportación', () => app.evaluar(`[...document.querySelectorAll('.ruta')].map((e) => e.textContent.trim()).find((t) => t.endsWith('.json'))`))
+    const json = readFileSync(ruta, 'utf8')
+    ok('exporta', json.includes('Gimnasio «José»') && (!WINDOWS || ruta.startsWith(join(homedir(), 'Documents', 'Lumbre'))), ruta)
+    await pedir('empezar_de_cero').then(() => ok('no deja empezar de cero con la base sana', false), () => ok('no deja empezar de cero con la base sana', true))
+    await pedir('ajustar', { clave: 'prueba.tienda', valor: 'cambiado' })
+    await pedir('importar', { texto: json })
+    datosIguales('después de importar')
+    ok('importar lo deja como al exportar', volcado(db(NUEVOS)).ajuste.some(([c, v]) => c === 'prueba.tienda' && v === 'solo aquí'))
+    await pedir('importar', { texto: '{"no": "vale"}' }).then(() => ok('rechaza lo que no es suyo', false), () => ok('rechaza lo que no es suyo', true))
+    // El enlace que la prueba puso en el Administrador de credenciales, con el nombre de esta versión.
+    if (WINDOWS && VIEJA === '1.0.0') {
+      const hay = (servicio) => spawnSync('cmdkey', ['/list'], { encoding: 'latin1' }).stdout.includes(`${CLAVE}.${servicio}`)
+      ok('las dos tienen su entrada', hay('Lumbre - Google Calendar') && hay('Lumbre (Microsoft Store) - Google Calendar'))
+      const { calendarios } = await pedir('cargar')
+      await pedir('quitar_google', { id: calendarios[0].id, aunqueQuede: false })
+      ok('quitar un calendario aquí borra solo la suya', hay('Lumbre - Google Calendar') && !hay('Lumbre (Microsoft Store) - Google Calendar'))
+      const f = guardado()
+      f.tablas.calendario_google = []
+      writeFileSync(REFERENCIA, JSON.stringify(f))
+    }
+  },
+
+  async sigue() {
+    app = await abrir()
+    await hasta('Hoy', () => app.evaluar(`document.querySelectorAll('.fila').length`), 60000)
+    await espera(2000)
+    ok('sin bienvenida ni aviso', !(await app.evaluar('document.body.textContent')).includes('Tus datos ya están aquí') && !(await app.evaluar(`document.querySelectorAll('.idiomas, .bienvenida').length`)))
+    datosIguales('sigue todo')
+    ok('también lo apuntado aquí', volcado(db(NUEVOS)).ajuste.some(([c]) => c === 'prueba.tienda'))
+    await captura(`30-sigue-${process.env.TRAS ?? ''}`)
+  },
+}
+try {
+  await FASES[fase]()
+} catch (e) {
+  ok(fase, false, e.message)
+  if (app) await captura(`fallo-${fase}`)
+}
+if (app) await app.cerrar().catch((e) => ok('se cierra', false, e.message))
+process.exit(fallos ? 1 : 0)
