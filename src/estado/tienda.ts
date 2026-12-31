@@ -18,6 +18,8 @@ export interface Tienda {
   leerAviso: () => string | null
   quitarAviso: () => void
   recargar: () => Promise<void>
+  /** El de antes de que haya dónde guardarlo. Se guarda en cuanto se pueda, y manda sobre el que traigan los datos. */
+  elegirIdioma: (i: Idioma) => void
   // Lo siguiente se ve al instante y se guarda después. Si no se puede guardar, vuelve a lo que hay en el disco y avisa.
   marcar: (id: number, fecha: Fecha, valor: number) => void
   noHecho: (id: number, fecha: Fecha) => void
@@ -43,7 +45,7 @@ export interface Tienda {
   anadirElementos: (es: ElementoGuardado[]) => Promise<Elemento[]>
   /** Lo de las copias no cambia lo que se ve, así que no hace falta releer nada. */
   copias: DatosCopias
-  lugar: Pick<Datos, 'lugar' | 'abrirCarpeta' | 'mudanzaVista'>
+  lugar: Pick<Datos, 'lugar' | 'abrirCarpeta' | 'mudanzaVista' | 'salir'>
   // Salen de la app y no cambian ningún dato.
   abrirEnlace: (direccion: string) => Promise<void>
   exportarCsv: (lista: string, texto: string) => Promise<string>
@@ -72,6 +74,7 @@ const EN_ESPANOL: Arranque = { elegido: null, sistema: 'es', deAntes: false }
 export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tienda {
   let estado: Estado = { clase: 'cargando' }
   let { elegido } = arranque
+  let porGuardar: Idioma | null = null
   ponerIdioma(alArrancar(arranque))
   /** Los textos cambian antes de avisar: quien pinte después ya los ve. Si los datos no se pueden leer, siguen los de ahora. */
   function hablar(e: Estado): void {
@@ -100,6 +103,13 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
     do {
       antes = cambios
       leido = await datos.cargar()
+      if (leido.clase === 'lista' && porGuardar) {
+        if (leerIdioma(leido.ajustes.get(CLAVE_IDIOMA)) !== porGuardar) {
+          await datos.ajustar(CLAVE_IDIOMA, porGuardar)
+          leido = await datos.cargar()
+        }
+        porGuardar = null
+      }
       // Una copia de antes de que hubiera idiomas no trae ninguno: se queda el que ya estaba puesto.
       if (leido.clase === 'lista' && elegido && elegido !== 'es' && !leerIdioma(leido.ajustes.get(CLAVE_IDIOMA)) && !tocaBienvenida(leido)) {
         await datos.ajustar(CLAVE_IDIOMA, elegido)
@@ -150,6 +160,14 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
       avisar()
     },
     recargar,
+    elegirIdioma(i) {
+      elegido = i
+      porGuardar = i
+      ponerIdioma(i)
+      void decirIdioma()
+      estado = { ...estado }
+      avisar()
+    },
     marcar(id, fecha, valor) {
       const cambio = (h: Habito): Habito => {
         const noHechos = new Set(h.noHechos)

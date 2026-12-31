@@ -59,7 +59,7 @@ impl Prueba {
         let n = N.fetch_add(1, Ordering::Relaxed);
         let carpeta = env::temp_dir().join(format!("lumbre-google-{}-{n}", process::id()));
         fs::create_dir_all(&carpeta).unwrap();
-        let almacen = Mutex::new(Almacen::abrir(&carpeta, None, "1.0.0"));
+        let almacen = Mutex::new(Almacen::abrir(&carpeta, None, "1.0.0", false));
         Prueba {
             carpeta,
             llavero: DeMentira::default(),
@@ -318,9 +318,14 @@ fn con_la_base_danada_se_dice_cuantos_aunque_no_su_nombre() {
         .unwrap();
     let con_uno = p.almacen.lock().unwrap().copia_a_mano().unwrap();
     // Cerrarla primero: si no, el cerrojo no deja abrirla otra vez.
-    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta.join("otra"), None, "1.0.0"));
+    p.almacen = Mutex::new(Almacen::abrir(
+        &p.carpeta.join("otra"),
+        None,
+        "1.0.0",
+        false,
+    ));
     fs::write(p.carpeta.join("lumbre.db"), b"esto no es una base").unwrap();
-    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta, None, "1.0.0"));
+    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta, None, "1.0.0", false));
     assert!(calendarios(&p.almacen).is_err());
     let avisa = |copia: &str| {
         let nueva = p.almacen.lock().unwrap().leer_copia(copia).unwrap();

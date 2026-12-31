@@ -14,6 +14,7 @@ mod listas;
 pub mod mudanza;
 mod objetivos;
 pub mod ordenes;
+mod permiso;
 #[cfg(test)]
 mod pruebas;
 pub mod segunda;
@@ -80,11 +81,19 @@ pub struct Almacen {
     vieja: Option<PathBuf>,
     /// Lo de la otra no ha podido venir. Mientras tanto, las copias que se ofrecen son las suyas.
     por_mudar: bool,
+    /// La de la tienda no guarda nada hasta que se acepta.
+    pide_permiso: bool,
 }
 
 impl Almacen {
-    pub fn abrir(carpeta: &Path, vieja: Option<PathBuf>, version: &str) -> Self {
-        Self::abrir_con(carpeta, vieja, Box::new(hora_local), MIGRACIONES, version)
+    pub fn abrir(
+        carpeta: &Path,
+        vieja: Option<PathBuf>,
+        version: &str,
+        pide_permiso: bool,
+    ) -> Self {
+        let reloj = Box::new(hora_local);
+        Self::abrir_con(carpeta, vieja, reloj, MIGRACIONES, version, pide_permiso)
     }
 
     fn abrir_con(
@@ -93,6 +102,7 @@ impl Almacen {
         reloj: Reloj,
         migraciones: &'static [&'static str],
         version: &str,
+        pide_permiso: bool,
     ) -> Self {
         let mut almacen = Almacen {
             carpeta: carpeta.to_path_buf(),
@@ -104,12 +114,41 @@ impl Almacen {
             timbre: None,
             vieja,
             por_mudar: false,
+            pide_permiso,
         };
         almacen.arrancar(version);
         almacen
     }
 
+    /// Con el cerrojo echado ya se dio: que falle una lectura no saca la pregunta en mitad de la sesión.
+    fn falta_permiso(&self) -> bool {
+        self.pide_permiso && self.cerrojo.is_none() && permiso::leer(&self.carpeta).is_none()
+    }
+
+    /// Lo anota y sigue como al abrir. Si no se puede anotar, no se guarda nada más.
+    fn aceptar(&mut self, version: &str) -> Res<()> {
+        if self.falta_permiso() {
+            permiso::guardar(&self.carpeta, (self.reloj)()?)?;
+        }
+        self.reintentar(version);
+        if self.cerrojo.is_none() {
+            // La manda otra ventana: las copias son cosa suya.
+            self.timbre = None;
+        }
+        self.avisar();
+        Ok(())
+    }
+
+    /// Si al aceptar habrá que traer algo de la Lumbre de la web. Solo mira.
+    fn hay_que_traer(&self) -> bool {
+        let vieja = self.vieja.as_ref();
+        vieja.is_some_and(|vieja| self.mudanza(vieja).traera().unwrap_or(false))
+    }
+
     fn arrancar(&mut self, version: &str) {
+        if self.falta_permiso() {
+            return;
+        }
         let listo = self
             .echar_cerrojo()
             .and_then(|()| self.traer_lo_de_la_otra());

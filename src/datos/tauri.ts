@@ -17,7 +17,7 @@ type Recibido = Omit<Contenido, 'habitos' | 'tarjetas' | 'animos' | 'ajustes'> &
 }
 type AperturaRecibida =
   | (Recibido & { clase: 'lista'; avisoCopia: string | null })
-  | Extract<Apertura, { clase: 'problema' }>
+  | Exclude<Apertura, { clase: 'lista' }>
 
 /** Las órdenes están en `src-tauri/src/datos/ordenes.rs`. */
 export function crearDatosTauri(invocar: Invocar = invoke): Datos {
@@ -35,7 +35,7 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
   return {
     async cargar() {
       const r = await pedir<AperturaRecibida>('cargar')
-      if (r.clase === 'problema') return r
+      if (r.clase !== 'lista') return r
       return {
         ...r,
         habitos: r.habitos.map((h) => ({ ...h, registros: new Map(h.registros), noHechos: new Set(h.noHechos) })),
@@ -122,6 +122,8 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     lugar: () => sinCola('de_la_tienda'),
     abrirCarpeta: () => sinCola('abrir_carpeta'),
     mudanzaVista: () => pedir('mudanza_vista'),
+    aceptar: () => pedir('aceptar'),
+    salir: () => sinCola('salir'),
     reintentar: () => pedir('reintentar'),
   }
 }

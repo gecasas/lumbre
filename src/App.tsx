@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { tocaBienvenida } from './bienvenida/bienvenida'
 import { Bienvenida } from './bienvenida/interfaz/Bienvenida'
+import { PedirPermiso } from './bienvenida/interfaz/Permiso'
 import { Plantilla } from './bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from './calendario/interfaz/FormularioEvento'
 import { TodoElDia } from './calendario/interfaz/TodoElDia'
@@ -144,6 +145,7 @@ export function App({ tienda, cartero }: { tienda: Tienda; cartero: Google }) {
   const preguntar = listo && !bienvenida && !tour && dialogo === null && !mudada && tocaPreguntar(contenido.ajustes)
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
+  if (estado.clase === 'sin_permiso') return <ContextoEstilo value={estilo}><BarraDesplazamiento /><PedirPermiso tienda={tienda} trae={estado.trae} ahora={ahora} /></ContextoEstilo>
   return (
     // Con otro idioma se monta todo de nuevo: hay textos ya calculados que, si no, se quedarían en el de antes.
     <ContextoEstilo key={idioma} value={estilo}>

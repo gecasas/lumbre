@@ -185,6 +185,8 @@ fn main() {
         ordenes::de_la_tienda,
         ordenes::mudanza_vista,
         ordenes::reintentar,
+        ordenes::aceptar,
+        ordenes::salir,
         ordenes::abrir_carpeta,
         ordenes::crear_habito,
         ordenes::crear_varios,

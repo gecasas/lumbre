@@ -55,7 +55,8 @@ What the app does with it:
 - Starts its only process, lumbre.exe, as a normal desktop program with the user's own permissions.
 - Keeps the user's data in a visible folder of their profile, %USERPROFILE%\Lumbre, so their planner and its backups are not lost if the app is uninstalled or reset.
 - Writes backups to a second folder only if the user picks one in the standard Windows folder dialog, and exports to Documents\Lumbre only when the user clicks Export.
-- The first time, copies the data of the version downloaded from our website, if there is one, without changing the original.
+- Saves nothing until the user accepts, on the first screen after the language, that Lumbre keeps their data on this computer.
+- After that, copies the data of the version downloaded from our website, if there is one, without changing the original.
 - Keeps the private address of a Google calendar, only if the user connects one, in Windows Credential Manager.
 - Opens links in the default browser and its own data folder in File Explorer, only when the user clicks.
 
@@ -64,6 +65,8 @@ It never asks for elevation, installs no services or drivers, does not run in th
 
 ### Notas para quien la revise (*Notes for certification*)
 
+Ocupan menos de 2000 caracteres: es el límite que Microsoft da para los programas `.exe`; para MSIX no dice ninguno.
+
 ```
 31 December 2026
 
@@ -71,17 +74,23 @@ Thank you for reviewing Lumbre. No account, password or purchase is needed.
 
 HOW TO TRY IT
 1. Open Lumbre and choose English or Spanish.
-2. Choose "Use a template" and then "Create" to get some habits. A short tour follows; you can skip it.
-3. In Today, click a habit to light its fire.
-4. The menu, top left, opens every section: Habits, Calendar, Money, Goals, Lists, Album and Settings.
+2. Read what Lumbre saves and click "Accept".
+3. Choose "Use a template" and then "Create" to get some habits. A short tour follows; you can skip it.
+4. In Today, click a habit to light its fire.
+5. The menu, top left, opens every section: Habits, Calendar, Money, Goals, Lists, Album and Settings.
+
+CONSENT (POLICY 10.5.5)
+- Lumbre keeps what people note down about their habits, mood, sleep and money. Before saving anything, or copying data from the version from our website, it says so: it is saved only on this computer and nobody else receives it, with a link to the privacy policy.
+- Nothing is accepted beforehand. "Leave without saving anything" closes Lumbre without creating its data folder, and it asks again next time.
+- Settings > Your data shows when it was accepted, the text again, and how to withdraw it by deleting the data.
 
 GOOD TO KNOW
 - Lumbre needs the Microsoft Edge WebView2 Runtime, which comes with Windows 11 and almost every Windows 10. If it is missing, Lumbre says so when it starts.
 - It works offline. With internet, it only asks Open-Meteo (open-meteo.com) for the weather of the chosen city.
 - Google Calendar is optional and read-only. You do not need it to review the app.
-- The pixel art landscape is animated and changes with the time and the weather. If the animations are off in Windows, it stays still on purpose.
-- Your data is in %USERPROFILE%\Lumbre. Uninstalling does not delete it, so nobody loses their planner by accident. Settings > Your data explains this, opens the folder and says how to delete everything. The privacy policy says the same.
-- The trophies are for things that happen by themselves in the landscape. There is nothing to buy or to bet.
+- The landscape is animated. If animations are off in Windows, it stays still on purpose.
+- Your data is in %USERPROFILE%\Lumbre. Uninstalling does not delete it, so nobody loses their planner by accident. Settings and the privacy policy say so, and how to delete everything.
+- The trophies are for things seen in the landscape. There is nothing to buy or to bet.
 - There is a small hidden panel with extra landscape scenes: click the lighthouse three times in a row, or press Ctrl+Shift+F.
 ```
 
@@ -138,7 +147,7 @@ Habits, calendar, goals, lists and money on one screen, with a living pixel art 
 **What's new in this version** (para la primera actualización, no para este envío)
 
 ```
-Lumbre comes to the Microsoft Store. If you had the version from our website, your data is copied across the first time you open this one, and the original isn't touched.
+Lumbre comes to the Microsoft Store. If you had the version from our website, your data is copied across once you accept, the first time you open this one, and the original isn't touched.
 ```
 
 **Product features**
@@ -225,7 +234,7 @@ Hábitos, calendario, objetivos, listas y dinero en una sola pantalla, con un pa
 **Novedades de esta versión** (para la primera actualización, no para este envío)
 
 ```
-Lumbre llega a la Microsoft Store. Si tenías la versión de nuestra web, tus datos se copian la primera vez que abres esta, y los originales no se tocan.
+Lumbre llega a la Microsoft Store. Si tenías la versión de nuestra web, tus datos se copian al aceptar, la primera vez que abres esta, y los originales no se tocan.
 ```
 
 **Características**

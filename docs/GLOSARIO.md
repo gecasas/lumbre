@@ -51,6 +51,7 @@ Inglés británico, sencillo y con la misma gracia que el español. Cada cosa se
 | restaurar, recuperar | restore | |
 | segunda carpeta | second folder | |
 | llavero | keyring | |
+| permiso (para guardar datos) | consent | En pantalla, solo «Aceptar»: *Accept* |
 | dirección secreta | secret address | Tal como la llama Google: *Secret address in iCal format* |
 | paisaje | landscape | |
 | faro, la Farola | the lighthouse | |

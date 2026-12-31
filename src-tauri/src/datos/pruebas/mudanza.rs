@@ -5,13 +5,13 @@ use super::*;
 use segunda::Segunda;
 use std::{collections::BTreeMap, time::SystemTime};
 
-struct Paso {
-    vieja: Prueba,
-    nueva: Prueba,
+pub(super) struct Paso {
+    pub(super) vieja: Prueba,
+    pub(super) nueva: Prueba,
 }
 impl Paso {
     /// La de la web, con todo dentro y ya cerrada. Devuelve también lo que tenía.
-    fn con_datos() -> (Self, String) {
+    pub(super) fn con_datos() -> (Self, String) {
         let paso = Paso {
             vieja: Prueba::nueva(),
             nueva: Prueba::nueva(),
@@ -38,10 +38,24 @@ impl Paso {
         self.abrir_con(MIGRACIONES)
     }
     fn abrir_con(&self, migraciones: &'static [&'static str]) -> Almacen {
+        self.abrir_como(migraciones, false)
+    }
+    /// Como la de la tienda: sin permiso no guarda nada.
+    pub(super) fn abrir_pidiendo(&self) -> Almacen {
+        self.abrir_como(MIGRACIONES, true)
+    }
+    fn abrir_como(&self, migraciones: &'static [&'static str], pide: bool) -> Almacen {
         let ahora = self.nueva.ahora.clone();
         let reloj = Box::new(move || Ok(ahora.lock().unwrap().clone()));
         let vieja = Some(self.vieja.carpeta.clone());
-        Almacen::abrir_con(&self.nueva.carpeta, vieja, reloj, migraciones, "1.0.0")
+        Almacen::abrir_con(
+            &self.nueva.carpeta,
+            vieja,
+            reloj,
+            migraciones,
+            "1.0.0",
+            pide,
+        )
     }
     /// Prepara la carpeta como al abrir y corta la mudanza en ese paso. Dice si ha llegado al final.
     fn cortar(&self, en: usize) -> bool {
@@ -60,7 +74,7 @@ impl Paso {
 }
 
 /// Cada archivo, con lo que tiene dentro y cuándo se cambió.
-fn foto(carpeta: &Path) -> BTreeMap<PathBuf, (Vec<u8>, SystemTime)> {
+pub(super) fn foto(carpeta: &Path) -> BTreeMap<PathBuf, (Vec<u8>, SystemTime)> {
     let mut todo = BTreeMap::new();
     for e in fs::read_dir(carpeta).unwrap().map(Result::unwrap) {
         if e.path().is_dir() {

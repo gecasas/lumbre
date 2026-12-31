@@ -68,6 +68,8 @@ export type Apertura =
       /** Por qué falló la última copia diaria, si falló. */
       avisoCopia: string | null
     })
+  /** Solo en la de la Microsoft Store: nada se guarda hasta aceptar. Con `trae`, al hacerlo copia los datos de la de la web. */
+  | { clase: 'sin_permiso'; trae: boolean }
   /** No se puede escribir hasta restaurar, importar o empezar de cero. */
   | { clase: 'problema'; problema: ClaseProblema; detalle: string; copias: Copia[] }
 
@@ -106,8 +108,14 @@ export interface Mudanza {
   /** Los que hay que volver a conectar. */
   calendarios: string[]
 }
+/** Lo que se aceptó: qué versión del texto y cuándo, como `2026-12-31T18-05-00`. */
+export interface Permiso {
+  texto: number
+  fecha: string
+}
 export interface Lugar {
   ruta: string
+  permiso: Permiso | null
   mudanza: Mudanza | null
 }
 
@@ -221,6 +229,10 @@ export interface Datos {
   abrirCarpeta(): Promise<void>
   /** El aviso de la mudanza no vuelve a salir. */
   mudanzaVista(): Promise<void>
+  /** Deja que Lumbre guarde datos en este ordenador, y los abre. */
+  aceptar(): Promise<void>
+  /** Cierra Lumbre sin guardar nada. */
+  salir(): Promise<void>
   /** Vuelve a abrir los datos, después de cerrar la otra Lumbre. */
   reintentar(): Promise<void>
   /** Solo si la base de datos no se puede usar. La vieja se aparta, no se borra. */

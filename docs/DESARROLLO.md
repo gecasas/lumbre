@@ -53,6 +53,7 @@ gh run download -n tienda
 ```
 
 - `scripts/tienda/completa.sh` prueba en Linux el paso desde una versión de la web, con carpetas y pantalla propias. `completa.ps1` hace lo mismo en Windows con el paquete instalado, y además desinstala, vuelve a instalar y pasa el kit de certificación.
+- El permiso que se pide antes de guardar está en `src/bienvenida/interfaz/Permiso.tsx`. Si cambia lo que dice, sube `TEXTO` en `src-tauri/src/datos/permiso.rs`, y cambia también la política de privacidad y las notas de la ficha.
 - `LUMBRE_VIEJA=/ruta` dice dónde están los datos de la otra versión. Solo vale con `LUMBRE_DATOS`.
 - Lo que se pega en Partner Center está en [`tienda/FICHA.md`](tienda/FICHA.md). La política de privacidad es [`PRIVACIDAD.md`](../PRIVACIDAD.md).
 

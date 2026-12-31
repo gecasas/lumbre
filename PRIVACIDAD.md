@@ -17,6 +17,12 @@ Solo lo que tú escribes o eliges:
 
 Se guarda para enseñártelo y hacer las cuentas. No se usa nunca para otra cosa.
 
+## Tu permiso
+
+La versión de la Microsoft Store te lo pide antes de guardar nada: después de elegir el idioma, y antes de copiar los datos de la versión de nuestra web si la tenías. Dice que Lumbre guarda lo que apuntes sobre tus hábitos, tu ánimo, tu sueño y tu dinero, solo en este ordenador, y que nadie más lo recibe. Si no aceptas, se cierra sin guardar nada y te lo vuelve a preguntar la próxima vez.
+
+Al aceptar, se anotan la fecha y la versión del texto en `consentimiento.json`, en la carpeta de tus datos. Puedes volver a leerlo en Ajustes > Tus datos. Para retirarlo, borra tus datos como se explica en «Cómo borrarlo todo»; si después vuelves a usar Lumbre, te lo preguntará otra vez.
+
 ## Dónde se guarda
 
 | Versión | Carpeta |
@@ -31,7 +37,7 @@ Se hace una copia cada día, en el mismo sitio, y también en una segunda carpet
 
 La dirección secreta de un calendario de Google funciona como una contraseña, así que se guarda en el Administrador de credenciales de Windows o en el llavero de Linux, y nunca en la base, las copias ni las exportaciones.
 
-Si tenías la versión de nuestra web, la de la Microsoft Store copia sus datos la primera vez que la abres. Lo hace dentro de tu ordenador y no cambia los originales.
+Si tenías la versión de nuestra web, la de la Microsoft Store copia sus datos cuando aceptas que los guarde. Lo hace dentro de tu ordenador y no cambia los originales.
 
 ## Qué sale de tu ordenador
 
@@ -52,6 +58,8 @@ Microsoft, como dueña de la tienda, puede recoger datos de instalaciones y fall
 - **Cortar las conexiones:** quita tus calendarios de Google en Ajustes. El tiempo necesita internet; sin él, Lumbre funciona igual.
 
 ## Cómo borrarlo todo
+
+También es la forma de retirar tu permiso.
 
 **Desinstalar la versión de la Microsoft Store no borra tus datos**, para que no los pierdas sin querer. Para borrarlos:
 

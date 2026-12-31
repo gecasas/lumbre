@@ -102,6 +102,15 @@ impl Mudanza<'_> {
         self.colocar().map_err(sin_acceso)
     }
 
+    /// Si `hacer` traerá algo. No crea ni cambia nada: la carpeta nueva puede no existir.
+    pub fn traera(&self) -> Result<bool, Problema> {
+        if hay(&self.nueva.join(BASE))? {
+            return Ok(false);
+        }
+        let hay_copias = listar_en(&self.nueva.join("copias")).is_ok_and(|c| !c.is_empty());
+        Ok(hay(&self.obra().join(ENTERA))? || (!hay_copias && self.hay_algo()?))
+    }
+
     /// Cuando la base de la otra no sirve y se recupera una copia o se empieza de cero aquí: sus copias vienen igual.
     pub fn solo_copias(&self) -> Result<(), Problema> {
         let _suyo = self.echar_el_suyo()?;

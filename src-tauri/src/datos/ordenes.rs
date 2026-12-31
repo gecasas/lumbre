@@ -10,6 +10,7 @@ use super::{
     listas::{self, Elemento, Lista},
     mudanza,
     objetivos::{self, Objetivo},
+    permiso::{self, Permiso},
     segunda::{self, Segunda},
     Almacen, Copia,
 };
@@ -61,10 +62,12 @@ pub fn preparar(app: &App) -> tauri::Result<()> {
         true => Some(datos.join(LA_DE_LA_WEB)),
         false => env::var_os("LUMBRE_VIEJA").map(PathBuf::from),
     };
-    let mut almacen = Almacen::abrir(&carpeta, vieja.filter(|_| TIENDA), &version(app.handle()));
+    let vieja = vieja.filter(|_| TIENDA);
+    let mut almacen = Almacen::abrir(&carpeta, vieja, &version(app.handle()), TIENDA);
+    let falta_permiso = almacen.falta_permiso();
     let (timbre, llamadas) = mpsc::channel();
     // Otra ventana no puede llevar las copias a la vez que la que manda.
-    if almacen.cerrojo.is_some() {
+    if almacen.cerrojo.is_some() || falta_permiso {
         almacen.timbre = Some(timbre);
     }
     app.manage(Mutex::new(almacen));
@@ -78,6 +81,10 @@ pub fn preparar(app: &App) -> tauri::Result<()> {
     app.manage(segunda.clone());
     let aviso = app.handle().clone();
     std::thread::spawn(move || {
+        // El primer aviso llega al aceptar.
+        if falta_permiso && llamadas.recv().is_err() {
+            return;
+        }
         segunda::vigilar(&segunda, &llamadas, || {
             let _ = aviso.emit("copias", ());
         })
@@ -129,6 +136,11 @@ pub enum Apertura {
         contenido: Box<Contenido>,
         aviso_copia: Option<Texto>,
     },
+    /// Solo en la de la tienda, antes de guardar nada.
+    SinPermiso {
+        /// Al aceptar se copiarán los datos de la de la web.
+        trae: bool,
+    },
     Problema {
         #[serde(flatten)]
         problema: Problema,
@@ -141,6 +153,11 @@ pub enum Apertura {
 #[tauri::command(async)]
 pub fn cargar(almacen: Compartido) -> Res<Apertura> {
     let almacen = tomar(&almacen)?;
+    if almacen.falta_permiso() {
+        return Ok(Apertura::SinPermiso {
+            trae: almacen.hay_que_traer(),
+        });
+    }
     Ok(match &almacen.conexion {
         Ok(base) => {
             let (habitos, pausas) = habitos::leer(base)?;
@@ -173,6 +190,7 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
 pub struct Tienda {
     /// Dónde están los datos.
     ruta: String,
+    permiso: Option<Permiso>,
     mudanza: Option<Mudada>,
 }
 
@@ -201,6 +219,7 @@ pub async fn de_la_tienda(app: AppHandle) -> Res<Option<Tienda>> {
         };
         Ok(Some(Tienda {
             ruta: carpeta.display().to_string(),
+            permiso: permiso::leer(&carpeta),
             mudanza,
         }))
     })
@@ -210,6 +229,18 @@ pub async fn de_la_tienda(app: AppHandle) -> Res<Option<Tienda>> {
 #[tauri::command(async)]
 pub fn mudanza_vista(almacen: Compartido) -> Res<()> {
     mudanza::nota_vista(&tomar(&almacen)?.carpeta)
+}
+
+/// Deja que Lumbre guarde datos en este ordenador, y los abre.
+#[tauri::command(async)]
+pub fn aceptar(app: AppHandle, almacen: Compartido) -> Res<()> {
+    tomar(&almacen)?.aceptar(&version(&app))
+}
+
+/// Quien no acepta. No queda nada que guardar ni que soltar.
+#[tauri::command]
+pub fn salir(app: AppHandle) {
+    app.exit(0);
 }
 
 /// Después de cerrar la otra Lumbre.

@@ -39,7 +39,12 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - Claves foráneas activadas en cada conexión, borrado en cascada y restricciones que rechazan tipos, márgenes, días y fechas inválidos.
 - El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
 - **La versión de la Microsoft Store** guarda los datos en `C:\Users\<usuario>\Lumbre`, y no en AppData: lo que un paquete guarda ahí, Windows lo borra al desinstalar. Así sobreviven a desinstalar, restablecer y reinstalar. Ajustes dice dónde están, abre la carpeta y explica que desinstalar no los borra y cómo borrarlos.
-- **Paso desde la versión de la web** (0.5.1 o posterior), solo si la carpeta nueva no tiene datos: los que ya haya nunca se pisan.
+- **Permiso,** solo en la versión de la Microsoft Store, porque su norma 10.5.5 lo exige para datos de salud y de dinero. Va después del idioma y antes de guardar nada o de copiar lo de la versión de la web.
+  - Dice qué guarda Lumbre, que se queda en este ordenador y que nadie más lo recibe, con la política de privacidad enlazada. «Aceptar» no viene elegido: el foco está en el título.
+  - Hasta aceptar no se crea ni la carpeta de los datos. «Salir sin guardar nada» cierra Lumbre, y la próxima vez se vuelve a preguntar, también el idioma.
+  - Se anotan la fecha y la versión del texto en `consentimiento.json`, fuera de la base: restaurar e importar no lo cambian. Si cambia lo que dice el texto, sube su versión y se pregunta otra vez, sin tocar los datos.
+  - En Ajustes > Tus datos se vuelve a leer. Se retira borrando los datos.
+- **Paso desde la versión de la web** (0.5.1 o posterior), con el permiso dado y solo si la carpeta nueva no tiene datos: los que ya haya nunca se pisan.
   - La otra carpeta solo se lee. Si la otra Lumbre está abierta, se pide cerrarla; mientras se copia, no puede abrirse.
   - Se copia la base con su diario de SQLite a una carpeta de paso, `mudanza-de-lumbre`, y también las copias de seguridad. Todo se compara byte a byte, la copia se abre y se comprueba, y la base se coloca la última. Si algo falla o se corta, la siguiente vez se empieza otra vez y, mientras, se pueden restaurar las copias de la otra.
   - No se traen la segunda carpeta, los enlaces de Google ni lo descargado.

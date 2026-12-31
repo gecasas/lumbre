@@ -56,7 +56,7 @@ export function Ajustes() {
       <h2 className="subtitulo">{tx.ajustes.tusDatos}</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">{tx.ajustes.copiaFallida} {estado.avisoCopia}</p>}
       <p className="suave">{tx.ajustes.dondeEstan}</p>
-      {lugar && <DondeEstan tienda={tienda} ruta={lugar.ruta} />}
+      {lugar && <DondeEstan tienda={tienda} lugar={lugar} />}
       <p className="suave">{tx.ajustes.cadaDia}</p>
       <CarpetasCopias alCopiar={releer} />
       <p className="linea">

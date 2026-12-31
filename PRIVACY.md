@@ -17,6 +17,12 @@ Only what you write or choose:
 
 It's kept so that Lumbre can show it to you and do its sums. It's never used for anything else.
 
+## Your consent
+
+The Microsoft Store version asks for it before saving anything: after you choose the language, and before copying the data from the version from our website if you had it. It says that Lumbre saves what you note down about your habits, mood, sleep and money, only on this computer, and that nobody else receives it. If you don't accept, it closes without saving anything and asks you again next time.
+
+When you accept, the date and the version of the text are noted in `consentimiento.json`, in your data folder. You can read it again in Settings > Your data. To withdraw it, delete your data as explained in “How to delete everything”; if you use Lumbre again after that, it will ask you again.
+
 ## Where it's kept
 
 | Version | Folder |
@@ -31,7 +37,7 @@ There's a backup every day, in the same place, and also in a second folder if yo
 
 The secret address of a Google calendar works like a password, so it's kept in Windows Credential Manager or your Linux keyring, and never in the database, the backups or the exports.
 
-If you had the version from our website, the Microsoft Store one copies its data the first time you open it. It does so inside your computer and doesn't change the original.
+If you had the version from our website, the Microsoft Store one copies its data once you accept that it saves it. It does so inside your computer and doesn't change the original.
 
 ## What leaves your computer
 
@@ -52,6 +58,8 @@ Microsoft, as the owner of the Store, may collect data on installs and failures 
 - **Stop the connections:** remove your Google calendars in Settings. The weather needs the internet; without it, Lumbre still works.
 
 ## How to delete everything
+
+This is also how you withdraw your consent.
 
 **Uninstalling the Microsoft Store version doesn't delete your data**, so you don't lose it by accident. To delete it:
 

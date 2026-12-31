@@ -46,7 +46,7 @@ export function Bienvenida({ ahora }: { ahora: Date }) {
       verTour()
     })
   const cabecera = <header className="cabecera cabecera-bienvenida"><Paisaje escena={malaga} ahora={horaDelDibujo(ahora, leerForzado())} tiempo="despejado" lugar={ciudad} /></header>
-  if (tocaElegirIdioma(app)) return <>{cabecera}<PrimerIdioma /></>
+  if (tocaElegirIdioma(app)) return <>{cabecera}<PrimerIdioma alElegir={(i) => tienda.ajustar(CLAVE_IDIOMA, i)} /></>
   return (
     <>
       {cabecera}

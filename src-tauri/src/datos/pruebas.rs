@@ -16,6 +16,7 @@ use std::{
 };
 
 mod mudanza;
+mod permiso;
 
 struct Prueba {
     carpeta: PathBuf,
@@ -44,7 +45,7 @@ impl Prueba {
     fn abrir_version(&self, migraciones: &'static [&'static str], version: &str) -> Almacen {
         let ahora = self.ahora.clone();
         let reloj = Box::new(move || Ok(ahora.lock().unwrap().clone()));
-        Almacen::abrir_con(&self.carpeta, None, reloj, migraciones, version)
+        Almacen::abrir_con(&self.carpeta, None, reloj, migraciones, version, false)
     }
     fn db(&self) -> PathBuf {
         self.carpeta.join("lumbre.db")
