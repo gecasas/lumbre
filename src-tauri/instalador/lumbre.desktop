@@ -2,7 +2,7 @@
 Type=Application
 Name={{name}}
 Comment=Personal planner
-Comment[es]={{comment}}
+Comment[es]=Planificador personal
 Exec={{exec}}
 Icon={{icon}}
 Terminal=false

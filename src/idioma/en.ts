@@ -168,7 +168,7 @@ export const en: Textos = {
     recuperar: 'Restore',
     sustituidos: 'Data replaced.',
     creditoAntes: 'Weather by',
-    creditoDespues: ', licensed under CC BY 4.0; Lumbre works out the average temperatures. Cities are searched there too, with data from GeoNames (geonames.org), CC BY 4.0.',
+    creditoDespues: ', licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0); Lumbre works out the average temperatures. Cities are searched there too, with data from GeoNames (geonames.org), also CC BY 4.0.',
   },
   bienvenida: {
     deCero: 'Start from scratch',
@@ -210,7 +210,7 @@ export const en: Textos = {
       },
       sin_actualizar: {
         titulo: 'I couldn’t update your data',
-        texto: 'You haven’t lost anything: it’s all as it was before you installed this version. Check there’s space left on the drive, close Lumbre and open it again. If this comes back, tell whoever gave you the app, and don’t start from scratch.',
+        texto: 'You haven’t lost anything: it’s all as it was before you installed this version. Check there’s space left on the drive, close Lumbre and open it again. If this comes back, ask for help before starting from scratch.',
       },
     },
   },

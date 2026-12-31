@@ -188,20 +188,27 @@ pub fn version(base: &Connection) -> Res<usize> {
     Ok(base.pragma_query_value(None, "user_version", |f| f.get::<_, u32>(0))? as usize)
 }
 
-/// Aplica las migraciones que falten. Cada una entra completa o no entra.
+/// Aplica las migraciones que falten. Entran todas o ninguna: si falla una, la base queda como estaba.
 pub fn migrar(base: &mut Connection, migraciones: &[&str]) -> Res<()> {
     let actual = version(base)?;
+    if actual >= migraciones.len() {
+        return Ok(());
+    }
     // Con las claves activas, rehacer la tabla `habito` borraría en cascada todo el historial.
     base.pragma_update(None, "foreign_keys", false)?;
-    let resultado = (actual..migraciones.len()).try_for_each(|i| {
-        let tx = base.transaction()?;
-        tx.execute_batch(migraciones[i])?;
-        tx.pragma_update(None, "user_version", (i + 1) as u32)?;
-        comprobar(&tx)?;
-        Ok(tx.commit()?)
-    });
+    let resultado = todas(base, &migraciones[actual..], migraciones.len());
     base.pragma_update(None, "foreign_keys", true)?;
     resultado
+}
+
+fn todas(base: &mut Connection, faltan: &[&str], hasta: usize) -> Res<()> {
+    let tx = base.transaction()?;
+    for m in faltan {
+        tx.execute_batch(m)?;
+        comprobar(&tx)?;
+    }
+    tx.pragma_update(None, "user_version", hasta as u32)?;
+    Ok(tx.commit()?)
 }
 
 /// Sustituye todo el contenido de `destino` en una única transacción de SQLite.

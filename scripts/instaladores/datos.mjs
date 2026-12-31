@@ -10,7 +10,7 @@ const dia = (hace) => {
 const dias = (desde, hasta) => Array.from({ length: desde - hasta + 1 }, (_, i) => dia(desde - i))
 
 /** Con las mismas órdenes que da la interfaz, para que lo guarde la versión anterior y no la prueba. */
-export async function llenar(app) {
+export async function llenar(app, version) {
   const ordenes = []
   const pedir = (orden, datos) => ordenes.push([orden, datos])
   const habito = (nombre, tipo, color, meta, registros, mas = {}) => pedir('crear_habito', { nuevo: {
@@ -38,8 +38,15 @@ export async function llenar(app) {
   pedir('poner_limite', { limite: { desde: `${dia(0).slice(0, 7)}-01`, centimos: 75000 } })
   pedir('guardar_objetivo', { objetivo: { id: null, nombre: 'Correr 10 km', color: 'coral', nota: 'Sin prisa', archivado: false, pasos: ['Correr 2 km', 'Correr 5 km', 'Correr los 10'].map((texto, i) => ({ id: null, texto, hecho: i ? null : dia(12) })) } })
   pedir('ajustar', { clave: 'bloque.rueda', valor: 'no' })
-  // La 0.5.1 no tenía estilos. Una copia de otra versión sí puede traer uno de los retirados.
-  pedir('ajustar', { clave: 'estilo', valor: 'terminal' })
+  if (version === '0.5.1') {
+    // La 0.5.1 no tenía estilos. Una copia de otra versión sí puede traer uno de los retirados.
+    pedir('ajustar', { clave: 'estilo', valor: 'terminal' })
+  } else {
+    pedir('guardar_vacaciones', { vacaciones: { id: null, nombre: 'Playa', desde: dia(-20), hasta: dia(-27) } })
+    pedir('ajustar', { clave: 'cumpleanos', valor: '03-14' })
+    pedir('ajustar', { clave: 'estilo', valor: 'editorial' })
+    pedir('ajustar', { clave: 'colores', valor: 'azulejo' })
+  }
   await app.evaluar(`(async () => { for (const [orden, datos] of ${JSON.stringify(ordenes)}) await window.__TAURI_INTERNALS__.invoke(orden, datos).catch((e) => { throw new Error(orden + ': ' + e) }) })()`)
 }
 

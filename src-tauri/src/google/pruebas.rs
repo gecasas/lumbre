@@ -54,6 +54,7 @@ struct Prueba {
 }
 impl Prueba {
     fn nueva() -> Self {
+        crate::procesos::copias::ocupar();
         static N: AtomicU32 = AtomicU32::new(0);
         let n = N.fetch_add(1, Ordering::Relaxed);
         let carpeta = env::temp_dir().join(format!("lumbre-google-{}-{n}", process::id()));
@@ -93,6 +94,11 @@ fn todo_lo_escrito(carpeta: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     archivos(carpeta)
         .flat_map(|a| match a.is_dir() {
             true => todo_lo_escrito(&a),
+            // Con la base abierta, Windows no deja leer el cerrojo. Está vacío.
+            false if a.ends_with("lumbre.lock") => {
+                assert_eq!(fs::metadata(&a).unwrap().len(), 0);
+                vec![]
+            }
             false => vec![(a.clone(), fs::read(&a).unwrap())],
         })
         .collect()

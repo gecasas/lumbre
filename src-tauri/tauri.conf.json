@@ -32,8 +32,8 @@
     "publisher": "Lumbre",
     "copyright": "Lumbre",
     "category": "Productivity",
-    "shortDescription": "Planificador personal",
-    "longDescription": "Hábitos, ánimo, calendario, dinero y objetivos en una sola pantalla. Todo se guarda en este ordenador.",
+    "shortDescription": "Personal planner · Planificador personal",
+    "longDescription": "Habits, mood, calendar, money, goals and lists on one screen, with a living pixel art landscape. Everything stays on this computer.\n\nHábitos, ánimo, calendario, dinero, objetivos y listas en una sola pantalla, con un paisaje vivo en pixel art. Todo se guarda en este ordenador.",
     "icon": [
       "icons/128x128.png",
       "icons/16x16.png",
@@ -54,6 +54,10 @@
         ],
         "section": "utils",
         "desktopTemplate": "instalador/lumbre.desktop",
+        "files": {
+          "/usr/share/doc/lumbre/copyright": "../LICENSE",
+          "/usr/share/doc/lumbre/THIRD-PARTY-LICENSES.txt": "licencias/TERCEROS.txt"
+        },
         "preInstallScript": "instalador/cerrar.sh"
       }
     },
@@ -64,9 +68,12 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": [
+          "English",
           "Spanish"
         ],
+        "displayLanguageSelector": true,
         "customLanguageFiles": {
+          "English": "instalador/English.nsh",
           "Spanish": "instalador/Spanish.nsh"
         },
         "installerIcon": "icons/lumbre.ico",

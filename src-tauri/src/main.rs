@@ -5,6 +5,7 @@ mod datos;
 mod google;
 #[cfg(feature = "medir")]
 mod medir;
+mod procesos;
 mod textos;
 
 use crate::textos::Texto::*;
@@ -64,11 +65,11 @@ fn lanzar(mut orden: Command, espera: Duration) -> Res<()> {
 /// Abre una dirección en el navegador de siempre. La ventana de la app no navega.
 fn en_el_navegador(direccion: &str) -> Res<()> {
     let mut orden = if cfg!(windows) {
-        let mut orden = Command::new("rundll32");
+        let mut orden = procesos::orden("rundll32")?;
         orden.arg("url.dll,FileProtocolHandler");
         orden
     } else {
-        Command::new("xdg-open")
+        procesos::orden("xdg-open")?
     };
     orden.arg(direccion);
     #[cfg(target_os = "linux")]
@@ -215,15 +216,15 @@ fn main() {
 
 #[cfg(test)]
 mod pruebas {
-    use super::{es_pagina, lanzar};
-    use std::{process::Command, time::Duration};
+    use super::{es_pagina, lanzar, procesos};
+    use std::time::Duration;
 
     #[cfg(unix)]
     #[test]
     fn se_sabe_si_el_navegador_no_se_abre() {
         let espera = Duration::from_millis(400);
         let orden = |programa: &str, argumento: &str| {
-            let mut orden = Command::new(programa);
+            let mut orden = procesos::orden(programa).unwrap();
             orden.arg(argumento);
             orden
         };

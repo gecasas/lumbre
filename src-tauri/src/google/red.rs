@@ -90,11 +90,8 @@ fn pedir(direccion: &str) -> Result<(u32, Vec<u8>), FalloRed> {
 /// revisada, letra a letra, en `enlace.rs`.
 #[cfg(any(windows, test))]
 fn con_curl(programa: &str, direccion: &str) -> Result<(u32, Vec<u8>), FalloRed> {
-    use std::{
-        io::Write,
-        process::{Command, Stdio},
-    };
-    let mut orden = Command::new(programa);
+    use std::{io::Write, process::Stdio};
+    let mut orden = crate::procesos::orden(programa).map_err(|_| FalloRed::Red)?;
     orden
         .args(["--disable", "--config", "-"])
         .stdin(Stdio::piped())

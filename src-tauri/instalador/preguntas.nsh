@@ -1,7 +1,12 @@
 ; Al actualizar no se pregunta nada: de la bienvenida se pasa a instalar encima. La página que Tauri pone en medio
 ; ofrece desinstalar antes la versión anterior, y ese desinstalador trae la casilla de borrar los datos.
+; Los textos están en Spanish.nsh y English.nsh, junto a los de Tauri.
 Var Actualiza
 Var TextoInicio
+Var VersionAnterior
+; Lo primero que sale, antes de saber el idioma. Viene elegido el del sistema.
+!define MUI_LANGDLL_WINDOWTITLE "Lumbre"
+!define MUI_LANGDLL_INFO "Choose your language.$\r$\nElige tu idioma."
 !define MUI_CUSTOMFUNCTION_GUIINIT MirarSiActualiza
 !define MUI_WELCOMEPAGE_TEXT "$TextoInicio"
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE SaltarPreguntas
@@ -19,7 +24,8 @@ Var TextoInicio
       Pop $1
       ${If} $1 = 1
         StrCpy $Actualiza 1
-        StrCpy $TextoInicio "Ya tienes Lumbre $0. Se va a actualizar a la ${VERSION}.$\r$\n$\r$\nTus datos se conservan: no se borra nada de lo que has apuntado.$\r$\n$\r$\nSi Lumbre está abierta, ciérrala antes de seguir."
+        StrCpy $VersionAnterior $0
+        StrCpy $TextoInicio "$(lumbreActualiza)"
       ${EndIf}
     ${EndIf}
   FunctionEnd
@@ -47,7 +53,7 @@ Var TextoInicio
 !macro NSIS_HOOK_PREUNINSTALL
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
-    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Has marcado borrar tus datos. Se perderán para siempre todo lo que has apuntado en Lumbre y sus copias de seguridad.$\n$\n¿Borrarlos?" /SD IDYES IDYES borrar_datos
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "$(lumbreBorrarDatos)" /SD IDYES IDYES borrar_datos
       StrCpy $DeleteAppDataCheckboxState 0
     borrar_datos:
   ${EndIf}

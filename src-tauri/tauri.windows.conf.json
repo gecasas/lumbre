@@ -15,5 +15,11 @@
         "generalAutofillEnabled": false
       }
     ]
+  },
+  "bundle": {
+    "resources": {
+      "../LICENSE": "LICENSE.txt",
+      "licencias/TERCEROS.txt": "THIRD-PARTY-LICENSES.txt"
+    }
   }
 }

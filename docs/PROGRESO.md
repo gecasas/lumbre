@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** camino a la 1.0. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. Queda la parte 4 (instaladores 1.0 y README), sin empezar. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** versión 1.0.0, preparada y sin publicar. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La parte 4 (instaladores 1.0 y README) está hecha y espera las pruebas de Germán. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -18,7 +18,49 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura y segunda carpeta de copias. Aprobada el 30 de diciembre de 2026.
 4. **Versión en inglés.** Aprobada el 30 de diciembre de 2026.
-5. **Instaladores 1.0 y README** (la «parte 4»). Sin empezar. Pendiente también: los textos del instalador de Windows en inglés, que hoy solo están en español (`src-tauri/instalador/Spanish.nsh` y `preguntas.nsh`, y los idiomas de `tauri.conf.json`).
+5. **Instaladores 1.0 y README** (la «parte 4»). Hecha; falta que Germán la pruebe en su Windows, abra el repositorio y publique la versión. Está en «Versión 1.0.0», justo debajo.
+
+### Versión 1.0.0
+
+Pedida por Germán el 30 de diciembre de 2026. Hacer público el repositorio, publicar la versión y crear la etiqueta `v1.0.0` lo hace él.
+
+**Revisión antes de abrir el repositorio.** Mirados los archivos, los 115 commits que había, las ramas, las etiquetas, los autores, los mensajes y los registros y artefactos de las 18 ejecuciones de Actions: sin claves, enlaces de calendario reales, bases de datos, copias ni correos personales. En los archivos se han quitado la ruta de una carpeta personal, el nombre de un navegador y unos ejemplos de la maqueta. El historial no se ha tocado.
+
+**Cambios en la app**
+
+- Los nombres de las fiestas se leen enteros en la semana, aunque ocupen otro renglón.
+- **Fallo corregido:** al actualizar desde la 0.5.1 hay varias migraciones, y cada una entraba por su lado. Si fallaba la segunda, la base se quedaba a medio camino, aunque el aviso decía que estaba como antes. No se perdían datos, y la copia previa estaba. Ahora entran todas o ninguna (`migrar`, en `src-tauri/src/datos/base.rs`). Lo encontró la prueba del `.deb` y tiene su test.
+- El aviso de ese fallo ya no dice «avisa a quien te la pasó».
+
+**Portátil sin memoria, 30 de diciembre de 2026, 16:12.** Lo provocó Claude, no Lumbre. Buscando un fallo intermitente, lanzó desde el terminal un bucle que ejecutaba el binario de los tests de Rust cuatro veces por ronda. La espera entre rondas estaba mal escrita: `wait` recibía el texto «$!» en vez de los números de proceso, fallaba al momento y empezaba otra ronda. Quedan registros de 994 copias; ninguna llegó a acabar.
+
+- **Cómo se sabe:** los registros del bucle (249 rondas), los PID de las carpetas que quedaron sin borrar (994, los mismos que los registros) y los avisos del sistema nombran ese binario. La espera rota se ha reproducido con `sleep`.
+- **La app no puede hacerlo.** Ni la 1.0.0 ni la 0.5.1 ni la 0.6.0 se lanzan a sí mismas: solo abren el navegador y, en Windows, `curl`. El binario de los tests no va en los instaladores.
+- **Protección:** `src-tauri/src/procesos.rs`. Solo desde ahí se preparan otros programas, y se niega a lanzar Lumbre; un test mira que nadie se lo salte. El binario de los tests se cierra solo si ya hay cuatro copias. Comprobado con doce a la vez: siguen cuatro y se cierran ocho.
+- **Límites:** `scripts/limites.sh` pone tope de memoria y procesos a tests, compilaciones y app de prueba, y no deja dos tareas pesadas a la vez. `npm run check` va ahora paso a paso: pico de 1,5 GB y 136 tareas.
+- **Sin explicar:** el fallo intermitente que se buscaba. Las comprobaciones de Rust fallaron una vez, sin que quedara escrito cuál, y no ha vuelto a pasar, tampoco con el procesador frenado al 40 %.
+
+**Licencias.** MIT para Lumbre. `npm run licencias` hace el archivo con las de terceros y las pruebas de Actions miran que esté al día. Va dentro de los dos instaladores.
+
+**Instaladores**
+
+- El de Windows pregunta el idioma, español o inglés, y lo recuerda. Al actualizar sigue sin ofrecer desinstalar ni borrar los datos.
+- `publisher` se queda en «Lumbre»: es parte de la clave del registro donde se busca la versión anterior. Si cambia, al actualizar no la encuentra.
+- Las pruebas actualizan desde la 0.5.1 y la 0.6.0, y tienen una fase nueva, `novedades`: listas, enlaces, un calendario inventado, el llavero y la segunda carpeta, en la app ya instalada.
+- Los `.deb` y `.exe` de esas dos versiones caducan en Actions el 1 de enero de 2027. Para la siguiente, el flujo tiene que bajar la anterior de la publicación `v1.0.0`.
+
+**Dónde está (31 de diciembre de 2026).** Los instaladores definitivos salieron de `e724f33`, en la ejecución 52879348087 de Actions. Los commits posteriores solo cambian guiones de prueba y documentos, así que la etiqueta `v1.0.0` va en `e724f33` y la crea GitHub al publicar el borrador.
+
+- Linux, en verde: Ubuntu 22.04, 24.04 y 26.04, y Debian 12 y 13.
+- Windows, en verde en tres equipos, uno sin WebView2 (ejecución 52884767352): instalar en los dos idiomas, actualizar desde la 0.5.1 y la 0.6.0, desinstalar, calendario, Administrador de credenciales, enlaces, listas y segunda carpeta.
+- Las dos ejecuciones de Windows anteriores fallaron por el guion que maneja la ventana de elegir carpeta, no por Lumbre.
+- Los archivos del borrador son los probados, byte a byte.
+- Los instaladores 0.5.1 y 0.6.0 están guardados fuera del repositorio, en `Documentos/Lumbre-instaladores` de Germán.
+- No se ha probado en un Windows 10 u 11 de casa: los equipos de GitHub son Windows Server.
+
+Falta, y lo hace Germán: probarla en su Windows, abrir el repositorio y publicar el borrador.
+
+**Capturas y GIF.** Los hace la app 1.0.0 compilada con `npm run compilar:medir`, con datos inventados: `scripts/imagenes/`. Primero `datos.py`, después `hacer.mjs` y al final `preparar.py`.
 
 ### Versión en inglés
 
@@ -104,7 +146,7 @@ Decisiones confirmadas por Germán:
 
 **El mapa no se abría.** Dos causas:
 
-- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir Zen desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregló reiniciando `xdg-document-portal`, con permiso de Germán.
+- **Lo que lo rompió:** las pruebas sin pantalla de Claude. Compartían la carpeta de sesión de Germán (`/run/user/1000`) y arrancaron en ella un segundo portal de documentos, que desmontó el suyo. Desde entonces Flatpak no podía abrir el navegador desde ningún programa. Las pruebas usan ya su propia carpeta. La sesión se arregló reiniciando `xdg-document-portal`, con permiso de Germán.
 - **Lo que hacía parecer que no pasaba nada:** Lumbre no miraba el resultado ni avisaba. Y no basta con mirarlo: KDE responde que todo va bien aunque el navegador falle.
 
 **Ahora:** el mapa, los enlaces y Open-Meteo pasan por el mismo sitio y siempre sale un aviso con «Copiar enlace». El mapa busca nombre y ubicación; antes, solo la ubicación. El navegador ya no hereda las variables que Lumbre se pone.
@@ -116,7 +158,7 @@ Decisiones confirmadas por Germán:
 Comprobado:
 
 - **App compilada, con ratón y teclado simulados y datos de prueba, en un escritorio aislado:** arrastrar, Escape, desplazarse solo y soltar. Mapa, enlace y Open-Meteo, con un navegador de mentira que abre y otro que falla: la dirección llega bien escrita y «Copiar enlace» la copia entera.
-- **En la sesión de Germán, con la app compilada y datos de prueba:** el mapa, un enlace de una lista y Open-Meteo se abren en Zen, su navegador predeterminado.
+- **En la sesión de Germán, con la app compilada y datos de prueba:** el mapa, un enlace de una lista y Open-Meteo se abren en su navegador predeterminado.
 - **Importar y restaurar desde los botones de Ajustes:** tras importar lo exportado, las 22 tablas son idénticas; tras restaurar la copia, también.
 - **Con 1.000 elementos:** 60 fotogramas por segundo al arrastrar y al desplazarse. Responde en 57 ms al coger y en 53 al soltar. Con cientos de filas cargadas hay una pausa de unos 120 ms cuando la pieza ya ha caído y nada se mueve; no se ha encontrado la causa.
 - **En Chrome de pruebas:** las dos vistas en los cuatro estilos, teclado, «reducir movimiento» y el resto de sitios donde se ordena.
@@ -397,7 +439,7 @@ Los demás medidos (objetivo, persecución, San Juan, crucero, paraguas con lluv
 
 ### Instaladores
 
-- Un `.exe` para Windows 10 y 11 de 64 bits y un `.deb`. Los compila GitHub Actions (`.github/workflows/instaladores.yml`), solo a mano o con una etiqueta `instaladores-N`. No publica nada: quedan 7 días en la ejecución. Lo compilado en el portátil no sirve para repartir: lleva dentro rutas `/home/german`.
+- Un `.exe` para Windows 10 y 11 de 64 bits y un `.deb`. Los compila GitHub Actions (`.github/workflows/instaladores.yml`), solo a mano o con una etiqueta `instaladores-N`. No publica nada: quedan 7 días en la ejecución. Lo compilado en el portátil no sirve para repartir: lleva dentro rutas de la carpeta personal.
 - **Versión 0.5.1:** la fase 5 y lo añadido después. Antes ponía 0.1.0.
 - **Windows, lo que hubo que cambiar:** asentar un archivo en el disco, abrir el enlace de Open-Meteo, enterarse de que la ventana está minimizada, los atajos y el menú de Edge (recargar, imprimir), y que la ventana quepa en pantallas pequeñas o con escalado. Está en `tauri.windows.conf.json` y detrás de `cfg(windows)`: en Linux no cambia nada.
 - **Instalador de Windows:** en español, para el usuario y sin administrador. Trae el instalador pequeño de WebView2, que lo descarga si falta. Al desinstalar, borrar los datos es una casilla sin marcar y pide confirmación.

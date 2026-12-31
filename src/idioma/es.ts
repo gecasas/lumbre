@@ -170,7 +170,7 @@ export const es = {
     recuperar: 'Recuperar',
     sustituidos: 'Datos sustituidos.',
     creditoAntes: 'El tiempo es de',
-    creditoDespues: ', con licencia CC BY 4.0; Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), CC BY 4.0.',
+    creditoDespues: ', con licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0); Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), también CC BY 4.0.',
   },
   bienvenida: {
     deCero: 'Empezar de cero',
@@ -212,7 +212,7 @@ export const es = {
       },
       sin_actualizar: {
         titulo: 'No he podido actualizar tus datos',
-        texto: 'No has perdido nada: siguen como estaban antes de instalar esta versión. Mira si queda sitio en el disco, cierra Lumbre y ábrela otra vez. Si vuelve a salir, avisa a quien te la pasó y no empieces de cero.',
+        texto: 'No has perdido nada: siguen como estaban antes de instalar esta versión. Mira si queda sitio en el disco, cierra Lumbre y ábrela otra vez. Si vuelve a salir, pide ayuda antes de empezar de cero.',
       },
     },
   },

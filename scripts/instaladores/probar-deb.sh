@@ -1,10 +1,10 @@
 #!/bin/bash
 # En un sistema recién puesto y como administrador. Actualiza la versión anterior con datos inventados y comprueba
 # que no falta ni cambia nada, prueba una migración que falla, desinstala y estrena la nueva desde cero.
-#   probar-deb.sh anterior.deb nueva.deb version capturas
+#   probar-deb.sh anterior.deb nueva.deb version capturas versión-anterior
 set -euo pipefail
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo 'Solo en GitHub Actions: instala y quita programas.'; exit 1; }
-anterior=$(realpath "$1") nueva=$(realpath "$2") version=$3 capturas=$4
+anterior=$(realpath "$1") nueva=$(realpath "$2") version=$3 capturas=$4 vieja=$5
 aqui=$(cd "$(dirname "$0")" && pwd)
 export DEBIAN_FRONTEND=noninteractive
 . /etc/os-release
@@ -18,10 +18,11 @@ revisar() {
 # Primero solo Lumbre: así se ve si declara todo lo que necesita.
 apt-get install -y -qq --no-install-recommends "$anterior" > /dev/null
 revisar
+[ "$(dpkg-query -W -f '${Version}' lumbre)" = "$vieja" ]
 apt-get install -y -qq --no-install-recommends xvfb dbus-x11 desktop-file-utils xauth > /dev/null
 apt-get install -y -qq --no-install-recommends webkit2gtk-driver > /dev/null || apt-get install -y -qq --no-install-recommends webkitgtk-webdriver > /dev/null
 
-useradd -m prueba; useradd -m estreno; useradd -m otro
+useradd -m prueba; useradd -m otro
 chmod 755 /home/prueba # Lo peor que puede pasar: una carpeta personal abierta a todos.
 mkdir -p "$capturas"; chmod 777 "$capturas"
 node=$(command -v node)
@@ -30,8 +31,10 @@ sin=
 case $(dpkg-query -W -f '${Version}' libwebkit2gtk-4.1-0) in 2.50.*) sin=si ;; esac
 probar() { # fase [usuario] [variable=valor]
   local fase=$1 usuario=${2:-prueba}; shift; shift || true
-  runuser -u "$usuario" -- env HOME="/home/$usuario" LANG=C.UTF-8 TZ=Europe/Madrid GITHUB_ACTIONS=true SIN_CAPTURAS=$sin VERSION="$version" WEBKIT_DISABLE_DMABUF_RENDERER=1 "$@" \
-    dbus-run-session -- xvfb-run -a -s '-screen 0 1440x900x24' "$node" --no-warnings "$aqui/probar.mjs" "$fase" "$capturas"
+  runuser -u "$usuario" -- env HOME="/home/$usuario" LANG="${lengua:-C.UTF-8}" TZ=Europe/Madrid GITHUB_ACTIONS=true SIN_CAPTURAS=$sin VERSION="$version" VIEJA="$vieja" LLAVERO="${llavero:-}" WEBKIT_DISABLE_DMABUF_RENDERER=1 "$@" \
+    dbus-run-session -- bash -c '[ -z "$LLAVERO" ] || echo clave | gnome-keyring-daemon --unlock --components=secrets > /dev/null; exec "$@"' _ \
+    xvfb-run -a -s '-screen 0 1440x900x24' "$node" --no-warnings "$aqui/probar.mjs" "$fase" "$capturas"
+  chmod -R a+rwX "$capturas" # Cada fase puede ser de otro usuario.
 }
 datos=/home/prueba/.local/share/io.github.gecasas.lumbre
 accesos() { { dpkg -L lumbre | grep "\.desktop$"; find /usr/share/applications /home/prueba -name "*umbre*.desktop"; } | sort -u; }
@@ -48,11 +51,12 @@ revisar
 acceso=$(accesos)
 desktop-file-validate "$acceso"; cat "$acceso"
 [ "$(dpkg -L lumbre | grep -c '/apps/lumbre.png$')" -ge 8 ] || { echo 'FALTAN ICONOS'; exit 1; }
+for a in copyright THIRD-PARTY-LICENSES.txt; do [ -s "/usr/share/doc/lumbre/$a" ] || { echo "FALTA $a"; exit 1; }; done
 probar actualizada
 probar otra-vez
 
 # La base de antes con una tabla que estorba a la migración: tiene que avisar y no tocarla.
-"$node" --no-warnings -e "new (require('node:sqlite').DatabaseSync)('/home/prueba/antigua/lumbre.db').exec('CREATE TABLE vacaciones (x)')"
+"$node" --no-warnings -e "new (require('node:sqlite').DatabaseSync)('/home/prueba/antigua/lumbre.db').exec('CREATE TABLE lista (x)')"
 cp -a /home/prueba/antigua/lumbre.db /home/prueba/antigua/original.db
 probar sin-migrar prueba LUMBRE_DATOS=/home/prueba/antigua
 
@@ -66,6 +70,20 @@ echo 'bien  desinstalar quita el programa y deja los datos'
 
 apt-get install -y -qq --no-install-recommends "$nueva" > /dev/null
 probar otra-vez
-probar primera estreno
-probar segunda estreno
+# Los sistemas mínimos vienen sin idiomas; uno de verdad tiene hecho el suyo.
+apt-get install -y -qq --no-install-recommends locales > /dev/null
+for l in es_ES en_GB; do localedef -i $l -f UTF-8 $l.UTF-8 || true; done
+for idioma in es en; do
+  useradd -m "estreno-$idioma"
+  [ $idioma = es ] && lengua=es_ES.UTF-8 || lengua=en_GB.UTF-8
+  probar primera "estreno-$idioma" IDIOMA=$idioma SISTEMA=$idioma
+  probar segunda "estreno-$idioma" IDIOMA=$idioma
+done
+
+# Listas, enlaces, calendario inventado, llavero y segunda carpeta. El navegador es de mentira: apunta lo que le piden.
+apt-get install -y -qq --no-install-recommends gnome-keyring > /dev/null
+useradd -m novedades
+mkdir -p /opt/mentira; printf '#!/bin/sh\necho "$1" >> /tmp/xdg-open.txt\n' > /opt/mentira/xdg-open; chmod 755 /opt/mentira/xdg-open
+llavero=si
+for f in novedades novedades-despues; do probar $f novedades LUMBRE_DATOS=/home/novedades/datos PATH="/opt/mentira:$PATH"; done
 echo "== $PRETTY_NAME: todo bien"

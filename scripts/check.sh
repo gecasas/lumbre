@@ -1,13 +1,10 @@
 #!/bin/sh
-# Todas las comprobaciones a la vez. Falla si falla cualquiera.
-npm run -s tipos & tipos=$!
-npm run -s lint & lint=$!
-npm run -s test & tests=$!
-npm run -s check:rust & rust=$!
+# Todas las comprobaciones, de una en una para no llenar la memoria. Se pasan todas aunque falle alguna, y lo que diga la
+# que falle se queda a la vista.
 fallo=0
-wait $tipos || { echo 'FALLAN LOS TIPOS'; fallo=1; }
-wait $lint || { echo 'FALLA EL LINT'; fallo=1; }
-wait $tests || { echo 'FALLAN LOS TESTS'; fallo=1; }
-wait $rust || { echo 'FALLAN LAS COMPROBACIONES DE RUST'; fallo=1; }
+npm run -s tipos || { echo 'FALLAN LOS TIPOS'; fallo=1; }
+npm run -s lint || { echo 'FALLA EL LINT'; fallo=1; }
+npm run -s test || { echo 'FALLAN LOS TESTS'; fallo=1; }
+npm run -s check:rust || { echo 'FALLAN LAS COMPROBACIONES DE RUST'; fallo=1; }
 [ $fallo -eq 0 ] && echo 'Todo correcto.'
 exit $fallo
