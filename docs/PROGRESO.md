@@ -18,7 +18,7 @@ Pedido por Germán el 29 de diciembre de 2026. Una parte cada vez, y cada una es
 2. **Trofeos y álbum por rareza.** Aprobada el 30 de diciembre de 2026, con «Probar logros».
 3. **Google Calendar** de solo lectura y segunda carpeta de copias. Aprobada el 30 de diciembre de 2026.
 4. **Versión en inglés.** Aprobada el 30 de diciembre de 2026.
-5. **Instaladores 1.0 y README** (la «parte 4»). Hecha en la rama `version-1.0`; falta que Germán la pruebe en su Windows, abra el repositorio y publique la versión. Está en «Versión 1.0.0», justo debajo.
+5. **Instaladores 1.0 y README** (la «parte 4»). A medias en la rama `version-1.0`: lo que falta está en «Dónde está». Está en «Versión 1.0.0», justo debajo.
 
 ### Versión 1.0.0
 
@@ -48,6 +48,13 @@ Pedida por Germán el 30 de diciembre de 2026. Hacer público el repositorio, pu
 - `publisher` se queda en «Lumbre»: es parte de la clave del registro donde se busca la versión anterior. Si cambia, al actualizar no la encuentra.
 - Las pruebas actualizan desde la 0.5.1 y la 0.6.0, y tienen una fase nueva, `novedades`: listas, enlaces, un calendario inventado, el llavero y la segunda carpeta, en la app ya instalada.
 - Los `.deb` y `.exe` de esas dos versiones caducan en Actions el 1 de enero de 2027. Para la siguiente, el flujo tiene que bajar la anterior de la publicación `v1.0.0`.
+
+**Dónde está (31 de diciembre de 2026).** Los instaladores definitivos salieron de `e724f33` en la ejecución 52879348087 de Actions, y ahí irá la etiqueta `v1.0.0`. Gastadas las tres ejecuciones autorizadas.
+
+- [x] Linux: las cinco pruebas, en verde.
+- [x] Windows, en tres equipos: instalar en los dos idiomas, actualizar desde la 0.5.1 y la 0.6.0, desinstalar, calendario, Administrador de credenciales, enlaces y listas.
+- [ ] Windows: elegir la segunda carpeta en su ventana y copiar en ella con la app instalada. La ventana se abre, pero el guion de prueba no consigue elegir la carpeta. El nuevo usa el ratón y no se ha ejecutado todavía en Windows.
+- [ ] Borrador de la publicación, fusión en `main` e instalación de la app de diario.
 
 **Capturas y GIF.** Los hace la app 1.0.0 compilada con `npm run compilar:medir`, con datos inventados: `scripts/imagenes/`. Primero `datos.py`, después `hacer.mjs` y al final `preparar.py`.
 

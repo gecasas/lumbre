@@ -1,7 +1,7 @@
-# Maneja la ventana de Windows de elegir carpeta: escribe la ruta y acepta. Se hace con los mensajes de Windows, porque
-# en los equipos de GitHub la automatizacion de accesibilidad no deja escribir en ese campo. Si no basta, con el teclado.
+# Maneja la ventana de Windows de elegir carpeta: con el raton de verdad y, si no basta, escribiendo con
+# los mensajes de Windows: en los equipos de GitHub la accesibilidad no deja escribir en ese campo.
 param([string]$Ruta, [string]$Captura)
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms, System.Drawing
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public static class Dialogo {
@@ -32,7 +32,12 @@ public static class Dialogo {
   public static IntPtr Campo(IntPtr d) { return Hijo(d, 1152, "Edit"); }
   public static string Texto(IntPtr h) { var s = new StringBuilder(1000); Leer(h, 0x000D, (IntPtr)1000, s); return s.ToString(); }
   public static void Escribir(IntPtr h, string t) { Mandar(h, 0x000C, IntPtr.Zero, t); }
-  public static void Aceptar(IntPtr d) { PostMessage(d, 0x0111, (IntPtr)1, Hijo(d, 1, "Button")); }
+  public static IntPtr Boton(IntPtr d) { return Hijo(d, 1, "Button"); }
+  public static void Aceptar(IntPtr d) { PostMessage(d, 0x0111, (IntPtr)1, Boton(d)); }
+  public static void Cancelar(IntPtr d) { PostMessage(d, 0x0111, (IntPtr)2, IntPtr.Zero); }
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, int d, UIntPtr e);
+  public static void Clic(int x, int y) { SetCursorPos(x, y); System.Threading.Thread.Sleep(200); mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
 }
 '@
 $proceso = 0; $d = [IntPtr]::Zero
@@ -49,18 +54,30 @@ function Foto($ruta) {
 }
 function Cerrada { for ($i = 0; $i -lt 16; $i++) { if ([Dialogo]::Buscar($proceso) -eq [IntPtr]::Zero) { return $true }; Start-Sleep -Milliseconds 250 }; $false }
 
-$campo = [Dialogo]::Campo($d)
-if ($campo -ne [IntPtr]::Zero) {
-  [Dialogo]::Escribir($campo, $Ruta); Start-Sleep 1
-  "campo: $([Dialogo]::Texto($campo))"
-  Foto $Captura
-  [Dialogo]::Aceptar($d)
-  if (Cerrada) { 'aceptada con mensajes'; exit 0 }
-} else { 'sin campo'; Foto $Captura }
-
-# El cursor ya esta en el campo al abrirse. Los signos que `SendKeys` entiende como teclas van entre llaves.
+# Como una persona: un clic en la carpeta, que esta a la vista, y otro en el boton de aceptar.
+$nombre = Split-Path $Ruta -Leaf
+$A = [Windows.Automation.AutomationElement]
+function Pulsar($r) { [Dialogo]::Clic([int]($r.X + [Math]::Min(40, $r.Width / 2)), [int]($r.Y + $r.Height / 2)); Start-Sleep 1 }
 [Dialogo]::SetForegroundWindow($d) | Out-Null; Start-Sleep 1
-[Windows.Forms.SendKeys]::SendWait('{HOME}+{END}' + ($Ruta -replace '([+^%~(){}\[\]])', '{$1}')); Start-Sleep 1
-Foto ($Captura -replace '\.png$', '-teclado.png')
-foreach ($vez in 1..2) { [Windows.Forms.SendKeys]::SendWait('{ENTER}'); if (Cerrada) { "aceptada con el teclado ($vez)"; exit 0 } }
-'sigue abierta'; exit 1
+try {
+  $ventana = $A::FromHandle($d)
+  $quien = New-Object Windows.Automation.AndCondition (New-Object Windows.Automation.PropertyCondition $A::NameProperty, $nombre), (New-Object Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([Windows.Automation.ControlType]::ListItem))
+  $fila = $ventana.FindFirst([Windows.Automation.TreeScope]::Descendants, $quien)
+  if ($fila) {
+    Pulsar $fila.Current.BoundingRectangle
+    "campo: $([Dialogo]::Texto([Dialogo]::Campo($d)))"; Foto $Captura
+    Pulsar ($A::FromHandle([Dialogo]::Boton($d)).Current.BoundingRectangle)
+    if (Cerrada) { 'aceptada con el raton'; exit 0 }
+  } else { 'no se ve la carpeta en la lista' }
+} catch { "raton: $_" }
+Foto ($Captura -replace '\.png$', '-raton.png')
+
+# Lo mismo escribiendo: primero solo el nombre y despues la ruta entera.
+foreach ($t in $nombre, $Ruta) {
+  [Dialogo]::Escribir([Dialogo]::Campo($d), $t); Start-Sleep 1
+  [Dialogo]::Aceptar($d)
+  if (Cerrada) { "aceptada escribiendo $t"; exit 0 }
+}
+Foto ($Captura -replace '\.png$', '-escrita.png')
+# Se cancela para que la prueba pueda seguir con lo demas.
+[Dialogo]::Cancelar($d); "sigue abierta; cancelada: $(Cerrada)"; exit 1

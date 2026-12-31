@@ -359,7 +359,8 @@ async function novedades() {
   ok('el evento sale en el calendario', true)
   await captura('62-calendario')
 
-  const otra = `${DATOS}-segunda`
+  // En Windows, donde se abre el diálogo: así la carpeta está a la vista.
+  const otra = WINDOWS ? join(homedir(), 'Documents', 'novedades-segunda') : `${DATOS}-segunda`
   mkdirSync(otra, { recursive: true })
   await ir('Ajustes')
   if (WINDOWS) {
@@ -367,8 +368,12 @@ async function novedades() {
     await pulsar('main button', 'Elegir una segunda carpeta')
     const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('elegir-carpeta.ps1', import.meta.url)), otra, join(capturas, '63-elegir-carpeta.png')], { encoding: 'utf8', timeout: 60000 })
     console.log(`      ${(r.stdout + r.stderr).trim().replaceAll(/\s+/g, ' ').slice(0, 400)}`)
-    await hasta('la carpeta elegida', async () => (await texto('[role=alertdialog] .ruta')).includes('segunda'))
-    await pulsar('[role=alertdialog] button', 'Usar esta carpeta')
+    ok('la carpeta se elige en la ventana de Windows', r.status === 0)
+    // Si no, se sigue sin la ventana, para saber al menos si las copias van bien.
+    if (r.status === 0) {
+      await hasta('la carpeta elegida', async () => (await texto('[role=alertdialog] .ruta')).includes('segunda'))
+      await pulsar('[role=alertdialog] button', 'Usar esta carpeta')
+    } else await pedir('usar_segunda', { ruta: otra })
   } else await pedir('usar_segunda', { ruta: otra })
   await hasta('la primera copia', () => readdirSync(otra).some((a) => a.endsWith('.db')), 30000)
   await pulsar('main button', 'Copiar ahora')
