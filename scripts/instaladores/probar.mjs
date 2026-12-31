@@ -3,6 +3,7 @@
 // Con la versión anterior: `vieja` la llena de datos inventados y `abierta` la deja abierta hasta que la cierre el instalador.
 // Con la nueva encima: `actualizada`, `otra-vez` y `sin-migrar`. Con la nueva desde cero: `primera` y `segunda`. `ventanas`, solo en Windows.
 // `novedades` y `novedades-despues`: listas, enlaces, un calendario inventado, el llavero y la segunda carpeta, con `LUMBRE_DATOS`.
+// Con `TIENDA`, la del paquete de la Microsoft Store, que pide permiso antes de guardar nada.
 // `VIEJA` dice qué versión había; `IDIOMA`, en cuál se estrena la nueva, y `SISTEMA`, cuál tiene que proponer.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -23,16 +24,18 @@ const DATOS = process.env.LUMBRE_DATOS ?? (WINDOWS ? join(process.env.LOCALAPPDA
 /** Lo que había en la versión anterior: sus tablas y lo que se leía en pantalla. */
 const REFERENCIA = join(capturas, 'referencia.json')
 /** Lo que se leía al acabar `primera`. Los hábitos que salen dependen del día de la semana. */
-const { VIEJA = '', IDIOMA = 'es', SISTEMA = '' } = process.env
+const { VIEJA = '', IDIOMA = 'es', SISTEMA = '', TIENDA = '' } = process.env
 const ESTRENO = join(capturas, `estreno-${IDIOMA}.txt`)
 /** Lo que hay que leer o pulsar, en cada idioma. */
 const T = {
   es: {
+    permiso: ['hábitos, tu ánimo, tu sueño y tu dinero', 'solo en este ordenador, y nadie más lo recibe', 'Política de privacidad', 'Salir sin guardar nada'], aceptar: 'Aceptar',
     plantilla: 'Usar una plantilla', siguiente: 'Siguiente', de: 'de', ajustes: 'Ajustes', cumple: 'cumpleaños',
     titulos: 'Tu día,Tus hábitos,Cómo estás,Seguimiento,Cuando pueda,Cómo vas,El menú,Un secreto',
     nuevo: ['mantén pulsado', 'manteniéndolo pulsado', 'el estilo y los colores', 'tu cumpleaños, tus vacaciones y las fiestas'],
   },
   en: {
+    permiso: ['habits, mood, sleep and money', 'only on this computer, and nobody else receives it', 'Privacy policy', 'Leave without saving anything'], aceptar: 'Accept',
     plantilla: 'Use a template', siguiente: 'Next', de: 'of', ajustes: 'Settings', cumple: 'birthday',
     titulos: 'Your day,Your habits,How you are,Tracking,When I can,How it’s going,The menu,A secret',
     nuevo: ['press and hold', 'press and hold a step', 'the style and colours', 'your birthday, your holidays and public holidays'],
@@ -99,6 +102,13 @@ async function elegirIdioma() {
   if (SISTEMA) ok('propone el idioma del sistema', propuesto === SISTEMA, propuesto)
   await captura(`00-idioma-${IDIOMA}`)
   await pulsar(`.idiomas button[lang=${IDIOMA}]`)
+  if (TIENDA) {
+    const pide = await hasta('la pregunta de guardar', () => texto('.permiso'))
+    ok('pide permiso antes de crear nada', T.permiso.every((t) => pide.includes(t)) && !existsSync(DATOS), pide)
+    ok('el permiso cabe sin desplazar', await app.evaluar('document.documentElement.scrollHeight <= innerHeight + 1'))
+    await captura(`00-permiso-${IDIOMA}`)
+    await pulsar('.permiso .boton-principal', T.aceptar)
+  }
   await hasta('la bienvenida en ese idioma', async () => (await app.evaluar('document.documentElement.lang')) === IDIOMA && (await app.evaluar(`document.querySelector('main').textContent`)).includes(T.plantilla))
 }
 const ir = async (seccion) => { await app.evaluar('scrollTo(0, 0)'); await espera(400); await pulsar('.boton-menu'); await pulsar('.menu-opcion', seccion); await espera(300) }
@@ -106,6 +116,7 @@ const ir = async (seccion) => { await app.evaluar('scrollTo(0, 0)'); await esper
 async function primera() {
   await elegirIdioma()
   console.log(`      abierta en ${Date.now() - inicio} ms, con el arranque de la prueba`)
+  ok(TIENDA ? 'el permiso queda anotado' : 'la de la web no pide permiso', existsSync(join(DATOS, 'consentimiento.json')) === Boolean(TIENDA))
   ok('arranca vacía, con la bienvenida', !(await cuantos('.fila')) && !(await cuantos('.boton-menu')))
   console.log(`      ventana ${await app.evaluar('`${innerWidth}×${innerHeight}, a ${devicePixelRatio}`')}`)
   ok('cabe sin desplazar', await app.evaluar('document.documentElement.scrollHeight <= innerHeight + 1'), await app.evaluar('`${document.documentElement.scrollHeight} de ${innerHeight}`'))
@@ -123,7 +134,8 @@ async function primera() {
       todo += t
       for (const m of t.matchAll(/["'(\`](?:\\.?\\/)?((?:assets\\/)?[\\w.-]+\\.(?:js|css))["')\`]/g)) vistos.add('/' + (m[1].startsWith('assets/') ? m[1] : 'assets/' + m[1]))
     }
-    const malas = [...todo.matchAll(/.{0,30}(germ[aá]n(?!i)|gecasas|casas gil|\\/home\\/|[a-z]:\\\\\\\\users|@gmail|datosDePrueba|ejemplo=).{0,30}/gi)].map((m) => m[0])
+    // La política de privacidad está en el repositorio, que es público.
+    const malas = [...todo.replaceAll('github.com/gecasas/lumbre/blob/main/PRIVA', '').matchAll(/.{0,30}(germ[aá]n(?!i)|gecasas|casas gil|\\/home\\/|[a-z]:\\\\\\\\users|@gmail|datosDePrueba|ejemplo=).{0,30}/gi)].map((m) => m[0])
     return { archivos: leidos.join(), letras: todo.length, malas }
   })()`)
   ok('dentro no hay nombres, rutas ni datos de ejemplo', servido.letras > 400000 && servido.archivos.includes('PanelSecreto') && !servido.malas.length, `${servido.archivos}, ${servido.letras} letras ${servido.malas.join(' | ')}`)
@@ -180,6 +192,7 @@ async function segunda() {
   ok('no pregunta el cumpleaños a quien ya lo vio en la bienvenida', !(await hayPregunta()))
   const visto = await pantalla()
   ok('sigue todo', visto === readFileSync(ESTRENO, 'utf8') && (await cuantos('.fila-marca[aria-pressed=true]')) === 1, visto)
+  if (TIENDA) ok('no vuelve a pedir permiso', !(await cuantos('.permiso')))
   await captura(`30-${fase}-${IDIOMA}`)
 }
 

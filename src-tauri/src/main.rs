@@ -14,6 +14,7 @@ use datos::{
     ordenes,
 };
 use std::{
+    path::Path,
     process::{Command, Stdio},
     sync::mpsc,
     time::Duration,
@@ -55,7 +56,7 @@ fn lanzar(mut orden: Command, espera: Duration) -> Res<()> {
     let (avisar, aviso) = mpsc::channel();
     std::thread::spawn(move || avisar.send(hijo.wait()));
     match aviso.recv_timeout(espera) {
-        // En Windows, `rundll32` no dice cómo ha ido.
+        // En Windows, ni `rundll32` ni `explorer` dicen cómo ha ido.
         Ok(Ok(fin)) if !fin.success() && !cfg!(windows) => fallo(NavegadorNoSeAbre),
         Ok(Err(_)) => fallo(NavegadorNoSeAbre),
         _ => Ok(()),
@@ -72,6 +73,21 @@ fn en_el_navegador(direccion: &str) -> Res<()> {
         procesos::orden("xdg-open")?
     };
     orden.arg(direccion);
+    lanzar_fuera(orden)
+}
+
+/// Abre una carpeta con el programa de siempre.
+pub(crate) fn en_el_explorador(carpeta: &Path) -> Res<()> {
+    let mut orden = procesos::orden(if cfg!(windows) {
+        "explorer"
+    } else {
+        "xdg-open"
+    })?;
+    orden.arg(carpeta);
+    lanzar_fuera(orden).map_err(|_| Fallo(ExploradorNoSeAbre))
+}
+
+fn lanzar_fuera(#[allow(unused_mut)] mut orden: Command) -> Res<()> {
     #[cfg(target_os = "linux")]
     for nombre in PUESTAS.get().into_iter().flatten() {
         orden.env_remove(nombre);
@@ -128,15 +144,50 @@ fn parar_al_minimizar(ventana: &tauri::Window, evento: &tauri::WindowEvent) {
     });
 }
 
+/// El instalador de la web lo trae dentro; un paquete de la tienda no puede. Sin él no hay ventana donde decirlo, y
+/// tampoco se sabe el idioma.
+#[cfg(all(windows, feature = "tienda"))]
+fn avisar_sin_webview() {
+    use textos::Idioma::{En, Es};
+    use windows::{
+        core::{w, HSTRING},
+        Win32::UI::WindowsAndMessaging::{MessageBoxW, IDOK, MB_ICONINFORMATION, MB_OKCANCEL},
+    };
+    let texto = format!("{}\n\n{}", FaltaWebView.en(En), FaltaWebView.en(Es));
+    let respuesta = unsafe {
+        MessageBoxW(
+            None,
+            &HSTRING::from(texto),
+            w!("Lumbre"),
+            MB_OKCANCEL | MB_ICONINFORMATION,
+        )
+    };
+    if respuesta == IDOK {
+        let _ =
+            en_el_navegador("https://developer.microsoft.com/microsoft-edge/webview2/consumer/");
+    }
+}
+
 fn main() {
     #[cfg(target_os = "linux")]
     preparar_entorno();
+
+    #[cfg(all(windows, feature = "tienda"))]
+    if tauri::webview_version().is_err() {
+        return avisar_sin_webview();
+    }
 
     let app = tauri::Builder::default();
     #[cfg(windows)]
     let app = app.on_window_event(parar_al_minimizar);
     app.invoke_handler(tauri::generate_handler![
         ordenes::cargar,
+        ordenes::de_la_tienda,
+        ordenes::mudanza_vista,
+        ordenes::reintentar,
+        ordenes::aceptar,
+        ordenes::salir,
+        ordenes::abrir_carpeta,
         ordenes::crear_habito,
         ordenes::crear_varios,
         ordenes::editar_habito,

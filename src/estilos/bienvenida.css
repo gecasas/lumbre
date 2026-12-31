@@ -58,3 +58,11 @@
 .tema small { font-size: 15px; line-height: 1.3; }
 .tema-nota { margin-top: 15px; }
 .bienvenida .bienvenida-ciudad + .bienvenida-ciudad { margin-top: 0; }
+
+/* El permiso de la versión de la tienda. El título recibe el foco para leerse, pero no se pulsa. */
+/* Los dos botones se ven sin bajar. Solo en Editorial y con la ventana al mínimo hay que hacerlo. */
+.cabecera-permiso { --alto: calc(100dvh - 540px); }
+.permiso h1:focus { outline: none; }
+.politica a { color: inherit; text-underline-offset: 3px; }
+.politica a:hover { color: var(--acento); }
+.bienvenida.permiso .idiomas { margin: 21px 0 15px; }

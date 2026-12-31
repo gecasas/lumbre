@@ -15,7 +15,7 @@ npm install
 
 ## Datos
 
-La app los guarda en `~/.local/share/io.github.gecasas.lumbre/`; en Windows, en `%LOCALAPPDATA%\io.github.gecasas.lumbre`. El desarrollo y la medición usan carpetas aparte, acabadas en `.desarrollo` y `.medicion`. Con `LUMBRE_DATOS=/ruta` se usa otra.
+La app los guarda en `~/.local/share/io.github.gecasas.lumbre/`; en Windows, en `%LOCALAPPDATA%\io.github.gecasas.lumbre`. El desarrollo y la medición usan carpetas aparte, acabadas en `.desarrollo` y `.medicion`. La de la Microsoft Store, en `C:\Users\<usuario>\Lumbre`. Con `LUMBRE_DATOS=/ruta` se usa otra.
 
 ## Órdenes
 
@@ -41,6 +41,21 @@ gh run download -n windows -n linux
 La versión está en `package.json` y en `src-tauri/Cargo.toml`, y tiene que ser la misma. Los LEEME que los acompañan están en `docs/instaladores/`.
 
 Las pruebas actualizan desde las versiones que tiene la gente. `V051` y `V060`, en el flujo, dicen qué ejecución las hizo.
+
+## Microsoft Store
+
+El paquete lo hace [winapp CLI](https://github.com/microsoft/winappcli) con `src-tauri/tienda/`: el manifiesto, con la identidad de Partner Center, los nombres en cada idioma y los iconos. Va sin firmar. Para probarlo se firma en la propia máquina de Actions con un certificado de usar y tirar que no sale de ella.
+
+```sh
+npm run compilar:tienda                             # la app de la tienda, en Linux, para probarla
+gh workflow run instaladores.yml -f que=tienda      # el paquete y todas sus pruebas; `probar-tienda`, solo las pruebas, con `-f de=EJECUCIÓN`
+gh run download -n tienda
+```
+
+- `scripts/tienda/completa.sh` prueba en Linux el paso desde una versión de la web, con carpetas y pantalla propias. `completa.ps1` hace lo mismo en Windows con el paquete instalado, y además desinstala, vuelve a instalar y pasa el kit de certificación.
+- El permiso que se pide antes de guardar está en `src/bienvenida/interfaz/Permiso.tsx`. Si cambia lo que dice, sube `TEXTO` en `src-tauri/src/datos/permiso.rs`, y cambia también la política de privacidad y las notas de la ficha.
+- `LUMBRE_VIEJA=/ruta` dice dónde están los datos de la otra versión. Solo vale con `LUMBRE_DATOS`.
+- Lo que se pega en Partner Center está en [`tienda/FICHA.md`](tienda/FICHA.md). La política de privacidad es [`PRIVACIDAD.md`](../PRIVACIDAD.md).
 
 ## Imágenes del README
 

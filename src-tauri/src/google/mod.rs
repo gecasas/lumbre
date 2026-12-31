@@ -93,11 +93,12 @@ pub struct Google {
 
 impl Google {
     /// `real` es la app de diario con sus datos. Cualquier otra usa entradas distintas del llavero.
-    pub fn nuevo(datos: &Path, real: bool, servidor: Option<String>) -> Self {
-        let servicio = if real {
-            "Lumbre - Google Calendar"
-        } else {
-            "Lumbre de prueba - Google Calendar"
+    /// La de la tienda, también: así, quitar un calendario en una no deja sin enlace a la otra.
+    pub fn nuevo(datos: &Path, real: bool, tienda: bool, servidor: Option<String>) -> Self {
+        let servicio = match (real, tienda) {
+            (true, false) => "Lumbre - Google Calendar",
+            (true, true) => "Lumbre (Microsoft Store) - Google Calendar",
+            (false, _) => "Lumbre de prueba - Google Calendar",
         };
         Self::con(
             datos,
@@ -277,6 +278,16 @@ impl Google {
             nombres,
             sin_nombre,
         })
+    }
+
+    /// Los nombres de los que no tienen su enlace en el llavero. Si no se puede mirar, tampoco sirve.
+    pub fn sin_enlace(&self, almacen: &Mutex<Almacen>) -> Res<Vec<String>> {
+        Ok(calendarios(almacen)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|c| self.llavero.leer(&c.clave).is_err())
+            .map(|c| c.nombre)
+            .collect())
     }
 
     /// Tras restaurar o importar, un calendario que ya no está no deja su enlace olvidado en el llavero.

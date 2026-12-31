@@ -8,6 +8,8 @@ const escribir = (opciones: Intl.DateTimeFormatOptions) => {
 }
 /** «miércoles, 23 de diciembre» */
 export const fechaLarga = escribir({ weekday: 'long', day: 'numeric', month: 'long' })
+/** «23 de diciembre de 2026» */
+export const fechaCompleta = escribir({ day: 'numeric', month: 'long', year: 'numeric' })
 /** «23 de diciembre» */
 export const diaYMes = escribir({ day: 'numeric', month: 'long' })
 /** «23 dic» */

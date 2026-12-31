@@ -27,6 +27,8 @@ pub fn decir(texto: &Texto) -> String {
         BaseFunciona => "La base de datos funciona: no hay nada que reemplazar.".into(),
         MalEstado => "La app se ha quedado en mal estado. Ciérrala y ábrela.".into(),
         FalloAlCopiar => "Algo ha fallado al hacer la copia.".into(),
+        OtraLumbreAbierta => "Mientras está abierta, sus datos pueden cambiar a mitad de la copia.".into(),
+        EnLaOtraLumbre(motivo) => format!("En la Lumbre de la web: {}", decir(motivo)),
         CopiaNoExiste => "Esa copia no existe.".into(),
         CopiaNoSirve(motivo) => format!("Esa copia no sirve. {}", decir(motivo)),
 
@@ -87,12 +89,15 @@ pub fn decir(texto: &Texto) -> String {
         CopiaNoSeAbre { nombre, motivo } => {
             format!("La copia {nombre} no se puede abrir. {}", decir(motivo))
         }
+        CarpetaDeLaOtraLumbre => "Esa carpeta es de otra versión de Lumbre. Elige otra: si comparten sitio, cada una podría borrar las copias de la otra.".into(),
         AvisoEnLaCarpeta => "Lumbre guarda en esta carpeta una segunda copia de tus datos, sin cifrar.\nNo borres este archivo: así sabe que es la suya.".into(),
 
         EligeSegunda => "Elige la segunda carpeta para las copias".into(),
         Elegir => "Elegir".into(),
         Cancelar => "Cancelar".into(),
         VentanaNoSeAbre => "No he podido abrir la ventana para elegir la carpeta.".into(),
+        ExploradorNoSeAbre => "No he podido abrir la carpeta. Puedes copiar la ruta y abrirla tú.".into(),
+        FaltaWebView => "Lumbre necesita Microsoft Edge WebView2 Runtime y no está en este ordenador. Pulsa Aceptar para ir a la página de Microsoft, instálalo y vuelve a abrir Lumbre.".into(),
         NavegadorNoSeAbre => "No se ha podido abrir el navegador.".into(),
         SoloEnlacesWeb => "Solo se abren enlaces que empiezan por http o https.".into(),
         // El nombre del archivo de una lista que no tiene ni letras ni números.

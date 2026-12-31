@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Bienvenida } from '../bienvenida/interfaz/Bienvenida'
+import { PedirPermiso, Permiso } from '../bienvenida/interfaz/Permiso'
 import { Plantilla } from '../bienvenida/interfaz/Plantilla'
 import { FormularioEvento } from '../calendario/interfaz/FormularioEvento'
 import { TodoElDia } from '../calendario/interfaz/TodoElDia'
@@ -44,6 +45,7 @@ import { MenuLateral } from '../navegacion/MenuLateral'
 import { FormularioObjetivo } from '../objetivos/interfaz/FormularioObjetivo'
 import PanelSecreto, { PararPruebas } from '../paisaje/PanelSecreto'
 import { sumarDias, type Fecha } from '../reloj/fechas'
+import { AvisoMudanza, DondeEstan, LeerPermiso } from '../ajustes/DondeEstan'
 import { Carpetas } from '../ajustes/SegundaCarpeta'
 import type { EstadoCopias } from '../datos/datos'
 import { Ajustes } from '../secciones/Ajustes'
@@ -138,6 +140,9 @@ export async function montadas(
     ['ajustes con Google', google, <Ajustes />],
     ['ajustes con Google, sin enlace', googleMal, <Ajustes />],
     ['las dos carpetas', ano, <><Carpetas estado={COPIAS} elegida="/media/usb/Lumbre" ocupado={false} error="No se ha podido." alPulsar={nada} /><Carpetas estado={{ ...COPIAS, segunda: { ...COPIAS.segunda, clase: 'no_disponible' } }} elegida={null} ocupado error={null} alPulsar={nada} /></>],
+    ['dónde están los datos', ano, <main className="contenido contenido-seccion contenido-estrecho"><DondeEstan tienda={ano.tienda} lugar={{ ruta: 'C:/Users/Ejemplo/Lumbre', permiso: { texto: 1, fecha: '2026-12-31T18-05-00' }, mudanza: null }} /></main>],
+    ['tus datos ya están aquí', ano, <AvisoMudanza mudanza={{ segunda: 'E:/Copias de seguridad/Lumbre', calendarios: ['Trabajo', 'Familia', 'Cumpleaños'] }} {...cerrar} />],
+    ['tus datos ya están aquí, sin más', ano, <AvisoMudanza mudanza={{ segunda: null, calendarios: [] }} {...cerrar} />],
     ['hábitos', ano, <Habitos />],
     ['dinero', ano, <Dinero />],
     ['dinero vacío', await crear({}), <Dinero />],
@@ -149,6 +154,10 @@ export async function montadas(
     ['ficha del dragón', completo, <FichaAlbum id="dragon" {...cerrar} />],
     ['trofeos conseguidos', ano, <>{CLASIFICADAS.map((id) => <AvisoLogro key={id} ficha={FICHA.get(id)!} alAcabar={nada} alAbrir={nada} />)}</>],
     ['ajustes', ano, <Ajustes />],
+    ['elegir idioma, antes del permiso', ano, <PedirPermiso tienda={ano.tienda} trae={false} ahora={ahora} />],
+    ['permiso', ano, <Permiso tienda={ano.tienda} trae={false} ahora={ahora} />],
+    ['permiso, desde la web', ano, <Permiso tienda={ano.tienda} trae ahora={ahora} />],
+    ['lo que aceptaste', ano, <LeerPermiso tienda={ano.tienda} ruta="C:/Users/Ejemplo/Lumbre" {...cerrar} />],
     ['elegir idioma', await crear({}), <Bienvenida ahora={ahora} />],
     ['bienvenida', await crear({ ajustes: new Map([[CLAVE_IDIOMA, elegido]]) }), <Bienvenida ahora={ahora} />],
     ['plantilla', await crear({}), <Plantilla primeraVez {...cerrar} />],
@@ -204,6 +213,8 @@ export async function montadas(
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],
     ['panel secreto, probando logros', ano, <aside className="secreto"><PararPruebas quedan={2} alParar={nada} /></aside>],
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
+    ['cierra la otra', ano, <Problema apertura={{ clase: 'problema', problema: 'otra_abierta', detalle: 'Mientras está abierta, sus datos pueden cambiar a mitad de la copia.', copias: [] }} tienda={ano.tienda} />],
+    ['sin poder copiar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_mudar', detalle: 'Archivo: No queda sitio.', copias: [] }} tienda={ano.tienda} />],
     ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]
   return lista.map(([nombre, contexto, que]) => ({ nombre, nodo: <ContextoEstilo value={estilo}>{envolver(contexto, que)}</ContextoEstilo> }))

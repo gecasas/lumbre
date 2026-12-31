@@ -29,6 +29,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - **Criterio para elegir:** si Tauri cumple los objetivos de rendimiento, se sigue con Tauri aunque Chrome vaya algo mejor, porque una web sola no garantiza el llavero, las copias en disco ni la conservación de los datos. Si no los cumple, se repite la medición con Google Chrome instalado antes de decidir.
 - Fechas como `AAAA-MM-DD` en hora local. Dinero en céntimos enteros.
 - Instaladores: un `.exe` para Windows 10 y 11 de 64 bits, en español y en inglés, y sin administrador, y un `.deb` para Ubuntu 22.04, Debian 12 y posteriores. Se compilan y se prueban en GitHub, en privado. Actualizar es instalar encima: conserva los datos y los accesos directos, no ofrece borrar nada y cierra Lumbre si está abierta (en Windows, tras preguntar).
+- **Microsoft Store:** un paquete MSIX de 64 bits, en español y en inglés, que firma Microsoft. Es la misma app compilada con `--features tienda`; el `.exe` y el `.deb` no cambian.
 - Migraciones numeradas. Copia de seguridad automática diaria, conservando las últimas 14, también en una segunda carpeta si se elige, y copia previa a cada migración y a cada versión nueva de la app. Exportar e importar en JSON.
 
 ### Datos
@@ -37,6 +38,18 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
 - El color de un hábito es un nombre de la paleta («coral»), nunca un código, para que cada estilo lo reinterprete.
 - Claves foráneas activadas en cada conexión, borrado en cascada y restricciones que rechazan tipos, márgenes, días y fechas inválidos.
 - El uso real, el desarrollo y la medición tienen carpetas distintas. Los tests usan carpetas temporales.
+- **La versión de la Microsoft Store** guarda los datos en `C:\Users\<usuario>\Lumbre`, y no en AppData: lo que un paquete guarda ahí, Windows lo borra al desinstalar. Así sobreviven a desinstalar, restablecer y reinstalar. Ajustes dice dónde están, abre la carpeta y explica que desinstalar no los borra y cómo borrarlos.
+- **Permiso,** solo en la versión de la Microsoft Store, porque su norma 10.5.5 lo exige para datos de salud y de dinero. Va después del idioma y antes de guardar nada o de copiar lo de la versión de la web.
+  - Dice qué guarda Lumbre, que se queda en este ordenador y que nadie más lo recibe, con la política de privacidad enlazada. «Aceptar» no viene elegido: el foco está en el título.
+  - Hasta aceptar no se crea ni la carpeta de los datos. «Salir sin guardar nada» cierra Lumbre, y la próxima vez se vuelve a preguntar, también el idioma.
+  - Se anotan la fecha y la versión del texto en `consentimiento.json`, fuera de la base: restaurar e importar no lo cambian. Si cambia lo que dice el texto, sube su versión y se pregunta otra vez, sin tocar los datos.
+  - En Ajustes > Tus datos se vuelve a leer. Se retira borrando los datos.
+- **Paso desde la versión de la web** (0.5.1 o posterior), con el permiso dado y solo si la carpeta nueva no tiene datos: los que ya haya nunca se pisan.
+  - La otra carpeta solo se lee. Si la otra Lumbre está abierta, se pide cerrarla; mientras se copia, no puede abrirse.
+  - Se copia la base con su diario de SQLite a una carpeta de paso, `mudanza-de-lumbre`, y también las copias de seguridad. Todo se compara byte a byte, la copia se abre y se comprueba, y la base se coloca la última. Si algo falla o se corta, la siguiente vez se empieza otra vez y, mientras, se pueden restaurar las copias de la otra.
+  - No se traen la segunda carpeta, los enlaces de Google ni lo descargado.
+  - Al acabar, un aviso, una sola vez: los datos ya están aquí, usa solo esta y desinstala la otra. Dice qué segunda carpeta había y qué calendarios hay que volver a conectar.
+  - Desinstalar la otra, aunque se le pida borrar sus datos, no toca la carpeta nueva.
 - Una copia solo cuenta, y solo desplaza a la más antigua, si se ha comprobado que está sana.
 - Los datos están en una carpeta del usuario que los demás usuarios normales no pueden leer. Desinstalar no los borra sin preguntar.
 - La app solo se conecta a dos sitios. A Open-Meteo le envía el nombre de la ciudad que se busca o sus coordenadas con dos decimales. A Google, solo si se conecta un calendario, y solo para descargarlo. Ajustes lo explica.
@@ -48,6 +61,7 @@ Planificador personal diario para un solo usuario y un solo portátil (Kubuntu).
   - Si no está, la copia principal se hace igual, sale un aviso una vez por sesión y se pone al día sola cuando vuelve.
   - Lleva un archivo, `lumbre-copias.txt`, que la identifica. Sin él no se escribe: podría ser el sitio vacío donde se monta un USB.
   - Conserva 14 diarias y 14 hechas a mano, como la principal, y solo borra lo que Lumbre ha puesto ahí. Las de antes de un cambio grande no se borran solas en ninguna de las dos.
+  - Las dos versiones no comparten carpeta. Si en la de la tienda se elige la que usa la otra, se guarda dentro, en `Lumbre Store`; las copias de la otra se ven y se restauran, pero no se tocan.
   - No puede ser la carpeta de los datos ni estar dentro. Al elegirla se avisa de que las copias van sin cifrar.
   - Se restaura desde cualquiera de las dos, también cuando la base de datos no se puede abrir.
 - El JSON lleva número de versión. Se valida entero antes de tocar nada y entra en una única transacción: completo o nada.
@@ -204,7 +218,7 @@ Animaciones, en la lista de hábitos y en las tarjetas, con los colores de cada 
 
 - Solo lectura y opcional: sin conectar nada, solo se nombra en Ajustes. No cuenta para hábitos, rachas, la rueda ni el color del mes.
 - Cada calendario se conecta con su «dirección secreta en formato iCal», sin iniciar sesión. Solo vale `https://calendar.google.com/calendar/ical/…/private-…/basic.ics`; si se pega otra, se explica cuál es la buena. De cada uno se elige nombre, color y si se ve.
-- **El enlace es una contraseña:** vive solo en el llavero del sistema. No está en la base, las copias, la exportación, los registros ni los mensajes de error, y no se vuelve a enseñar. Sin llavero no se guarda en ningún otro sitio. Al restaurar en otro ordenador hay que pegarlo otra vez.
+- **El enlace es una contraseña:** vive solo en el llavero del sistema. No está en la base, las copias, la exportación, los registros ni los mensajes de error, y no se vuelve a enseñar. Sin llavero no se guarda en ningún otro sitio. Al restaurar en otro ordenador hay que pegarlo otra vez. La versión de la tienda tiene sus propias entradas: quitar un calendario en una no deja sin enlace a la otra.
 - **Al restaurar o importar** se borra el enlace de los calendarios que no están en esos datos, y los que se quitaron después de hacer la copia vuelven sin él. Volver a la copia previa no los recupera. Los que siguen conservan el suyo.
 - Quitar un calendario borra su enlace, lo descargado y lo oculto.
 - Se actualiza al abrir, cada 15 minutos con la ventana a la vista y con «Actualizar ahora», siempre aparte. Sin conexión se ve lo último descargado y de cuándo es. Lo descargado no entra en copias ni en la exportación.

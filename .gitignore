@@ -24,6 +24,9 @@ exportacion*.json
 *.pem
 *.key
 *.p12
+*.pfx
+*.cer
+*.snk
 credentials*.json
 client_secret*.json
 
@@ -38,5 +41,8 @@ capturas/
 .claude/settings.local.json
 
 # Ejecutables guardados para probar
+*.msix
+*.msixbundle
+*.msixupload
 ejecutables/
 .prueba/

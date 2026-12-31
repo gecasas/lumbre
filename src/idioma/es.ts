@@ -172,6 +172,34 @@ export const es = {
     creditoAntes: 'El tiempo es de',
     creditoDespues: ', con licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0); Lumbre calcula las medias de temperatura. Las ciudades se buscan también ahí, con datos de GeoNames (geonames.org), también CC BY 4.0.',
   },
+  lugar: {
+    estanEn: 'Están en',
+    abrir: 'Abrir la carpeta',
+    copiarRuta: 'Copiar la ruta',
+    alDesinstalar: 'Desinstalar Lumbre no los borra: si la vuelves a instalar, siguen ahí. Tampoco borra las copias de la segunda carpeta, lo que hayas exportado ni los enlaces de tus calendarios de Google.',
+    comoBorrar: 'Para borrarlo todo, quita aquí tus calendarios de Google, desinstala Lumbre y borra esa carpeta, la segunda si la usas y lo que hayas exportado a Documentos.',
+    yaEstan: 'Tus datos ya están aquí',
+    usaEsta: 'Los he copiado de la Lumbre que instalaste desde la web, con sus copias de seguridad. Desde ahora usa solo esta: lo que apuntes en una no llega a la otra.',
+    quitaLaOtra: 'Cuando compruebes que está todo, desinstala la otra. Aquí no se borra nada.',
+    falta: 'Esto no se copia. Ponlo otra vez en Ajustes:',
+    otraSegunda: 'La segunda carpeta de copias. Era',
+    reconecta: (cuales: string) => `Los enlaces de Google Calendar. Vuelve a conectar ${cuales}.`,
+    entendido: 'Entendido',
+  },
+  permiso: {
+    titulo: 'Antes de guardar nada',
+    que: 'Lumbre guarda lo que apuntes sobre tus hábitos, tu ánimo, tu sueño y tu dinero, para enseñártelo y hacer las cuentas.',
+    donde: 'Lo guarda solo en este ordenador, y nadie más lo recibe.',
+    trae: 'Al aceptar, copiaré aquí los datos de la Lumbre que instalaste desde la web.',
+    politica: 'Política de privacidad',
+    masDespues: 'Podrás volver a leer esto en Ajustes, y retirarlo borrando tus datos.',
+    aceptar: 'Aceptar',
+    salir: 'Salir sin guardar nada',
+    aceptaste: (cuando: string, texto: number) => `Aceptaste que Lumbre los guarde aquí el ${cuando} (texto ${texto}).`,
+    volverALeer: 'Leer lo que acepté',
+    loQueAceptaste: 'Lo que aceptaste',
+    retirarlo: 'Para retirarlo, borra tus datos: quita tus calendarios de Google en Ajustes, desinstala Lumbre y borra su carpeta, la segunda si la usas y lo que hayas exportado a Documentos. Su carpeta es:',
+  },
   bienvenida: {
     deCero: 'Empezar de cero',
     titulo: 'Te damos la bienvenida a Lumbre',
@@ -189,6 +217,8 @@ export const es = {
     sinDatos: '¿Empezar sin ningún dato?',
     seAparta: 'Lo que hay ahora se aparta en la carpeta «apartadas», no se borra.',
     deCero: 'Empezar de cero…',
+    yaCerrada: 'Ya la he cerrado',
+    otraVez: 'Volver a intentarlo',
     clases: {
       falta: {
         titulo: 'No encuentro tus datos',
@@ -209,6 +239,14 @@ export const es = {
       sin_acceso: {
         titulo: 'No puedo abrir tus datos',
         texto: 'Puede ser cosa de permisos o del disco. No he cambiado nada.',
+      },
+      otra_abierta: {
+        titulo: 'Cierra la otra Lumbre',
+        texto: 'Voy a copiar aquí los datos de la Lumbre que instalaste desde la web, y está abierta. Ciérrala y seguimos. No he cambiado nada.',
+      },
+      sin_mudar: {
+        titulo: 'No he podido copiar tus datos',
+        texto: 'Están en la Lumbre que instalaste desde la web, y siguen como estaban. Aquí no he dejado nada a medias. Mira si queda sitio en el disco y vuelve a intentarlo.',
       },
       sin_actualizar: {
         titulo: 'No he podido actualizar tus datos',

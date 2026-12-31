@@ -8,7 +8,9 @@ use super::{
     habitos::{self, CambioPausas, Cambios, Habito, Nuevo, Pausa},
     hoy::{self, Animo, DatosTarjeta, EnTarjetas, Hoy, Pendiente},
     listas::{self, Elemento, Lista},
+    mudanza,
     objetivos::{self, Objetivo},
+    permiso::{self, Permiso},
     segunda::{self, Segunda},
     Almacen, Copia,
 };
@@ -24,11 +26,19 @@ use tauri::{App, AppHandle, Emitter, Manager, State};
 
 pub type Compartido<'a> = State<'a, Mutex<Almacen>>;
 
+/// La de la Microsoft Store.
+pub const TIENDA: bool = cfg!(feature = "tienda");
+/// La carpeta de la descargada de la web. No sale de la configuración: la de la tienda tiene otro identificador.
+const LA_DE_LA_WEB: &str = "io.github.gecasas.lumbre";
+
 /// Lo real, el desarrollo y la medición no comparten carpeta.
 const VARIANTE: &str = if cfg!(feature = "medir") {
     ".medicion"
 } else if cfg!(debug_assertions) {
     ".desarrollo"
+} else if cfg!(all(feature = "tienda", not(windows))) {
+    // La de la tienda solo existe en Windows: en Linux se compila para probarla.
+    ".prueba"
 } else {
     ""
 };
@@ -41,32 +51,49 @@ fn elegir_carpeta(datos: &Path, identificador: &str, forzada: Option<PathBuf>) -
 pub fn preparar(app: &App) -> tauri::Result<()> {
     let forzada = env::var_os("LUMBRE_DATOS").map(PathBuf::from);
     // La local: en Windows, la otra puede viajar a los demás ordenadores de una empresa. En Linux son la misma.
-    let carpeta = elegir_carpeta(
-        &app.path().local_data_dir()?,
-        &app.config().identifier,
-        forzada,
-    );
-    let mut almacen = Almacen::abrir(&carpeta, &app.package_info().version.to_string());
+    let datos = app.path().local_data_dir()?;
+    let carpeta = if TIENDA {
+        // Windows borra lo que un paquete guarda en AppData al desinstalarlo. Aquí, no.
+        elegir_carpeta(&app.path().home_dir()?, "Lumbre", forzada)
+    } else {
+        elegir_carpeta(&datos, &app.config().identifier, forzada)
+    };
+    let vieja = match es_la_real() {
+        true => Some(datos.join(LA_DE_LA_WEB)),
+        false => env::var_os("LUMBRE_VIEJA").map(PathBuf::from),
+    };
+    let vieja = vieja.filter(|_| TIENDA);
+    let mut almacen = Almacen::abrir(&carpeta, vieja, &version(app.handle()), TIENDA);
+    let falta_permiso = almacen.falta_permiso();
     let (timbre, llamadas) = mpsc::channel();
     // Otra ventana no puede llevar las copias a la vez que la que manda.
-    if almacen.cerrojo.is_some() {
+    if almacen.cerrojo.is_some() || falta_permiso {
         almacen.timbre = Some(timbre);
     }
     app.manage(Mutex::new(almacen));
     app.manage(Google::nuevo(
         &carpeta,
         es_la_real(),
+        TIENDA,
         env::var("LUMBRE_GOOGLE").ok(),
     ));
-    let segunda = Arc::new(Segunda::abrir(&carpeta));
+    let segunda = Arc::new(Segunda::abrir(&carpeta, TIENDA));
     app.manage(segunda.clone());
     let aviso = app.handle().clone();
     std::thread::spawn(move || {
+        // El primer aviso llega al aceptar.
+        if falta_permiso && llamadas.recv().is_err() {
+            return;
+        }
         segunda::vigilar(&segunda, &llamadas, || {
             let _ = aviso.emit("copias", ());
         })
     });
     Ok(())
+}
+
+fn version(app: &AppHandle) -> String {
+    app.package_info().version.to_string()
 }
 
 /// La app de diario con sus datos de siempre. Con otra carpeta es una prueba.
@@ -109,6 +136,11 @@ pub enum Apertura {
         contenido: Box<Contenido>,
         aviso_copia: Option<Texto>,
     },
+    /// Solo en la de la tienda, antes de guardar nada.
+    SinPermiso {
+        /// Al aceptar se copiarán los datos de la de la web.
+        trae: bool,
+    },
     Problema {
         #[serde(flatten)]
         problema: Problema,
@@ -121,6 +153,11 @@ pub enum Apertura {
 #[tauri::command(async)]
 pub fn cargar(almacen: Compartido) -> Res<Apertura> {
     let almacen = tomar(&almacen)?;
+    if almacen.falta_permiso() {
+        return Ok(Apertura::SinPermiso {
+            trae: almacen.hay_que_traer(),
+        });
+    }
     Ok(match &almacen.conexion {
         Ok(base) => {
             let (habitos, pausas) = habitos::leer(base)?;
@@ -146,6 +183,78 @@ pub fn cargar(almacen: Compartido) -> Res<Apertura> {
             copias: almacen.listar_copias().unwrap_or_default(),
         },
     })
+}
+
+/// Lo que solo cuenta la versión de la tienda.
+#[derive(Serialize)]
+pub struct Tienda {
+    /// Dónde están los datos.
+    ruta: String,
+    permiso: Option<Permiso>,
+    mudanza: Option<Mudada>,
+}
+
+/// Lo que hay que decir una vez, después de traer los datos de la otra.
+#[derive(Serialize)]
+pub struct Mudada {
+    segunda: Option<String>,
+    /// Los nombres de los que no tienen aquí su enlace.
+    calendarios: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn de_la_tienda(app: AppHandle) -> Res<Option<Tienda>> {
+    if !TIENDA {
+        return Ok(None);
+    }
+    aparte(app, |app, _| {
+        let almacen = app.state::<Mutex<Almacen>>();
+        let carpeta = tomar(&almacen)?.carpeta.clone();
+        let mudanza = match mudanza::nota(&carpeta) {
+            Some(nota) => Some(Mudada {
+                segunda: nota.segunda,
+                calendarios: app.state::<Google>().sin_enlace(&almacen)?,
+            }),
+            None => None,
+        };
+        Ok(Some(Tienda {
+            ruta: carpeta.display().to_string(),
+            permiso: permiso::leer(&carpeta),
+            mudanza,
+        }))
+    })
+    .await
+}
+
+#[tauri::command(async)]
+pub fn mudanza_vista(almacen: Compartido) -> Res<()> {
+    mudanza::nota_vista(&tomar(&almacen)?.carpeta)
+}
+
+/// Deja que Lumbre guarde datos en este ordenador, y los abre.
+#[tauri::command(async)]
+pub fn aceptar(app: AppHandle, almacen: Compartido) -> Res<()> {
+    tomar(&almacen)?.aceptar(&version(&app))
+}
+
+/// Quien no acepta. No queda nada que guardar ni que soltar.
+#[tauri::command]
+pub fn salir(app: AppHandle) {
+    app.exit(0);
+}
+
+/// Después de cerrar la otra Lumbre.
+#[tauri::command(async)]
+pub fn reintentar(app: AppHandle, almacen: Compartido) -> Res<()> {
+    tomar(&almacen)?.reintentar(&version(&app));
+    Ok(())
+}
+
+/// La carpeta de los datos, en el explorador de archivos.
+#[tauri::command(async)]
+pub fn abrir_carpeta(almacen: Compartido) -> Res<()> {
+    let carpeta = tomar(&almacen)?.carpeta.clone();
+    crate::en_el_explorador(&carpeta)
 }
 
 #[tauri::command(async)]

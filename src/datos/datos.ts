@@ -9,7 +9,7 @@ import type { Elemento, ElementoGuardado, Lista, ListaGuardada } from '../listas
 import type { Objetivo, Paso } from '../objetivos/tipos'
 import type { Fecha } from '../reloj/fechas'
 
-export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso' | 'sin_actualizar'
+export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso' | 'sin_actualizar' | 'otra_abierta' | 'sin_mudar'
 
 export interface Copia {
   nombre: string
@@ -68,6 +68,8 @@ export type Apertura =
       /** Por qué falló la última copia diaria, si falló. */
       avisoCopia: string | null
     })
+  /** Solo en la de la Microsoft Store: nada se guarda hasta aceptar. Con `trae`, al hacerlo copia los datos de la de la web. */
+  | { clase: 'sin_permiso'; trae: boolean }
   /** No se puede escribir hasta restaurar, importar o empezar de cero. */
   | { clase: 'problema'; problema: ClaseProblema; detalle: string; copias: Copia[] }
 
@@ -98,6 +100,24 @@ export type PendienteGuardado = Guardado<Pendiente>
 export type ObjetivoGuardado = Omit<Guardado<Objetivo>, 'pasos'> & { pasos: Guardado<Paso>[] }
 /** Una tarjeta puede ser de un hábito o ir suelta. */
 export type EnTarjetas = { habito: number } | { suelta: number }
+
+/** Lo que hay que contar una vez, después de copiar los datos de la Lumbre de la web. */
+export interface Mudanza {
+  /** La segunda carpeta que usaba la otra. */
+  segunda: string | null
+  /** Los que hay que volver a conectar. */
+  calendarios: string[]
+}
+/** Lo que se aceptó: qué versión del texto y cuándo, como `2026-12-31T18-05-00`. */
+export interface Permiso {
+  texto: number
+  fecha: string
+}
+export interface Lugar {
+  ruta: string
+  permiso: Permiso | null
+  mudanza: Mudanza | null
+}
 
 export type PausaNueva = Omit<Pausa, 'id'> & { id: number | null }
 
@@ -203,6 +223,18 @@ export interface Datos {
   exportar(): Promise<string>
   /** Sustituye todo, después de guardar una copia. */
   importar(texto: string): Promise<void>
+  /** Solo en la versión de la Microsoft Store; en las demás, `null`. */
+  lugar(): Promise<Lugar | null>
+  /** En el explorador de archivos. */
+  abrirCarpeta(): Promise<void>
+  /** El aviso de la mudanza no vuelve a salir. */
+  mudanzaVista(): Promise<void>
+  /** Deja que Lumbre guarde datos en este ordenador, y los abre. */
+  aceptar(): Promise<void>
+  /** Cierra Lumbre sin guardar nada. */
+  salir(): Promise<void>
+  /** Vuelve a abrir los datos, después de cerrar la otra Lumbre. */
+  reintentar(): Promise<void>
   /** Solo si la base de datos no se puede usar. La vieja se aparta, no se borra. */
   empezarDeCero(): Promise<void>
 }

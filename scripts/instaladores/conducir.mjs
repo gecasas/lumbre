@@ -5,7 +5,8 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const WINDOWS = process.platform === 'win32'
-export const APP = WINDOWS ? `${process.env.LOCALAPPDATA}\\Lumbre\\lumbre.exe` : '/usr/bin/lumbre'
+/** `LUMBRE_APP` lanza otra: la que va dentro del paquete de la tienda. */
+export const APP = process.env.LUMBRE_APP ?? (WINDOWS ? `${process.env.LOCALAPPDATA}\\Lumbre\\lumbre.exe` : '/usr/bin/lumbre')
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export async function hasta(que, prueba, ms = 20000) {
@@ -23,7 +24,16 @@ export async function hasta(que, prueba, ms = 20000) {
 
 const PUERTO = 9222
 const paginas = async () => (await (await fetch(`http://127.0.0.1:${PUERTO}/json/list`)).json()).filter((p) => p.type === 'page' && p.url.includes('tauri.localhost'))
-const lanzar = () => spawn(APP, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }, stdio: 'ignore', detached: true }).unref()
+/** Una app de la tienda se abre como desde el menú Inicio, y así no hereda las variables: van a las del usuario. */
+function lanzarDeLaTienda() {
+  const { LUMBRE_DATOS, LUMBRE_VIEJA, LUMBRE_GOOGLE } = process.env
+  const variables = { LUMBRE_DATOS, LUMBRE_VIEJA, LUMBRE_GOOGLE, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }
+  // Cada cambio avisa a todas las ventanas y tarda: solo lo que no esté ya.
+  const poner = Object.entries(variables).map(([v, valor]) => `if ([Environment]::GetEnvironmentVariable('${v}', 'User') -ne ${valor ? `'${valor}'` : '$null'}) { [Environment]::SetEnvironmentVariable('${v}', ${valor ? `'${valor}'` : '$null'}, 'User') }`)
+  const r = spawnSync('powershell', ['-NoProfile', '-Command', `${poner.join('; ')}; Start-Process '${APP}'`], { encoding: 'utf8', timeout: 60000 })
+  if (r.status) throw new Error(`No se abre: ${r.stderr}`)
+}
+const lanzar = () => APP.startsWith('shell:') ? lanzarDeLaTienda() : spawn(APP, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }, stdio: 'ignore', detached: true }).unref()
 
 /** Lo mismo que los botones de la ventana y la barra de tareas: `minimizar`, `restaurar`, `cerrar` o `cerrar-otra`. */
 export function ventana(que) {
@@ -66,8 +76,9 @@ async function conectar(pagina) {
     },
     async tecla(key, { ctrl = false, mayus = false } = {}) {
       const modifiers = (ctrl ? 2 : 0) + (mayus ? 8 : 0)
-      const codigo = { Escape: 27, Enter: 13 }[key] ?? key.toUpperCase().charCodeAt(0)
-      for (const type of ['rawKeyDown', 'keyUp']) await pedir('Input.dispatchKeyEvent', { type, key, modifiers, windowsVirtualKeyCode: codigo, code: key.length === 1 ? `Key${key.toUpperCase()}` : key })
+      const codigo = { Escape: 27, Enter: 13, Tab: 9 }[key] ?? key.toUpperCase().charCodeAt(0)
+      // Sin su texto, Intro no pulsa los botones.
+      for (const type of [key === 'Enter' ? 'keyDown' : 'rawKeyDown', 'keyUp']) await pedir('Input.dispatchKeyEvent', { type, key, ...(key === 'Enter' && type === 'keyDown' && { text: '\r' }), modifiers, windowsVirtualKeyCode: codigo, code: key.length === 1 ? `Key${key.toUpperCase()}` : key })
     },
     async captura(ruta) { writeFileSync(ruta, Buffer.from((await pedir('Page.captureScreenshot')).data, 'base64')) },
     soltar: () => ws.close(),
@@ -115,7 +126,7 @@ async function abrirEnLinux() {
     clic: (x, y) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] }),
     mantener: (x, y, ms) => pedir('POST', `${s}/actions`, { actions: [{ type: 'pointer', id: 'raton', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 0 }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: ms }, { type: 'pointerUp', button: 0 }] }] }),
     tecla(key, { ctrl = false, mayus = false } = {}) {
-      const teclas = [...(ctrl ? ['\uE009'] : []), ...(mayus ? ['\uE008'] : []), { Escape: '\uE00C', Enter: '\uE007' }[key] ?? key]
+      const teclas = [...(ctrl ? ['\uE009'] : []), ...(mayus ? ['\uE008'] : []), { Escape: '\uE00C', Enter: '\uE007', Tab: '\uE004' }[key] ?? key]
       return pedir('POST', `${s}/actions`, { actions: [{ type: 'key', id: 'teclado', actions: [...teclas.map((value) => ({ type: 'keyDown', value })), ...teclas.toReversed().map((value) => ({ type: 'keyUp', value }))] }] })
     },
     captura: async (ruta) => writeFileSync(ruta, Buffer.from(await pedir('GET', `${s}/screenshot`), 'base64')),

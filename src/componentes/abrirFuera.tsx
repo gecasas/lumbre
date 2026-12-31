@@ -29,7 +29,7 @@ export const Abierto = ({ como, direccion }: Pagina) => (
   </p>
 )
 
-export function BotonCopiar({ texto }: { texto: string }) {
+export function BotonCopiar({ texto, rotulo = tx.componentes.copiarEnlace }: { texto: string; rotulo?: string }) {
   const [estado, setEstado] = useState<'' | 'si' | 'no'>('')
   const campo = useRef<HTMLInputElement>(null)
   const copiar = async () => {
@@ -42,7 +42,7 @@ export function BotonCopiar({ texto }: { texto: string }) {
   return (
     <>
       <input ref={campo} className="copiar-a-mano" hidden={estado !== 'no'} readOnly value={texto} aria-label={tx.componentes.direccion} />
-      <button type="button" className="boton" onClick={() => void copiar()}><Icono id={estado === 'si' ? 'hecho' : 'enlace'} />{estado === 'si' ? tx.componentes.copiado : tx.componentes.copiarEnlace}</button>
+      <button type="button" className="boton" onClick={() => void copiar()}><Icono id={estado === 'si' ? 'hecho' : 'enlace'} />{estado === 'si' ? tx.componentes.copiado : rotulo}</button>
     </>
   )
 }

@@ -32,8 +32,7 @@ export function AjusteIdioma() {
 }
 
 /** Lo primero de todo, la primera vez. Se dice en los dos idiomas, con el del sistema delante y ya elegido. */
-export function PrimerIdioma() {
-  const { tienda } = useApp()
+export function PrimerIdioma({ alElegir }: { alElegir: (i: Idioma) => void }) {
   const orden = [idioma, ...IDIOMAS.filter((i) => i !== idioma)]
   return (
     <main className="contenido bienvenida">
@@ -41,7 +40,7 @@ export function PrimerIdioma() {
       {orden.slice(1).map((i) => <p key={i} lang={i}>{TEXTOS[i].idioma.elige}</p>)}
       <div className="idiomas">
         {orden.map((i, n) => (
-          <button key={i} lang={i} className={n ? 'boton' : 'boton boton-principal'} autoFocus={!n} onClick={() => tienda.ajustar(CLAVE_IDIOMA, i)}>{NOMBRES[i]}</button>
+          <button key={i} lang={i} className={n ? 'boton' : 'boton boton-principal'} autoFocus={!n} onClick={() => alElegir(i)}>{NOMBRES[i]}</button>
         ))}
       </div>
       {orden.map((i) => <p key={i} className="suave" lang={i}>{TEXTOS[i].idioma.cuando}</p>)}

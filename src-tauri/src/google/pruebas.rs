@@ -59,7 +59,7 @@ impl Prueba {
         let n = N.fetch_add(1, Ordering::Relaxed);
         let carpeta = env::temp_dir().join(format!("lumbre-google-{}-{n}", process::id()));
         fs::create_dir_all(&carpeta).unwrap();
-        let almacen = Mutex::new(Almacen::abrir(&carpeta, "1.0.0"));
+        let almacen = Mutex::new(Almacen::abrir(&carpeta, None, "1.0.0", false));
         Prueba {
             carpeta,
             llavero: DeMentira::default(),
@@ -318,9 +318,14 @@ fn con_la_base_danada_se_dice_cuantos_aunque_no_su_nombre() {
         .unwrap();
     let con_uno = p.almacen.lock().unwrap().copia_a_mano().unwrap();
     // Cerrarla primero: si no, el cerrojo no deja abrirla otra vez.
-    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta.join("otra"), "1.0.0"));
+    p.almacen = Mutex::new(Almacen::abrir(
+        &p.carpeta.join("otra"),
+        None,
+        "1.0.0",
+        false,
+    ));
     fs::write(p.carpeta.join("lumbre.db"), b"esto no es una base").unwrap();
-    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta, "1.0.0"));
+    p.almacen = Mutex::new(Almacen::abrir(&p.carpeta, None, "1.0.0", false));
     assert!(calendarios(&p.almacen).is_err());
     let avisa = |copia: &str| {
         let nueva = p.almacen.lock().unwrap().leer_copia(copia).unwrap();
@@ -337,8 +342,10 @@ fn con_la_base_danada_se_dice_cuantos_aunque_no_su_nombre() {
 fn la_app_de_prueba_no_usa_las_entradas_de_la_real() {
     // Crear el objeto no abre el llavero.
     let servidor = Some("http://127.0.0.1:9".to_string());
-    let real = Google::nuevo(Path::new("/no-existe"), true, servidor.clone());
-    let prueba = Google::nuevo(Path::new("/no-existe"), false, servidor.clone());
+    let real = Google::nuevo(Path::new("/no-existe"), true, false, servidor.clone());
+    let tienda = Google::nuevo(Path::new("/no-existe"), true, true, servidor.clone());
+    let prueba = Google::nuevo(Path::new("/no-existe"), false, true, servidor.clone());
     // Y la real no se puede desviar de Google.
-    assert_eq!((real.de_prueba, prueba.de_prueba), (None, servidor));
+    assert_eq!((real.de_prueba, tienda.de_prueba), (None, None));
+    assert_eq!(prueba.de_prueba, servidor);
 }

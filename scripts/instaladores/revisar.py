@@ -8,7 +8,8 @@ from pathlib import Path
 
 ARCHIVOS_NO = re.compile(r"\.(db|sqlite3?|json|bak|pem|key|p12|env|log|map|ts|tsx|zip)$|copias|capturas|\.prueba", re.I)
 # El identificador de la app lleva el usuario de GitHub: es el nombre de la carpeta de los datos y no sale en pantalla.
-PERMITIDO = re.compile(rb"io\.github\.gecasas\.lumbre")
+# La política de privacidad se enlaza en el repositorio, que es público.
+PERMITIDO = re.compile(rb"io\.github\.gecasas\.lumbre|github\.com/gecasas/lumbre")
 DENTRO_NO = {
     # «German» a secas no vale: el diccionario de Brotli, que va dentro del programa, trae «Germany» y «German law».
     "nombre": rb"(?i)germ\xc3\xa1n|german(?=cg|[/\\\\@])|gecasas|casas gil",

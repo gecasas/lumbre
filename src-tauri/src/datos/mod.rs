@@ -11,8 +11,10 @@ mod habitos;
 mod hoy;
 mod json;
 mod listas;
+pub mod mudanza;
 mod objetivos;
 pub mod ordenes;
+mod permiso;
 #[cfg(test)]
 mod pruebas;
 pub mod segunda;
@@ -22,6 +24,7 @@ use base::{
     asentar, carpeta_privada, copiar, fallo, problema, tal, ClaseProblema, Fallo, Problema, Res,
     MIGRACIONES,
 };
+use mudanza::Mudanza;
 use rusqlite::{Connection, Transaction, TransactionBehavior};
 use serde::Serialize;
 use std::{
@@ -74,18 +77,32 @@ pub struct Almacen {
     aviso_copia: Option<Texto>,
     /// Suena con cada copia nueva, para que la segunda carpeta se ponga al día.
     timbre: Option<Sender<()>>,
+    /// La carpeta de la Lumbre de la web, si esta es la de la tienda. Solo se lee.
+    vieja: Option<PathBuf>,
+    /// Lo de la otra no ha podido venir. Mientras tanto, las copias que se ofrecen son las suyas.
+    por_mudar: bool,
+    /// La de la tienda no guarda nada hasta que se acepta.
+    pide_permiso: bool,
 }
 
 impl Almacen {
-    pub fn abrir(carpeta: &Path, version: &str) -> Self {
-        Self::abrir_con(carpeta, Box::new(hora_local), MIGRACIONES, version)
+    pub fn abrir(
+        carpeta: &Path,
+        vieja: Option<PathBuf>,
+        version: &str,
+        pide_permiso: bool,
+    ) -> Self {
+        let reloj = Box::new(hora_local);
+        Self::abrir_con(carpeta, vieja, reloj, MIGRACIONES, version, pide_permiso)
     }
 
     fn abrir_con(
         carpeta: &Path,
+        vieja: Option<PathBuf>,
         reloj: Reloj,
         migraciones: &'static [&'static str],
         version: &str,
+        pide_permiso: bool,
     ) -> Self {
         let mut almacen = Almacen {
             carpeta: carpeta.to_path_buf(),
@@ -95,15 +112,78 @@ impl Almacen {
             conexion: Err(problema(ClaseProblema::SinAcceso, SinAbrir)),
             aviso_copia: None,
             timbre: None,
+            vieja,
+            por_mudar: false,
+            pide_permiso,
         };
-        let cerrojo = almacen.echar_cerrojo();
-        let estrena = almacen.estrena(version);
-        almacen.conexion = cerrojo.and_then(|()| almacen.conectar());
-        almacen.copia_diaria();
-        if let Err(e) = almacen.anotar_version(version, estrena) {
-            almacen.aviso_copia.get_or_insert(e.0);
-        }
+        almacen.arrancar(version);
         almacen
+    }
+
+    /// Con el cerrojo echado ya se dio: que falle una lectura no saca la pregunta en mitad de la sesión.
+    fn falta_permiso(&self) -> bool {
+        self.pide_permiso && self.cerrojo.is_none() && permiso::leer(&self.carpeta).is_none()
+    }
+
+    /// Lo anota y sigue como al abrir. Si no se puede anotar, no se guarda nada más.
+    fn aceptar(&mut self, version: &str) -> Res<()> {
+        if self.falta_permiso() {
+            permiso::guardar(&self.carpeta, (self.reloj)()?)?;
+        }
+        self.reintentar(version);
+        if self.cerrojo.is_none() {
+            // La manda otra ventana: las copias son cosa suya.
+            self.timbre = None;
+        }
+        self.avisar();
+        Ok(())
+    }
+
+    /// Si al aceptar habrá que traer algo de la Lumbre de la web. Solo mira.
+    fn hay_que_traer(&self) -> bool {
+        let vieja = self.vieja.as_ref();
+        vieja.is_some_and(|vieja| self.mudanza(vieja).traera().unwrap_or(false))
+    }
+
+    fn arrancar(&mut self, version: &str) {
+        if self.falta_permiso() {
+            return;
+        }
+        let listo = self
+            .echar_cerrojo()
+            .and_then(|()| self.traer_lo_de_la_otra());
+        let estrena = self.estrena(version);
+        self.conexion = listo.and_then(|()| self.conectar());
+        self.copia_diaria();
+        if let Err(e) = self.anotar_version(version, estrena) {
+            self.aviso_copia.get_or_insert(e.0);
+        }
+    }
+
+    /// Después de cerrar la otra Lumbre. Con los datos ya abiertos no hace nada.
+    fn reintentar(&mut self, version: &str) {
+        if self.conexion.is_err() {
+            self.arrancar(version);
+        }
+    }
+
+    fn mudanza<'a>(&'a self, vieja: &'a Path) -> Mudanza<'a> {
+        Mudanza {
+            vieja,
+            nueva: &self.carpeta,
+            maxima: self.migraciones.len(),
+            #[cfg(test)]
+            corte: Default::default(),
+        }
+    }
+
+    fn traer_lo_de_la_otra(&mut self) -> Result<(), Problema> {
+        let hecho = match &self.vieja {
+            Some(vieja) => self.mudanza(vieja).hacer(),
+            None => Ok(()),
+        };
+        self.por_mudar = hecho.is_err();
+        hecho
     }
 
     /// Si estos datos son de otra versión de la app. Con migraciones pendientes no cuenta: ya hacen su copia.
@@ -133,6 +213,9 @@ impl Almacen {
     }
 
     fn echar_cerrojo(&mut self) -> Result<(), Problema> {
+        if self.cerrojo.is_some() {
+            return Ok(());
+        }
         let sin_acceso = |e: std::io::Error| problema(ClaseProblema::SinAcceso, tal(e));
         carpeta_privada(&self.carpeta).map_err(sin_acceso)?;
         fs::create_dir_all(self.copias()).map_err(sin_acceso)?;
@@ -286,13 +369,20 @@ impl Almacen {
 
     /// De la más reciente a la más antigua.
     fn listar_copias(&self) -> Res<Vec<Copia>> {
-        listar_en(&self.copias())
+        match &self.vieja {
+            Some(vieja) if self.por_mudar => listar_en(&vieja.join("copias")),
+            _ => listar_en(&self.copias()),
+        }
     }
 
     /// Una copia de la carpeta principal, como quedaría al restaurarla. No cambia nada.
     pub(crate) fn leer_copia(&self, nombre: &str) -> Res<Connection> {
         if !self.listar_copias()?.iter().any(|c| c.nombre == nombre) {
             return fallo(CopiaNoExiste);
+        }
+        // Las de la otra, sin que SQLite toque su archivo.
+        if let (Some(vieja), true) = (&self.vieja, self.por_mudar) {
+            return self.leer_bytes(&fs::read(vieja.join("copias").join(nombre))?);
         }
         self.preparar(base::abrir_existente(
             &self.copias().join(nombre),
@@ -353,6 +443,11 @@ impl Almacen {
         match &mut self.conexion {
             Ok(actual) => base::volcar(nueva, actual),
             Err(_) => {
+                if let (Some(vieja), true) = (&self.vieja, self.por_mudar) {
+                    // Si no pueden venir, siguen en la otra: no es motivo para no dejar empezar.
+                    let _ = self.mudanza(vieja).solo_copias();
+                    self.por_mudar = false;
+                }
                 self.instalar(nueva)?;
                 self.conexion = self.conectar();
                 self.base().map(|_| ())
