@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { DondeEstan, useLugar } from '../ajustes/DondeEstan'
 import { Copias } from '../ajustes/Copias'
 import { CarpetasCopias } from '../ajustes/SegundaCarpeta'
 import { AjustesGoogle } from '../google/interfaz/AjustesGoogle'
@@ -26,6 +27,7 @@ export function Ajustes() {
   }, [tienda])
   useEffect(releer, [releer])
   const estado = tienda.leer()
+  const lugar = useLugar(tienda)
   return (
     <main className="contenido contenido-seccion contenido-estrecho">
       <h1>{tx.secciones.ajustes}</h1>
@@ -54,6 +56,7 @@ export function Ajustes() {
       <h2 className="subtitulo">{tx.ajustes.tusDatos}</h2>
       {estado.clase === 'lista' && estado.avisoCopia && <p role="alert" className="error">{tx.ajustes.copiaFallida} {estado.avisoCopia}</p>}
       <p className="suave">{tx.ajustes.dondeEstan}</p>
+      {lugar && <DondeEstan tienda={tienda} ruta={lugar.ruta} />}
       <p className="suave">{tx.ajustes.cadaDia}</p>
       <CarpetasCopias alCopiar={releer} />
       <p className="linea">

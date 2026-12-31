@@ -44,6 +44,7 @@ import { MenuLateral } from '../navegacion/MenuLateral'
 import { FormularioObjetivo } from '../objetivos/interfaz/FormularioObjetivo'
 import PanelSecreto, { PararPruebas } from '../paisaje/PanelSecreto'
 import { sumarDias, type Fecha } from '../reloj/fechas'
+import { AvisoMudanza, DondeEstan } from '../ajustes/DondeEstan'
 import { Carpetas } from '../ajustes/SegundaCarpeta'
 import type { EstadoCopias } from '../datos/datos'
 import { Ajustes } from '../secciones/Ajustes'
@@ -138,6 +139,9 @@ export async function montadas(
     ['ajustes con Google', google, <Ajustes />],
     ['ajustes con Google, sin enlace', googleMal, <Ajustes />],
     ['las dos carpetas', ano, <><Carpetas estado={COPIAS} elegida="/media/usb/Lumbre" ocupado={false} error="No se ha podido." alPulsar={nada} /><Carpetas estado={{ ...COPIAS, segunda: { ...COPIAS.segunda, clase: 'no_disponible' } }} elegida={null} ocupado error={null} alPulsar={nada} /></>],
+    ['dónde están los datos', ano, <main className="contenido contenido-seccion contenido-estrecho"><DondeEstan tienda={ano.tienda} ruta="C:/Users/Ejemplo/Lumbre" /></main>],
+    ['tus datos ya están aquí', ano, <AvisoMudanza mudanza={{ segunda: 'E:/Copias de seguridad/Lumbre', calendarios: ['Trabajo', 'Familia', 'Cumpleaños'] }} {...cerrar} />],
+    ['tus datos ya están aquí, sin más', ano, <AvisoMudanza mudanza={{ segunda: null, calendarios: [] }} {...cerrar} />],
     ['hábitos', ano, <Habitos />],
     ['dinero', ano, <Dinero />],
     ['dinero vacío', await crear({}), <Dinero />],
@@ -204,6 +208,8 @@ export async function montadas(
     ['panel secreto', ano, <PanelSecreto ahora={ahora} alCerrar={nada} />],
     ['panel secreto, probando logros', ano, <aside className="secreto"><PararPruebas quedan={2} alParar={nada} /></aside>],
     ['problema', ano, <Problema apertura={{ clase: 'problema', problema: 'danada', detalle: 'El archivo no se lee.', copias: [{ nombre: 'a', tipo: 'diaria', fecha: hoy, bytes: 1 }] }} tienda={ano.tienda} />],
+    ['cierra la otra', ano, <Problema apertura={{ clase: 'problema', problema: 'otra_abierta', detalle: 'Mientras está abierta, sus datos pueden cambiar a mitad de la copia.', copias: [] }} tienda={ano.tienda} />],
+    ['sin poder copiar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_mudar', detalle: 'Archivo: No queda sitio.', copias: [] }} tienda={ano.tienda} />],
     ['sin actualizar', ano, <Problema apertura={{ clase: 'problema', problema: 'sin_actualizar', detalle: 'Hay una copia de como estaban.', copias: [] }} tienda={ano.tienda} />],
   ]
   return lista.map(([nombre, contexto, que]) => ({ nombre, nodo: <ContextoEstilo value={estilo}>{envolver(contexto, que)}</ContextoEstilo> }))

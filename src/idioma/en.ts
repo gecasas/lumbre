@@ -170,6 +170,20 @@ export const en: Textos = {
     creditoAntes: 'Weather by',
     creditoDespues: ', licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0); Lumbre works out the average temperatures. Cities are searched there too, with data from GeoNames (geonames.org), also CC BY 4.0.',
   },
+  lugar: {
+    estanEn: 'It’s in',
+    abrir: 'Open the folder',
+    copiarRuta: 'Copy the path',
+    alDesinstalar: 'Uninstalling Lumbre doesn’t delete it: if you install it again, it’s still there. Nor does it delete the backups in the second folder, anything you’ve exported or the links to your Google calendars.',
+    comoBorrar: 'To delete everything, remove your Google calendars here, uninstall Lumbre, and delete that folder, the second one if you use it and anything you’ve exported to Documents.',
+    yaEstan: 'Your data is here now',
+    usaEsta: 'I’ve copied it from the Lumbre you installed from the website, backups included. From now on, use only this one: what you add in one doesn’t reach the other.',
+    quitaLaOtra: 'Once you’ve checked it’s all here, uninstall the other one. Nothing here gets deleted.',
+    falta: 'This isn’t copied. Set it up again in Settings:',
+    otraSegunda: 'The second folder for your backups. It was',
+    reconecta: (cuales: string) => `The Google Calendar links. Connect ${cuales} again.`,
+    entendido: 'Got it',
+  },
   bienvenida: {
     deCero: 'Start from scratch',
     titulo: 'Welcome to Lumbre',
@@ -187,6 +201,8 @@ export const en: Textos = {
     sinDatos: 'Start with no data at all?',
     seAparta: 'What’s there now is moved to the “apartadas” folder, not deleted.',
     deCero: 'Start from scratch…',
+    yaCerrada: 'I’ve closed it',
+    otraVez: 'Try again',
     clases: {
       falta: {
         titulo: 'I can’t find your data',
@@ -207,6 +223,14 @@ export const en: Textos = {
       sin_acceso: {
         titulo: 'I can’t open your data',
         texto: 'It could be permissions, or the drive. I haven’t changed anything.',
+      },
+      otra_abierta: {
+        titulo: 'Close the other Lumbre',
+        texto: 'I’m about to copy the data from the Lumbre you installed from the website, and it’s open. Close it and we’ll carry on. I haven’t changed anything.',
+      },
+      sin_mudar: {
+        titulo: 'I couldn’t copy your data',
+        texto: 'It’s in the Lumbre you installed from the website, just as it was. I haven’t left anything half done here. Check there’s space left on the drive and try again.',
       },
       sin_actualizar: {
         titulo: 'I couldn’t update your data',

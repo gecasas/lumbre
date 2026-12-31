@@ -18,13 +18,17 @@ export const pideEnlace = (m: MotivoGoogle | null): boolean => m === 'enlace' ||
 
 export const textoFallo = (m: MotivoGoogle): string => tx.google.fallos[m]
 
+const enLista = (cuales: readonly string[]): string => (cuales.length > 1 ? tx.comun.y(cuales.slice(0, -1).join(', '), cuales.at(-1)!) : cuales[0]!)
+
+/** Los que vienen de la otra Lumbre sin su enlace. Al menos uno. */
+export const textoMudados = (nombres: readonly string[]): string => tx.lugar.reconecta(enLista(nombres.map((n) => tx.comun.entreComillas(n))))
+
 /** Antes de restaurar o importar. Vacío si ninguno pierde su enlace. */
 export function textoReconectar({ nombres, sinNombre }: PorReconectar): string {
   const cuales = nombres.map((n) => tx.comun.entreComillas(n))
   if (sinNombre) cuales.push(tx.google.sinNombre(sinNombre))
   if (!cuales.length) return ''
-  const lista = cuales.length > 1 ? tx.comun.y(cuales.slice(0, -1).join(', '), cuales.at(-1)!) : cuales[0]!
-  return tx.google.reconectar(lista, nombres.length + sinNombre === 1)
+  return tx.google.reconectar(enLista(cuales), nombres.length + sinNombre === 1)
 }
 
 /** Lo que se dice de un calendario en Ajustes. */

@@ -9,7 +9,7 @@ import type { Elemento, ElementoGuardado, Lista, ListaGuardada } from '../listas
 import type { Objetivo, Paso } from '../objetivos/tipos'
 import type { Fecha } from '../reloj/fechas'
 
-export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso' | 'sin_actualizar'
+export type ClaseProblema = 'falta' | 'danada' | 'mas_nueva' | 'en_uso' | 'sin_acceso' | 'sin_actualizar' | 'otra_abierta' | 'sin_mudar'
 
 export interface Copia {
   nombre: string
@@ -98,6 +98,18 @@ export type PendienteGuardado = Guardado<Pendiente>
 export type ObjetivoGuardado = Omit<Guardado<Objetivo>, 'pasos'> & { pasos: Guardado<Paso>[] }
 /** Una tarjeta puede ser de un hábito o ir suelta. */
 export type EnTarjetas = { habito: number } | { suelta: number }
+
+/** Lo que hay que contar una vez, después de copiar los datos de la Lumbre de la web. */
+export interface Mudanza {
+  /** La segunda carpeta que usaba la otra. */
+  segunda: string | null
+  /** Los que hay que volver a conectar. */
+  calendarios: string[]
+}
+export interface Lugar {
+  ruta: string
+  mudanza: Mudanza | null
+}
 
 export type PausaNueva = Omit<Pausa, 'id'> & { id: number | null }
 
@@ -203,6 +215,14 @@ export interface Datos {
   exportar(): Promise<string>
   /** Sustituye todo, después de guardar una copia. */
   importar(texto: string): Promise<void>
+  /** Solo en la versión de la Microsoft Store; en las demás, `null`. */
+  lugar(): Promise<Lugar | null>
+  /** En el explorador de archivos. */
+  abrirCarpeta(): Promise<void>
+  /** El aviso de la mudanza no vuelve a salir. */
+  mudanzaVista(): Promise<void>
+  /** Vuelve a abrir los datos, después de cerrar la otra Lumbre. */
+  reintentar(): Promise<void>
   /** Solo si la base de datos no se puede usar. La vieja se aparta, no se borra. */
   empezarDeCero(): Promise<void>
 }

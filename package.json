@@ -13,6 +13,7 @@
     "build": "node scripts/generar-icono.mjs && vite build",
     "compilar": "sh scripts/limites.sh tauri build --no-bundle",
     "compilar:medir": "sh scripts/limites.sh tauri build --no-bundle --features medir --config src-tauri/tauri.medir.conf.json",
+    "compilar:tienda": "sh scripts/limites.sh tauri build --no-bundle --features tienda --config src-tauri/tauri.tienda.conf.json",
     "prueba": "sh scripts/limites.sh --junto sh scripts/prueba.sh",
     "instalar": "sh scripts/instalar.sh",
     "test": "sh scripts/limites.sh vitest run",

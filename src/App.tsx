@@ -20,6 +20,7 @@ import { ConectarGoogle } from './google/interfaz/ConectarGoogle'
 import { DetalleGoogle } from './google/interfaz/DetalleGoogle'
 import { EditarGoogle } from './google/interfaz/EditarGoogle'
 import { useGoogle } from './google/useGoogle'
+import { AvisoMudanza, useLugar } from './ajustes/DondeEstan'
 import { useAvisoCopias } from './ajustes/useCopias'
 import { FormularioHabito } from './habitos/interfaz/FormularioHabito'
 import { FormularioPausas } from './habitos/interfaz/FormularioPausas'
@@ -136,7 +137,11 @@ export function App({ tienda, cartero }: { tienda: Tienda; cartero: Google }) {
   const elemento = dialogo?.cual === 'elemento' ? contenido.elementos.find((e) => e.id === id) : undefined
   const suLista = elemento && contenido.listas.find((l) => l.id === elemento.listaId)
   // A quien ya usaba Lumbre se le pregunta una vez, al abrirla. A quien empieza, en la bienvenida.
-  const preguntar = listo && !bienvenida && !tour && dialogo === null && tocaPreguntar(contenido.ajustes)
+  const mudanza = useLugar(tienda, listo)?.mudanza
+  const [enterado, setEnterado] = useState(false)
+  // Lo primero que se ve, antes que cualquier otra pregunta.
+  const mudada = listo && !bienvenida && !tour && dialogo === null && !enterado ? mudanza : null
+  const preguntar = listo && !bienvenida && !tour && dialogo === null && !mudada && tocaPreguntar(contenido.ajustes)
 
   if (estado.clase === 'problema') return <Problema apertura={estado} tienda={tienda} />
   return (
@@ -191,6 +196,7 @@ export function App({ tienda, cartero }: { tienda: Tienda; cartero: Google }) {
       {dialogo?.cual === 'conectar-google' && (dialogo.id === undefined || calendario) && <ConectarGoogle {...(calendario && { calendario })} alCerrar={cerrar} />}
       {dialogo?.cual === 'editar-google' && calendario && <EditarGoogle calendario={calendario} alCerrar={cerrar} />}
       {dialogo?.cual === 'ficha' && <FichaAlbum id={dialogo.ficha} alCerrar={cerrar} />}
+      {mudada && <AvisoMudanza mudanza={mudada} alCerrar={() => { setEnterado(true); void tienda.lugar.mudanzaVista().catch(() => undefined) }} />}
       {preguntar && <FormularioCumple primeraVez alCerrar={() => tienda.ajustar(CLAVE_PREGUNTADO, 'si')} />}
       {listo && !bienvenida && <Logros tour={tour} />}
       {hecho && <Aviso aviso={hecho} alQuitar={quitarHecho} />}

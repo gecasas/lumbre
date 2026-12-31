@@ -25,6 +25,12 @@ use std::{
 /// está puesto, por ejemplo. Escribir ahí llenaría el disco principal creyendo que hay dos copias.
 const MARCA: &str = "lumbre-copias.txt";
 const ID: &str = "Carpeta: ";
+/// La de la Microsoft Store. La otra no la reconoce como suya ni puede poner la suya encima, así que no escribe ahí.
+const ID_TIENDA: &str = "Carpeta (Microsoft Store): ";
+/// Si la carpeta elegida ya es de la otra, la de la tienda usa esta, dentro.
+const DENTRO: &str = "Lumbre Store";
+/// Delante del nombre de una copia de la otra.
+const FUERA: &str = "../";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Hecha {
@@ -68,6 +74,7 @@ pub struct Segunda {
     /// Se retiene mientras se copia. Por eso el estado va aparte: preguntar cómo va no puede esperar a un USB lento.
     anotado: Mutex<Option<Anotado>>,
     estado: Mutex<Estado>,
+    tienda: bool,
 }
 
 fn tomar<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -75,7 +82,7 @@ fn tomar<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Segunda {
-    pub fn abrir(datos: &Path) -> Self {
+    pub fn abrir(datos: &Path, tienda: bool) -> Self {
         let leido = match fs::read(datos.join("segunda.json")) {
             Ok(bytes) => serde_json::from_slice(&bytes).map(Some).map_err(|_| ()),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
@@ -95,6 +102,7 @@ impl Segunda {
             datos: datos.to_path_buf(),
             anotado: Mutex::new(anotado),
             estado: Mutex::new(estado),
+            tienda,
         }
     }
 
@@ -113,9 +121,32 @@ impl Segunda {
         asentar(&provisional, &self.datos.join("segunda.json"))
     }
 
-    /// Si esa carpeta puede ser la segunda. Devuelve su ruta entera.
+    fn id(&self) -> &'static str {
+        if self.tienda {
+            ID_TIENDA
+        } else {
+            ID
+        }
+    }
+
+    fn es_la_marcada(&self, anotado: &Anotado) -> bool {
+        leer_marca(Path::new(&anotado.ruta), self.id()).as_ref() == Some(&anotado.marca)
+    }
+
+    /// Donde copia la Lumbre de la web, si `ruta` es la de la tienda y está dentro.
+    fn la_de_la_otra<'a>(&self, ruta: &'a Path) -> Option<&'a Path> {
+        let fuera = ruta.parent()?;
+        (self.tienda && ruta.ends_with(DENTRO) && leer_marca(fuera, ID).is_some()).then_some(fuera)
+    }
+
+    /// Si esa carpeta puede ser la segunda. Devuelve su ruta entera, que puede no estar creada todavía.
     pub fn revisar(&self, ruta: &Path) -> Res<String> {
-        let entera = ruta.canonicalize().map_err(|_| Fallo(CarpetaNoSeAbre))?;
+        // Lo que se devolvió antes, que ahora vuelve confirmado.
+        let ruta = match self.la_de_la_otra(ruta) {
+            Some(fuera) if !ruta.exists() => fuera,
+            _ => ruta,
+        };
+        let mut entera = ruta.canonicalize().map_err(|_| Fallo(CarpetaNoSeAbre))?;
         if !entera.is_dir() {
             return fallo(NoEsCarpeta);
         }
@@ -128,6 +159,9 @@ impl Segunda {
         if entera.starts_with(&datos) || de_lumbre || es_la_misma(&entera, &self.principal()) {
             return fallo(CarpetaDeLumbre);
         }
+        if self.tienda && leer_marca(&entera, ID).is_some() {
+            entera.push(DENTRO);
+        }
         match sin_prefijo(&entera).to_str() {
             Some(texto) => Ok(texto.to_string()),
             None => fallo(CarpetaConLetrasRaras),
@@ -136,7 +170,10 @@ impl Segunda {
 
     pub fn usar(&self, ruta: &Path) -> Res<()> {
         let ruta = self.revisar(ruta)?;
-        let marca = marcar(Path::new(&ruta))?;
+        if self.la_de_la_otra(Path::new(&ruta)).is_some() {
+            fs::create_dir_all(&ruta).map_err(|e| Fallo(NoPuedoEscribir(e.to_string())))?;
+        }
+        let marca = marcar(Path::new(&ruta), self.id())?;
         let mut anotado = tomar(&self.anotado);
         let nuevo = match anotado.take() {
             // La misma de antes: lo que ya se puso sigue siendo suyo.
@@ -175,7 +212,7 @@ impl Segunda {
         let (clase, detalle) = match hecho {
             Ok(()) => (Clase::AlDia, None),
             // Un USB que se quita a mitad falla de mil maneras: lo que importa es que ya no está.
-            Err(_) if !es_la_marcada(anotado) => (Clase::NoDisponible, None),
+            Err(_) if !self.es_la_marcada(anotado) => (Clase::NoDisponible, None),
             Err(e) => (Clase::Fallo, Some(e.0)),
         };
         let ahora = describir(Some(anotado), clase, detalle);
@@ -185,7 +222,7 @@ impl Segunda {
     }
 
     fn llevar(&self, anotado: &mut Anotado) -> Res<()> {
-        if !es_la_marcada(anotado) {
+        if !self.es_la_marcada(anotado) {
             return fallo(CarpetaNoEsta);
         }
         let alli = PathBuf::from(&anotado.ruta);
@@ -206,7 +243,7 @@ impl Segunda {
                     anotado.hechas.insert(copia.nombre.clone(), hecha);
                     self.recordar(anotado)?;
                 }
-                Err(e) if !es_la_marcada(anotado) => return Err(e),
+                Err(e) if !self.es_la_marcada(anotado) => return Err(e),
                 // Una que falle no impide llevar las demás.
                 Err(e) => drop(primero.get_or_insert(e)),
             }
@@ -237,15 +274,34 @@ impl Segunda {
     /// Las que hay allí ahora mismo, también las de otro ordenador: para restaurar en uno nuevo.
     pub fn listar(&self) -> Res<Vec<Copia>> {
         match self.carpeta_a_mano()? {
-            Some(ruta) => listar_en(&ruta),
+            Some(ruta) => {
+                let mut copias = listar_en(&ruta)?;
+                // Las de la Lumbre de la web sirven para restaurar, pero ni se cambian ni se borran.
+                for c in self.la_de_la_otra(&ruta).map_or(Ok(vec![]), listar_en)? {
+                    if !copias
+                        .iter()
+                        .any(|x| (&x.nombre, x.bytes) == (&c.nombre, c.bytes))
+                    {
+                        copias.push(Copia {
+                            nombre: format!("{FUERA}{}", c.nombre),
+                            ..c
+                        });
+                    }
+                }
+                copias.sort_by(|a, b| b.fecha.cmp(&a.fecha));
+                Ok(copias)
+            }
             None => Ok(vec![]),
         }
     }
 
     pub fn leer(&self, nombre: &str) -> Res<Vec<u8>> {
         match self.carpeta_a_mano()? {
-            Some(ruta) if listar_en(&ruta)?.iter().any(|c| c.nombre == nombre) => {
-                Ok(fs::read(ruta.join(nombre))?)
+            Some(ruta) if self.listar()?.iter().any(|c| c.nombre == nombre) => {
+                Ok(match (nombre.strip_prefix(FUERA), ruta.parent()) {
+                    (Some(suya), Some(fuera)) => fs::read(fuera.join(suya))?,
+                    _ => fs::read(ruta.join(nombre))?,
+                })
             }
             _ => fallo(CopiaNoEsta),
         }
@@ -257,7 +313,9 @@ impl Segunda {
             return Ok(None);
         };
         let anotado: Option<Anotado> = serde_json::from_slice(&bytes).ok();
-        Ok(anotado.filter(es_la_marcada).map(|a| a.ruta.into()))
+        Ok(anotado
+            .filter(|a| self.es_la_marcada(a))
+            .map(|a| a.ruta.into()))
     }
 }
 
@@ -295,23 +353,25 @@ fn es_la_misma(a: &Path, b: &Path) -> bool {
     a.canonicalize().ok() == b.canonicalize().ok()
 }
 
-fn leer_marca(carpeta: &Path) -> Option<String> {
+fn leer_marca(carpeta: &Path, de: &str) -> Option<String> {
     let texto = fs::read_to_string(carpeta.join(MARCA)).ok()?;
-    let id = texto.lines().find_map(|l| l.strip_prefix(ID))?.trim();
+    let id = texto.lines().find_map(|l| l.strip_prefix(de))?.trim();
     (id.len() == 32).then(|| id.to_string())
 }
 
-fn es_la_marcada(anotado: &Anotado) -> bool {
-    leer_marca(Path::new(&anotado.ruta)).as_ref() == Some(&anotado.marca)
-}
-
 /// Pone la marca, o lee la que ya hubiera. De paso se sabe si ahí se puede escribir.
-fn marcar(carpeta: &Path) -> Res<String> {
-    if let Some(id) = leer_marca(carpeta) {
+fn marcar(carpeta: &Path, de: &str) -> Res<String> {
+    if let Some(id) = leer_marca(carpeta, de) {
         return Ok(id);
     }
+    if [ID, ID_TIENDA]
+        .iter()
+        .any(|otro| leer_marca(carpeta, otro).is_some())
+    {
+        return fallo(CarpetaDeLaOtraLumbre);
+    }
     let id = Almacen::clave_al_azar()?;
-    let texto = format!("{AvisoEnLaCarpeta}\n{ID}{id}\n");
+    let texto = format!("{AvisoEnLaCarpeta}\n{de}{id}\n");
     File::options()
         .write(true)
         .create_new(true)

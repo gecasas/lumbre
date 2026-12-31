@@ -36,6 +36,8 @@ pub enum Texto {
     FalloAlCopiar,
     CopiaNoExiste,
     CopiaNoSirve(Box<Texto>),
+    OtraLumbreAbierta,
+    EnLaOtraLumbre(Box<Texto>),
 
     NoEsJson {
         linea: usize,
@@ -102,6 +104,7 @@ pub enum Texto {
         nombre: String,
         motivo: Box<Texto>,
     },
+    CarpetaDeLaOtraLumbre,
     /// Lo que se lee en `lumbre-copias.txt`.
     AvisoEnLaCarpeta,
 
@@ -110,6 +113,10 @@ pub enum Texto {
     Cancelar,
     VentanaNoSeAbre,
     NavegadorNoSeAbre,
+    ExploradorNoSeAbre,
+    /// Solo hace falta en la versión de la tienda, que no lo puede traer dentro.
+    #[cfg_attr(not(all(windows, feature = "tienda")), allow(dead_code))]
+    FaltaWebView,
     SoloEnlacesWeb,
     NombreDeLista,
 

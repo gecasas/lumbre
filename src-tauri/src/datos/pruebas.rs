@@ -15,6 +15,8 @@ use std::{
     },
 };
 
+mod mudanza;
+
 struct Prueba {
     carpeta: PathBuf,
     ahora: Arc<Mutex<String>>,
@@ -42,7 +44,7 @@ impl Prueba {
     fn abrir_version(&self, migraciones: &'static [&'static str], version: &str) -> Almacen {
         let ahora = self.ahora.clone();
         let reloj = Box::new(move || Ok(ahora.lock().unwrap().clone()));
-        Almacen::abrir_con(&self.carpeta, reloj, migraciones, version)
+        Almacen::abrir_con(&self.carpeta, None, reloj, migraciones, version)
     }
     fn db(&self) -> PathBuf {
         self.carpeta.join("lumbre.db")
@@ -1947,7 +1949,7 @@ impl DosCarpetas {
         fs::create_dir_all(&usb).unwrap();
         let mut a = p.abrir();
         llenar(&mut a);
-        let s = Segunda::abrir(&p.carpeta);
+        let s = Segunda::abrir(&p.carpeta, false);
         assert_eq!(clase_de(&s), Clase::SinElegir);
         s.usar(&usb).unwrap();
         (DosCarpetas { p, usb }, a, s)
@@ -2005,7 +2007,7 @@ fn cada_copia_va_tambien_a_la_segunda_carpeta_y_se_puede_abrir() {
     }
     // Repetirlo no cambia nada, y abrir otra vez la app se acuerda.
     assert!(!s.poner_al_dia());
-    let otra = Segunda::abrir(&d.p.carpeta);
+    let otra = Segunda::abrir(&d.p.carpeta, false);
     otra.poner_al_dia();
     assert_eq!(otra.estado(), s.estado());
 }
@@ -2163,5 +2165,5 @@ fn dejar_de_usarla_no_borra_nada_y_volver_a_elegirla_no_repite() {
     assert_eq!(d.alli(), habia);
     // Si se pierde lo anotado, se dice: callarlo sería dejar de hacer copias.
     fs::write(d.p.carpeta.join("segunda.json"), "{roto").unwrap();
-    assert_eq!(clase_de(&Segunda::abrir(&d.p.carpeta)), Clase::Fallo);
+    assert_eq!(clase_de(&Segunda::abrir(&d.p.carpeta, false)), Clase::Fallo);
 }

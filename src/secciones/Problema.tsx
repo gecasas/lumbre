@@ -20,7 +20,10 @@ export function Problema({ apertura, tienda }: { apertura: Extract<Apertura, { c
       <h1>{titulo}</h1>
       <p>{texto}</p>
       <p className="suave">{apertura.detalle}</p>
-      {apertura.problema !== 'en_uso' && (
+      {(apertura.problema === 'otra_abierta' || apertura.problema === 'sin_mudar') && (
+        <p className="linea"><button className="boton boton-principal" disabled={ocupado} onClick={() => void ejecutar(() => tienda.hacer((d) => d.reintentar()))}>{apertura.problema === 'otra_abierta' ? tx.problema.yaCerrada : tx.problema.otraVez}</button></p>
+      )}
+      {apertura.problema !== 'en_uso' && apertura.problema !== 'otra_abierta' && (
         <>
           <h2 className="subtitulo">{tx.comun.recuperar}</h2>
           <Copias tienda={tienda} copias={apertura.copias} segunda={segunda} alAcabar={() => undefined} />

@@ -43,6 +43,7 @@ export interface Tienda {
   anadirElementos: (es: ElementoGuardado[]) => Promise<Elemento[]>
   /** Lo de las copias no cambia lo que se ve, así que no hace falta releer nada. */
   copias: DatosCopias
+  lugar: Pick<Datos, 'lugar' | 'abrirCarpeta' | 'mudanzaVista'>
   // Salen de la app y no cambian ningún dato.
   abrirEnlace: (direccion: string) => Promise<void>
   exportarCsv: (lista: string, texto: string) => Promise<string>
@@ -211,6 +212,7 @@ export function crearTienda(datos: Datos, arranque: Arranque = EN_ESPANOL): Tien
       )
     },
     copias: datos,
+    lugar: datos,
     abrirEnlace: (direccion) => datos.abrirEnlace(direccion),
     exportarCsv: (lista, texto) => datos.exportarCsv(lista, texto),
     cambiarElementos(es) {

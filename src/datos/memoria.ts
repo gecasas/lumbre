@@ -267,5 +267,9 @@ export function crearDatosEnMemoria(inicial: Partial<Contenido> = {}, ics: (id: 
     exportar: noDisponible,
     importar: noDisponible,
     empezarDeCero: noDisponible,
+    lugar: () => Promise.resolve(null),
+    abrirCarpeta: noDisponible,
+    mudanzaVista: () => Promise.resolve(),
+    reintentar: noDisponible,
   }
 }

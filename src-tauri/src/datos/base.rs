@@ -66,6 +66,10 @@ pub enum ClaseProblema {
     EnUso,
     /// El disco o los permisos no dejan leerla. No significa que esté dañada.
     SinAcceso,
+    /// Hay que traer los datos de la Lumbre de la web, y está abierta.
+    OtraAbierta,
+    /// No se han podido traer. Los suyos siguen donde estaban.
+    SinMudar,
     /// Está sana, pero no se ha podido pasar a la versión de esta app. Sigue como estaba.
     SinActualizar,
 }

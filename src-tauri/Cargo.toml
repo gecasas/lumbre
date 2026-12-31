@@ -24,11 +24,13 @@ gtk = "0.19.0"
 soup3 = "0.9.0"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62.2", features = ["Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
+windows = { version = "0.62.2", features = ["Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"] }
 
 [features]
 # Compilación de producción que además anota fps y arranque. Nunca en la app final.
 medir = []
+# La de la Microsoft Store: otra carpeta de datos, y trae los de la descargada de la web. Con `tauri.tienda.conf.json`.
+tienda = []
 
 [profile.release]
 codegen-units = 1

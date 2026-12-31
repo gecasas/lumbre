@@ -27,6 +27,8 @@ pub fn decir(texto: &Texto) -> String {
         BaseFunciona => "The database works: there’s nothing to replace.".into(),
         MalEstado => "The app has got itself into a bad state. Close it and open it again.".into(),
         FalloAlCopiar => "Something went wrong while backing up.".into(),
+        OtraLumbreAbierta => "While it’s open, its data could change halfway through the copy.".into(),
+        EnLaOtraLumbre(motivo) => format!("In the Lumbre from the website: {}", decir(motivo)),
         CopiaNoExiste => "That backup doesn’t exist.".into(),
         CopiaNoSirve(motivo) => format!("That backup can’t be used. {}", decir(motivo)),
 
@@ -87,12 +89,15 @@ pub fn decir(texto: &Texto) -> String {
         CopiaNoSeAbre { nombre, motivo } => {
             format!("The backup {nombre} can’t be opened. {}", decir(motivo))
         }
+        CarpetaDeLaOtraLumbre => "That folder belongs to another version of Lumbre. Choose another one: if they share a place, each could delete the other’s backups.".into(),
         AvisoEnLaCarpeta => "Lumbre keeps a second copy of your data in this folder, unencrypted.\nDon’t delete this file: it’s how Lumbre knows the folder is its own.".into(),
 
         EligeSegunda => "Choose the second folder for your backups".into(),
         Elegir => "Choose".into(),
         Cancelar => "Cancel".into(),
         VentanaNoSeAbre => "I couldn’t open the window for choosing the folder.".into(),
+        ExploradorNoSeAbre => "I couldn’t open the folder. You can copy the path and open it yourself.".into(),
+        FaltaWebView => "Lumbre needs Microsoft Edge WebView2 Runtime, and it isn’t on this computer. Click OK to open Microsoft’s page, install it and open Lumbre again.".into(),
         NavegadorNoSeAbre => "The browser couldn’t be opened.".into(),
         SoloEnlacesWeb => "Only links that start with http or https can be opened.".into(),
         // The file name of a list with no letters or numbers in it.

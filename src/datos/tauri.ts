@@ -119,5 +119,9 @@ export function crearDatosTauri(invocar: Invocar = invoke): Datos {
     exportar: () => pedir('exportar'),
     importar: (texto) => pedir('importar', { texto }),
     empezarDeCero: () => pedir('empezar_de_cero'),
+    lugar: () => sinCola('de_la_tienda'),
+    abrirCarpeta: () => sinCola('abrir_carpeta'),
+    mudanzaVista: () => pedir('mudanza_vista'),
+    reintentar: () => pedir('reintentar'),
   }
 }
