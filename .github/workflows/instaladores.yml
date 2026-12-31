@@ -5,8 +5,9 @@ name: Instaladores
 on:
   workflow_dispatch:
     inputs:
-      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux, tienda-minima, tienda, probar-tienda], default: todo }
+      que: { type: choice, options: [todo, windows, linux, probar-windows, probar-linux, tienda-minima, tienda, probar-tienda, probar-pendiente], default: todo }
       de: { description: 'Con «probar-…»: número de la ejecución que los compiló', default: '' }
+      suma: { description: 'Con «probar-pendiente»: el SHA-256 que tiene que tener el paquete', default: '' }
 permissions:
   contents: read
   actions: read
@@ -276,3 +277,41 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'tienda-${{ matrix.sistema }}-${{ matrix.vieja }}', path: capturas, retention-days: 7 }
+
+  # Un paquete ya hecho, sin compilar nada: solo los calendarios, el llavero y el aviso de WebView2.
+  probar-pendiente:
+    if: ${{ inputs.que == 'probar-pendiente' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2022, winapp: x64, extra: '-SinWebView' }
+          - { sistema: windows-2025, winapp: x64, extra: '-SinWebView' }
+          - { sistema: windows-11-arm, winapp: arm64, extra: '-Despejar' }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 30
+    env: { GH_TOKEN: "${{ github.token }}", WINAPP: v0.9.0, SUMA: "${{ inputs.suma }}" }
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { name: tienda, path: bajado/tienda, run-id: "${{ inputs.de }}", github-token: "${{ github.token }}" }
+      - name: Es el paquete que se envía
+        run: |
+          $hay = (Get-FileHash (Get-Item bajado/tienda/*.msix).FullName -Algorithm SHA256).Hash
+          "tiene $hay"; "debe  $env:SUMA"
+          if ($hay -ne $env:SUMA) { throw 'No es el mismo paquete' }
+      - run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v1.0.0 -p Lumbre-1.0.0-Windows.exe -D bajado/web
+          gh release download $env:WINAPP -R microsoft/winappcli -p winappcli-${{ matrix.winapp }}.zip -D bajado
+          Expand-Archive bajado/winappcli-${{ matrix.winapp }}.zip C:/winapp
+          (Get-ChildItem C:/winapp -Recurse -Filter winapp.exe | Select-Object -First 1).DirectoryName | Out-File $env:GITHUB_PATH -Append -Encoding utf8
+      - run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          ./scripts/tienda/completa.ps1 -Paquete (Get-Item bajado/tienda/*.msix).FullName -Exe (Get-Item bajado/tienda/lumbre.exe).FullName -Web (Get-Item bajado/web/*.exe).FullName -Vieja 1.0.0 -Version $v -Capturas "$PWD\capturas" -Pendiente ${{ matrix.extra }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'pendiente-${{ matrix.sistema }}', path: capturas, retention-days: 7 }

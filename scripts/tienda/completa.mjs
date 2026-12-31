@@ -3,7 +3,8 @@
 //   node completa.mjs fase carpeta-de-capturas
 // `vieja` llena la de la web; `permiso` sale sin aceptar, dos veces, y mira que no haya nada; `mudanza` acepta, abre la de la tienda con la otra abierta, la cierra y mira que esté todo; `juntas`,
 // la segunda carpeta; `ajustes`, la carpeta, exportar e importar; `sigue`, que no falte nada tras actualizar o reinstalar;
-// `retirar`, que al borrar la carpeta se vuelva a preguntar.
+// `retirar`, que al borrar la carpeta se vuelva a preguntar; `calendario`, solo en Windows, que al quitar uno en la versión que diga
+// `QUITA` (`tienda` o `web`) la otra conserve su enlace.
 // `VIEJOS` y `NUEVOS` son las dos carpetas de datos, y `VIEJA`, la versión de la web.
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -274,13 +275,29 @@ const FASES = {
     ok('importar no cambia el permiso', iguales(permiso(), aceptado))
     ok('importar lo deja como al exportar', volcado(db(NUEVOS)).ajuste.some(([c, v]) => c === 'prueba.tienda' && v === 'solo aquí'))
     await pedir('importar', { texto: '{"no": "vale"}' }).then(() => ok('rechaza lo que no es suyo', false), () => ok('rechaza lo que no es suyo', true))
-    // El enlace que la prueba puso en el Administrador de credenciales, con el nombre de esta versión.
-    if (WINDOWS && VIEJA === '1.0.0') {
-      const hay = (servicio) => spawnSync('cmdkey', ['/list'], { encoding: 'latin1' }).stdout.includes(`${CLAVE}.${servicio}`)
-      ok('las dos tienen su entrada', hay('Lumbre - Google Calendar') && hay('Lumbre (Microsoft Store) - Google Calendar'))
-      const { calendarios } = await pedir('cargar')
-      await pedir('quitar_google', { id: calendarios[0].id, aunqueQuede: false })
-      ok('quitar un calendario aquí borra solo la suya', hay('Lumbre - Google Calendar') && !hay('Lumbre (Microsoft Store) - Google Calendar'))
+  },
+
+  /** Los enlaces los puso la prueba en el Administrador de credenciales, cada uno con el nombre de su versión. */
+  async calendario() {
+    const { QUITA } = process.env
+    const nombres = { web: 'Lumbre - Google Calendar', tienda: 'Lumbre (Microsoft Store) - Google Calendar' }
+    const [suya, otra] = QUITA === 'web' ? [nombres.web, nombres.tienda] : [nombres.tienda, nombres.web]
+    const laOtra = QUITA === 'web' ? NUEVOS : VIEJOS
+    const hay = (servicio) => spawnSync('cmdkey', ['/list'], { encoding: 'latin1' }).stdout.includes(`${CLAVE}.${servicio}`)
+    const apuntados = () => JSON.stringify(volcado(db(laOtra)).calendario_google)
+    const antes = apuntados()
+    ok('las dos tienen su entrada', hay(suya) && hay(otra))
+    app = await abrir()
+    await hasta('Hoy', () => app.evaluar(`document.querySelectorAll('.fila').length`), 60000)
+    await espera(1500)
+    const { calendarios } = await pedir('cargar')
+    ok('esta tiene el calendario', calendarios.length === 1 && calendarios[0].nombre === 'Inventado', calendarios.map((c) => c.nombre).join())
+    await pedir('quitar_google', { id: calendarios[0].id, aunqueQuede: false })
+    ok(`quitarlo en la de la ${QUITA} borra su enlace`, !hay(suya))
+    ok('y no toca el de la otra', hay(otra))
+    ok('ni lo que la otra tiene apuntado', apuntados() === antes, antes)
+    ok('en esta ya no está', !(await pedir('cargar')).calendarios.length)
+    if (QUITA === 'tienda') {
       const f = guardado()
       f.tablas.calendario_google = []
       writeFileSync(REFERENCIA, JSON.stringify(f))

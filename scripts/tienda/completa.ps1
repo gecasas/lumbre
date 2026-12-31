@@ -1,13 +1,14 @@
 # En un Windows de usar y tirar, el paquete de la tienda tal como se sube, firmado aqui con un certificado de usar y tirar:
 # junto a una version de la web con datos inventados, desde cero en los dos idiomas, al actualizar y al desinstalar.
-#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView] [-Despejar]
-param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView, [switch]$Despejar)
+#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView] [-Despejar] [-Pendiente]
+# Con -Pendiente, solo lo de los calendarios, el llavero y el aviso de WebView2, y sin hacer ningun otro paquete.
+param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView, [switch]$Despejar, [switch]$Pendiente)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Solo en GitHub Actions: instala y quita programas.' }
 $ProgressPreference = 'SilentlyContinue'
 $script:malas = 0
 function Bien($que, $si, $detalle = '') { if ($si) { "bien  $que $detalle" } else { "FALLA $que $detalle"; $script:malas++ } }
-function Parte($nombre, [scriptblock]$que) { "== $nombre"; try { & $que } catch { "FALLA $nombre se corta: $_ $($_.InvocationInfo.PositionMessage)"; $script:malas++ } }
+function Parte($nombre, [scriptblock]$que, [switch]$Visto) { if ($Pendiente -and $Visto) { return }; "== $nombre"; try { & $que } catch { "FALLA $nombre se corta: $_ $($_.InvocationInfo.PositionMessage)"; $script:malas++ } }
 $so = Get-CimInstance Win32_OperatingSystem; "$($so.Caption) $($so.Version), $env:PROCESSOR_ARCHITECTURE, desde la $Vieja"
 New-Item -ItemType Directory -Force $Capturas, C:\tienda | Out-Null
 $nueva = "$env:USERPROFILE\Lumbre"; $web1 = "$env:LOCALAPPDATA\io.github.gecasas.lumbre"; $programa = "$env:LOCALAPPDATA\Lumbre\lumbre.exe"
@@ -70,8 +71,10 @@ winapp cert generate --publisher 'CN=63C55E4C-5ED3-4AFD-896A-3B642DA4BA1B' --out
 Copy-Item $Paquete C:\tienda\firmado.msix
 winapp sign C:\tienda\firmado.msix $cert --password $clave
 if ($LASTEXITCODE) { throw 'No se firma' }
+if (-not $Pendiente) {
 $siguiente = ([version]$Version).Major, ([version]$Version).Minor, (([version]$Version).Build + 1) -join '.'
 & "$PSScriptRoot\empaquetar.ps1" -Exe $Exe -Version $siguiente -Salida C:\tienda\siguiente.msix -Cert $cert -Clave $clave
+}
 Remove-Item $cert
 function Instalar($cual) { Add-AppxPackage "C:\tienda\$cual.msix"; $script:p = Get-AppxPackage gecasas.Lumbre; "instalada $($p.PackageFullName)" }
 
@@ -91,21 +94,31 @@ $env:LUMBRE_APP = "shell:AppsFolder\$($p.PackageFamilyName)!Lumbre"
 Parte 'pedir permiso, y salir sin aceptar' {
   Fase "$PSScriptRoot\completa.mjs" permiso; SinNavegador
   Bien 'sigue sin haber carpeta nueva' (-not (Test-Path $nueva))
-}
+} -Visto
 Parte 'pasar los datos' {
   Canal 9333; $otra = Start-Process $programa -PassThru
   for ($i = 0; $i -lt 60 -and $otra.MainWindowTitle -ne 'Lumbre'; $i++) { Start-Sleep 1; $otra.Refresh() }
   Start-Sleep 6; Canal 9222
   Bien 'la de la web esta abierta' (-not $otra.HasExited) $otra.MainWindowTitle
   Fase "$PSScriptRoot\completa.mjs" mudanza
+  if ($Pendiente) { return }
   if ($Vieja -eq '1.0.0') {
-    Credencial 'Lumbre (Microsoft Store) - Google Calendar'
     Despejado; Pantalla 'escritorio-despejado'
     Fase "$PSScriptRoot\completa.mjs" juntas
   }
   Fase "$PSScriptRoot\completa.mjs" ajustes
   icacls $nueva
   Bien 'los demas usuarios no pueden leer los datos' ((icacls $nueva | Out-String) -notmatch 'Everyone|BUILTIN\\Users|Authenticated Users')
+}
+if ($Vieja -eq '1.0.0') {
+  Parte 'quitar un calendario en una version no toca la otra' {
+    $env:QUITA = 'tienda'; Credencial 'Lumbre (Microsoft Store) - Google Calendar'
+    Fase "$PSScriptRoot\completa.mjs" calendario
+    # Y al reves, con el enlace de la tienda puesto otra vez.
+    $deLaTienda = $env:LUMBRE_APP
+    $env:QUITA = 'web'; Credencial 'Lumbre (Microsoft Store) - Google Calendar'
+    try { $env:LUMBRE_APP = $programa; Fase "$PSScriptRoot\completa.mjs" calendario } finally { $env:LUMBRE_APP = $deLaTienda }
+  }
 }
 Parte 'quitar la de la web, con sus datos' {
   $antes = Hashes $nueva
@@ -114,7 +127,7 @@ Parte 'quitar la de la web, con sus datos' {
   Bien 'se quita, y sus datos con ella' (-not (Test-Path $programa) -and -not (Test-Path "$web1\lumbre.db"))
   Bien 'no toca la carpeta nueva' ((Hashes $nueva) -eq $antes)
   $env:TRAS = 'quitar-la-otra'; Fase "$PSScriptRoot\completa.mjs" sigue
-}
+} -Visto
 Parte 'actualizar, desinstalar y volver' {
   $antes = Hashes $nueva
   Instalar siguiente; Bien 'actualiza' ("$($p.Version)" -eq "$siguiente.0"); Bien 'los datos, iguales' ((Hashes $nueva) -eq $antes)
@@ -128,14 +141,14 @@ Parte 'actualizar, desinstalar y volver' {
   $env:TRAS = 'reinstalar'; Fase "$PSScriptRoot\completa.mjs" sigue
   Remove-Item $nueva -Recurse -Force
   Fase "$PSScriptRoot\completa.mjs" retirar
-}
+} -Visto
 foreach ($idioma in 'en', 'es') {
   Parte "desde cero ($idioma)" {
     # Recien instalada: si no, Lumbre recuerda el ultimo idioma que se eligio aqui, y no propone el del sistema.
     Get-AppxPackage gecasas.Lumbre | Remove-AppxPackage; Start-Sleep 3; Instalar firmado
     $env:IDIOMA = $idioma; $env:LUMBRE_DATOS = "$pruebas\cero-$idioma"
     Fase $probar primera; Fase $probar segunda
-  }
+  } -Visto
 }
 Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
   Get-AppxPackage gecasas.Lumbre | Remove-AppxPackage; Start-Sleep 3; Instalar firmado
@@ -144,7 +157,7 @@ Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
 }
 Remove-Item Env:LUMBRE_DATOS -ErrorAction SilentlyContinue
 foreach ($v in 'LUMBRE_DATOS', 'LUMBRE_GOOGLE', 'LUMBRE_VIEJA', 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS') { [Environment]::SetEnvironmentVariable($v, $null, 'User') }
-if (Test-Path "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe") {
+if ($Pendiente) { 'El kit de certificacion ya se paso con este paquete.' } elseif (Test-Path "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe") {
   Parte 'kit de certificacion' { & "$PSScriptRoot\certificar.ps1" C:\tienda\firmado.msix "$Capturas\kit.xml"; Bien 'el kit no encuentra fallos obligatorios' ($LASTEXITCODE -eq 0) }
 } else { 'Este Windows no trae el kit de certificacion: se pasa en los otros.' }
 
@@ -156,7 +169,27 @@ if ($SinWebView) {
     Bien 'WebView2 se ha quitado' (-not $webview) "$webview"
     # Fuera lo que tape: si no, en la captura no se ve el aviso.
     SinNavegador; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
-    Start-Process $env:LUMBRE_APP; Start-Sleep 8; Pantalla 'sin-webview'
+    Start-Process $env:LUMBRE_APP
+    # Encima de todo, para que se vea aunque salga otra ventana.
+    Add-Type @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class Aviso {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr h, string c, string t);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr d, int x, int y, int w, int a, uint f);
+  public static string Leer() {
+    IntPtr v = FindWindow("#32770", "Lumbre"), h = IntPtr.Zero; string todo = "";
+    if (v == IntPtr.Zero) return todo;
+    SetWindowPos(v, (IntPtr)(-1), 0, 0, 0, 0, 0x43);
+    while ((h = FindWindowEx(v, h, "Static", null)) != IntPtr.Zero) { var s = new StringBuilder(1000); GetWindowText(h, s, 1000); todo += s.ToString(); }
+    return todo;
+  }
+}
+'@
+    for ($i = 0; $i -lt 30 -and -not ($dice = [Aviso]::Leer()); $i++) { Start-Sleep 1 }
+    Start-Sleep 2; Pantalla 'sin-webview'
+    Bien 'dice que falta WebView2 y como ponerlo' ($dice -match 'Microsoft Edge WebView2 Runtime') $dice
     Bien 'es el aviso, y no la ventana de siempre' (-not (Get-Process msedgewebview2 -ErrorAction SilentlyContinue))
     $l = Get-Process lumbre -ErrorAction SilentlyContinue
     Bien 'lo dice en una ventana' ($l -and $l.MainWindowTitle -eq 'Lumbre') "$($l.MainWindowTitle)"

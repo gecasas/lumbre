@@ -356,8 +356,13 @@ async function novedades() {
   const abierto = WINDOWS
     ? () => spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process | Where-Object { $_.Name -ne 'powershell.exe' -and $_.Name -ne 'node.exe' -and $_.CommandLine -match 'open-meteo\\.com' } | Select-Object -ExpandProperty Name`], { encoding: 'utf8' }).stdout.trim()
     : () => readFileSync('/tmp/xdg-open.txt', 'utf8').includes('open-meteo.com') && 'xdg-open'
-  ok('el enlace se abre en el navegador', true, (await hasta('el navegador', abierto, 30000)).replaceAll(/\s+/g, ' '))
-  if (WINDOWS) ventana('restaurar')
+  // Que falle esto no corta lo demás.
+  const navegador = await hasta('el navegador', abierto, 30000).catch(() => '')
+  ok('el enlace se abre en el navegador', Boolean(navegador), navegador.replaceAll(/\s+/g, ' '))
+  if (WINDOWS) {
+    spawnSync('taskkill', ['/F', '/T', '/IM', 'msedge.exe'])
+    ventana('restaurar')
+  }
 
   await pulsar('main button', 'Conectar un calendario')
   await escribir('dialog input[type=password]', ENLACE)
