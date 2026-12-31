@@ -32,6 +32,14 @@ Pedida por Germán el 30 de diciembre de 2026. Hacer público el repositorio, pu
 - **Fallo corregido:** al actualizar desde la 0.5.1 hay varias migraciones, y cada una entraba por su lado. Si fallaba la segunda, la base se quedaba a medio camino, aunque el aviso decía que estaba como antes. No se perdían datos, y la copia previa estaba. Ahora entran todas o ninguna (`migrar`, en `src-tauri/src/datos/base.rs`). Lo encontró la prueba del `.deb` y tiene su test.
 - El aviso de ese fallo ya no dice «avisa a quien te la pasó».
 
+**Portátil sin memoria, 30 de diciembre de 2026, 16:12.** Lo provocó Claude, no Lumbre. Buscando un fallo intermitente, lanzó desde el terminal un bucle que ejecutaba el binario de los tests de Rust cuatro veces por ronda. La espera entre rondas estaba mal escrita: `wait` recibía el texto «$!» en vez de los números de proceso, fallaba al momento y empezaba otra ronda. Salieron 996 copias; ninguna llegó a acabar.
+
+- **Cómo se sabe:** los registros del bucle (249 rondas), los PID de las carpetas que quedaron sin borrar (994, los mismos que los registros) y los avisos del sistema nombran ese binario. La espera rota se ha reproducido con `sleep`.
+- **La app no puede hacerlo.** Ni la 1.0.0 ni la 0.5.1 ni la 0.6.0 se lanzan a sí mismas: solo abren el navegador y, en Windows, `curl`. El binario de los tests no va en los instaladores.
+- **Protección:** `src-tauri/src/procesos.rs`. Solo desde ahí se preparan otros programas, y se niega a lanzar Lumbre; un test mira que nadie se lo salte. El binario de los tests se cierra solo si ya hay cuatro copias. Comprobado con doce a la vez: siguen cuatro y se cierran ocho.
+- **Límites:** `scripts/limites.sh` pone tope de memoria y procesos a tests, compilaciones y app de prueba, y no deja dos tareas pesadas a la vez. `npm run check` va ahora paso a paso: pico de 1,5 GB y 136 tareas.
+- **Sin explicar:** el fallo intermitente que se buscaba. Las comprobaciones de Rust fallaron una vez, sin que quedara escrito cuál, y no ha vuelto a pasar, tampoco con el procesador frenado al 40 %.
+
 **Licencias.** MIT para Lumbre. `npm run licencias` hace el archivo con las de terceros y las pruebas de Actions miran que esté al día. Va dentro de los dos instaladores.
 
 **Instaladores**

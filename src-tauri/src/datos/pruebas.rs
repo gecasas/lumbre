@@ -22,6 +22,7 @@ struct Prueba {
 
 impl Prueba {
     fn nueva() -> Self {
+        crate::procesos::copias::ocupar();
         static N: AtomicU32 = AtomicU32::new(0);
         let n = N.fetch_add(1, Ordering::Relaxed);
         let carpeta = env::temp_dir().join(format!("lumbre-test-{}-{n}", process::id()));

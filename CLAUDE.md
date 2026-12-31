@@ -27,6 +27,7 @@
 - `npm run instalar`: solo desde `main` y con una fase aprobada. Compila y sustituye la app de diario de Germán, que usa sus datos reales. No la abras.
 - `npm run licencias`: rehace el archivo con las licencias de terceros. Hay que pasarlo al cambiar una dependencia.
 - `npm run prueba -- google`: app de prueba con calendarios inventados y un servidor local que hace de Google.
+- Todo lo pesado (tests, compilaciones, la app de prueba) va con `scripts/limites.sh`, que pone tope de memoria y procesos y no deja hacer dos cosas a la vez. Las órdenes de `npm` ya lo llevan; a lo demás, pónselo delante. Nunca lances el ejecutable de los tests en un bucle.
 - Durante el trabajo, ejecuta solo los tests afectados. `npm run check` completo antes de cada commit, sin repetirlo si nada ha cambiado (el hook pre-commit lo pasa).
 
 ## Rendimiento
@@ -46,6 +47,7 @@
 - Recursos externos: anotarlos en `CREDITOS.md`, solo con licencias que permitan redistribuir.
 
 ## Reglas que no se ven en el código
+- Otros programas se lanzan solo con `procesos::orden` (`src-tauri/src/procesos.rs`), que no deja que Lumbre se lance a sí misma.
 - Las reglas de negocio son funciones puras: ni React ni base de datos, y la fecha actual entra como parámetro.
 - Las páginas de fuera se abren con `useAbrirFuera`, que avisa y deja copiar el enlace. Que `xdg-open` devuelva 0 no significa que se haya abierto.
 - Cada evento nuevo del paisaje necesita rareza (`src/trofeos/rareza.ts`), textos, miniatura, cuándo se reconoce y su fila en `docs/TROFEOS.md`. Un test falla si falta algo.
