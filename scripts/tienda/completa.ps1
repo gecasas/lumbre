@@ -38,13 +38,29 @@ function Fase($guion, $fase, $donde = $Capturas) {
 }
 # Antes de cada ventana del sistema: lo que se quita puede volver.
 function Despejado { if ($Despejar) { try { & "$PSScriptRoot\despejar.ps1" | Out-Host } catch { "      sin despejar: $_" } } }
+# Con Edge ya abierto, el siguiente enlace no abre otro proceso, que es lo que se busca, y su ventana tapa lo demas.
+function SinNavegador { Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 1 }
 function Hashes($carpeta) { (Get-ChildItem $carpeta -Recurse -File | Where-Object Name -ne 'lumbre.lock' | Sort-Object FullName | ForEach-Object { "$($_.FullName) $((Get-FileHash $_.FullName).Hash)" }) -join "`n" }
 
 # Lo que se guarda no es un enlace: asi Lumbre no llama a Google. Solo se mira que cada version toque su entrada.
-# Con Start-Process, que no toca las comillas: cmdkey las quiere justo detras de los dos puntos.
+# Con la funcion de Windows, la misma que usa Lumbre: cmdkey rechaza estos nombres.
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class Llavero {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Entrada {
+    public uint Flags; public uint Type; public string TargetName; public string Comment; public long LastWritten; public uint Tamano;
+    public IntPtr Secreto; public uint Persist; public uint AttributeCount; public IntPtr Attributes; public string TargetAlias; public string UserName;
+  }
+  [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CredWriteW")] static extern bool Escribir(ref Entrada e, uint f);
+  public static int Poner(string nombre, string usuario, string secreto) {
+    var e = new Entrada { Type = 1, Persist = 2, TargetName = nombre, UserName = usuario, Secreto = Marshal.StringToCoTaskMemUni(secreto), Tamano = (uint)(secreto.Length * 2) };
+    return Escribir(ref e, 0) ? 0 : Marshal.GetLastWin32Error();
+  }
+}
+'@
 function Credencial($servicio) {
   $c = 'abcdef0123456789abcdef0123456789'
-  Start-Process cmdkey "/generic:`"$c.$servicio`" /user:$c /pass:inventada" -Wait -NoNewWindow
+  $fallo = [Llavero]::Poner("$c.$servicio", $c, 'inventada'); if ($fallo) { "      error $fallo de Windows" }
   Bien "la entrada de prueba se crea: $servicio" ([bool](cmdkey /list | Select-String -SimpleMatch "$c.$servicio"))
 }
 
@@ -73,7 +89,7 @@ Parte 'instalar el paquete' {
 }
 $env:LUMBRE_APP = "shell:AppsFolder\$($p.PackageFamilyName)!Lumbre"
 Parte 'pedir permiso, y salir sin aceptar' {
-  Fase "$PSScriptRoot\completa.mjs" permiso
+  Fase "$PSScriptRoot\completa.mjs" permiso; SinNavegador
   Bien 'sigue sin haber carpeta nueva' (-not (Test-Path $nueva))
 }
 Parte 'pasar los datos' {
@@ -124,7 +140,7 @@ foreach ($idioma in 'en', 'es') {
 Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
   Get-AppxPackage gecasas.Lumbre | Remove-AppxPackage; Start-Sleep 3; Instalar firmado
   $env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$pruebas\novedades"
-  Despejado; Fase $probar novedades; Fase $probar novedades-despues
+  SinNavegador; Despejado; Fase $probar novedades; Fase $probar novedades-despues
 }
 Remove-Item Env:LUMBRE_DATOS -ErrorAction SilentlyContinue
 foreach ($v in 'LUMBRE_DATOS', 'LUMBRE_GOOGLE', 'LUMBRE_VIEJA', 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS') { [Environment]::SetEnvironmentVariable($v, $null, 'User') }
@@ -139,7 +155,7 @@ if ($SinWebView) {
     $webview = 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\Software' | ForEach-Object { (Get-ItemProperty "$_\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue).pv } | Where-Object { $_ }
     Bien 'WebView2 se ha quitado' (-not $webview) "$webview"
     # Fuera lo que tape: si no, en la captura no se ve el aviso.
-    (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
+    SinNavegador; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
     Start-Process $env:LUMBRE_APP; Start-Sleep 8; Pantalla 'sin-webview'
     Bien 'es el aviso, y no la ventana de siempre' (-not (Get-Process msedgewebview2 -ErrorAction SilentlyContinue))
     $l = Get-Process lumbre -ErrorAction SilentlyContinue

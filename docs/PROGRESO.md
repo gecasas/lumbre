@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** versión 1.0.0, publicada. La de la Microsoft Store está en la rama `tienda`, sin fusionar ni enviar, y espera el visto bueno de Germán. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La parte 4 (instaladores 1.0 y README) está hecha y espera las pruebas de Germán. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** versión 1.0.0, publicada. La de la Microsoft Store está hecha y fusionada en `main` el 31 de diciembre de 2026, con las condiciones de Germán; falta que él la envíe. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La parte 4 (instaladores 1.0 y README) está hecha y espera las pruebas de Germán. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -66,19 +66,24 @@ Falta, y lo hace Germán: probarla en su Windows, abrir el repositorio y publica
 
 ### Microsoft Store
 
-Pedida por Germán el 31 de diciembre de 2026, en la rama `tienda`, sin fusionar y sin enviar nada. Eligió que los datos de esta versión vayan en `C:\Users\<usuario>\Lumbre`.
+Pedida por Germán el 31 de diciembre de 2026. Se hizo en la rama `tienda`. No se ha enviado nada a la tienda: eso lo hace él. Eligió que los datos de esta versión vayan en `C:\Users\<usuario>\Lumbre`.
 
 - **Comprobado antes de construir** (ejecución 52994657881, paquete mínimo, en Windows Server 2022 y 2025 y en un Windows 11): la carpeta no se redirige, sobrevive a actualizar, restablecer y desinstalar, y se reutiliza al reinstalar. Las entradas del Administrador de credenciales también se quedan. Lo de AppData se borra.
 - **Hecho:** paso desde la versión de la web, aviso, segunda carpeta y llavero separados, dónde están los datos en Ajustes, paquete, política de privacidad y ficha. Las reglas están en la especificación.
 - **En Linux,** con la app compilada para la tienda, el paso desde la 0.5.1, la 0.6.0 y la 1.0.0 va bien con `completa.sh`.
-- **El paquete** salió de `12e6b9c`, en la ejecución 53000589933: `Lumbre-1.0.0-Tienda.msix`, sin firmar, SHA-256 `b22d9dd433bbcc73c0f22091d18cfc5551c14964c9c00595a523cb087c45ba28`. Los commits posteriores solo cambian guiones de prueba y documentos.
-- **En Windows,** con ese paquete, en Server 2022 (desde la 0.5.1), Server 2025 (desde la 0.6.0 cerrada de golpe, y desde la 1.0.0) y Windows 11 (desde la 1.0.0): datos y copias iguales, original intacto, aviso, abrir la carpeta, exportar e importar, desinstalar la de la web sin tocar la nueva, actualizar, desinstalar y reinstalar, los dos idiomas, enlaces, calendario inventado y Administrador de credenciales.
-- **Kit de certificación:** PASS en los tres Windows Server. De las opcionales falla «Blocked executables», porque Lumbre abre otros programas: el navegador, el explorador y `curl`.
-- **La ejecución acaba en rojo por los guiones, no por Lumbre,** y ya están corregidos sin volver a pasarlos en Windows: el idioma propuesto (Lumbre recordaba el último elegido en ese equipo), dos entradas del llavero que el guion no llegó a crear, y en el Windows 11 la hora y la pantalla de bienvenida, que tapaba el escritorio.
-- **Sin comprobar en Windows:** en el Windows 11, que restaurar e importar dejen los datos iguales, porque el guion restauró una copia vieja (en los tres Server, sí); que quitar un calendario en una versión no toca la entrada de la otra; cómo se ve el aviso si falta WebView2 (salió una ventana, pero la captura la tapaba Edge), y elegir carpeta en Windows 11.
-- **Permiso antes de guardar,** pedido por Germán el 31 de diciembre de 2026 por la norma 10.5.5 (políticas 7.20, releídas ese día). Solo en la versión de la tienda. Las reglas están en la especificación. En Linux, con la app compilada, pasa desde la 0.5.1, la 0.6.0, la 1.0.0 y desde cero en los dos idiomas: salir dos veces sin que quede ni la carpeta, aceptar con el teclado, no volver a preguntar, y preguntar otra vez al borrar los datos.
-- **Cuarta ejecución,** autorizada por Germán: paquete nuevo y pruebas completas. `scripts/tienda/despejar.ps1` quita lo que el Windows 11 de GitHub deja encima del escritorio.
-- **Gastadas las 3 ejecuciones autorizadas.** La segunda no probó nada: la revisión del paquete rechazaba el nombre del editor. Lo que falta se puede pasar con el mismo paquete: `-f que=probar-tienda -f de=53000589933`.
+- **Permiso antes de guardar,** pedido por Germán por la norma 10.5.5 (políticas 7.20, releídas el 31 de diciembre de 2026). Solo en la versión de la tienda. Las reglas están en la especificación.
+- **El paquete definitivo** salió de `66c7f84`, en la ejecución 53007992119: `Lumbre-1.0.0-Tienda.msix`, sin firmar, SHA-256 `1359626527e543a0d8353cfc6d00dd221f2a719877c6496274dd543b32b51e46`. Los commits posteriores solo cambian guiones de prueba y documentos. El de la ejecución 53000589933 (`b22d9dd4…`) no pide permiso y no vale.
+- **En Windows,** con ese paquete, en Server 2022 (desde la 0.5.1), Server 2025 (desde la 0.6.0 cerrada de golpe, y desde la 1.0.0) y Windows 11 (desde la 1.0.0), pasa: salir dos veces sin aceptar y que no quede ni la carpeta, aceptar con el teclado, datos y copias iguales, original intacto, aviso, exportar, importar, desinstalar la de la web sin tocar la nueva, actualizar, desinstalar, reinstalar, volver a preguntar al borrar los datos, y desde cero en los dos idiomas. Desde la 1.0.0, también en Windows 11, la segunda carpeta en la ventana del sistema y restaurar.
+- **Kit de certificación:** PASS en los tres Windows Server. De las opcionales falla «Blocked executables», porque Lumbre abre otros programas: el navegador, el explorador y `curl`. El Windows 11 de GitHub no trae el kit.
+- **La ejecución acaba en rojo por los guiones, no por Lumbre.** Ya están corregidos, sin volver a pasarlos en Windows:
+  - La prueba nueva dejaba Edge abierto. El siguiente enlace se abría en él, sin un proceso nuevo, que es lo que se buscaba, y la fase `novedades` se cortaba ahí. En la captura, Lumbre dice que lo ha abierto y Edge está delante. El enlace de la política sí se comprobó.
+  - `cmdkey` rechaza los nombres de las entradas del llavero que pone la prueba. Ahora las crea la función de Windows que usa Lumbre.
+- **Sin comprobar en Windows:**
+  - Que quitar un calendario en una versión no toca la entrada de la otra. En el código, cada una usa su nombre.
+  - Cómo se ve el aviso si falta WebView2: sale una ventana y se cierra bien, pero Edge tapaba la captura.
+  - Con el paquete definitivo, el calendario inventado y el Administrador de credenciales. Pasaron con el anterior, y ese código no ha cambiado.
+  - Un Windows 10 u 11 de casa.
+- **Gastadas las 4 ejecuciones autorizadas.** Lo que falta se puede pasar con el mismo paquete: `-f que=probar-tienda -f de=53007992119`. Caduca a los 30 días.
 
 ### Versión en inglés
 

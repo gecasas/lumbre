@@ -2,7 +2,7 @@
 
 Lo que hay que pegar en Partner Center, campo a campo. Comprobado con la documentación de Microsoft el 31 de diciembre de 2026. Nada de esto se envía solo.
 
-Antes de enviar, la rama `tienda` tiene que estar en `main`: la dirección de la política de privacidad apunta ahí y, hasta entonces, no existe.
+La política de privacidad se enlaza en `main`: no hay que mover ni borrar `PRIVACY.md` y `PRIVACIDAD.md`, que también se abren desde la app.
 
 Reglas para cambiarlo: la descripción no lleva enlaces y dice al principio que hace falta WebView2 (política 10.2.4); en las palabras clave no van nombres de otros productos, y todo tiene que ser verdad en la app.
 
@@ -39,7 +39,7 @@ El cuestionario es de IARC y solo se ve dentro de Partner Center: estas son las 
 
 ## Paquete (*Packages*)
 
-- Subir `Lumbre-1.0.0-Tienda.msix`. Va sin firmar a propósito: lo firma Microsoft.
+- Subir `Lumbre-1.0.0-Tienda.msix`. Va sin firmar a propósito: lo firma Microsoft. Su SHA-256 es `1359626527e543a0d8353cfc6d00dd221f2a719877c6496274dd543b32b51e46`.
 - **Device family:** solo Windows 10/11 Desktop.
 
 ## Opciones del envío (*Submission options*)
