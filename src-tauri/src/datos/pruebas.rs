@@ -2099,17 +2099,20 @@ fn no_deja_elegir_la_principal() {
     let _b = otra.abrir();
     let dentro = d.p.carpeta.join("copias/dentro");
     fs::create_dir(&dentro).unwrap();
-    let enlace = d.usb.join("enlace");
-    #[cfg(unix)]
-    std::os::unix::fs::symlink(d.p.carpeta.join("copias"), &enlace).unwrap();
-    for mala in [
+    let mut malas = vec![
         d.p.carpeta.clone(),
         d.p.carpeta.join("copias"),
         dentro,
-        enlace,
         otra.carpeta.join("copias"),
         otra.carpeta.clone(),
-    ] {
+    ];
+    // En Windows, crear un enlace pide permisos de administrador.
+    if cfg!(unix) {
+        malas.push(d.usb.join("enlace"));
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(d.p.carpeta.join("copias"), d.usb.join("enlace")).unwrap();
+    }
+    for mala in malas {
         assert!(error(s.usar(&mala)).contains("Ahí ya están"), "{mala:?}");
     }
     assert!(s.usar(Path::new("/no/existe")).is_err());

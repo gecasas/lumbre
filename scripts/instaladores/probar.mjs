@@ -377,6 +377,13 @@ async function novedades() {
   ok('segunda carpeta: marcada y con las mismas copias, byte a byte', existsSync(join(otra, 'lumbre-copias.txt')) && copias(otra).every((c) => readFileSync(join(otra, c)).equals(readFileSync(join(DATOS, 'copias', c)))), copias(otra).join())
   ok('el enlace tampoco está en las copias', !conElSecreto(otra).length)
   await captura('64-segunda-carpeta')
+
+  // Otra vez con Lumbre cerrada, cuando Windows deja leerlo todo: aquí, lo que no se pueda leer también es un fallo.
+  await app.cerrar()
+  app = null
+  const todo = [DATOS, otra].flatMap((c) => readdirSync(c, { recursive: true }).map((a) => join(c, a))).filter((a) => statSync(a).isFile())
+  const con = todo.filter((a) => ['utf8', 'utf16le'].some((c) => readFileSync(a).includes(Buffer.from('private-0123456789abcdef', c))))
+  ok('con Lumbre cerrada, el enlace no está en ningún archivo', todo.length > 3 && !con.length, con.join() || `${todo.length} archivos`)
 }
 const credenciales = () => spawnSync('cmdkey', ['/list'], { encoding: 'latin1' }).stdout
 /** Los archivos que llevan dentro el enlace secreto, también en UTF-16. */
