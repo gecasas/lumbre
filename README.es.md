@@ -87,6 +87,8 @@ Dicen que la Farola sabe más de lo que cuenta. Pero solo habla con quien insist
 2. Lo normal es que Windows diga que «protegió su PC». El instalador no va firmado, porque el certificado se paga cada año. Pulsa **Más información** y después **Ejecutar de todas formas**.
 3. Elige el idioma y pulsa **Siguiente** hasta el final. No pide contraseña de administrador.
 
+**Si Windows 11 no te deja continuar,** probablemente sea el [Control Inteligente de Aplicaciones](https://support.microsoft.com/es-es/topic/285ea03d-fa88-4d56-882e-6698afdb7003), una protección que bloquea las apps sin firmar que no reconoce. No permite hacer una excepción para una sola app: la única forma de saltárselo es desactivarlo, y eso deja menos protegido todo el equipo. No recomendamos hacerlo solo por Lumbre.
+
 Si prefieres comprobar antes el archivo, compara lo que diga esto con [SHA256SUMS.txt](https://github.com/gecasas/lumbre/releases/download/v1.0.0/SHA256SUMS.txt):
 
 ```powershell

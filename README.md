@@ -87,6 +87,8 @@ They say the lighthouse knows more than it lets on. In Málaga it's a she, *la F
 2. Windows will probably say it “protected your PC”. The installer isn't signed, because the certificate costs money every year. Click **More info** and then **Run anyway**.
 3. Choose your language and click **Next** until the end. It doesn't ask for an administrator password.
 
+**If Windows 11 doesn't let you continue,** it's probably [Smart App Control](https://support.microsoft.com/en-us/topic/285ea03d-fa88-4d56-882e-6698afdb7003), a protection that blocks unsigned apps it doesn't recognise. It can't make an exception for a single app: the only way round it is to turn it off, and that leaves the whole computer less protected. We don't recommend doing that just for Lumbre.
+
 If you'd rather check the file first, compare the result of this with [SHA256SUMS.txt](https://github.com/gecasas/lumbre/releases/download/v1.0.0/SHA256SUMS.txt):
 
 ```powershell

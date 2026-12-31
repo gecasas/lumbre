@@ -60,6 +60,8 @@ Pedida por Germán el 30 de diciembre de 2026. Hacer público el repositorio, pu
 
 Falta, y lo hace Germán: probarla en su Windows, abrir el repositorio y publicar el borrador.
 
+**Control Inteligente de Aplicaciones (31 de diciembre de 2026).** Ya publicada la 1.0.0, a un amigo de Germán con Windows 11 le bloqueó el instalador, sin dejarle continuar. Según Microsoft, no admite excepciones para una sola app: o se desactiva o la app va firmada. Está avisado en los dos README y en las notas de la versión, sin recomendar desactivarlo. Los instaladores, con sus `LEEME`, y la etiqueta no se han tocado.
+
 **Capturas y GIF.** Los hace la app 1.0.0 compilada con `npm run compilar:medir`, con datos inventados: `scripts/imagenes/`. Primero `datos.py`, después `hacer.mjs` y al final `preparar.py`.
 
 ### Versión en inglés
