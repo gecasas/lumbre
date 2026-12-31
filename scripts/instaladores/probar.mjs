@@ -363,7 +363,7 @@ async function novedades() {
   const otra = WINDOWS ? join(homedir(), 'Documents', 'novedades-segunda') : `${DATOS}-segunda`
   mkdirSync(otra, { recursive: true })
   await ir('Ajustes')
-  if (WINDOWS) {
+  if (WINDOWS && !process.env.SIN_ESCRITORIO) {
     // La ventana de Windows, manejada desde fuera.
     await pulsar('main button', 'Elegir una segunda carpeta')
     const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('elegir-carpeta.ps1', import.meta.url)), otra, join(capturas, '63-elegir-carpeta.png')], { encoding: 'utf8', timeout: 60000 })

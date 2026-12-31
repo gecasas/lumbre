@@ -142,7 +142,9 @@ const FASES = {
     const suyas = foto(SEGUNDA)
     await ir('Ajustes')
     let elegida = false
-    if (WINDOWS) {
+    // En el Windows 11 de GitHub, la bienvenida del sistema tapa el escritorio y no se puede pulsar nada.
+    if (process.env.SIN_ESCRITORIO) console.log('      sin la ventana de elegir carpeta: aquí no se puede pulsar')
+    else if (WINDOWS) {
       await pulsar('main button', 'Elegir una segunda carpeta')
       const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('../instaladores/elegir-carpeta.ps1', import.meta.url)), SEGUNDA, join(capturas, '10-elegir.png')], { encoding: 'utf8', timeout: 60000 })
       console.log(`      ${enUnaLinea(r)}`)
@@ -159,10 +161,12 @@ const FASES = {
     ok('las copias van a la suya', copias(dentro).join() === copias(join(NUEVOS, 'copias')).join(), copias(dentro).join())
     const ahora = Object.fromEntries(Object.entries(foto(SEGUNDA)).filter(([a]) => !a.startsWith('Lumbre Store')))
     ok('y las de la otra no se tocan', iguales(ahora, suyas), Object.keys(ahora).join())
+    const antes = copias(dentro)
     await pedir('copiar_ahora')
+    const nueva = await hasta('la copia nueva', () => copias(dentro).find((c) => !antes.includes(c)), 30000)
     const vistas = await pedir('listar_segunda')
-    ok('restaura desde la segunda', vistas.length >= copias(dentro).length)
-    await pedir('restaurar_copia', { nombre: vistas[0].nombre, segunda: true })
+    ok('en la segunda se ven sus copias', vistas.some((v) => v.nombre === nueva), vistas.map((v) => v.nombre).join())
+    await pedir('restaurar_copia', { nombre: nueva, segunda: true })
     datosIguales('después de restaurar')
     await espera(1000)
     await captura('12-ajustes')

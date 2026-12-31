@@ -1,7 +1,7 @@
 # En un Windows de usar y tirar, el paquete de la tienda tal como se sube, firmado aqui con un certificado de usar y tirar:
 # junto a una version de la web con datos inventados, desde cero en los dos idiomas, al actualizar y al desinstalar.
-#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView]
-param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView)
+#   completa.ps1 -Paquete Lumbre.msix -Exe lumbre.exe -Web instalador-de-la-web.exe -Vieja 1.0.0 -Capturas carpeta [-SinWebView] [-SinEscritorio]
+param([string]$Paquete, [string]$Exe, [string]$Web, [string]$Vieja, [string]$Version, [string]$Capturas, [switch]$SinWebView, [switch]$SinEscritorio)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Solo en GitHub Actions: instala y quita programas.' }
 $ProgressPreference = 'SilentlyContinue'
@@ -14,6 +14,9 @@ $nueva = "$env:USERPROFILE\Lumbre"; $web1 = "$env:LOCALAPPDATA\io.github.gecasas
 $env:VIEJA = $Vieja; $env:VIEJOS = $web1; $env:NUEVOS = $nueva; $env:SEGUNDA = "$([Environment]::GetFolderPath('MyDocuments'))\segunda-lumbre"
 # Fuera de AppData, que con un paquete va a otro sitio.
 $pruebas = "$env:USERPROFILE\pruebas"
+if ($SinEscritorio) { $env:SIN_ESCRITORIO = '1' }
+# Abierta desde el menu Inicio no la hereda, y las dos versiones pondrian horas distintas a sus copias.
+Remove-Item Env:TZ -ErrorAction SilentlyContinue
 $env:SISTEMA = 'en'; $env:VERSION = $Version
 $probar = Resolve-Path "$PSScriptRoot\..\instaladores\probar.mjs"
 
@@ -36,6 +39,14 @@ function Fase($guion, $fase, $donde = $Capturas) {
 }
 function Hashes($carpeta) { (Get-ChildItem $carpeta -Recurse -File | Where-Object Name -ne 'lumbre.lock' | Sort-Object FullName | ForEach-Object { "$($_.FullName) $((Get-FileHash $_.FullName).Hash)" }) -join "`n" }
 
+# Lo que se guarda no es un enlace: asi Lumbre no llama a Google. Solo se mira que cada version toque su entrada.
+# Con Start-Process, que no toca las comillas: cmdkey las quiere justo detras de los dos puntos.
+function Credencial($servicio) {
+  $c = 'abcdef0123456789abcdef0123456789'
+  Start-Process cmdkey "/generic:`"$c.$servicio`" /user:$c /pass:inventada" -Wait -NoNewWindow
+  Bien "la entrada de prueba se crea: $servicio" ([bool](cmdkey /list | Select-String -SimpleMatch "$c.$servicio"))
+}
+
 # --- El paquete que se sube, firmado; y otro igual con un numero mas, para actualizar.
 $clave = [guid]::NewGuid().ToString(); $cert = 'C:\tienda\prueba.pfx'
 winapp cert generate --publisher 'CN=63C55E4C-5ED3-4AFD-896A-3B642DA4BA1B' --output $cert --password $clave --install
@@ -51,8 +62,7 @@ Canal 9222
 Parte "la $Vieja de la web, con datos" {
   $i = Start-Process $Web '/S' -Wait -PassThru; Bien 'se instala' ($i.ExitCode -eq 0 -and (Test-Path $programa))
   $env:LUMBRE_APP = $programa; Fase "$PSScriptRoot\completa.mjs" vieja
-  # No es un enlace: asi Lumbre no llama a Google. Solo se mira que cada version toque su entrada.
-  if ($Vieja -eq '1.0.0') { cmdkey "/generic:abcdef0123456789abcdef0123456789.Lumbre - Google Calendar" "/user:abcdef0123456789abcdef0123456789" /pass:inventada | Out-Null }
+  if ($Vieja -eq '1.0.0') { Credencial 'Lumbre - Google Calendar' }
 }
 Parte 'instalar el paquete' {
   Instalar firmado
@@ -68,7 +78,7 @@ Parte 'pasar los datos' {
   Bien 'la de la web esta abierta' (-not $otra.HasExited) $otra.MainWindowTitle
   Fase "$PSScriptRoot\completa.mjs" mudanza
   if ($Vieja -eq '1.0.0') {
-    cmdkey "/generic:abcdef0123456789abcdef0123456789.Lumbre (Microsoft Store) - Google Calendar" "/user:abcdef0123456789abcdef0123456789" /pass:inventada | Out-Null
+    Credencial 'Lumbre (Microsoft Store) - Google Calendar'
     Fase "$PSScriptRoot\completa.mjs" juntas
   }
   Fase "$PSScriptRoot\completa.mjs" ajustes
@@ -97,11 +107,14 @@ Parte 'actualizar, desinstalar y volver' {
 }
 foreach ($idioma in 'en', 'es') {
   Parte "desde cero ($idioma)" {
+    # Recien instalada: si no, Lumbre recuerda el ultimo idioma que se eligio aqui, y no propone el del sistema.
+    Get-AppxPackage gecasas.Lumbre | Remove-AppxPackage; Start-Sleep 3; Instalar firmado
     $env:IDIOMA = $idioma; $env:LUMBRE_DATOS = "$pruebas\cero-$idioma"
     Fase $probar primera; Fase $probar segunda
   }
 }
 Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
+  Get-AppxPackage gecasas.Lumbre | Remove-AppxPackage; Start-Sleep 3; Instalar firmado
   $env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$pruebas\novedades"
   Fase $probar novedades; Fase $probar novedades-despues
 }
@@ -115,7 +128,12 @@ if ($SinWebView) {
   Parte 'sin WebView2' {
     if (-not (Get-AppxPackage gecasas.Lumbre)) { Instalar firmado }
     Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\Installer\setup.exe" | ForEach-Object { Start-Process $_ '--uninstall --msedgewebview --system-level --force-uninstall --verbose-logging' -Wait }
+    $webview = 'HKLM:\SOFTWARE\WOW6432Node', 'HKCU:\Software' | ForEach-Object { (Get-ItemProperty "$_\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue).pv } | Where-Object { $_ }
+    Bien 'WebView2 se ha quitado' (-not $webview) "$webview"
+    # Fuera lo que tape: si no, en la captura no se ve el aviso.
+    (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
     Start-Process $env:LUMBRE_APP; Start-Sleep 8; Pantalla 'sin-webview'
+    Bien 'es el aviso, y no la ventana de siempre' (-not (Get-Process msedgewebview2 -ErrorAction SilentlyContinue))
     $l = Get-Process lumbre -ErrorAction SilentlyContinue
     Bien 'lo dice en una ventana' ($l -and $l.MainWindowTitle -eq 'Lumbre') "$($l.MainWindowTitle)"
     $l | ForEach-Object { $null = $_.CloseMainWindow(); $null = $_.WaitForExit(10000) }
