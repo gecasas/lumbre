@@ -27,7 +27,7 @@
 - `npm run instalar`: solo desde `main` y con una fase aprobada. Compila y sustituye la app de diario de Germán, que usa sus datos reales. No la abras.
 - `npm run licencias`: rehace el archivo con las licencias de terceros. Hay que pasarlo al cambiar una dependencia.
 - `npm run prueba -- google`: app de prueba con calendarios inventados y un servidor local que hace de Google.
-- Todo lo pesado (tests, compilaciones, la app de prueba) va con `scripts/limites.sh`, que pone tope de memoria y procesos y no deja hacer dos cosas a la vez. Las órdenes de `npm` ya lo llevan; a lo demás, pónselo delante. Nunca lances el ejecutable de los tests en un bucle.
+- Tests, compilaciones y app de prueba van siempre con límite de memoria y de procesos, de una en una y nunca en bucles que no esperen a que acaben. Lo hace `scripts/limites.sh`: las órdenes de `npm` ya lo llevan; a lo demás, pónselo delante.
 - Durante el trabajo, ejecuta solo los tests afectados. `npm run check` completo antes de cada commit, sin repetirlo si nada ha cambiado (el hook pre-commit lo pasa).
 
 ## Rendimiento

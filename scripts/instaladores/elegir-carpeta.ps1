@@ -48,9 +48,12 @@ for ($i = 0; $i -lt 40 -and $d -eq [IntPtr]::Zero; $i++) {
 if ($d -eq [IntPtr]::Zero) { 'No sale la ventana de elegir carpeta'; exit 1 }
 "ventana: $([Dialogo]::Titulo($d))"
 Start-Sleep 2
+# Que falle una captura no corta la prueba.
 function Foto($ruta) {
-  $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $f = New-Object Drawing.Bitmap $b.Width, $b.Height
-  [Drawing.Graphics]::FromImage($f).CopyFromScreen(0, 0, 0, 0, $b.Size); $f.Save($ruta)
+  try {
+    $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $f = New-Object Drawing.Bitmap $b.Width, $b.Height
+    [Drawing.Graphics]::FromImage($f).CopyFromScreen(0, 0, 0, 0, $b.Size); $f.Save($ruta)
+  } catch { "sin captura: $_" }
 }
 function Cerrada { for ($i = 0; $i -lt 16; $i++) { if ([Dialogo]::Buscar($proceso) -eq [IntPtr]::Zero) { return $true }; Start-Sleep -Milliseconds 250 }; $false }
 
