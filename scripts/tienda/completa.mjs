@@ -43,7 +43,11 @@ async function pulsar(selector, contiene = '') {
 }
 const ir = async (seccion) => { await app.evaluar('scrollTo(0, 0)'); await espera(400); await pulsar('.boton-menu'); await pulsar('.menu-opcion', seccion); await espera(500) }
 /** Lo que hay en una carpeta, sin lo que guarda WebView2 ni el cerrojo, que cambian con solo abrir. */
-const foto = (carpeta) => Object.fromEntries(readdirSync(carpeta, { recursive: true }).map(String).filter((a) => !/^(EBWebView|sistema|lumbre\.lock)/.test(a) && statSync(join(carpeta, a)).isFile()).sort().map((a) => [a, createHash('sha256').update(readFileSync(join(carpeta, a))).digest('hex')]))
+const foto = (carpeta) => {
+  // Lo de WebView2 ni se recorre: al cerrar la app sigue cambiando un rato.
+  const todo = readdirSync(carpeta).filter((a) => !/^(EBWebView|sistema|lumbre\.lock)/.test(a)).flatMap((a) => (statSync(join(carpeta, a)).isFile() ? [a] : readdirSync(join(carpeta, a), { recursive: true }).map((b) => join(a, String(b)))))
+  return Object.fromEntries(todo.filter((a) => statSync(join(carpeta, a)).isFile()).sort().map((a) => [a, createHash('sha256').update(readFileSync(join(carpeta, a))).digest('hex')]))
+}
 const iguales = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const copias = (c) => (existsSync(c) ? readdirSync(c).filter((a) => a.endsWith('.db')).sort() : [])
 const guardado = () => JSON.parse(readFileSync(REFERENCIA, 'utf8'))
@@ -175,7 +179,9 @@ const FASES = {
     await pulsar('main button', 'Abrir la carpeta')
     if (WINDOWS) {
       const abierta = () => powershell(`(New-Object -ComObject Shell.Application).Windows() | ForEach-Object LocationURL`).stdout.trim()
-      ok('el botón abre esa carpeta en el explorador', (await hasta('el explorador', () => abierta().endsWith('/Lumbre') && abierta(), 30000).catch(() => '')) !== '', abierta())
+      ok('el botón abre esa carpeta en el explorador', await hasta('el explorador', () => /\/Lumbre$/m.test(abierta().replaceAll('\r', '')), 30000).catch(() => false), abierta())
+      // Fuera, que tapa a Lumbre.
+      powershell(`(New-Object -ComObject Shell.Application).Windows() | Where-Object LocationURL -like '*/Lumbre' | ForEach-Object { $_.Quit() }`)
       ventana('restaurar')
     } else await hasta('la carpeta abierta', () => readFileSync(process.env.XDG_OPEN, 'utf8').includes(NUEVOS))
     await app.evaluar(`[...document.querySelectorAll('main button')].find((b) => b.textContent.includes('Abrir la carpeta')).scrollIntoView({ block: 'center' })`)

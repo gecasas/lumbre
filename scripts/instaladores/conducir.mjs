@@ -28,7 +28,8 @@ const paginas = async () => (await (await fetch(`http://127.0.0.1:${PUERTO}/json
 function lanzarDeLaTienda() {
   const { LUMBRE_DATOS, LUMBRE_VIEJA, LUMBRE_GOOGLE } = process.env
   const variables = { LUMBRE_DATOS, LUMBRE_VIEJA, LUMBRE_GOOGLE, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` }
-  const poner = Object.entries(variables).map(([v, valor]) => `[Environment]::SetEnvironmentVariable('${v}', ${valor ? `'${valor}'` : '$null'}, 'User')`)
+  // Cada cambio avisa a todas las ventanas y tarda: solo lo que no esté ya.
+  const poner = Object.entries(variables).map(([v, valor]) => `if ([Environment]::GetEnvironmentVariable('${v}', 'User') -ne ${valor ? `'${valor}'` : '$null'}) { [Environment]::SetEnvironmentVariable('${v}', ${valor ? `'${valor}'` : '$null'}, 'User') }`)
   const r = spawnSync('powershell', ['-NoProfile', '-Command', `${poner.join('; ')}; Start-Process '${APP}'`], { encoding: 'utf8', timeout: 60000 })
   if (r.status) throw new Error(`No se abre: ${r.stderr}`)
 }

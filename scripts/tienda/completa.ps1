@@ -12,6 +12,8 @@ $so = Get-CimInstance Win32_OperatingSystem; "$($so.Caption) $($so.Version), $en
 New-Item -ItemType Directory -Force $Capturas, C:\tienda | Out-Null
 $nueva = "$env:USERPROFILE\Lumbre"; $web1 = "$env:LOCALAPPDATA\io.github.gecasas.lumbre"; $programa = "$env:LOCALAPPDATA\Lumbre\lumbre.exe"
 $env:VIEJA = $Vieja; $env:VIEJOS = $web1; $env:NUEVOS = $nueva; $env:SEGUNDA = "$([Environment]::GetFolderPath('MyDocuments'))\segunda-lumbre"
+# Fuera de AppData, que con un paquete va a otro sitio.
+$pruebas = "$env:USERPROFILE\pruebas"
 $env:SISTEMA = 'en'; $env:VERSION = $Version
 $probar = Resolve-Path "$PSScriptRoot\..\instaladores\probar.mjs"
 
@@ -60,8 +62,10 @@ Parte 'instalar el paquete' {
 }
 $env:LUMBRE_APP = "shell:AppsFolder\$($p.PackageFamilyName)!Lumbre"
 Parte 'pasar los datos' {
-  Canal 9333; Start-Process $programa; Start-Sleep 12; Canal 9222
-  Bien 'la de la web esta abierta' ([bool](Get-Process lumbre -ErrorAction SilentlyContinue))
+  Canal 9333; $otra = Start-Process $programa -PassThru
+  for ($i = 0; $i -lt 60 -and $otra.MainWindowTitle -ne 'Lumbre'; $i++) { Start-Sleep 1; $otra.Refresh() }
+  Start-Sleep 6; Canal 9222
+  Bien 'la de la web esta abierta' (-not $otra.HasExited) $otra.MainWindowTitle
   Fase "$PSScriptRoot\completa.mjs" mudanza
   if ($Vieja -eq '1.0.0') {
     cmdkey "/generic:abcdef0123456789abcdef0123456789.Lumbre (Microsoft Store) - Google Calendar" "/user:abcdef0123456789abcdef0123456789" /pass:inventada | Out-Null
@@ -93,12 +97,12 @@ Parte 'actualizar, desinstalar y volver' {
 }
 foreach ($idioma in 'en', 'es') {
   Parte "desde cero ($idioma)" {
-    $env:IDIOMA = $idioma; $env:LUMBRE_DATOS = "$env:TEMP\cero-$idioma"
+    $env:IDIOMA = $idioma; $env:LUMBRE_DATOS = "$pruebas\cero-$idioma"
     Fase $probar primera; Fase $probar segunda
   }
 }
 Parte 'listas, enlaces, calendario, llavero y segunda carpeta' {
-  $env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$env:TEMP\novedades"
+  $env:IDIOMA = 'es'; $env:LUMBRE_DATOS = "$pruebas\novedades"
   Fase $probar novedades; Fase $probar novedades-despues
 }
 Remove-Item Env:LUMBRE_DATOS -ErrorAction SilentlyContinue

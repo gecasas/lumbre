@@ -225,16 +225,19 @@ jobs:
           Copy-Item src-tauri/target/release/lumbre.exe tienda
           ./scripts/tienda/empaquetar.ps1 -Exe tienda/lumbre.exe -Version $v -Salida "$PWD\tienda\Lumbre-$v-Tienda.msix"
           Get-FileHash "tienda\Lumbre-$v-Tienda.msix" | Format-List
-          7z x -y -oabierto "tienda\Lumbre-$v-Tienda.msix" | Out-Null
-          if (Select-String -Path abierto/lumbre.exe -Pattern 'VCRUNTIME140' -Encoding ascii -Quiet) { throw 'Necesita las bibliotecas de Visual C++' }
-          # La identidad de Partner Center va ahi, y es lo unico que tiene que llevar el nombre del editor.
-          Remove-Item abierto/AppxManifest.xml
-          python scripts/instaladores/revisar.py abierto
-          if ($LASTEXITCODE) { throw 'El paquete lleva algo que no deberia' }
       - uses: actions/upload-artifact@v7
         with: { name: tienda, path: tienda, retention-days: 30, if-no-files-found: error }
-      # Despues de guardar el paquete: asi, si falla un test, lo compilado no se pierde.
+      # Despues de guardar el paquete: asi, si algo falla, lo compilado no se pierde.
+      - name: Que lleva dentro
+        run: |
+          7z x -y -oabierto (Get-Item tienda/*.msix).FullName | Out-Null
+          if (Select-String -Path abierto/lumbre.exe -Pattern 'VCRUNTIME140' -Encoding ascii -Quiet) { throw 'Necesita las bibliotecas de Visual C++' }
+          # La identidad de Partner Center lleva el nombre del editor: es lo unico que puede llevarlo.
+          Remove-Item abierto/AppxManifest.xml, abierto/Package.appxmanifest, abierto/resources.pri
+          python scripts/instaladores/revisar.py abierto
+          if ($LASTEXITCODE) { throw 'El paquete lleva algo que no deberia' }
       - name: Tests en Windows
+        if: ${{ !cancelled() }}
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml
 
   probar-tienda:
