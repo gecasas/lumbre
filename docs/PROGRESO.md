@@ -75,15 +75,13 @@ Pedida por Germán el 31 de diciembre de 2026. Se hizo en la rama `tienda`. No s
 - **El paquete definitivo** salió de `66c7f84`, en la ejecución 53007992119: `Lumbre-1.0.0-Tienda.msix`, sin firmar, SHA-256 `1359626527e543a0d8353cfc6d00dd221f2a719877c6496274dd543b32b51e46`. Los commits posteriores solo cambian guiones de prueba y documentos. El de la ejecución 53000589933 (`b22d9dd4…`) no pide permiso y no vale.
 - **En Windows,** con ese paquete, en Server 2022 (desde la 0.5.1), Server 2025 (desde la 0.6.0 cerrada de golpe, y desde la 1.0.0) y Windows 11 (desde la 1.0.0), pasa: salir dos veces sin aceptar y que no quede ni la carpeta, aceptar con el teclado, datos y copias iguales, original intacto, aviso, exportar, importar, desinstalar la de la web sin tocar la nueva, actualizar, desinstalar, reinstalar, volver a preguntar al borrar los datos, y desde cero en los dos idiomas. Desde la 1.0.0, también en Windows 11, la segunda carpeta en la ventana del sistema y restaurar.
 - **Kit de certificación:** PASS en los tres Windows Server. De las opcionales falla «Blocked executables», porque Lumbre abre otros programas: el navegador, el explorador y `curl`. El Windows 11 de GitHub no trae el kit.
-- **La ejecución acaba en rojo por los guiones, no por Lumbre.** Ya están corregidos, sin volver a pasarlos en Windows:
-  - La prueba nueva dejaba Edge abierto. El siguiente enlace se abría en él, sin un proceso nuevo, que es lo que se buscaba, y la fase `novedades` se cortaba ahí. En la captura, Lumbre dice que lo ha abierto y Edge está delante. El enlace de la política sí se comprobó.
-  - `cmdkey` rechaza los nombres de las entradas del llavero que pone la prueba. Ahora las crea la función de Windows que usa Lumbre.
-- **Sin comprobar en Windows:**
-  - Que quitar un calendario en una versión no toca la entrada de la otra. En el código, cada una usa su nombre.
-  - Cómo se ve el aviso si falta WebView2: sale una ventana y se cierra bien, pero Edge tapaba la captura.
-  - Con el paquete definitivo, el calendario inventado y el Administrador de credenciales. Pasaron con el anterior, y ese código no ha cambiado.
-  - Un Windows 10 u 11 de casa.
-- **Gastadas las 4 ejecuciones autorizadas.** Lo que falta se puede pasar con el mismo paquete: `-f que=probar-tienda -f de=53007992119`. Caduca a los 30 días.
+- **Quinta y última ejecución** (53012355820), autorizada por Germán, con ese mismo paquete y sin compilar otro: su suma se compara al empezar. Solo lo que faltaba, todo en verde en Server 2022, Server 2025 y Windows 11:
+  - Quitar un calendario en una versión borra su enlace y no toca el de la otra, en los dos sentidos.
+  - El calendario inventado: se conecta, sale en el mes, su enlace solo está en el Administrador de credenciales y al quitarlo se borra.
+  - El aviso de WebView2, en los dos Server: se lee entero en los dos idiomas y se cierra bien.
+- **Los rojos de la cuarta** (53007992119) eran de los guiones: Edge se quedaba abierto y `cmdkey` no admitía los nombres de las entradas. Corregidos.
+- **Sin comprobar:** un Windows 10 u 11 de casa, y que el Control Inteligente de Aplicaciones la deje pasar, que solo se verá cuando la firme Microsoft.
+- Para repetirlo con un paquete ya hecho: `-f que=probar-pendiente -f de=EJECUCIÓN -f suma=SHA-256`.
 
 ### Versión en inglés
 
