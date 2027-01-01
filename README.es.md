@@ -7,7 +7,7 @@ Un planificador personal que vive en tu ordenador, con una Málaga de pixel art 
 ![La bahía de Málaga al atardecer en pixel art: la Catedral, la Alcazaba, Gibralfaro, la Farola y un velero](docs/imagenes/paisaje.png)
 
 <p>
-  <a href="https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Windows.exe"><img src="docs/imagenes/es/boton-windows.png" height="56" alt="Descargar para Windows"></a>
+  <a href="https://apps.microsoft.com/detail/9n3x1rptzm0w"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/es%20light.svg"><img src="https://get.microsoft.com/images/es%20dark.svg" height="56" alt="Consigue Lumbre en la Microsoft Store"></picture></a>&nbsp;&nbsp;&nbsp;
   <a href="https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Linux.deb"><img src="docs/imagenes/es/boton-linux.png" height="56" alt="Descargar para Linux"></a>
 </p>
 
@@ -83,17 +83,7 @@ Dicen que la Farola sabe más de lo que cuenta. Pero solo habla con quien insist
 
 ### Windows 10 y 11 (64 bits)
 
-1. Descarga [Lumbre-1.0.0-Windows.exe](https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Windows.exe) y ábrelo.
-2. Lo normal es que Windows diga que «protegió su PC». El instalador no va firmado, porque el certificado se paga cada año. Pulsa **Más información** y después **Ejecutar de todas formas**.
-3. Elige el idioma y pulsa **Siguiente** hasta el final. No pide contraseña de administrador.
-
-**Si Windows 11 no te deja continuar,** probablemente sea el [Control Inteligente de Aplicaciones](https://support.microsoft.com/es-es/topic/285ea03d-fa88-4d56-882e-6698afdb7003), una protección que bloquea las apps sin firmar que no reconoce. No permite hacer una excepción para una sola app: la única forma de saltárselo es desactivarlo, y eso deja menos protegido todo el equipo. No recomendamos hacerlo solo por Lumbre.
-
-Si prefieres comprobar antes el archivo, compara lo que diga esto con [SHA256SUMS.txt](https://github.com/gecasas/lumbre/releases/download/v1.0.0/SHA256SUMS.txt):
-
-```powershell
-Get-FileHash Lumbre-1.0.0-Windows.exe
-```
+[Instala Lumbre desde la Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w). Es gratis, va firmada por Microsoft y se actualiza sola.
 
 ### Linux (Ubuntu 22.04, Debian 12, Mint 21 o posteriores)
 
@@ -103,13 +93,53 @@ Descarga [Lumbre-1.0.0-Linux.deb](https://github.com/gecasas/lumbre/releases/dow
 sudo apt install ./Lumbre-1.0.0-Linux.deb
 ```
 
+### Si ya tenías el .exe
+
+1. Cierra Lumbre e instala [la de la Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w), sin desinstalar la otra.
+2. Ábrela, elige el idioma y acepta. Tus datos se copian, y los originales no se tocan.
+3. Comprueba que está todo. En Ajustes, vuelve a conectar Google Calendar y a elegir la segunda carpeta de copias, si los usabas: esas dos cosas no se copian.
+4. Desinstala la otra.
+
+Desde entonces, usa solo la de la tienda: lo que apuntes en una no llega a la otra.
+
 ### Actualizar
 
-Instala la versión nueva encima de la anterior, sin desinstalar nada. Tus datos se quedan, y Lumbre hace una copia antes de cambiarlos. No se actualiza sola: para eso tendría que conectarse a algún sitio a preguntar.
+En Windows, la Microsoft Store actualiza Lumbre por ti. En Linux, instala la versión nueva encima de la anterior, sin desinstalar nada. En los dos casos tus datos se quedan, y Lumbre hace una copia antes de cambiarlos.
+
+<details>
+<summary><b>Otras formas de instalar</b></summary>
+
+<br>
+
+También hay un instalador para Windows, [Lumbre-1.0.0-Windows.exe](https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Windows.exe). No va firmado, así que Windows puede avisar o bloquearlo. Si pasa, usa [la Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w) en vez de desactivar ninguna protección.
+
+No se actualiza solo: cada versión nueva se instala encima de la anterior.
+
+Para comprobar el archivo, compara su SHA-256 con este, que también está en [SHA256SUMS.txt](https://github.com/gecasas/lumbre/releases/download/v1.0.0/SHA256SUMS.txt):
+
+```
+cd340ae71ad0a6deda45851b7e9f1b57362a9b66bfa5dba211b569f995fe05bf
+```
+
+```powershell
+Get-FileHash Lumbre-1.0.0-Windows.exe
+```
+
+</details>
 
 ## Privacidad
 
-Tus datos están en una base de datos en tu ordenador y en ningún otro sitio. Sin cuentas, sin telemetría y sin anuncios. Lumbre se conecta a esto y a nada más:
+Tus datos están en una base de datos en tu ordenador y en ningún otro sitio. Sin cuentas, sin telemetría y sin anuncios.
+
+| Versión | Dónde están tus datos |
+|---|---|
+| Microsoft Store | `C:\Users\<tu usuario>\Lumbre` |
+| Windows, con el .exe | `%LOCALAPPDATA%\io.github.gecasas.lumbre` |
+| Linux | `~/.local/share/io.github.gecasas.lumbre` |
+
+Desinstalar la versión de la Microsoft Store no borra tus datos: si la vuelves a instalar, siguen ahí. La del .exe lo pregunta. Cómo borrarlo todo está en la [política de privacidad](PRIVACIDAD.md#cómo-borrarlo-todo).
+
+Lumbre se conecta a esto y a nada más:
 
 | Adónde | Cuándo | Qué envía |
 |---|---|---|
@@ -118,7 +148,7 @@ Tus datos están en una base de datos en tu ordenador y en ningún otro sitio. S
 | `geocoding-api.open-meteo.com` | Al buscar una ciudad en Ajustes | Lo que escribes |
 | `calendar.google.com` | Solo si conectas un calendario | La dirección secreta de ese calendario, para descargarlo |
 
-Los enlaces se abren en tu navegador, y solo al pulsarlos. En Windows, el instalador descarga WebView2 de Microsoft si el ordenador no lo tiene, que es raro.
+Los enlaces se abren en tu navegador, y solo al pulsarlos. De sus actualizaciones se encarga la Microsoft Store, no Lumbre. En Windows necesita WebView2, de Microsoft, que casi todos los ordenadores tienen: si falta, la versión de la tienda te dice dónde conseguirlo y el .exe lo descarga.
 
 La dirección secreta de un calendario de Google funciona como una contraseña, así que se guarda en el llavero del sistema y nunca en la base, las copias ni las exportaciones. Lumbre hace una copia cada día y conserva las 14 últimas, también en una segunda carpeta si la eliges. Puedes exportarlo todo en JSON cuando quieras. Las copias y las exportaciones van sin cifrar.
 

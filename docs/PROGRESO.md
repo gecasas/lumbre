@@ -1,6 +1,6 @@
 # Progreso
 
-**Fase actual:** versión 1.0.0, publicada. La de la Microsoft Store está hecha y fusionada en `main` el 31 de diciembre de 2026, con las condiciones de Germán; falta que él la envíe. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La parte 4 (instaladores 1.0 y README) está hecha y espera las pruebas de Germán. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
+**Fase actual:** versión 1.0.0, publicada en GitHub y en la [Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w), que es la forma principal de instalarla en Windows desde el 1 de enero de 2027. Cómo se publica la siguiente está en `docs/DESARROLLO.md`. La parte 1 (Listas) está cerrada con el visto bueno de Germán del 29 de diciembre de 2026, con sus arreglos, y fusionada en `main`. La parte 2 (trofeos y álbum por rareza) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026, con «Probar logros», y fusionada en `main`. La parte 3 (Google Calendar y segunda carpeta de copias) está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La **versión en inglés** está cerrada con el visto bueno de Germán del 30 de diciembre de 2026 y fusionada en `main`. La parte 4 (instaladores 1.0 y README) está hecha y espera las pruebas de Germán. La 6A está cerrada con el visto bueno de Germán del 25 de diciembre de 2026, con sus arreglos y mantener pulsado (etiqueta `fase-6a`, en `main`). Lo que era la 6B es ahora la parte 3.
 **Instaladores 0.6.0:** hechos y probados el 26 de diciembre de 2026. Falta un Windows de verdad.
 **Bienvenida:** aprobada el 25 de diciembre de 2026. Está en `main`.
 **Ciudad, tour e instaladores:** fusionados en `main` el 25 de diciembre de 2026 (etiqueta `v0.5.1`). Falta probarlo en un Windows de verdad.
@@ -66,7 +66,7 @@ Falta, y lo hace Germán: probarla en su Windows, abrir el repositorio y publica
 
 ### Microsoft Store
 
-Pedida por Germán el 31 de diciembre de 2026. Se hizo en la rama `tienda`. No se ha enviado nada a la tienda: eso lo hace él. Eligió que los datos de esta versión vayan en `C:\Users\<usuario>\Lumbre`.
+Pedida por Germán el 31 de diciembre de 2026. Se hizo en la rama `tienda`. La envió él, y está publicada y firmada por Microsoft. Eligió que los datos de esta versión vayan en `C:\Users\<usuario>\Lumbre`.
 
 - **Comprobado antes de construir** (ejecución 52994657881, paquete mínimo, en Windows Server 2022 y 2025 y en un Windows 11): la carpeta no se redirige, sobrevive a actualizar, restablecer y desinstalar, y se reutiliza al reinstalar. Las entradas del Administrador de credenciales también se quedan. Lo de AppData se borra.
 - **Hecho:** paso desde la versión de la web, aviso, segunda carpeta y llavero separados, dónde están los datos en Ajustes, paquete, política de privacidad y ficha. Las reglas están en la especificación.
@@ -80,7 +80,9 @@ Pedida por Germán el 31 de diciembre de 2026. Se hizo en la rama `tienda`. No s
   - El calendario inventado: se conecta, sale en el mes, su enlace solo está en el Administrador de credenciales y al quitarlo se borra.
   - El aviso de WebView2, en los dos Server: se lee entero en los dos idiomas y se cierra bien.
 - **Los rojos de la cuarta** (53007992119) eran de los guiones: Edge se quedaba abierto y `cmdkey` no admitía los nombres de las entradas. Corregidos.
-- **Sin comprobar:** un Windows 10 u 11 de casa, y que el Control Inteligente de Aplicaciones la deje pasar, que solo se verá cuando la firme Microsoft.
+- **README y notas (1 de enero de 2027).** Los dos README llevan a la tienda, con la insignia oficial, y el `.exe` queda plegado en «Otras formas de instalar», con su SHA-256. Hay un apartado para pasar del `.exe` a la tienda, y están corregidos las actualizaciones, dónde están los datos y qué pasa al desinstalar. En las notas de la 1.0.0 la tienda va arriba; los archivos y la etiqueta no se han tocado. La web del repositorio es la ficha de la tienda.
+- **Pendiente para la próxima versión:** los LEEME del `.exe` todavía explican cómo saltarse el aviso de Windows, porque van con la 1.0.0 publicada. Y las pruebas de Actions que actualizan desde la 0.5.1 y la 0.6.0 se quedan sin sus archivos el 1 de enero de 2027.
+- **Sin comprobar:** un Windows 10 u 11 de casa, y si el Control Inteligente de Aplicaciones deja pasar la de la tienda, ya firmada.
 - Para repetirlo con un paquete ya hecho: `-f que=probar-pendiente -f de=EJECUCIÓN -f suma=SHA-256`.
 
 ### Versión en inglés

@@ -7,7 +7,7 @@ A personal planner that lives on your computer, with a pixel art Málaga that li
 ![The bay of Málaga at sunset in pixel art: the cathedral, the Alcazaba, Gibralfaro castle, the lighthouse and a sailing boat](docs/imagenes/paisaje.png)
 
 <p>
-  <a href="https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Windows.exe"><img src="docs/imagenes/en/boton-windows.png" height="56" alt="Download for Windows"></a>
+  <a href="https://apps.microsoft.com/detail/9n3x1rptzm0w"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="56" alt="Get Lumbre from the Microsoft Store"></picture></a>&nbsp;&nbsp;&nbsp;
   <a href="https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Linux.deb"><img src="docs/imagenes/en/boton-linux.png" height="56" alt="Download for Linux"></a>
 </p>
 
@@ -83,17 +83,7 @@ They say the lighthouse knows more than it lets on. In Málaga it's a she, *la F
 
 ### Windows 10 and 11 (64-bit)
 
-1. Download [Lumbre-1.0.0-Windows.exe](https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Windows.exe) and open it.
-2. Windows will probably say it “protected your PC”. The installer isn't signed, because the certificate costs money every year. Click **More info** and then **Run anyway**.
-3. Choose your language and click **Next** until the end. It doesn't ask for an administrator password.
-
-**If Windows 11 doesn't let you continue,** it's probably [Smart App Control](https://support.microsoft.com/en-us/topic/285ea03d-fa88-4d56-882e-6698afdb7003), a protection that blocks unsigned apps it doesn't recognise. It can't make an exception for a single app: the only way round it is to turn it off, and that leaves the whole computer less protected. We don't recommend doing that just for Lumbre.
-
-If you'd rather check the file first, compare the result of this with [SHA256SUMS.txt](https://github.com/gecasas/lumbre/releases/download/v1.0.0/SHA256SUMS.txt):
-
-```powershell
-Get-FileHash Lumbre-1.0.0-Windows.exe
-```
+[Install Lumbre from the Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w). It's free, signed by Microsoft and updates itself.
 
 ### Linux (Ubuntu 22.04, Debian 12, Mint 21 or later)
 
@@ -103,13 +93,53 @@ Download [Lumbre-1.0.0-Linux.deb](https://github.com/gecasas/lumbre/releases/dow
 sudo apt install ./Lumbre-1.0.0-Linux.deb
 ```
 
+### If you already had the .exe
+
+1. Close Lumbre and install [the one from the Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w), without uninstalling the other.
+2. Open it, choose your language and accept. Your data is copied across, and the original isn't touched.
+3. Check that everything is there. In Settings, connect Google Calendar again and choose the second backup folder, if you used them: those two aren't copied.
+4. Uninstall the other one.
+
+From then on, use only the one from the Store: what you write in one doesn't reach the other.
+
 ### Update
 
-Install the new version on top of the old one, without uninstalling anything. Your data stays, and Lumbre makes a backup before changing it. There are no automatic updates: that would mean connecting somewhere to ask.
+On Windows, the Microsoft Store updates Lumbre for you. On Linux, install the new version on top of the old one, without uninstalling anything. Either way your data stays, and Lumbre makes a backup before changing it.
+
+<details>
+<summary><b>Other ways to install</b></summary>
+
+<br>
+
+There's also an installer for Windows, [Lumbre-1.0.0-Windows.exe](https://github.com/gecasas/lumbre/releases/download/v1.0.0/Lumbre-1.0.0-Windows.exe). It isn't signed, so Windows may show a warning or block it. If that happens, use [the Microsoft Store](https://apps.microsoft.com/detail/9n3x1rptzm0w) instead of turning off any protection.
+
+It doesn't update itself: install each new version on top of the old one.
+
+To check the file, compare its SHA-256 with this one, which is also in [SHA256SUMS.txt](https://github.com/gecasas/lumbre/releases/download/v1.0.0/SHA256SUMS.txt):
+
+```
+cd340ae71ad0a6deda45851b7e9f1b57362a9b66bfa5dba211b569f995fe05bf
+```
+
+```powershell
+Get-FileHash Lumbre-1.0.0-Windows.exe
+```
+
+</details>
 
 ## Privacy
 
-Your data is in a database on your computer and nowhere else. No accounts, no telemetry, no ads. This is everything Lumbre connects to:
+Your data is in a database on your computer and nowhere else. No accounts, no telemetry, no ads.
+
+| Version | Where your data is |
+|---|---|
+| Microsoft Store | `C:\Users\<you>\Lumbre` |
+| Windows, with the .exe | `%LOCALAPPDATA%\io.github.gecasas.lumbre` |
+| Linux | `~/.local/share/io.github.gecasas.lumbre` |
+
+Uninstalling the Microsoft Store version doesn't delete your data: if you install it again, it's still there. The .exe one asks. How to delete everything is in the [privacy policy](PRIVACY.md#how-to-delete-everything).
+
+This is everything Lumbre connects to:
 
 | Where | When | What it sends |
 |---|---|---|
@@ -118,7 +148,7 @@ Your data is in a database on your computer and nowhere else. No accounts, no te
 | `geocoding-api.open-meteo.com` | When you search for a city in Settings | What you type |
 | `calendar.google.com` | Only if you connect a calendar | The calendar's own secret address, to download it |
 
-Links open in your browser, and only when you click them. On Windows, the installer downloads WebView2 from Microsoft if the computer doesn't have it, which is rare.
+Links open in your browser, and only when you click them. The Microsoft Store takes care of its updates, not Lumbre. On Windows it needs Microsoft's WebView2, which nearly every computer has: if it's missing, the Store version tells you where to get it and the .exe downloads it.
 
 A Google calendar's secret address works like a password, so it's kept in the system keychain and never in the database, the backups or the exports. Lumbre makes a backup every day and keeps the last 14, in a second folder too if you choose one. You can export everything as JSON whenever you like. Backups and exports aren't encrypted.
 
